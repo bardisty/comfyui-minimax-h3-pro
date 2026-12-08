@@ -126,6 +126,8 @@ class H3ProCanvas(io.ComfyNode):
 
 
 PROVIDERS = ["claude", "local LLM (llm input)"]
+NO_LLM = ("provider is local but nothing is connected to llm. If the loader is bypassed (purple), select it and press "
+          "Ctrl+B.")
 
 
 class H3ProContextIR(io.ComfyNode):
@@ -223,7 +225,7 @@ class H3ProContextIR(io.ComfyNode):
             notes.append(usage)
         else:
             if llm is None:
-                raise ValueError("provider is local but nothing is connected to llm")
+                raise ValueError(NO_LLM)
             text = cls._local(llm, idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
                               first_frame, last_frame, seed, temperature, max_tokens)
             fields = context_ir.parse_fields(text)
@@ -265,7 +267,7 @@ class H3ProContextIR(io.ComfyNode):
                 notes.append(usage)
             else:
                 if llm is None:
-                    raise ValueError("provider is local but nothing is connected to llm")
+                    raise ValueError(NO_LLM)
                 from comfy_extras.nodes_textgen import TextGenerateV2
                 sampling = ({"sampling_mode": "on", "temperature": temperature, "top_k": 64, "top_p": 0.95, "min_p": 0.05,
                              "repetition_penalty": 1.05, "presence_penalty": 0.0, "seed": seed}

@@ -1,5 +1,5 @@
 {
- "id": "613e835e-2cce-4986-8f28-cf001679e58a",
+ "id": "e1496938-0b6b-4a95-b252-36aeca589f74",
  "revision": 0,
  "last_node_id": 41,
  "last_link_id": 74,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change that view's seed or set the view to off.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Copy `examples/media/ship_deck_couple_1930s.jpg` to `ComfyUI/input/h3_pro_examples/`."
+    "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change that view's seed or set the view to off.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
    ],
    "widgets_values_named": {
-    "text": "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change that view's seed or set the view to off.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Copy `examples/media/ship_deck_couple_1930s.jpg` to `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change that view's seed or set the view to off.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -36,7 +36,7 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    5800,
+    5900,
     105
    ],
    "size": [
@@ -52,10 +52,10 @@
    "title": "Models",
    "properties": {},
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_ref2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The character references need minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image). They use the same text encoder as H3.\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM and load a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image).\n"
+    "## Models\n\nH3 needs minimax_h3_ref2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The character references need minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image). They use the same text encoder as H3.\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_ref2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The character references need minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image). They use the same text encoder as H3.\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM and load a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image).\n"
+    "text": "## Models\n\nH3 needs minimax_h3_ref2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The character references need minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image). They use the same text encoder as H3.\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -556,12 +556,12 @@
     305
    ],
    "size": [
-    400,
+    500,
     125
    ],
    "flags": {},
    "order": 3,
-   "mode": 0,
+   "mode": 4,
    "showAdvanced": null,
    "inputs": [
     {
@@ -636,7 +636,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (loaded only when provider = local)",
+   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -655,7 +655,7 @@
    "id": 7,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    4475,
+    4575,
     105
    ],
    "size": [
@@ -1170,7 +1170,7 @@
    "id": 8,
    "type": "PreviewAny",
    "pos": [
-    5100,
+    5200,
     130
    ],
    "size": [
@@ -1227,7 +1227,7 @@
    "id": 9,
    "type": "UNETLoader",
    "pos": [
-    6500,
+    6600,
     105
    ],
    "size": [
@@ -1312,7 +1312,7 @@
    "id": 10,
    "type": "CLIPLoader",
    "pos": [
-    6500,
+    6600,
     305
    ],
    "size": [
@@ -1417,7 +1417,7 @@
    "id": 11,
    "type": "VAELoader",
    "pos": [
-    6500,
+    6600,
     530
    ],
    "size": [
@@ -1485,7 +1485,7 @@
    "id": 12,
    "type": "VAELoader",
    "pos": [
-    6500,
+    6600,
     705
    ],
    "size": [
@@ -1550,7 +1550,7 @@
    "id": 13,
    "type": "MiniMaxH3ProReferenceImageToVideo",
    "pos": [
-    7050,
+    7150,
     655
    ],
    "size": [
@@ -1851,7 +1851,7 @@
    "id": 14,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    7050,
+    7150,
     280
    ],
    "size": [
@@ -2042,7 +2042,7 @@
    },
    "widgets_values": [
     "Quality: base model, 30 steps",
-    "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "none",
     1,
     0,
     1,
@@ -2050,7 +2050,7 @@
    ],
    "widgets_values_named": {
     "preset": "Quality: base model, 30 steps",
-    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
     "denoise": 1,
@@ -2061,7 +2061,7 @@
    "id": 15,
    "type": "RandomNoise",
    "pos": [
-    7600,
+    7700,
     105
    ],
    "size": [
@@ -2127,7 +2127,7 @@
    "id": 16,
    "type": "BasicGuider",
    "pos": [
-    7600,
+    7700,
     305
    ],
    "size": [
@@ -2199,7 +2199,7 @@
    "id": 17,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    8075,
+    8175,
     380
    ],
    "size": [
@@ -2333,7 +2333,7 @@
    "id": 18,
    "type": "PrimitiveBoolean",
    "pos": [
-    11175,
+    11275,
     505
    ],
    "size": [
@@ -2398,7 +2398,7 @@
    "id": 19,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    8625,
+    8725,
     680
    ],
    "size": [
@@ -2462,7 +2462,7 @@
    "id": 20,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    9100,
+    9200,
     680
    ],
    "size": [
@@ -2575,7 +2575,7 @@
    "id": 21,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    9600,
+    9700,
     655
    ],
    "size": [
@@ -2751,7 +2751,7 @@
    "id": 22,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    9600,
+    9700,
     280
    ],
    "size": [
@@ -2943,7 +2943,7 @@
    },
    "widgets_values": [
     "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
-    "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
     1,
     0,
     0.3,
@@ -2951,7 +2951,7 @@
    ],
    "widgets_values_named": {
     "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
-    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
     "denoise": 0.3,
@@ -2962,7 +2962,7 @@
    "id": 23,
    "type": "RandomNoise",
    "pos": [
-    10150,
+    10250,
     105
    ],
    "size": [
@@ -3029,7 +3029,7 @@
    "id": 24,
    "type": "BasicGuider",
    "pos": [
-    10150,
+    10250,
     305
    ],
    "size": [
@@ -3100,7 +3100,7 @@
    "id": 25,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    10625,
+    10725,
     380
    ],
    "size": [
@@ -3233,7 +3233,7 @@
    "id": 26,
    "type": "ComfySwitchNode",
    "pos": [
-    11600,
+    11700,
     455
    ],
    "size": [
@@ -3329,7 +3329,7 @@
    "id": 27,
    "type": "VAEDecode",
    "pos": [
-    12025,
+    12125,
     380
    ],
    "size": [
@@ -3400,7 +3400,7 @@
    "id": 28,
    "type": "VAEDecodeAudio",
    "pos": [
-    12025,
+    12125,
     555
    ],
    "size": [
@@ -3472,7 +3472,7 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    12425,
+    12525,
     405
    ],
    "size": [
@@ -3642,7 +3642,7 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    12850,
+    12950,
     105
    ],
    "size": [
@@ -3775,7 +3775,7 @@
    "id": 31,
    "type": "VAEDecode",
    "pos": [
-    12025,
+    12125,
     730
    ],
    "size": [
@@ -3847,7 +3847,7 @@
    "id": 32,
    "type": "CreateVideo",
    "pos": [
-    12425,
+    12525,
     705
    ],
    "size": [
@@ -4017,7 +4017,7 @@
    "id": 33,
    "type": "SaveVideo",
    "pos": [
-    12850,
+    12950,
     980
    ],
    "size": [
@@ -5824,7 +5824,7 @@
    "bounding": [
     3900,
     0,
-    1750,
+    1850,
     975
    ],
    "color": "#a1309b",
@@ -5834,7 +5834,7 @@
    "id": 5,
    "title": "4. Models",
    "bounding": [
-    5750,
+    5850,
     0,
     1150,
     875
@@ -5846,7 +5846,7 @@
    "id": 6,
    "title": "5. Pass 1: 768p (ref2va)",
    "bounding": [
-    7000,
+    7100,
     0,
     1475,
     1125
@@ -5858,7 +5858,7 @@
    "id": 7,
    "title": "6. Pass 2: hi-res refine",
    "bounding": [
-    8575,
+    8675,
     0,
     2450,
     1050
@@ -5870,7 +5870,7 @@
    "id": 8,
    "title": "7. Decode & save",
    "bounding": [
-    11125,
+    11225,
     0,
     2200,
     1850
