@@ -26,7 +26,7 @@ repo into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the 
 
 ## Examples
 
-The workflows are in [examples/](examples). Drag one into ComfyUI. Examples 01, 02, 04 and 05 start from files in
+The workflows are in [examples/](examples). Drag one into ComfyUI. Examples 01, 02, 04, 05 and 06 start from files in
 [examples/media](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the ones
 they use to `ComfyUI/input/h3_pro_examples/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
 no photo and no API key. The times are from an RTX 5080.
@@ -38,6 +38,7 @@ no photo and no API key. The times are from an RTX 5080.
 | [03 Make a scene from text](examples/03_make_a_scene_from_text.json) | Text to video, a finished prompt, the Turbo preset | Turbo LoRA | 4 min |
 | [04 Fill the gap between two frames](examples/04_fill_the_gap_between_two_frames.json) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
 | [05 Make a photo speak a recording](examples/05_make_a_photo_speak_a_recording.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
+| [06 Add a hi-res pass to a finished video](examples/06_add_a_hires_pass_to_a_finished_video.json) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
 
 ### Animate an old photo
 
@@ -132,6 +133,20 @@ so the prompt describes that speech. Claude wrote it for about 7 cents. The run 
 To use your own recording, load it, set the trim to the part you want and seconds to the same length, and put the
 words in dialogue.
 
+### Add a hi-res pass to a finished video
+
+[06_add_a_hires_pass_to_a_finished_video.json](examples/06_add_a_hires_pass_to_a_finished_video.json) runs the hi-res
+pass on a video you already have, here example 03's Turbo render. You can try seeds quickly at 768p and refine only
+the take you keep. Frames to AV Latent encodes the saved frames and sound into H3's latent, and the Hi-Res Pass
+refines the picture in 4 Turbo steps with the sound frozen. Example 03's finished prompt goes with it, so no API key
+is needed. The run took 9 minutes.
+
+![A crop of example 03's Turbo render enlarged 1.5x, next to the same frame after the hi-res pass](docs/images/refine.jpg)
+
+Frames to AV Latent takes any frame count. It pads up to H3's frame grid by repeating the last frame, and Image From
+Batch trims the result back to the original count. For your own video, use the prompt from the run that made it, or
+write one that describes it, because the hi-res pass follows the prompt as well as the picture.
+
 ## Nodes
 
 **Canvas & Timing** applies H3's own canvas rule (768 px short edge, at most 768×1344, multiples of 32) to your image's
@@ -161,7 +176,8 @@ first pass's audio, so only the picture is refined.
 MiniMax's 50-step Euler reference, and the Turbo LoRAs with the sampler and shift that each was trained with.
 
 **Frames to AV Latent** encodes existing video for a refine, with an optional strength per region (0 keeps a region
-exactly, 1 refines it fully) and the real audio frozen.
+exactly, 1 refines it fully) and the real audio frozen. Any frame count works. It pads up to H3's frame grid by
+repeating the last frame, and its frames output gives the original count, to trim the decoded video back.
 
 **Region Hi-Res Latent** is the second pass of a region regeneration. It puts the upscaled preview into the
 footage's latent inside the region and keeps the footage everywhere else.
