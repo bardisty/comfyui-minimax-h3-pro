@@ -1,13 +1,10 @@
-import glob
-import importlib.util
 import logging
-import os
+import sys
 
 import torch
 
 import comfy.model_management
 import comfy.utils
-import folder_paths
 import nodes
 from comfy_execution.graph import ExecutionBlocker
 from comfy_api.latest import io, ui
@@ -39,20 +36,15 @@ PROMPT = ("Edit <Picture 1>. Keep {subject} from <Picture 1> exactly as they are
 
 
 def _faceid():
-    # Photo Finish's folder name depends on how it was installed (a git clone or the registry), so look in all of them
-    found = [p for root in folder_paths.get_folder_paths("custom_nodes")
-             for p in sorted(glob.glob(os.path.join(glob.escape(root), "*", "photo_finish", "faceid.py")))]
-    if not found:
-        return None
-    path = found[0]
-    try:
-        spec = importlib.util.spec_from_file_location("h3pro_pf_faceid", path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-    except Exception as e:  # identity scoring is a report extra; generation works without it
-        logging.warning("MiniMax H3 Pro: face scoring unavailable (%s)", e)
-        return None
+    # Photo Finish's face model, if ComfyUI loaded that pack. ComfyUI names a pack's modules after its folder, which
+    # depends on how it was installed, so match the end of the name. Identity scoring is a report extra: generation
+    # works without it.
+    for name, mod in list(sys.modules.items()):
+        if name == "photo_finish.faceid" or name.endswith(".photo_finish.faceid"):
+            if all(hasattr(mod, f) for f in ("detect", "embed", "crop_geometry")):
+                return mod
+            logging.warning("MiniMax H3 Pro: face scoring unavailable (this Photo Finish's face model is too old)")
+    return None
 
 
 def _face_embeddings(fid, img):

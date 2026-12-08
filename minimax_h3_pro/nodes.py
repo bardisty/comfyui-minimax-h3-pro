@@ -165,8 +165,7 @@ class H3ProContextIR(io.ComfyNode):
                                        "running the ref2va model)."),
                 io.Combo.Input("provider", options=PROVIDERS, default=PROVIDERS[0],
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
-                                       "ANTHROPIC_API_KEY, the key saved in Windows' environment settings, or `ant auth "
-                                       "login`), "
+                                       "ANTHROPIC_API_KEY, or `ant auth login`), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected)."),
                 io.Clip.Input("llm", optional=True, lazy=True,

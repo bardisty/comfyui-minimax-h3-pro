@@ -17,6 +17,10 @@ Search for MiniMax H3 Pro in ComfyUI-Manager and install it, then restart ComfyU
 repo into `ComfyUI/custom_nodes/` and install `requirements.txt` with ComfyUI's Python. The only package it adds is
 `anthropic`, for the Claude prompt writers.
 
+If ComfyUI listens on your network (`--listen 0.0.0.0`, for example), ComfyUI-Manager won't install a registry
+version that its security scan flagged. To allow this pack, add the line `minimax-h3-pro` to
+`nodepack-whitelist.list` next to ComfyUI-Manager's `config.ini` (in `ComfyUI/user/__manager/`).
+
 - The Context-IR and reference prompt writers can use Claude, which needs an API key. See Credentials below. They
   also work with a local vision LLM instead.
 - The Viggle sampler also needs the
@@ -211,9 +215,9 @@ The Claude writers look for a key in this order and use the first one they find.
 
 1. The file `anthropic_api_key.txt` in the ComfyUI user folder (`ComfyUI/user/`). Only ComfyUI reads it, so it can
    hold a key that you keep for ComfyUI alone.
-2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment.
-3. `ANTHROPIC_API_KEY` in Windows' user or system environment variables.
-4. An `ant auth login` profile.
+2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment. ComfyUI only sees a variable that was set
+   before it started, so restart it after setting one.
+3. An `ant auth login` profile.
 
 No key is ever saved in a workflow.
 

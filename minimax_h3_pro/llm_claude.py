@@ -31,24 +31,6 @@ class ClaudeError(RuntimeError):
     pass
 
 
-def _windows_key():
-    # a program only sees the environment variables that existed when it started, so a key saved later is read
-    # from the registry
-    if os.name != "nt":
-        return None
-    import winreg
-    for root, path in ((winreg.HKEY_CURRENT_USER, "Environment"),
-                       (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
-        try:
-            with winreg.OpenKey(root, path) as k:
-                value, _ = winreg.QueryValueEx(k, "ANTHROPIC_API_KEY")
-            if value and str(value).strip():
-                return str(value).strip()
-        except OSError:
-            continue
-    return None
-
-
 def key_file():
     try:
         import folder_paths
@@ -71,10 +53,6 @@ def _client():
     key = _file_key()
     if key:
         return anthropic.Anthropic(api_key=key)
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
-        key = _windows_key()
-        if key:
-            return anthropic.Anthropic(api_key=key)
     return anthropic.Anthropic()
 
 
