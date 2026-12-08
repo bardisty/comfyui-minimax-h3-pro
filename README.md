@@ -184,7 +184,8 @@ stay the same through cuts and new angles.
 
 **Generate Character References** turns one photo into up to three reference views on a plain backdrop with H3-Image.
 With Photo Finish installed, it scores each view against the face that it matches best in the photo. When the photo is
-black and white or sepia, the views are toned to match, because ref2va copies their color into the video.
+black and white or sepia, the views are toned to match, because ref2va copies their color into the video. The report
+shows the color score the node used to decide, and the tone setting overrides it.
 
 **Hi-Res Pass** takes the first pass's upscaled latent, places the keyframes again at the new size, and keeps the
 first pass's audio, so only the picture is refined.
