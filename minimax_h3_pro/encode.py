@@ -4,7 +4,7 @@ import torch.nn.functional as F
 import comfy.model_management
 import comfy.nested_tensor
 import comfy.utils
-from comfy_api.latest import io
+from comfy_api.latest import io, ui
 
 CATEGORY = "MiniMax H3 Pro"
 
@@ -30,26 +30,31 @@ class EncodeFramesAV(io.ComfyNode):
             node_id="MiniMaxH3ProEncodeFrames",
             display_name="MiniMax H3 Pro: Frames to AV Latent",
             category=CATEGORY,
-            description="VAE-encodes frames (17k+5 of them) into the joint H3 latent for refining existing video (sampled "
-                        "with denoise < 1). Optional per-region strength: H3 runs each 32 px patch at strength x sigma, so "
-                        "0 keeps it exactly, 1 refines it fully. Optional real audio, frozen, so the refine lip-syncs to "
-                        "the actual soundtrack instead of an empty latent.",
+            description="VAE-encodes frames into the joint H3 latent for refining existing video (sampled with denoise "
+                        "< 1). Any frame count works: it's padded up to H3's 17k+5 grid by repeating the last frame, and "
+                        "the frames output gives the original count for trimming the decoded video (Image From Batch). "
+                        "Optional per-region strength: H3 runs each 32 px patch at strength x sigma, so 0 keeps it "
+                        "exactly, 1 refines it fully. Optional real audio, frozen, so the refine lip-syncs to the actual "
+                        "soundtrack instead of an empty latent.",
             inputs=[io.Image.Input("frames"), io.Vae.Input("vae", tooltip="The H3 video VAE."),
                     io.Mask.Input("strength", optional=True,
                                   tooltip="Per-frame refine strength (0-1) at the frames' size, e.g. from Detail Strength "
                                           "Mask. Without it everything is refined."),
                     io.Audio.Input("audio", optional=True, tooltip="The shot's soundtrack (frozen, not regenerated)."),
                     io.Vae.Input("audio_vae", optional=True, tooltip="The H3 audio VAE, needed for audio.")],
-            outputs=[io.Latent.Output()],
+            outputs=[io.Latent.Output(),
+                     io.Int.Output(display_name="frames",
+                                   tooltip="The input's frame count, before padding: trim the decoded video to it.")],
         )
 
     @classmethod
     def execute(cls, frames, vae, strength=None, audio=None, audio_vae=None) -> io.NodeOutput:
         from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS, video_latent_t
         from .nodes import _encode_audio
-        n = frames.shape[0]
-        if n % 17 != 5:
-            raise ValueError("%d frames; H3 needs 17k+5 (Person Crop pads for you)" % n)
+        orig = frames.shape[0]
+        n = max(5, orig + (5 - orig) % 17)
+        if n > orig:
+            frames = torch.cat([frames, frames[-1:].repeat(n - orig, 1, 1, 1)], 0)
         z = vae.encode(frames[..., :3]).float()
         if z.shape[2] != video_latent_t(n):
             raise ValueError("unexpected latent length %d for %d frames; is this the H3 video VAE?" % (z.shape[2], n))
@@ -69,7 +74,8 @@ class EncodeFramesAV(io.ComfyNode):
             vmask = torch.ones((1, 1) + tuple(z.shape[2:]), dtype=torch.float32, device=z.device)
         latent = {"samples": comfy.nested_tensor.NestedTensor((z, aud)),
                   "noise_mask": comfy.nested_tensor.NestedTensor((vmask, torch.zeros_like(aud)))}
-        return io.NodeOutput(latent)
+        info = "%d frames" % orig if n == orig else "%d frames, padded to %d with the last frame" % (orig, n)
+        return io.NodeOutput(latent, orig, ui=ui.PreviewText(info))
 
 
 class RegionHiRes(io.ComfyNode):
