@@ -26,8 +26,17 @@ repo into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the 
 
 ## Examples
 
-The workflows are in [examples/](examples). Copy [examples/media/ship_deck_couple_1930s.jpg](examples/media) to
-`ComfyUI/input/h3_pro_examples/` and drag a workflow into ComfyUI. The times below are from an RTX 5080.
+The workflows are in [examples/](examples). Drag one into ComfyUI. Examples 01, 02 and 04 start from images in
+[examples/media](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the ones
+they use to `ComfyUI/input/h3_pro_examples/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
+no photo and no API key. The times are from an RTX 5080.
+
+| Example | Shows | Needs, besides the H3 models | Time |
+| --- | --- | --- | --- |
+| [01 Animate an old photo](examples/01_animate_an_old_photo.json) | Canvas & Timing, Context-IR Prompt, Image to Video, Hi-Res Pass | Claude API key, latent upscaler, Turbo LoRA | 14 min |
+| [02 Keep faces through a cut](examples/02_keep_faces_through_a_cut.json) | Generate Character References, Image + References to Video | H3-Image, Claude API key, latent upscaler, Turbo LoRA | 27 min |
+| [03 Make a scene from text](examples/03_make_a_scene_from_text.json) | Text to video, a finished prompt, the Turbo preset | Turbo LoRA | 4 min |
+| [04 Fill the gap between two frames](examples/04_fill_the_gap_between_two_frames.json) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
 
 ### Animate an old photo
 
@@ -70,6 +79,40 @@ views as references, and Context-IR Prompt writes the prompt in ref2va's format 
 ![The couple on the deck, then a cut to a close-up of the woman smiling](docs/images/example_cut.webp)
 
 [Watch it with sound](docs/images/ship_deck_cut.mp4).
+
+### Make a scene from text
+
+[03_make_a_scene_from_text.json](examples/03_make_a_scene_from_text.json) renders a 5-second scene in a French bakery
+from text alone, with two speakers, rain, oven noise and a quiet piano. Canvas & Timing makes a 16:9 canvas at 768p
+because there's no image. Context-IR Prompt holds a finished prompt, so it passes it through without calling an LLM.
+The render uses the Turbo preset, which is the Turbo LoRA at 8 steps. At 4 steps it took about 2 minutes, but the speech
+came out slurred. The run took 4 minutes with the models already loaded.
+
+![An old woman in a raincoat comes into a bakery, where the baker slides a tray of croissants onto the counter](docs/images/bakery.webp)
+
+[Watch it with sound](docs/images/bakery.mp4). The woman says "Deux croissants, s'il vous plaît" and the baker answers
+"Ils sortent du four, madame."
+
+Claude wrote the prompt with Context-IR Prompt, from a four-sentence idea, the two lines of dialogue and a music
+direction. The workflow's Read me note has all three. To make your own scene, replace the prompt with an idea like
+that and fill in the dialogue and music. A small local LLM can write the prompt too, but in tests Qwen3-VL 8B and
+Qwen3.5 9B added cuts that the idea didn't ask for, or dropped the dialogue, so check the report.
+
+### Fill the gap between two frames
+
+[04_fill_the_gap_between_two_frames.json](examples/04_fill_the_gap_between_two_frames.json) gives H3 the first and the
+last frame of a real shot from 1950 and lets it make the 124 frames in between. The couple rides through Paris in an
+open car. In the real shot she looks out at the street, turns to laugh with him, and looks away again. Context-IR
+Prompt sees both frames, so Claude wrote an fl2va prompt about how the scene gets from one to the other, for about 8
+cents. Image to Video locks frame 0 to the first frame. The last frame is conditioned but not locked, so the video
+ends very close to it but not on the exact pixels. The Hi-Res Pass places both frames again at its size. The run took
+16 minutes.
+
+![H3's video from the two frames, next to the real 1950 shot](docs/images/example_gap.webp)
+
+[Watch H3's version with sound](docs/images/paris_carriage.mp4). H3 made the sound too: the engine, the street and her
+laugh. The real shot is in [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s examples, where example 05
+replaces the young man with an older one.
 
 ## Nodes
 
@@ -128,10 +171,12 @@ and aren't included in this repo. They are downloaded from
 [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) the first time they're needed, pinned to one
 commit, and cached in `ComfyUI/user/minimax_h3_pro/guides/`.
 
-## Photo credit
+## Credits
 
-The photo is from the [Australian National Maritime Museum](https://www.flickr.com/photos/anmm_thecommons/7586565384/)
-on Flickr Commons.
+The photo of the couple on the ship is from the
+[Australian National Maritime Museum](https://www.flickr.com/photos/anmm_thecommons/7586565384/) on Flickr Commons.
+The two frames from Paris are from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window)
+(Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives.
 
 ## License
 
