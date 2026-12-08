@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+
+# keys and anything run locally
+anthropic_api_key.txt
+*.local.*
+
+# our own build scripts: kept locally, not part of the node pack
+tools/
