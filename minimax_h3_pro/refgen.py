@@ -68,15 +68,33 @@ def _largest_face(fid, img):
     return fid.embed(img, [fid.crop_geometry(face)])[0]
 
 
-def _monochrome_tint(img, max_residual=0.1):
-    """The photo's color per unit of brightness when it's black and white or toned (sepia), else None. A toned photo
-    is close to brightness times one color everywhere (90th-percentile residual 0.04 to 0.07 on scans and sepia
-    prints, 0.13 and up on color photos). H3-Image tends to colorize views of such a photo, and ref2va then copies
-    their color into the video."""
+TONES = ["auto", "color", "black and white"]
+MAX_TONED_SCORE = 0.135
+
+
+def _color_score(img, bins=16):
+    """How far the photo is from black and white or toned (sepia). In a toned photo the color depends only on the
+    brightness (a sepia print runs from brown shadows to cream highlights), so each pixel is compared with the average
+    color per unit of brightness in its brightness bin. The score is the 95th percentile of that difference relative
+    to brightness, leaving out the shadows, where scan noise is large relative to brightness. One tint for the whole
+    photo can't separate faded color film from sepia, because a sepia print's tint shifts with brightness.
+
+    Scores: 0.00 to 0.13 on scans of sepia prints, cabinet cards and tintypes; 0.14 to 0.40 on autochromes; 0.12 to
+    0.65 on frames of a faded 1950 color film."""
+    px = img.reshape(-1, 3)[::7].float()
+    luma = (px * px.new_tensor([0.2126, 0.7152, 0.0722])).sum(-1)
+    idx = (luma * bins).long().clamp(0, bins - 1)
+    tint = (torch.zeros(bins, 3).index_add_(0, idx, px)
+            / torch.zeros(bins).index_add_(0, idx, luma).clamp(min=1e-4)[:, None])
+    rel = (px - luma[:, None] * tint[idx]).abs().max(dim=-1).values / luma.clamp(min=0.25)
+    lit = rel[luma > 0.15]
+    return float(torch.quantile(lit if lit.numel() else rel, 0.95))
+
+
+def _photo_tint(img):
+    """The photo's average color per unit of brightness, for re-toning the views."""
     luma = (img * img.new_tensor([0.2126, 0.7152, 0.0722])).sum(-1, keepdim=True)
-    tint = img.mean(dim=(0, 1, 2)) / luma.mean().clamp(min=1e-4)
-    residual = (img - luma * tint).abs().max(dim=-1).values.flatten()[::97]
-    return tint if float(torch.quantile(residual, 0.9)) < max_residual else None
+    return img.mean(dim=(0, 1, 2)) / luma.mean().clamp(min=1e-4)
 
 
 def _retone(ref, tint):
@@ -114,6 +132,11 @@ class GenerateCharacterReferences(io.ComfyNode):
                 io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff, control_after_generate=True),
                 io.Int.Input("steps", default=6, min=1, max=50, advanced=True,
                              tooltip="The distilled H3-Image checkpoint is made for 6 steps at cfg 1."),
+                io.Combo.Input("tone", options=TONES, default="auto", advanced=True,
+                               tooltip="H3-Image tends to colorize views of a black and white or sepia photo, and "
+                                       "ref2va copies the views' color into the video, so such views are toned to "
+                                       "match the photo. auto: tone them when the photo looks black and white or "
+                                       "toned. color / black and white: skip the check, for when auto gets it wrong."),
             ],
             outputs=[io.Image.Output(display_name="ref_1"), io.Image.Output(display_name="ref_2"),
                      io.Image.Output(display_name="ref_3"), io.Image.Output(display_name="contact_sheet"),
@@ -122,7 +145,7 @@ class GenerateCharacterReferences(io.ComfyNode):
 
     @classmethod
     def execute(cls, image, model, clip, vae, enabled, subject, view_1, view_2, view_3, extra, seed,
-                steps=6) -> io.NodeOutput:
+                steps=6, tone="auto") -> io.NodeOutput:
         if not enabled:
             # refs stay None (the character_refs slots drop them); the contact sheet is blocked so its preview
             # node skips instead of crashing on an empty image
@@ -147,10 +170,18 @@ class GenerateCharacterReferences(io.ComfyNode):
             refs.append(decoded[:1, ..., :3].clamp(0.0, 1.0).cpu())
             pbar.update(1)
         lines = ["%d reference%s of %s" % (len(refs), "" if len(refs) == 1 else "s", subject)]
-        tint = _monochrome_tint(src.cpu())
-        if tint is not None:
+        if tone == "auto":
+            score = _color_score(src.cpu())
+            toned = score < MAX_TONED_SCORE
+            lines.append("photo color score %.3f (black and white or toned below %.3f): %s" % (
+                score, MAX_TONED_SCORE, "views toned to match; set tone to color if the photo is in color" if toned
+                else "views kept in color"))
+        else:
+            toned = tone == "black and white"
+            lines.append("tone set to %s" % tone)
+        if toned:
+            tint = _photo_tint(src.cpu())
             refs = [_retone(r, tint) for r in refs]
-            lines.append("the photo is black and white or toned, so the views are too")
         fid = _faceid()
         if fid is not None:
             with torch.no_grad():
