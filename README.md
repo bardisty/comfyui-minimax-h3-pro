@@ -26,7 +26,7 @@ repo into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the 
 
 ## Examples
 
-The workflows are in [examples/](examples). Drag one into ComfyUI. Examples 01, 02, 04, 05 and 06 start from files in
+The workflows are in [examples/](examples). Drag one into ComfyUI. All but 03 start from files in
 [examples/media](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the ones
 they use to `ComfyUI/input/h3_pro_examples/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
 no photo and no API key. The times are from an RTX 5080.
@@ -39,6 +39,7 @@ no photo and no API key. The times are from an RTX 5080.
 | [04 Fill the gap between two frames](examples/04_fill_the_gap_between_two_frames.json) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
 | [05 Make a photo speak a recording](examples/05_make_a_photo_speak_a_recording.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
 | [06 Add a hi-res pass to a finished video](examples/06_add_a_hires_pass_to_a_finished_video.json) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
+| [07 Animate a new character through a long shot](examples/07_animate_a_new_character_through_a_long_shot.json) | Viggle Chunked Sampler (latent hold) | The Viggle-Animate pack and models, H3-Image | 17 min |
 
 ### Animate an old photo
 
@@ -147,6 +148,23 @@ Frames to AV Latent takes any frame count. It pads up to H3's frame grid by repe
 Batch trims the result back to the original count. For your own video, use the prompt from the run that made it, or
 write one that describes it, because the hi-res pass follows the prompt as well as the picture.
 
+### Animate a new character through a long shot
+
+[07_animate_a_new_character_through_a_long_shot.json](examples/07_animate_a_new_character_through_a_long_shot.json)
+turns a dancer in a 12-second shot from 1949 into a 1920s flapper. H3-Image repaints one frame with the flapper in
+her place, and Viggle-Animate renders the whole shot from that repaint, with the dancer's motion. The shot is 294
+frames, so the Viggle Chunked Sampler renders it in three overlapping windows. Each window starts from the previous
+window's raw latent, so the joins don't jump: at both joins the change from one frame to the next is the same as in
+the original shot. It needs the
+[ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3) pack and its models. The run
+took 17 minutes.
+
+![The 1949 dancer next to the flapper that Viggle-Animate rendered in her place](docs/images/example_viggle.webp)
+
+[Watch it with sound](docs/images/flapper.mp4). A face this small comes out soft, and
+[FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s example 05 shows how to refine one and put a new person
+back on the original footage.
+
 ## Nodes
 
 **Canvas & Timing** applies H3's own canvas rule (768 px short edge, at most 768×1344, multiples of 32) to your image's
@@ -216,7 +234,9 @@ The cabinet card is by James N. Walton of Aurora, Indiana, from about 1890, and 
 [scanned by William Alden](https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg),
 who put it in the public domain. The reading is from
 [Selected Poems of Emily Dickinson](https://archive.org/details/dickinson_poems_bm_librivox), read by Becky Miller
-for LibriVox, also in the public domain.
+for LibriVox, also in the public domain. The dancer is from
+[*Exercise and Health*](https://archive.org/details/Exercise1949) (Coronet Instructional Films, 1949), a public-domain
+film in the Prelinger Archives.
 
 ## License
 
