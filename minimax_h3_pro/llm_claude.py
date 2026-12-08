@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import os
+import sys
 
 import numpy as np
 
@@ -104,7 +105,10 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
     try:
         import anthropic
     except ImportError as e:
-        raise ClaudeError("The anthropic package isn't installed in ComfyUI's Python: pip install anthropic") from e
+        raise ClaudeError("The anthropic package isn't installed in ComfyUI's Python. Reinstall MiniMax H3 Pro from "
+                          "ComfyUI-Manager, or run: \"%s\" -m pip install -r \"%s\"" %
+                          (sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                        "requirements.txt"))) from e
 
     content = []
     for label, img in images:
@@ -121,7 +125,13 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
     else:
         request.update(betas=[])
     try:
-        with _client().beta.messages.stream(**request) as stream:
+        client = _client()
+    except TypeError as e:  # the client can't be built without any credentials
+        raise ClaudeError("No Claude credentials found: set the ANTHROPIC_API_KEY environment variable, put the key in "
+                          "%s, or sign in with `ant auth login`." % (key_file() or "anthropic_api_key.txt in the ComfyUI "
+                                                                     "user folder")) from e
+    try:
+        with client.beta.messages.stream(**request) as stream:
             msg = stream.get_final_message()
     except anthropic.AuthenticationError as e:
         raise ClaudeError("Claude rejected the credentials: check ANTHROPIC_API_KEY or %s (or sign in with `ant auth login`)." % (key_file() or "anthropic_api_key.txt")) from e
@@ -137,10 +147,6 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
         raise ClaudeError("Claude API error %s: %s" % (e.status_code, e.message)) from e
     except anthropic.APIConnectionError as e:
         raise ClaudeError("Couldn't reach the Claude API; check the internet connection.") from e
-    except TypeError as e:  # the client can't be built without any credentials
-        raise ClaudeError("No Claude credentials found: set the ANTHROPIC_API_KEY environment variable, put the key in "
-                          "%s, or sign in with `ant auth login`." % (key_file() or "anthropic_api_key.txt in the ComfyUI "
-                                                                     "user folder")) from e
 
     if msg.stop_reason == "refusal":
         why = getattr(getattr(msg, "stop_details", None), "explanation", None)

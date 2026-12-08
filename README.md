@@ -14,11 +14,11 @@ see the harbor lights tonight" and the woman turns to him. [Watch it with sound]
 ## Install
 
 Search for MiniMax H3 Pro in ComfyUI-Manager and install it, then restart ComfyUI. To install it by hand, clone this
-repo into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the ones that ComfyUI already has.
+repo into `ComfyUI/custom_nodes/` and install `requirements.txt` with ComfyUI's Python. The only package it adds is
+`anthropic`, for the Claude prompt writers.
 
-- The Context-IR and reference prompt writers can use Claude, which needs the `anthropic` package
-  (`pip install anthropic` with ComfyUI's Python) and an API key. See Credentials below. They also work with a local
-  vision LLM instead.
+- The Context-IR and reference prompt writers can use Claude, which needs an API key. See Credentials below. They
+  also work with a local vision LLM instead.
 - The Viggle sampler also needs the
   [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3) pack.
 - The H3 models come from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3), and the Turbo LoRAs
