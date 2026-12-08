@@ -5,7 +5,8 @@ pinned to one commit so the text never changes under a workflow, and cached in t
 """
 
 import os
-import urllib.request
+
+import torch
 
 REPO = "MiniMax-AI/MiniMax-H3"
 COMMIT = "1ce88e916de7c15b63cbaf347642503f9bc21d3d"
@@ -27,15 +28,13 @@ def load(name):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             return f.read()
-    url = "https://raw.githubusercontent.com/%s/%s/%s" % (REPO, COMMIT, FILES[name])
+    url = "https://github.com/%s/raw/%s/%s" % (REPO, COMMIT, FILES[name])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "comfyui-minimax-h3-pro"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            text = r.read().decode("utf-8")
+        # writes to a temporary file and moves it into place, so a failed download leaves no partial guide
+        torch.hub.download_url_to_file(url, path, progress=False)
     except OSError as e:
         raise RuntimeError("Couldn't download MiniMax's %s prompt guide (%s). Download it yourself from %s and save it "
                            "as %s" % (name, e, url, path)) from e
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
-    return text
+    with open(path, encoding="utf-8") as f:
+        return f.read()
