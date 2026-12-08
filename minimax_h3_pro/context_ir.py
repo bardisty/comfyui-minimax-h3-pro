@@ -20,6 +20,12 @@ _SHOT_RE = re.compile(r"\[Shot (\d+)\]")
 _CUT_RE = re.compile(r"\[Shot (\d+)\]\s*At (\d+):(\d+(?:\.\d+)?)")
 _NEGATIVE_RE = re.compile(r"\b(no|not|don't|do not|never|without|avoid|nothing)\b[^.,;\n]{0,40}", re.IGNORECASE)
 _FIELD_RE = re.compile(r"^\s*(integrated_multimodal_description|overall_soundscape|non_diegetic_music)\s*:", re.MULTILINE)
+_SPOKEN_RE = re.compile(r"<d>.*?</d>", re.DOTALL)
+
+
+def negatives(text):
+    """Negative phrases outside the spoken lines. The words inside <d> tags are the user's own, spoken as written."""
+    return sorted({m.group(0).strip() for m in _NEGATIVE_RE.finditer(_SPOKEN_RE.sub(".", text))})
 
 
 def task_mode(has_first, has_last):
@@ -97,10 +103,10 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
     desc = prompt.split("overall_soundscape:")[0]
     # every field reaches H3's conditioning, the soundscape included, so negatives are looked for in all of them
     body = _ALIGN_RE.sub("", prompt, count=1)
-    negatives = sorted({m.group(0).strip() for m in _NEGATIVE_RE.finditer(body)})
-    if negatives:
+    found = negatives(body)
+    if found:
         warnings.append("negative phrasing reaches the positive conditioning (there is no negative prompt): "
-                        + "; ".join(negatives[:6]))
+                        + "; ".join(found[:6]))
     words = len(desc.split())
     floor = 180 if mode == "t2va" else 250
     if words < floor:

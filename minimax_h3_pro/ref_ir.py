@@ -144,10 +144,10 @@ def lint(prompt, seconds, n_refs, sound, lines):
         if t <= last or t >= seconds:
             warnings.append("[Shot %s] cut time %.3fs is out of order or past the %.3fs video" % (shot, t, seconds))
         last = t
-    negatives = sorted({m.group(0).strip() for m in context_ir._NEGATIVE_RE.finditer(
-        prompt.split("non_diegetic_music:")[0] + "\n" + section("non_diegetic_music").replace("N/A", ""))})
-    if negatives:
-        warnings.append("negative phrasing reaches the positive conditioning: " + "; ".join(negatives[:6]))
+    found = context_ir.negatives(
+        prompt.split("non_diegetic_music:")[0] + "\n" + section("non_diegetic_music").replace("N/A", ""))
+    if found:
+        warnings.append("negative phrasing reaches the positive conditioning: " + "; ".join(found[:6]))
     if not context_ir.SOUND_MODES[sound]["music"]:
         hits = sorted({m.group(0).lower() for m in context_ir._MUSIC_RE.finditer(prompt.split("non_diegetic_music:")[0])})
         if hits:
