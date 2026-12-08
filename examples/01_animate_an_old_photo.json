@@ -1,5 +1,5 @@
 {
- "id": "78eb7cb9-d58f-45d2-a315-93513d3e768c",
+ "id": "a09912e2-700a-462f-adb0-920246d53536",
  "revision": 0,
  "last_node_id": 33,
  "last_link_id": 54,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Copy `examples/media/ship_deck_couple_1930s.jpg` to `ComfyUI/input/h3_pro_examples/`."
+    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
    ],
    "widgets_values_named": {
-    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Copy `examples/media/ship_deck_couple_1930s.jpg` to `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -36,7 +36,7 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    4175,
+    4275,
     105
    ],
    "size": [
@@ -52,10 +52,10 @@
    "title": "Models",
    "properties": {},
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM and load a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image).\n"
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM and load a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image).\n"
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -554,12 +554,12 @@
     230
    ],
    "size": [
-    400,
+    500,
     125
    ],
    "flags": {},
    "order": 3,
-   "mode": 0,
+   "mode": 4,
    "showAdvanced": null,
    "inputs": [
     {
@@ -634,7 +634,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (loaded only when provider = local)",
+   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -653,7 +653,7 @@
    "id": 7,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    2850,
+    2950,
     105
    ],
    "size": [
@@ -1108,7 +1108,7 @@
    "id": 8,
    "type": "PreviewAny",
    "pos": [
-    3475,
+    3575,
     130
    ],
    "size": [
@@ -1165,7 +1165,7 @@
    "id": 9,
    "type": "UNETLoader",
    "pos": [
-    4875,
+    4975,
     105
    ],
    "size": [
@@ -1250,7 +1250,7 @@
    "id": 10,
    "type": "CLIPLoader",
    "pos": [
-    4875,
+    4975,
     305
    ],
    "size": [
@@ -1353,7 +1353,7 @@
    "id": 11,
    "type": "VAELoader",
    "pos": [
-    4875,
+    4975,
     530
    ],
    "size": [
@@ -1421,7 +1421,7 @@
    "id": 12,
    "type": "VAELoader",
    "pos": [
-    4875,
+    4975,
     705
    ],
    "size": [
@@ -1486,7 +1486,7 @@
    "id": 13,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    5425,
+    5525,
     655
    ],
    "size": [
@@ -1738,7 +1738,7 @@
    "id": 14,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    5425,
+    5525,
     280
    ],
    "size": [
@@ -1929,7 +1929,7 @@
    },
    "widgets_values": [
     "Quality: base model, 30 steps",
-    "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "none",
     1,
     0,
     1,
@@ -1937,7 +1937,7 @@
    ],
    "widgets_values_named": {
     "preset": "Quality: base model, 30 steps",
-    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+    "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
     "denoise": 1,
@@ -1948,7 +1948,7 @@
    "id": 15,
    "type": "RandomNoise",
    "pos": [
-    5950,
+    6050,
     105
    ],
    "size": [
@@ -2014,7 +2014,7 @@
    "id": 16,
    "type": "BasicGuider",
    "pos": [
-    5950,
+    6050,
     305
    ],
    "size": [
@@ -2086,7 +2086,7 @@
    "id": 17,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    6425,
+    6525,
     380
    ],
    "size": [
@@ -2220,7 +2220,7 @@
    "id": 18,
    "type": "PrimitiveBoolean",
    "pos": [
-    9525,
+    9625,
     505
    ],
    "size": [
@@ -2285,7 +2285,7 @@
    "id": 19,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    6975,
+    7075,
     680
    ],
    "size": [
@@ -2349,7 +2349,7 @@
    "id": 20,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    7450,
+    7550,
     680
    ],
    "size": [
@@ -2462,7 +2462,7 @@
    "id": 21,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    7950,
+    8050,
     655
    ],
    "size": [
@@ -2638,7 +2638,7 @@
    "id": 22,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    7950,
+    8050,
     280
    ],
    "size": [
@@ -2849,7 +2849,7 @@
    "id": 23,
    "type": "RandomNoise",
    "pos": [
-    8500,
+    8600,
     105
    ],
    "size": [
@@ -2916,7 +2916,7 @@
    "id": 24,
    "type": "BasicGuider",
    "pos": [
-    8500,
+    8600,
     305
    ],
    "size": [
@@ -2987,7 +2987,7 @@
    "id": 25,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    8975,
+    9075,
     380
    ],
    "size": [
@@ -3120,7 +3120,7 @@
    "id": 26,
    "type": "ComfySwitchNode",
    "pos": [
-    9950,
+    10050,
     455
    ],
    "size": [
@@ -3216,7 +3216,7 @@
    "id": 27,
    "type": "VAEDecode",
    "pos": [
-    10375,
+    10475,
     380
    ],
    "size": [
@@ -3287,7 +3287,7 @@
    "id": 28,
    "type": "VAEDecodeAudio",
    "pos": [
-    10375,
+    10475,
     555
    ],
    "size": [
@@ -3359,7 +3359,7 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    10775,
+    10875,
     405
    ],
    "size": [
@@ -3529,7 +3529,7 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    11200,
+    11300,
     105
    ],
    "size": [
@@ -3662,7 +3662,7 @@
    "id": 31,
    "type": "VAEDecode",
    "pos": [
-    10375,
+    10475,
     730
    ],
    "size": [
@@ -3734,7 +3734,7 @@
    "id": 32,
    "type": "CreateVideo",
    "pos": [
-    10775,
+    10875,
     705
    ],
    "size": [
@@ -3904,7 +3904,7 @@
    "id": 33,
    "type": "SaveVideo",
    "pos": [
-    11200,
+    11300,
     980
    ],
    "size": [
@@ -4500,7 +4500,7 @@
    "bounding": [
     2275,
     0,
-    1750,
+    1850,
     975
    ],
    "color": "#a1309b",
@@ -4510,7 +4510,7 @@
    "id": 4,
    "title": "3. Models",
    "bounding": [
-    4125,
+    4225,
     0,
     1150,
     875
@@ -4522,7 +4522,7 @@
    "id": 5,
    "title": "4. Pass 1: 768p",
    "bounding": [
-    5375,
+    5475,
     0,
     1450,
     1050
@@ -4534,7 +4534,7 @@
    "id": 6,
    "title": "5. Pass 2: hi-res refine",
    "bounding": [
-    6925,
+    7025,
     0,
     2450,
     1050
@@ -4546,7 +4546,7 @@
    "id": 7,
    "title": "6. Decode & save",
    "bounding": [
-    9475,
+    9575,
     0,
     2200,
     1850
