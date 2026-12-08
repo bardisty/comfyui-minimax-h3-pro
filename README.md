@@ -26,7 +26,7 @@ repo into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the 
 
 ## Examples
 
-The workflows are in [examples/](examples). Drag one into ComfyUI. Examples 01, 02 and 04 start from images in
+The workflows are in [examples/](examples). Drag one into ComfyUI. Examples 01, 02, 04 and 05 start from files in
 [examples/media](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the ones
 they use to `ComfyUI/input/h3_pro_examples/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
 no photo and no API key. The times are from an RTX 5080.
@@ -37,6 +37,7 @@ no photo and no API key. The times are from an RTX 5080.
 | [02 Keep faces through a cut](examples/02_keep_faces_through_a_cut.json) | Generate Character References, Image + References to Video | H3-Image, Claude API key, latent upscaler, Turbo LoRA | 27 min |
 | [03 Make a scene from text](examples/03_make_a_scene_from_text.json) | Text to video, a finished prompt, the Turbo preset | Turbo LoRA | 4 min |
 | [04 Fill the gap between two frames](examples/04_fill_the_gap_between_two_frames.json) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
+| [05 Make a photo speak a recording](examples/05_make_a_photo_speak_a_recording.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
 
 ### Animate an old photo
 
@@ -114,6 +115,23 @@ ends very close to it but not on the exact pixels. The Hi-Res Pass places both f
 laugh. The real shot is in [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s examples, where example 05
 replaces the young man with an older one.
 
+### Make a photo speak a recording
+
+[05_make_a_photo_speak_a_recording.json](examples/05_make_a_photo_speak_a_recording.json) makes the woman in a
+cabinet card from about 1890 recite the first line of Emily Dickinson's "Hope is the Thing with Feathers", in the
+voice of a LibriVox reading. Trim Audio Duration cuts the line out of the full track, because H3 starts the audio at
+0:00. Image to Video gets it as drive_audio, which locks the recording into the latent and keeps it out of denoising,
+so H3 draws her mouth to match the sound instead of making its own. Context-IR Prompt gets the same line as dialogue,
+so the prompt describes that speech. Claude wrote it for about 7 cents. The run took 20 minutes.
+
+![The cabinet card, then the woman reciting the line](docs/images/example_speak.webp)
+
+[Watch it with sound](docs/images/hope.mp4). Her lips close for the "p" in "perches" and round for the "w" in
+"without" and "words", at the times that Whisper finds those words in the recording.
+
+To use your own recording, load it, set the trim to the part you want and seconds to the same length, and put the
+words in dialogue.
+
 ## Nodes
 
 **Canvas & Timing** applies H3's own canvas rule (768 px short edge, at most 768×1344, multiples of 32) to your image's
@@ -177,6 +195,11 @@ The photo of the couple on the ship is from the
 [Australian National Maritime Museum](https://www.flickr.com/photos/anmm_thecommons/7586565384/) on Flickr Commons.
 The two frames from Paris are from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window)
 (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives.
+The cabinet card is by James N. Walton of Aurora, Indiana, from about 1890, and was
+[scanned by William Alden](https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg),
+who put it in the public domain. The reading is from
+[Selected Poems of Emily Dickinson](https://archive.org/details/dickinson_poems_bm_librivox), read by Becky Miller
+for LibriVox, also in the public domain.
 
 ## License
 
