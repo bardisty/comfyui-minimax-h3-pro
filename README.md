@@ -27,8 +27,7 @@ repo into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the 
 ## Examples
 
 The workflows are in [examples/](examples). Copy [examples/media/ship_deck_couple_1930s.jpg](examples/media) to
-`ComfyUI/input/h3_pro_examples/` and drag a workflow into ComfyUI. Each workflow's Models note links every model it
-uses. The times below are from an RTX 5080.
+`ComfyUI/input/h3_pro_examples/` and drag a workflow into ComfyUI. The times below are from an RTX 5080.
 
 ### Animate an old photo
 
