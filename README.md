@@ -15,35 +15,55 @@ see the harbor lights tonight" and the woman turns to him. [Watch it with sound]
 
 Search for MiniMax H3 Pro in ComfyUI-Manager and install it, then restart ComfyUI. To install it by hand, clone this
 repo into `ComfyUI/custom_nodes/` and install `requirements.txt` with ComfyUI's Python. The only package it adds is
-`anthropic`, for the Claude prompt writers.
+`anthropic`, for the Claude prompt writers. The nodes are in the node library under MiniMax H3 Pro, and each name ends
+in (H3 Pro).
 
-If ComfyUI listens on your network (`--listen 0.0.0.0`, for example), ComfyUI-Manager won't install a registry
-version that its security scan flagged. To allow this pack, add the line `minimax-h3-pro` to
-`nodepack-whitelist.list` next to ComfyUI-Manager's `config.ini` (in `ComfyUI/user/__manager/`).
+The pack builds on ComfyUI's own H3 support, so it needs a ComfyUI recent enough to have the MiniMax H3 nodes (MiniMax
+H3 Image to Video, for example). If ComfyUI lists the pack as IMPORT FAILED, update ComfyUI.
+
+Versions 0.1.0 to 0.2.2 were flagged by the registry's security scan, which reacts to code patterns such as downloads
+and reading API keys; 0.2.3 and later pass it. The pack's only network calls are to the Claude API and a one-time
+download of MiniMax's prompt guides from GitHub. If ComfyUI listens on your network (`--listen 0.0.0.0`, for example)
+and ComfyUI-Manager still refuses to install the pack, add the line `minimax-h3-pro` to `nodepack-whitelist.list` next
+to ComfyUI-Manager's `config.ini` (in `ComfyUI/user/__manager/`).
 
 - The Context-IR and reference prompt writers can use Claude, which needs an API key. See Credentials below. They
   also work with a local vision LLM instead.
 - The Viggle sampler also needs the
   [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3) pack.
-- The H3 models come from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3), and the Turbo LoRAs
-  from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).
+- Models lists the files each example needs and where they go.
+
+## Models
+
+Each example's Models note names the exact files it loads. They come from these repos.
+
+| Model | Folder in `ComfyUI/models/` | From |
+| --- | --- | --- |
+| H3 video models (fl2va, ref2va), text encoder, video and audio VAEs | `diffusion_models/`, `text_encoders/`, `vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+| Turbo LoRAs, for the Turbo presets and the hi-res pass | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
+| Latent upscaler, for the hi-res pass | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
+| H3-Image and its VAE, for Generate Character References and example 07's repaint | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
+| Viggle-Animate model, LoRA and text embedding, for example 07 | `diffusion_models/`, `loras/`, `text_cond/` | [drbaph/Viggle-Animate-ComfyUI](https://huggingface.co/drbaph/Viggle-Animate-ComfyUI) |
+| A local vision LLM such as qwen3vl_8b_fp8_scaled, to write prompts without Claude | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
 ## Examples
 
-The workflows are in [examples/](examples). Drag one into ComfyUI. All but 03 start from files in
+The workflows are in [examples/](examples). Drag one into ComfyUI, or open it from Workflow > Browse Templates, under
+this pack's name (minimax-h3-pro when it came from ComfyUI-Manager). All but 03 start from files in
 [examples/media](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the ones
-they use to `ComfyUI/input/h3_pro_examples/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
-no photo and no API key. The times are from an RTX 5080.
+they use to `ComfyUI/input/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
+no photo and no API key, though its models are about 42 GB to download. The times are from an RTX 5080 with 16 GB of
+VRAM and 64 GB of RAM.
 
 | Example | Shows | Needs, besides the H3 models | Time |
 | --- | --- | --- | --- |
 | [01 Animate an old photo](examples/01_animate_an_old_photo.json) | Canvas & Timing, Context-IR Prompt, Image to Video, Hi-Res Pass | Claude API key, latent upscaler, Turbo LoRA | 14 min |
 | [02 Keep faces through a cut](examples/02_keep_faces_through_a_cut.json) | Generate Character References, Image + References to Video | H3-Image, Claude API key, latent upscaler, Turbo LoRA | 27 min |
 | [03 Make a scene from text](examples/03_make_a_scene_from_text.json) | Text to video, a finished prompt, the Turbo preset | Turbo LoRA | 4 min |
-| [04 Fill the gap between two frames](examples/04_fill_the_gap_between_two_frames.json) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
-| [05 Make a photo speak a recording](examples/05_make_a_photo_speak_a_recording.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
-| [06 Add a hi-res pass to a finished video](examples/06_add_a_hires_pass_to_a_finished_video.json) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
-| [07 Animate a new character through a long shot](examples/07_animate_a_new_character_through_a_long_shot.json) | Viggle Chunked Sampler (latent hold) | The Viggle-Animate pack and models, H3-Image | 17 min |
+| [04 Fill the gap between two frames](examples/04_fill_the_gap_between_frames.json) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
+| [05 Make a photo speak a recording](examples/05_make_a_photo_speak.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
+| [06 Add a hi-res pass to a finished video](examples/06_hires_pass_on_a_video.json) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
+| [07 Animate a new character through a long shot](examples/07_new_character_long_shot.json) | Viggle Chunked Sampler, latent hold | The Viggle-Animate pack and models, H3-Image | 17 min |
 
 ### Animate an old photo
 
@@ -107,7 +127,7 @@ Qwen3.5 9B added cuts that the idea didn't ask for, or dropped the dialogue, so 
 
 ### Fill the gap between two frames
 
-[04_fill_the_gap_between_two_frames.json](examples/04_fill_the_gap_between_two_frames.json) gives H3 the first and the
+[04_fill_the_gap_between_frames.json](examples/04_fill_the_gap_between_frames.json) gives H3 the first and the
 last frame of a real shot from 1950 and lets it make the 124 frames in between. The couple rides through Paris in an
 open car. In the real shot she looks out at the street, turns to laugh with him, and looks away again. Context-IR
 Prompt sees both frames, so Claude wrote an fl2va prompt about how the scene gets from one to the other, for about 8
@@ -123,7 +143,7 @@ replaces the young man with an older one.
 
 ### Make a photo speak a recording
 
-[05_make_a_photo_speak_a_recording.json](examples/05_make_a_photo_speak_a_recording.json) makes the woman in a
+[05_make_a_photo_speak.json](examples/05_make_a_photo_speak.json) makes the woman in a
 cabinet card from about 1890 recite the first line of Emily Dickinson's "Hope is the Thing with Feathers", in the
 voice of a LibriVox reading. Trim Audio Duration cuts the line out of the full track, because H3 starts the audio at
 0:00. Image to Video gets it as drive_audio, which locks the recording into the latent and keeps it out of denoising,
@@ -140,7 +160,7 @@ words in dialogue.
 
 ### Add a hi-res pass to a finished video
 
-[06_add_a_hires_pass_to_a_finished_video.json](examples/06_add_a_hires_pass_to_a_finished_video.json) runs the hi-res
+[06_hires_pass_on_a_video.json](examples/06_hires_pass_on_a_video.json) runs the hi-res
 pass on a video you already have, here example 03's Turbo render. You can try seeds quickly at 768p and refine only
 the take you keep. Frames to AV Latent encodes the saved frames and sound into H3's latent, and the Hi-Res Pass
 refines the picture in 4 Turbo steps with the sound frozen. Example 03's finished prompt goes with it, so no API key
@@ -150,11 +170,14 @@ is needed. The run took 9 minutes.
 
 Frames to AV Latent takes any frame count. It pads up to H3's frame grid by repeating the last frame, and Image From
 Batch trims the result back to the original count. For your own video, use the prompt from the run that made it, or
-write one that describes it, because the hi-res pass follows the prompt as well as the picture.
+write one that describes it, because the hi-res pass follows the prompt as well as the picture. Set seconds on Canvas &
+Timing to the video's length, and keep it at 24 fps. If the video started from a photo, connect the photo to Canvas &
+Timing's first_frame, then first_frame to Context-IR Prompt and Image to Video and hires_first_frame to Hi-Res Pass,
+and turn lock_first_frame on in Hi-Res Pass, so the refine keeps the photo as frame 0.
 
 ### Animate a new character through a long shot
 
-[07_animate_a_new_character_through_a_long_shot.json](examples/07_animate_a_new_character_through_a_long_shot.json)
+[07_new_character_long_shot.json](examples/07_new_character_long_shot.json)
 turns a dancer in a 12-second shot from 1949 into a 1920s flapper. H3-Image repaints one frame with the flapper in
 her place, and Viggle-Animate renders the whole shot from that repaint, with the dancer's motion. The shot is 294
 frames, so the Viggle Chunked Sampler renders it in three overlapping windows. Each window starts from the previous
@@ -179,6 +202,8 @@ keyframes for the hi-res pass.
 keyframes, using Claude or a local vision LLM. You set the sound, camera, motion and dialogue, which is used word for
 word, and code enforces the sound setting. Finished prompts pass through unchanged. Every prompt gets the alignment
 line and a report that flags negative phrasing, music leaks, reworded dialogue, low detail and cut times past the end.
+ComfyUI's partner node MiniMax H3 Context IR (Prompt Enhancer) writes the same format as a paid API call to MiniMax;
+this node writes it with your own Claude key or a local model, and shows what it changed.
 
 **Image to Video** is the stock conditioning plus a first-frame lock, which keeps frame 0 your image instead of a
 regenerated copy. It can also lock an audio track into the latent, so the video is generated to match it.
@@ -187,7 +212,7 @@ regenerated copy. It can also lock an audio track into the latent, so the video 
 stay the same through cuts and new angles.
 
 **Generate Character References** turns one photo into up to three reference views on a plain backdrop with H3-Image.
-With Photo Finish installed, it scores each view against the face that it matches best in the photo. When the photo is
+With the [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) pack installed, it scores each view against the face that it matches best in the photo. When the photo is
 black and white or sepia, the views are toned to match, because ref2va copies their color into the video. The report
 shows the color score the node used to decide, and the tone setting overrides it.
 
@@ -195,29 +220,36 @@ shows the color score the node used to decide, and the tone setting overrides it
 first pass's audio, so only the picture is refined.
 
 **Sampling Preset** returns the model, sampler and sigmas for a preset. The presets are 30 steps of res_multistep,
-MiniMax's 50-step Euler reference, and the Turbo LoRAs with the sampler and shift that each was trained with.
+MiniMax's 50-step Euler reference, and the Turbo LoRAs with the sampler and shift that each was trained with. Steps and
+denoise at 0 use the preset's own values, so the hi-res preset runs at denoise 0.3 unless you set another.
 
-**Frames to AV Latent** encodes existing video for a refine, with an optional strength per region (0 keeps a region
+**Frames to AV Latent** encodes existing 24 fps video for a refine, with an optional strength per region (0 keeps a region
 exactly, 1 refines it fully) and the real audio frozen. Any frame count works. It pads up to H3's frame grid by
-repeating the last frame, and its frames output gives the original count, to trim the decoded video back.
+repeating the last frame, and its frame_count output gives the original count, to trim the decoded video back.
 
 **Region Hi-Res Latent** is the second pass of a region regeneration. It puts the upscaled preview into the
 footage's latent inside the region and keeps the footage everywhere else.
+[FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s example 06, Change a sign in a moving shot, uses it from
+start to finish: a low-res preview of the region, upscaled, then this node and a refine at denoise 0.4.
 
-**Viggle Chunked Sampler (latent hold)** renders long Viggle-Animate shots in overlapping windows. Each window starts
-from the previous window's last 17 frames as raw latent, so the joins don't show. It also runs a hi-res pass from an
-upscaled preview, and can switch to a second reference still for later windows, for example when an arm only comes
-into frame late in the shot.
+**Viggle Chunked Sampler, latent hold** renders long Viggle-Animate shots in overlapping windows. Each window starts
+from 17 frames of the previous window's raw latent, taken from before its degraded tail, so the joins don't show. It
+also runs a hi-res pass from an upscaled preview, and can switch to a second reference still for later windows, for
+example when an arm only comes into frame late in the shot.
+
+After a run, most nodes show what they did on the node itself: the canvas size and the real duration, the prompt's
+report, the padding, the sampler settings, the windows and joins.
 
 ## Credentials
 
-The Claude writers look for a key in this order and use the first one they find.
+The Claude writers look for a key in this order and use the first one they find. Create a key in the Claude Console
+at [platform.claude.com](https://platform.claude.com), or sign in with `ant auth login` (3 below).
 
 1. The file `anthropic_api_key.txt` in the ComfyUI user folder (`ComfyUI/user/`). Only ComfyUI reads it, so it can
    hold a key that you keep for ComfyUI alone.
 2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment. ComfyUI only sees a variable that was set
    before it started, so restart it after setting one.
-3. An `ant auth login` profile.
+3. A profile from `ant auth login`, the Anthropic command-line tool's sign-in.
 
 No key is ever saved in a workflow.
 
@@ -227,6 +259,9 @@ The Claude writers send MiniMax's official H3 prompt-writing guides with each re
 and aren't included in this repo. They are downloaded from
 [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) the first time they're needed, pinned to one
 commit, and cached in `ComfyUI/user/minimax_h3_pro/guides/`.
+
+Each prompt Claude writes is kept in `ComfyUI/user/minimax_h3_pro/prompts/`, so running the same idea, settings, images
+and seed again reuses it instead of paying for a new one, also after a restart. Change the seed for a new take.
 
 ## Credits
 
