@@ -1,0 +1,5 @@
+{
+ "1": {"class_type": "LoadImage", "inputs": {"image": "ship_deck_couple_1930s.jpg"}},
+ "2": {"class_type": "MiniMaxH3ProCanvas", "inputs": {"resolution": "480p (draft)", "seconds": 2.0, "fit": "crop to fill", "aspect_without_image": "16:9", "hires_scale": 1.5, "first_frame": ["1", 0]}},
+ "3": {"class_type": "PreviewImage", "inputs": {"images": ["2", 0]}}
+}

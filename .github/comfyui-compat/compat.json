@@ -1,0 +1,44 @@
+{
+  "node_prefix": "MiniMaxH3Pro",
+  "web_dir": "web",
+  "examples_dir": "examples",
+  "external_nodes": [
+    "SetNode",
+    "GetNode",
+    "ViggleTextCondLoader",
+    "ViggleAnimateConditioningWindowed",
+    "RTXVideoSuperResolution"
+  ],
+  "external_prefixes": [
+    "FilmComp",
+    "PhotoFinish"
+  ],
+  "media": [
+    {
+      "from": "examples/media",
+      "to": ""
+    }
+  ],
+  "smoke_prompts": [
+    {
+      "file": "smoke_canvas.json",
+      "expect_text": [
+        2
+      ],
+      "timeout": 120
+    }
+  ],
+  "frontend": {
+    "extensions": [
+      "MiniMaxH3Pro.RunInfo"
+    ],
+    "report_widget": {
+      "prefix": "MiniMaxH3Pro",
+      "widget": "preview_text"
+    },
+    "on_executed": [],
+    "widgets_on_create": {},
+    "run_smoke_prompts": true,
+    "run_examples": []
+  }
+}
