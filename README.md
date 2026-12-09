@@ -42,14 +42,15 @@ Each example's Models note names the exact files it loads. They come from these 
 | H3 video models (fl2va, ref2va), text encoder, video and audio VAEs | `diffusion_models/`, `text_encoders/`, `vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 | Turbo LoRAs, for the Turbo presets and the hi-res pass | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
 | Latent upscaler, for the hi-res pass | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
-| H3-Image and its VAE, for Generate Character References and example 07's repaint | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
+| H3-Image and its VAE, for Generate Character References, example 07's repaint and examples 08 and 09 | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
+| SAM 3.1, for the face passes of examples 08 and 09 | `checkpoints/` | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |
 | Viggle-Animate model, LoRA and text embedding, for example 07 | `diffusion_models/`, `loras/`, `text_cond/` | [drbaph/Viggle-Animate-ComfyUI](https://huggingface.co/drbaph/Viggle-Animate-ComfyUI) |
 | A local vision LLM such as qwen3vl_8b_fp8_scaled, to write prompts without Claude | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
 ## Examples
 
 The workflows are in [examples/](examples). Drag one into ComfyUI, or open it from Workflow > Browse Templates, under
-this pack's name (minimax-h3-pro when it came from ComfyUI-Manager). All but 03 start from files in
+this pack's name (minimax-h3-pro when it came from ComfyUI-Manager). All but 03, 08 and 09 start from files in
 [examples/media](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the ones
 they use to `ComfyUI/input/` first. If you're new to H3, run 03 first. It's the quickest, and it needs
 no photo and no API key, though its models are about 42 GB to download. The times are from an RTX 5080 with 16 GB of
@@ -64,6 +65,8 @@ VRAM and 64 GB of RAM.
 | [05 Make a photo speak a recording](examples/05_make_a_photo_speak.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
 | [06 Add a hi-res pass to a finished video](examples/06_hires_pass_on_a_video.json) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
 | [07 Animate a new character through a long shot](examples/07_new_character_long_shot.json) | Viggle Chunked Sampler, latent hold | The Viggle-Animate pack and models, H3-Image | 17 min |
+| [08 Make a still from text](examples/08_make_a_still_from_text.json) | H3-Image Prompt, a hi-res pass and a face pass as H3-Image edits | H3-Image, Claude API key, SAM 3.1, the FilmComp and Photo Finish packs | 3 min |
+| [09 Make a film shot from text](examples/09_make_a_film_shot_from_text.json) | An approved H3-Image keyframe, Image to Video, Hi-Res Pass, a head and eyes pass that keeps the lip sync, RTX 4K and a ProRes master | H3-Image, Claude API key, latent upscaler, Turbo LoRA, SAM 3.1, the FilmComp, Photo Finish and NVIDIA RTX packs | 32 min |
 
 ### Animate an old photo
 
@@ -192,6 +195,52 @@ took 17 minutes.
 [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s example 05 shows how to refine one and put a new person
 back on the original footage.
 
+### Make a still from text
+
+[08_make_a_still_from_text.json](examples/08_make_a_still_from_text.json)
+turns one line of text into a finished 16 MP photograph with H3-Image. H3-Image Prompt has Claude write the long caption
+that the model was trained on, using the instructions from MiniMax's own prompt expander, and picks the aspect ratio.
+The caption costs about 4 cents. A 4 MP draft renders in 25 seconds, and Photo Finish's QA Gate holds the run there
+until you approve it. The hi-res pass then redraws the draft at H3-Image's native 16 MP. A full-length figure's face is
+small even at 16 MP, so SAM 3 finds the head, FilmComp's Person Crop cuts it out at 1536 px, H3-Image redraws it sharp,
+and a second pass refines the eyes, which FilmComp's Detail Strength Mask blends in across the eyes only. Photo Finish
+adds the tone, halation and grain. With the gate bypassed, the run took 2 minutes 12 seconds.
+
+![The 4 MP draft, the 16 MP hi-res pass and the finished still, then her face before and after the face pass](docs/images/still.jpg)
+
+The hi-res pass and the face pass are H3-Image edits: the picture goes in as `<Picture 1>` and comes out redrawn at full
+denoise. The usual hi-res pass re-samples an upscale at a low denoise. On this model it gave crinkled skin and wormy
+texture at denoise 0.3, 0.35 and 0.45. For the same reason the idea asks for a clean, noise-free photograph, and the grain
+comes last.
+
+### Make a film shot from text
+
+[09_make_a_film_shot_from_text.json](examples/09_make_a_film_shot_from_text.json)
+turns two lines of text, one for the picture and one for what happens, into a finished 4K shot with sound. It starts
+from a keyframe instead of from text alone. H3-Image Prompt writes the keyframe's caption, H3-Image renders it at 4 MP
+in 25 seconds, and Photo Finish's QA Gate holds the run there, so you choose the composition and the face on a still
+instead of on an 8-minute render. Smart Tone and Smart Saturation grade the keyframe, and the video inherits the grade.
+Context-IR Prompt looks at the keyframe and writes the video prompt with the line of dialogue. Image to Video locks
+frame 0 to the keyframe, pass 1 renders at 768p, and Hi-Res Pass refines it at 2016×1152 with the keyframe at full
+size and the sound frozen.
+
+Then comes the head pass from FilmComp's example 05, Replace a person. SAM 3 tracks the head, Person Crop follows it at
+768 px, and H3 refines the crop at denoise 0.4. Its conditioning anchors frame 0 to the same crop of the sharp
+keyframe, Detail Strength Mask holds the mouth at 0.35 so the lips stay in sync with the frozen sound, and a second
+pass refines only the band across the eyes. Paste Crop puts the head back through a feathered mask. Smart Halation
+and Smart Grain add the glow and moving grain, RTX Video Super Resolution doubles the shot to 4032×2304, and FilmComp's
+Write Video saves a 10-bit ProRes 422 HQ master next to the MP4. The run took 32 minutes, 16 of them for pass 1.
+
+![The lighthouse keeper looks out to sea, turns to the camera and speaks while the lamp's beam sweeps the dusk sky](docs/images/keeper.webp)
+
+[Watch it with sound](docs/images/keeper.mp4). He says "Forty years, and she has never once gone dark."
+
+![His face in the hi-res pass, enlarged 2x, next to the finished 4K frame after the head and eyes pass](docs/images/keeper_face.jpg)
+
+The grain goes on before the upscale. At 4K, 124 frames are 14 GB per copy, and grain after the upscale would need
+three copies at once. RTX VSR's HIGHBITRATE_ULTRA mode keeps the grain; it comes out a little coarser than grain added
+at 4K. To skip the upscale, bypass RTX Video Super Resolution.
+
 ## Nodes
 
 **Canvas & Timing** applies H3's own canvas rule (768 px short edge, at most 768×1344, multiples of 32) to your image's
@@ -204,6 +253,12 @@ word, and code enforces the sound setting. Finished prompts pass through unchang
 line and a report that flags negative phrasing, music leaks, reworded dialogue, low detail and cut times past the end.
 ComfyUI's partner node MiniMax H3 Context IR (Prompt Enhancer) writes the same format as a paid API call to MiniMax;
 this node writes it with your own Claude key or a local model, and shows what it changed.
+
+**H3-Image Prompt** writes the long caption that H3-Image was trained on from a short idea. It runs the instructions of
+MiniMax's own prompt expander (MiniMax-H3-Image-PE) on Claude or a local LLM, instead of the expander model itself,
+keeps text, names and counts from the idea exactly, and picks one of H3-Image's aspect ratios unless you fix one. It
+outputs the canvas at that ratio for a draft (4 MP by default) and for a hi-res pass (twice the draft's width and
+height, H3-Image's native 16 MP).
 
 **Image to Video** is the stock conditioning plus a first-frame lock, which keeps frame 0 your image instead of a
 regenerated copy. It can also lock an audio track into the latent, so the video is generated to match it.
@@ -258,7 +313,10 @@ No key is ever saved in a workflow.
 The Claude writers send MiniMax's official H3 prompt-writing guides with each request. The guides belong to MiniMax
 and aren't included in this repo. They are downloaded from
 [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) the first time they're needed, pinned to one
-commit, and cached in `ComfyUI/user/minimax_h3_pro/guides/`.
+commit, and cached in `ComfyUI/user/minimax_h3_pro/guides/`. H3-Image Prompt uses the system and task prompts of
+MiniMax's H3-Image prompt expander the same way, from
+[MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), checked against the hashes
+that MiniMax publishes with them.
 
 Each prompt Claude writes is kept in `ComfyUI/user/minimax_h3_pro/prompts/`, so running the same idea, settings, images
 and seed again reuses it instead of paying for a new one, also after a restart. Change the seed for a new take.

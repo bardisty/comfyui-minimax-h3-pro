@@ -943,8 +943,9 @@ class MiniMaxH3ProExtension(ComfyExtension):
         from .refgen import NODES as REFGEN_NODES
         from .encode import NODES as ENCODE_NODES
         from .viggle_hold import NODES as HOLD_NODES
+        from .image_prompt import NODES as IMAGE_PROMPT_NODES
         return [H3ProCanvas, H3ProContextIR, H3ProImageToVideo, H3ProReferenceImageToVideo, H3ProHiResPass,
-                H3ProSamplingPreset, *REFGEN_NODES, *ENCODE_NODES, *HOLD_NODES]
+                H3ProSamplingPreset, *REFGEN_NODES, *ENCODE_NODES, *HOLD_NODES, *IMAGE_PROMPT_NODES]
 
 
 async def comfy_entrypoint() -> MiniMaxH3ProExtension:

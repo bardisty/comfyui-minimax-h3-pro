@@ -16,8 +16,8 @@ const MIN_WIDTH = {
   MiniMaxH3ProRegionHiRes: 300,
   MiniMaxH3ProSamplingPreset: 575,
 };
-// fresh Context-IR Prompt tall enough for a few lines in idea
-const MIN_HEIGHT = { MiniMaxH3ProContextIR: 760 };
+// fresh Context-IR Prompt and H3-Image Prompt tall enough for a few lines in idea
+const MIN_HEIGHT = { MiniMaxH3ProContextIR: 760, MiniMaxH3ProImagePrompt: 520 };
 
 function textOf(output) {
   const text = output?.text;
