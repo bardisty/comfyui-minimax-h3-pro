@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python compiles
+        run: python -m compileall -q __init__.py minimax_h3_pro
+
+      - name: Python has no undefined names or syntax errors (ruff F, E9)
+        run: |
+          pip install --quiet ruff
+          ruff check --select F,E9 --output-format github __init__.py minimax_h3_pro
+
+      - name: Example workflows parse, have thumbnails and pack ids
+        run: python .github/scripts/check_examples.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Frontend extension parses
+        # the file is an ES module that ComfyUI serves as-is
+        run: |
+          for f in web/*.js; do cp "$f" "$RUNNER_TEMP/$(basename "$f" .js).mjs"; node --check "$RUNNER_TEMP/$(basename "$f" .js).mjs"; done
