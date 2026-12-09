@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
+    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    ],
    "widgets_values_named": {
-    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -152,11 +152,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "h3_pro_examples/ship_deck_couple_1930s.jpg",
+    "ship_deck_couple_1930s.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "h3_pro_examples/ship_deck_couple_1930s.jpg",
+    "image": "ship_deck_couple_1930s.jpg",
     "upload": "image"
    }
   },
@@ -169,7 +169,7 @@
    ],
    "size": [
     350,
-    375
+    451
    ],
    "flags": {},
    "order": 12,
@@ -474,7 +474,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas"
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "768p (native, best)",
@@ -551,7 +553,7 @@
    "type": "CLIPLoader",
    "pos": [
     2325,
-    230
+    860
    ],
    "size": [
     500,
@@ -634,7 +636,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
+   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -745,9 +747,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_0",
+     "localized_name": "picture_2",
      "locked": null,
-     "name": "character_refs.ref_0",
+     "name": "character_refs.picture_2",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1042,7 +1044,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      11
+      11,
+      8
      ]
     },
     {
@@ -1059,18 +1062,15 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      8
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR"
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "On the deck of an ocean liner. The man turns his head toward the woman and speaks to her quietly; she lifts her eyes from her hands, looks at him and smiles a little. A sea breeze stirs the hem of her dress, and the passengers behind them walk slowly along the rail. The picture stays black and white, like the photo.",
-    "",
-    "auto",
     "claude",
     "claude-opus-5-5",
     "high",
@@ -1079,6 +1079,8 @@
     "auto",
     "natural",
     "The man, softly: \"We'll see the harbor lights tonight.\"",
+    "",
+    "auto",
     true,
     31930417,
     "fixed",
@@ -1087,8 +1089,6 @@
    ],
    "widgets_values_named": {
     "idea": "On the deck of an ocean liner. The man turns his head toward the woman and speaks to her quietly; she lifts her eyes from her hands, looks at him and smiles a little. A sea breeze stirs the hem of her dress, and the passengers behind them walk slowly along the rail. The picture stays black and white, like the photo.",
-    "reference_notes": "",
-    "prompt_format": "auto",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "high",
@@ -1097,6 +1097,8 @@
     "camera": "auto",
     "motion": "natural",
     "dialogue": "The man, softly: \"We'll see the harbor lights tonight.\"",
+    "reference_notes": "",
+    "prompt_format": "auto",
     "enhance": true,
     "seed": 31930417,
     "control_after_generate": "fixed",
@@ -1154,7 +1156,7 @@
      "links": null
     }
    ],
-   "title": "Prompt and report",
+   "title": "Prompt",
    "properties": {
     "Node name for S&R": "PreviewAny"
    },
@@ -1487,11 +1489,11 @@
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
     5525,
-    655
+    705
    ],
    "size": [
     350,
-    300
+    376
    ],
    "flags": {},
    "order": 17,
@@ -1723,7 +1725,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProImageToVideo"
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -1742,8 +1746,8 @@
     280
    ],
    "size": [
-    400,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 13,
@@ -1925,10 +1929,12 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Quality: base model, 30 steps",
+    "Quality: 30 steps",
     "none",
     1,
     0,
@@ -1936,7 +1942,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Quality: base model, 30 steps",
+    "preset": "Quality: 30 steps",
     "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
@@ -2463,11 +2469,11 @@
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
     8050,
-    655
+    705
    ],
    "size": [
     350,
-    200
+    276
    ],
    "flags": {},
    "order": 23,
@@ -2623,7 +2629,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass"
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -2642,8 +2650,8 @@
     280
    ],
    "size": [
-    425,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 14,
@@ -2824,12 +2832,14 @@
      ]
     }
    ],
-   "title": "Hi-res sampling (768p Turbo LoRA, 4 steps, denoise 0.30)",
+   "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -2837,7 +2847,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -4094,7 +4104,7 @@
   [
    8,
    7,
-   1,
+   0,
    8,
    0,
    "STRING"
@@ -4501,7 +4511,7 @@
     2275,
     0,
     1850,
-    975
+    1130
    ],
    "color": "#a1309b",
    "flags": {}
@@ -4525,7 +4535,7 @@
     5475,
     0,
     1450,
-    1050
+    1133
    ],
    "color": "#8A8",
    "flags": {}
@@ -4559,10 +4569,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 1.25,
    "offset": [
-    40,
-    40
+    60,
+    60
    ]
   },
   "reroutes": null

@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, from 13.55 s for 6.45 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording itself, not a decoded copy.\n\nTo use your own recording, load it, set the trim to the part you want, set **seconds** to the same length, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/h3_pro_examples/`."
+    "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, from 13.55 s for 6.45 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording itself, not a decoded copy.\n\nTo use your own recording, load it, set the trim to the part you want, set **seconds** to the same length, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    ],
    "widgets_values_named": {
-    "text": "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, from 13.55 s for 6.45 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording itself, not a decoded copy.\n\nTo use your own recording, load it, set the trim to the part you want, set **seconds** to the same length, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, from 13.55 s for 6.45 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording itself, not a decoded copy.\n\nTo use your own recording, load it, set the trim to the part you want, set **seconds** to the same length, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -152,11 +152,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "h3_pro_examples/cabinet_card_woman_1890.jpg",
+    "cabinet_card_woman_1890.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "h3_pro_examples/cabinet_card_woman_1890.jpg",
+    "image": "cabinet_card_woman_1890.jpg",
     "upload": "image"
    }
   },
@@ -169,7 +169,7 @@
    ],
    "size": [
     350,
-    375
+    451
    ],
    "flags": {},
    "order": 13,
@@ -474,7 +474,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas"
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "768p (native, best)",
@@ -551,7 +553,7 @@
    "type": "CLIPLoader",
    "pos": [
     2325,
-    230
+    860
    ],
    "size": [
     500,
@@ -634,7 +636,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
+   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -745,9 +747,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_0",
+     "localized_name": "picture_2",
      "locked": null,
-     "name": "character_refs.ref_0",
+     "name": "character_refs.picture_2",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1042,7 +1044,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      11
+      11,
+      8
      ]
     },
     {
@@ -1059,18 +1062,15 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      8
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR"
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "A studio portrait from about 1890. The woman recites a poem aloud in a calm, warm voice, looking just past the camera. Her lips form each word; she blinks and her head moves a little as she speaks, and her eyes brighten on the last words. The picture stays black and white, with the soft vignette and paper texture of the cabinet card.",
-    "",
-    "auto",
     "claude",
     "claude-opus-5-5",
     "high",
@@ -1079,6 +1079,8 @@
     "static",
     "subtle",
     "woman: [English] Hope is the thing with feathers that perches in the soul, and sings the tune without the words",
+    "",
+    "auto",
     true,
     18900417,
     "fixed",
@@ -1087,8 +1089,6 @@
    ],
    "widgets_values_named": {
     "idea": "A studio portrait from about 1890. The woman recites a poem aloud in a calm, warm voice, looking just past the camera. Her lips form each word; she blinks and her head moves a little as she speaks, and her eyes brighten on the last words. The picture stays black and white, with the soft vignette and paper texture of the cabinet card.",
-    "reference_notes": "",
-    "prompt_format": "auto",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "high",
@@ -1097,6 +1097,8 @@
     "camera": "static",
     "motion": "subtle",
     "dialogue": "woman: [English] Hope is the thing with feathers that perches in the soul, and sings the tune without the words",
+    "reference_notes": "",
+    "prompt_format": "auto",
     "enhance": true,
     "seed": 18900417,
     "control_after_generate": "fixed",
@@ -1154,7 +1156,7 @@
      "links": null
     }
    ],
-   "title": "Prompt and report",
+   "title": "Prompt",
    "properties": {
     "Node name for S&R": "PreviewAny"
    },
@@ -1487,11 +1489,11 @@
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
     5525,
-    655
+    705
    ],
    "size": [
     350,
-    300
+    376
    ],
    "flags": {},
    "order": 19,
@@ -1723,7 +1725,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProImageToVideo"
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -1742,8 +1746,8 @@
     280
    ],
    "size": [
-    400,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 14,
@@ -1925,10 +1929,12 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Quality: base model, 30 steps",
+    "Quality: 30 steps",
     "none",
     1,
     0,
@@ -1936,7 +1942,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Quality: base model, 30 steps",
+    "preset": "Quality: 30 steps",
     "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
@@ -2463,11 +2469,11 @@
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
     8050,
-    655
+    705
    ],
    "size": [
     350,
-    200
+    276
    ],
    "flags": {},
    "order": 25,
@@ -2623,7 +2629,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass"
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -2642,8 +2650,8 @@
     280
    ],
    "size": [
-    425,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 15,
@@ -2824,12 +2832,14 @@
      ]
     }
    ],
-   "title": "Hi-res sampling (768p Turbo LoRA, 4 steps, denoise 0.30)",
+   "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -2837,7 +2847,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -4053,11 +4063,11 @@
     "Node name for S&R": "LoadAudio"
    },
    "widgets_values": [
-    "h3_pro_examples/hope_is_the_thing_librivox.mp3",
+    "hope_is_the_thing_librivox.mp3",
     ""
    ],
    "widgets_values_named": {
-    "audio": "h3_pro_examples/hope_is_the_thing_librivox.mp3",
+    "audio": "hope_is_the_thing_librivox.mp3",
     "upload": ""
    }
   },
@@ -4066,7 +4076,7 @@
    "type": "TrimAudioDuration",
    "pos": [
     1300,
-    580
+    600
    ],
    "size": [
     350,
@@ -4149,7 +4159,7 @@
      ]
     }
    ],
-   "title": "Trim to the first line",
+   "title": "Trim to seconds (first line)",
    "properties": {
     "Node name for S&R": "TrimAudioDuration"
    },
@@ -4223,7 +4233,7 @@
   [
    8,
    7,
-   1,
+   0,
    8,
    0,
    "STRING"
@@ -4638,7 +4648,7 @@
     2275,
     0,
     1850,
-    975
+    1130
    ],
    "color": "#a1309b",
    "flags": {}
@@ -4662,7 +4672,7 @@
     5475,
     0,
     1450,
-    1050
+    1133
    ],
    "color": "#8A8",
    "flags": {}
@@ -4696,10 +4706,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 1.25,
    "offset": [
-    40,
-    40
+    60,
+    60
    ]
   },
   "reroutes": null

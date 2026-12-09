@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change that view's seed or set the view to off.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
+    "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change the node's seed for new views, or set a view to off. Each view keeps its own output, but the pictures after it move up a number, so update reference_notes on Context-IR Prompt to match.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    ],
    "widgets_values_named": {
-    "text": "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change that view's seed or set the view to off.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. **Generate Character References** makes front and three-quarter views of each person from the photo with H3-Image, on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up. **Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change the node's seed for new views, or set a view to off. Each view keeps its own output, but the pictures after it move up a number, so update reference_notes on Context-IR Prompt to match.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -154,11 +154,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "h3_pro_examples/ship_deck_couple_1930s.jpg",
+    "ship_deck_couple_1930s.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "h3_pro_examples/ship_deck_couple_1930s.jpg",
+    "image": "ship_deck_couple_1930s.jpg",
     "upload": "image"
    }
   },
@@ -171,7 +171,7 @@
    ],
    "size": [
     350,
-    375
+    451
    ],
    "flags": {},
    "order": 14,
@@ -476,7 +476,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas"
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "768p (native, best)",
@@ -553,7 +555,7 @@
    "type": "CLIPLoader",
    "pos": [
     3950,
-    305
+    905
    ],
    "size": [
     500,
@@ -636,7 +638,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
+   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -747,9 +749,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_0",
+     "localized_name": "picture_2",
      "locked": null,
-     "name": "character_refs.ref_0",
+     "name": "character_refs.picture_2",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -762,9 +764,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_1",
+     "localized_name": "picture_3",
      "locked": null,
-     "name": "character_refs.ref_1",
+     "name": "character_refs.picture_3",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -777,9 +779,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_2",
+     "localized_name": "picture_4",
      "locked": null,
-     "name": "character_refs.ref_2",
+     "name": "character_refs.picture_4",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -792,9 +794,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_3",
+     "localized_name": "picture_5",
      "locked": null,
-     "name": "character_refs.ref_3",
+     "name": "character_refs.picture_5",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -807,9 +809,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_4",
+     "localized_name": "picture_6",
      "locked": null,
-     "name": "character_refs.ref_4",
+     "name": "character_refs.picture_6",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1104,7 +1106,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      11
+      11,
+      8
      ]
     },
     {
@@ -1121,18 +1124,15 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      8
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR"
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "On the deck of an ocean liner. The man turns to the woman and speaks to her quietly. Then cut to a close-up of the woman from the front: she turns toward him, her face lighting up in a smile, the pearls catching the light. The picture stays black and white, like the photo.",
-    "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, made from the photo.",
-    "auto",
     "claude",
     "claude-opus-5-5",
     "high",
@@ -1141,6 +1141,8 @@
     "auto",
     "natural",
     "The man, softly: \"We'll see the harbor lights tonight.\"",
+    "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, made from the photo.",
+    "ref2va",
     true,
     31930417,
     "fixed",
@@ -1149,8 +1151,6 @@
    ],
    "widgets_values_named": {
     "idea": "On the deck of an ocean liner. The man turns to the woman and speaks to her quietly. Then cut to a close-up of the woman from the front: she turns toward him, her face lighting up in a smile, the pearls catching the light. The picture stays black and white, like the photo.",
-    "reference_notes": "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, made from the photo.",
-    "prompt_format": "auto",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "high",
@@ -1159,6 +1159,8 @@
     "camera": "auto",
     "motion": "natural",
     "dialogue": "The man, softly: \"We'll see the harbor lights tonight.\"",
+    "reference_notes": "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, made from the photo.",
+    "prompt_format": "ref2va",
     "enhance": true,
     "seed": 31930417,
     "control_after_generate": "fixed",
@@ -1216,7 +1218,7 @@
      "links": null
     }
    ],
-   "title": "Prompt and report",
+   "title": "Prompt",
    "properties": {
     "Node name for S&R": "PreviewAny"
    },
@@ -1551,11 +1553,11 @@
    "type": "MiniMaxH3ProReferenceImageToVideo",
    "pos": [
     7150,
-    655
+    705
    ],
    "size": [
     425,
-    375
+    451
    ],
    "flags": {},
    "order": 25,
@@ -1672,9 +1674,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_0",
+     "localized_name": "picture_2",
      "locked": null,
-     "name": "character_refs.ref_0",
+     "name": "character_refs.picture_2",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1687,9 +1689,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_1",
+     "localized_name": "picture_3",
      "locked": null,
-     "name": "character_refs.ref_1",
+     "name": "character_refs.picture_3",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1702,9 +1704,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_2",
+     "localized_name": "picture_4",
      "locked": null,
-     "name": "character_refs.ref_2",
+     "name": "character_refs.picture_4",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1768,9 +1770,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_3",
+     "localized_name": "picture_5",
      "locked": null,
-     "name": "character_refs.ref_3",
+     "name": "character_refs.picture_5",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1783,9 +1785,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_4",
+     "localized_name": "picture_6",
      "locked": null,
-     "name": "character_refs.ref_4",
+     "name": "character_refs.picture_6",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1834,7 +1836,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProReferenceImageToVideo"
+    "Node name for S&R": "MiniMaxH3ProReferenceImageToVideo",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "match",
@@ -1855,8 +1859,8 @@
     280
    ],
    "size": [
-    400,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 15,
@@ -2038,10 +2042,12 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Quality: base model, 30 steps",
+    "Quality: 30 steps",
     "none",
     1,
     0,
@@ -2049,7 +2055,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Quality: base model, 30 steps",
+    "preset": "Quality: 30 steps",
     "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
@@ -2576,11 +2582,11 @@
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
     9700,
-    655
+    705
    ],
    "size": [
     350,
-    200
+    276
    ],
    "flags": {},
    "order": 31,
@@ -2736,7 +2742,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass"
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     false,
@@ -2755,8 +2763,8 @@
     280
    ],
    "size": [
-    425,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 16,
@@ -2937,12 +2945,14 @@
      ]
     }
    ],
-   "title": "Hi-res sampling (768p Turbo LoRA, 4 steps, denoise 0.30)",
+   "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -2950,7 +2960,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -4306,7 +4316,7 @@
    ],
    "size": [
     425,
-    425
+    603
    ],
    "flags": {},
    "order": 17,
@@ -4516,9 +4526,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_1",
+     "localized_name": "view_1",
      "locked": null,
-     "name": "ref_1",
+     "name": "view_1",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -4535,9 +4545,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_2",
+     "localized_name": "view_2",
      "locked": null,
-     "name": "ref_2",
+     "name": "view_2",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -4554,9 +4564,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_3",
+     "localized_name": "view_3",
      "locked": null,
-     "name": "ref_3",
+     "name": "view_3",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -4604,7 +4614,9 @@
    ],
    "title": "Generate references: the man",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProGenerateReferences"
+    "Node name for S&R": "MiniMaxH3ProGenerateReferences",
+    "h3pro_preview_height": 178,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -4746,11 +4758,11 @@
    "type": "MiniMaxH3ProGenerateReferences",
    "pos": [
     2800,
-    905
+    1065
    ],
    "size": [
     425,
-    425
+    603
    ],
    "flags": {},
    "order": 18,
@@ -4960,9 +4972,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_1",
+     "localized_name": "view_1",
      "locked": null,
-     "name": "ref_1",
+     "name": "view_1",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -4979,9 +4991,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_2",
+     "localized_name": "view_2",
      "locked": null,
-     "name": "ref_2",
+     "name": "view_2",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -4998,9 +5010,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_3",
+     "localized_name": "view_3",
      "locked": null,
-     "name": "ref_3",
+     "name": "view_3",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -5048,7 +5060,9 @@
    ],
    "title": "Generate references: the woman",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProGenerateReferences"
+    "Node name for S&R": "MiniMaxH3ProGenerateReferences",
+    "h3pro_preview_height": 178,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -5078,7 +5092,7 @@
    "type": "PreviewImage",
    "pos": [
     3350,
-    880
+    1040
    ],
    "size": [
     400,
@@ -5133,7 +5147,7 @@
    "type": "PreviewAny",
    "pos": [
     3350,
-    1355
+    1515
    ],
    "size": [
     400,
@@ -5206,7 +5220,7 @@
   [
    8,
    7,
-   1,
+   0,
    8,
    0,
    "STRING"
@@ -5813,7 +5827,7 @@
     2275,
     0,
     1525,
-    1650
+    1810
    ],
    "color": "#3f789e",
    "flags": {}
@@ -5825,7 +5839,7 @@
     3900,
     0,
     1850,
-    975
+    1130
    ],
    "color": "#a1309b",
    "flags": {}
@@ -5849,7 +5863,7 @@
     7100,
     0,
     1475,
-    1125
+    1208
    ],
    "color": "#8A8",
    "flags": {}
@@ -5883,10 +5897,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 1.25,
    "offset": [
-    40,
-    40
+    60,
+    60
    ]
   },
   "reroutes": null

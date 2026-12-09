@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt: how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/h3_pro_examples/`."
+    "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt: how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    ],
    "widgets_values_named": {
-    "text": "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt: how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt: how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -152,11 +152,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "h3_pro_examples/paris_carriage_1950_first.jpg",
+    "paris_carriage_1950_first.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "h3_pro_examples/paris_carriage_1950_first.jpg",
+    "image": "paris_carriage_1950_first.jpg",
     "upload": "image"
    }
   },
@@ -169,7 +169,7 @@
    ],
    "size": [
     350,
-    375
+    451
    ],
    "flags": {},
    "order": 15,
@@ -480,7 +480,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas"
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "768p (native, best)",
@@ -557,7 +559,7 @@
    "type": "CLIPLoader",
    "pos": [
     2325,
-    230
+    860
    ],
    "size": [
     500,
@@ -640,7 +642,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
+   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -751,9 +753,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_0",
+     "localized_name": "picture_2",
      "locked": null,
-     "name": "character_refs.ref_0",
+     "name": "character_refs.picture_2",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1048,7 +1050,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      11
+      11,
+      8
      ]
     },
     {
@@ -1065,18 +1068,15 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      8
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR"
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the pavement slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
-    "",
-    "auto",
     "claude",
     "claude-opus-5-5",
     "high",
@@ -1085,6 +1085,8 @@
     "auto",
     "natural",
     "",
+    "",
+    "auto",
     true,
     19500417,
     "fixed",
@@ -1093,8 +1095,6 @@
    ],
    "widgets_values_named": {
     "idea": "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the pavement slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
-    "reference_notes": "",
-    "prompt_format": "auto",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "high",
@@ -1103,6 +1103,8 @@
     "camera": "auto",
     "motion": "natural",
     "dialogue": "",
+    "reference_notes": "",
+    "prompt_format": "auto",
     "enhance": true,
     "seed": 19500417,
     "control_after_generate": "fixed",
@@ -1160,7 +1162,7 @@
      "links": null
     }
    ],
-   "title": "Prompt and report",
+   "title": "Prompt",
    "properties": {
     "Node name for S&R": "PreviewAny"
    },
@@ -1493,11 +1495,11 @@
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
     5525,
-    655
+    705
    ],
    "size": [
     350,
-    300
+    376
    ],
    "flags": {},
    "order": 19,
@@ -1729,7 +1731,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProImageToVideo"
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -1748,8 +1752,8 @@
     280
    ],
    "size": [
-    400,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 13,
@@ -1931,10 +1935,12 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Quality: base model, 30 steps",
+    "Quality: 30 steps",
     "none",
     1,
     0,
@@ -1942,7 +1948,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Quality: base model, 30 steps",
+    "preset": "Quality: 30 steps",
     "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
@@ -2469,11 +2475,11 @@
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
     8050,
-    655
+    705
    ],
    "size": [
     350,
-    200
+    276
    ],
    "flags": {},
    "order": 25,
@@ -2629,7 +2635,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass"
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -2648,8 +2656,8 @@
     280
    ],
    "size": [
-    425,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 14,
@@ -2830,12 +2838,14 @@
      ]
     }
    ],
-   "title": "Hi-res sampling (768p Turbo LoRA, 4 steps, denoise 0.30)",
+   "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -2843,7 +2853,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -4131,11 +4141,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "h3_pro_examples/paris_carriage_1950_last.jpg",
+    "paris_carriage_1950_last.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "h3_pro_examples/paris_carriage_1950_last.jpg",
+    "image": "paris_carriage_1950_last.jpg",
     "upload": "image"
    }
   },
@@ -4255,7 +4265,7 @@
   [
    8,
    7,
-   1,
+   0,
    8,
    0,
    "STRING"
@@ -4702,7 +4712,7 @@
     2275,
     0,
     1850,
-    975
+    1130
    ],
    "color": "#a1309b",
    "flags": {}
@@ -4726,7 +4736,7 @@
     5475,
     0,
     1450,
-    1050
+    1133
    ],
    "color": "#8A8",
    "flags": {}
@@ -4760,10 +4770,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 1.25,
    "offset": [
-    40,
-    40
+    60,
+    60
    ]
   },
   "reroutes": null

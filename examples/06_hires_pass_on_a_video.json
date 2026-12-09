@@ -2,7 +2,7 @@
  "id": "ea854cc0-0515-4af4-9979-bd8cf53eb7b0",
  "revision": 0,
  "last_node_id": 26,
- "last_link_id": 42,
+ "last_link_id": 43,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. Any frame count works: it pads up to H3's 17k+5 grid by repeating the last frame, and its **frames** output gives the original count.\n4. **Context-IR Prompt** passes on example 03's finished prompt, and **Image to Video** encodes it. Only its conditioning is used.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, use the prompt from the run that made it, or write one that describes it: the hi-res pass follows the prompt as well as the picture.\n\nDownload [bakery_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/bakery_turbo.mp4), or use your own output from example 03, and put it in `ComfyUI/input/h3_pro_examples/`."
+    "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. Any frame count works: it pads up to H3's 17k+5 grid by repeating the last frame, and its **frame_count** output gives the original count.\n4. **Context-IR Prompt** passes on example 03's finished prompt, and **Image to Video** encodes it. Only its conditioning is used.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, use the prompt from the run that made it, or write one that describes it: the hi-res pass follows the prompt as well as the picture. Set **seconds** on Canvas & Timing to the video's length too, so the prompt and its report match it. If the video started from a photo, as examples 01, 04 and 05 do, connect that photo to Canvas & Timing's first_frame in place of the video's frames, wire first_frame to Context-IR Prompt and to Image to Video, and hires_first_frame to Hi-Res Pass, and turn lock_first_frame on in Hi-Res Pass. The prompt then keeps its <Picture 1>, and the refine keeps the photo as frame 0.\n\nDownload [bakery_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/bakery_turbo.mp4), or use your own output from example 03, and put it in `ComfyUI/input/`. The video has to be 24 fps, H3's frame rate, which every H3 render is. Frames to AV Latent stops with an error on any other rate.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    ],
    "widgets_values_named": {
-    "text": "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. Any frame count works: it pads up to H3's 17k+5 grid by repeating the last frame, and its **frames** output gives the original count.\n4. **Context-IR Prompt** passes on example 03's finished prompt, and **Image to Video** encodes it. Only its conditioning is used.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, use the prompt from the run that made it, or write one that describes it: the hi-res pass follows the prompt as well as the picture.\n\nDownload [bakery_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/bakery_turbo.mp4), or use your own output from example 03, and put it in `ComfyUI/input/h3_pro_examples/`."
+    "text": "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. Any frame count works: it pads up to H3's 17k+5 grid by repeating the last frame, and its **frame_count** output gives the original count.\n4. **Context-IR Prompt** passes on example 03's finished prompt, and **Image to Video** encodes it. Only its conditioning is used.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, use the prompt from the run that made it, or write one that describes it: the hi-res pass follows the prompt as well as the picture. Set **seconds** on Canvas & Timing to the video's length too, so the prompt and its report match it. If the video started from a photo, as examples 01, 04 and 05 do, connect that photo to Canvas & Timing's first_frame in place of the video's frames, wire first_frame to Context-IR Prompt and to Image to Video, and hires_first_frame to Hi-Res Pass, and turn lock_first_frame on in Hi-Res Pass. The prompt then keeps its <Picture 1>, and the refine keeps the photo as frame 0.\n\nDownload [bakery_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/bakery_turbo.mp4), or use your own output from example 03, and put it in `ComfyUI/input/`. The video has to be 24 fps, H3's frame rate, which every H3 render is. Frames to AV Latent stops with an error on any other rate.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -52,10 +52,10 @@
    "title": "Models",
    "properties": {},
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written, so no API key or prompt LLM is needed.\n"
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written, so no API key or prompt LLM is needed. To write one for your own video, Claude needs an API key in `ComfyUI/user/anthropic_api_key.txt`. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written, so no API key or prompt LLM is needed.\n"
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written, so no API key or prompt LLM is needed. To write one for your own video, Claude needs an API key in `ComfyUI/user/anthropic_api_key.txt`. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -136,11 +136,11 @@
     "Node name for S&R": "LoadVideo"
    },
    "widgets_values": [
-    "h3_pro_examples/bakery_turbo.mp4",
+    "bakery_turbo.mp4",
     "image"
    ],
    "widgets_values_named": {
-    "file": "h3_pro_examples/bakery_turbo.mp4",
+    "file": "bakery_turbo.mp4",
     "upload": "image"
    }
   },
@@ -229,7 +229,9 @@
      "type": "FLOAT",
      "pos": null,
      "slot_index": null,
-     "links": null
+     "links": [
+      43
+     ]
     },
     {
      "color_off": null,
@@ -277,7 +279,7 @@
    ],
    "size": [
     350,
-    375
+    451
    ],
    "flags": {},
    "order": 12,
@@ -578,7 +580,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas"
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "768p (native, best)",
@@ -593,7 +597,8 @@
     "fit": "crop to fill",
     "aspect_without_image": "16:9",
     "hires_scale": 1.5
-   }
+   },
+   "title": "Canvas & Timing: set seconds"
   },
   {
    "id": 6,
@@ -715,7 +720,7 @@
      ]
     }
    ],
-   "title": "Upscale Image (fit to the H3 canvas)",
+   "title": "Upscale Image (fit canvas)",
    "properties": {
     "Node name for S&R": "ImageScale"
    },
@@ -737,7 +742,7 @@
    "type": "CLIPLoader",
    "pos": [
     3675,
-    230
+    860
    ],
    "size": [
     500,
@@ -820,7 +825,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed; Ctrl+B to use it with provider = local)",
+   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -931,9 +936,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "ref_0",
+     "localized_name": "picture_2",
      "locked": null,
-     "name": "character_refs.ref_0",
+     "name": "character_refs.picture_2",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
@@ -1228,7 +1233,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      21
+      21,
+      18
      ]
     },
     {
@@ -1245,19 +1251,16 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      18
-     ]
+     "links": null
     }
    ],
    "title": "Context-IR Prompt (example 03's finished prompt)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR"
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
-    "",
-    "auto",
     "claude",
     "claude-opus-5-5",
     "high",
@@ -1266,6 +1269,8 @@
     "push in",
     "natural",
     "woman: [French] Deux croissants, s'il vous plaît.\nbaker: [French] Ils sortent du four, madame.",
+    "",
+    "auto",
     true,
     4207,
     "fixed",
@@ -1274,8 +1279,6 @@
    ],
    "widgets_values_named": {
     "idea": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
-    "reference_notes": "",
-    "prompt_format": "auto",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "high",
@@ -1284,6 +1287,8 @@
     "camera": "push in",
     "motion": "natural",
     "dialogue": "woman: [French] Deux croissants, s'il vous plaît.\nbaker: [French] Ils sortent du four, madame.",
+    "reference_notes": "",
+    "prompt_format": "auto",
     "enhance": true,
     "seed": 4207,
     "control_after_generate": "fixed",
@@ -1341,7 +1346,7 @@
      "links": null
     }
    ],
-   "title": "Prompt and report",
+   "title": "Prompt",
    "properties": {
     "Node name for S&R": "PreviewAny"
    },
@@ -1677,7 +1682,7 @@
    ],
    "size": [
     350,
-    300
+    376
    ],
    "flags": {},
    "order": 16,
@@ -1905,9 +1910,11 @@
      "links": null
     }
    ],
-   "title": "Image to Video (only the conditioning is used)",
+   "title": "Image to Video (conditioning)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProImageToVideo"
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     false,
@@ -1927,7 +1934,7 @@
    ],
    "size": [
     350,
-    150
+    226
    ],
    "flags": {},
    "order": 15,
@@ -2008,6 +2015,21 @@
      "type": "VAE",
      "pos": null,
      "link": 9
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fps",
+     "locked": null,
+     "name": "fps",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT",
+     "pos": null,
+     "link": 43
     }
    ],
    "outputs": [
@@ -2034,9 +2056,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "frames",
+     "localized_name": "frame_count",
      "locked": null,
-     "name": "frames",
+     "name": "frame_count",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -2049,7 +2071,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProEncodeFrames"
+    "Node name for S&R": "MiniMaxH3ProEncodeFrames",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    }
   },
   {
@@ -2234,11 +2258,11 @@
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
     7350,
-    655
+    705
    ],
    "size": [
     350,
-    200
+    276
    ],
    "flags": {},
    "order": 19,
@@ -2394,7 +2418,9 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass"
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     false,
@@ -2413,8 +2439,8 @@
     280
    ],
    "size": [
-    425,
-    275
+    500,
+    378
    ],
    "flags": {},
    "order": 11,
@@ -2595,12 +2621,14 @@
      ]
     }
    ],
-   "title": "Hi-res sampling (768p Turbo LoRA, 4 steps, denoise 0.30)",
+   "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -2608,7 +2636,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -3045,7 +3073,7 @@
      ]
     }
    ],
-   "title": "Image From Batch (drop the padding)",
+   "title": "Image From Batch (trim)",
    "properties": {
     "Node name for S&R": "ImageFromBatch"
    },
@@ -3502,7 +3530,7 @@
   [
    18,
    8,
-   1,
+   0,
    9,
    0,
    "STRING"
@@ -3698,6 +3726,14 @@
    26,
    0,
    "VIDEO"
+  ],
+  [
+   43,
+   4,
+   2,
+   15,
+   5,
+   "FLOAT"
   ]
  ],
  "floatingLinks": null,
@@ -3733,7 +3769,7 @@
     3625,
     0,
     1850,
-    975
+    1130
    ],
    "color": "#a1309b",
    "flags": {}
@@ -3779,10 +3815,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 1.25,
    "offset": [
-    40,
-    40
+    60,
+    60
    ]
   },
   "reroutes": null
