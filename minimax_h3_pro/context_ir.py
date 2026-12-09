@@ -18,14 +18,17 @@ _ALIGN_RE = re.compile(r"^\s*(For the target video, at [\d.]+ seconds|How the re
                        re.IGNORECASE)
 _SHOT_RE = re.compile(r"\[Shot (\d+)\]")
 _CUT_RE = re.compile(r"\[Shot (\d+)\]\s*At (\d+):(\d+(?:\.\d+)?)")
-_NEGATIVE_RE = re.compile(r"\b(no|not|don't|do not|never|without|avoid|nothing)\b[^.,;\n]{0,40}", re.IGNORECASE)
+_NEGATIVE_RE = re.compile(r"\b(no|not|\w+n['’]t|do not|never|without|avoid|nothing)\b[^.,;\n]{0,40}", re.IGNORECASE)
 _FIELD_RE = re.compile(r"^\s*(integrated_multimodal_description|overall_soundscape|non_diegetic_music)\s*:", re.MULTILINE)
 _SPOKEN_RE = re.compile(r"<d>.*?</d>", re.DOTALL)
 
 
+_QUOTED_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”')
+
+
 def negatives(text):
-    """Negative phrases outside the spoken lines. The words inside <d> tags are the user's own, spoken as written."""
-    return sorted({m.group(0).strip() for m in _NEGATIVE_RE.finditer(_SPOKEN_RE.sub(".", text))})
+    """Negative phrases outside the spoken lines and quoted on-screen text, which are copied word for word."""
+    return sorted({m.group(0).strip() for m in _NEGATIVE_RE.finditer(_QUOTED_RE.sub(".", _SPOKEN_RE.sub(".", text)))})
 
 
 def task_mode(has_first, has_last):
@@ -36,6 +39,19 @@ def task_mode(has_first, has_last):
     if has_last:
         return "l2va"
     return "t2va"
+
+
+def prompt_mode(prompt):
+    """The task a Context-IR prompt was written for, read from its alignment line, or None when it isn't one."""
+    head = (prompt or "").lstrip()
+    first = head.split("\n", 1)[0]
+    if first.startswith("For the target video, at"):
+        return "i2va"
+    if first.startswith("How the reference pictures align"):
+        return "fl2va" if "Picture 2" in first else "l2va"
+    if first.startswith("integrated_multimodal_description:"):
+        return "t2va"
+    return None
 
 
 def last_shot(text):
@@ -107,11 +123,11 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
     if found:
         warnings.append("negative phrasing reaches the positive conditioning (there is no negative prompt): "
                         + "; ".join(found[:6]))
-    words = len(desc.split())
+    words = len(re.sub(r"^\s*integrated_multimodal_description\s*:", "", _ALIGN_RE.sub("", desc, count=1).strip()).split())
     floor = 180 if mode == "t2va" else 250
     if words < floor:
         warnings.append("description is %d words; H3 does best with dense prompts (~%d-550)" % (words, floor))
-    if mode in ("i2va", "fl2va") and "<Picture 1>" not in prompt and "Picture 1" not in prompt:
+    if mode in ("i2va", "fl2va") and "Picture 1" not in _ALIGN_RE.sub("", desc, count=1):
         warnings.append("the description never refers to Picture 1")
     if sound is not None and not SOUND_MODES[sound]["music"]:
         hits = sorted({m.group(0).lower() for m in _MUSIC_RE.finditer(body.split("non_diegetic_music:")[0])})
@@ -120,7 +136,16 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
     for line in lines or []:
         if line["text"] not in prompt:
             warnings.append("dialogue line %d is missing or reworded: %s" % (line["n"], line["text"][:60]))
+    warnings += speech_warnings(prompt, sound)
     return warnings
+
+
+def speech_warnings(prompt, sound):
+    """The sound setting only replaces the soundscape and music fields; spoken lines in the description stay."""
+    if sound == "silent" and "<d>" in prompt:
+        return ["sound is silent, but the prompt has spoken lines (<d>...</d>), and H3 will still voice them; remove "
+                "them for a silent video"]
+    return []
 
 
 INTRO = """You are H3-Context-IR, the prompt rewriter that runs in front of the MiniMax H3 audio-video generation model. You turn a user's loose idea (plus the keyframe images you are shown) into the structured intermediate representation the model was trained on. The model reads your output literally: every word becomes conditioning. There is no negative prompt."""
@@ -248,7 +273,12 @@ def user_message(idea, mode, seconds, frames, width, height, sound="auto", music
     if lines:
         rows = []
         for item in lines:
-            who = "spoken by the %s" % item["speaker"] if item.get("speaker") else "speaker of your choice"
+            speaker = item.get("speaker")
+            if speaker:
+                article = "" if speaker.lower().split()[0] in ("the", "a", "an") else "the "
+                who = "spoken by %s%s" % (article, speaker)
+            else:
+                who = "speaker of your choice"
             lang = item.get("language") or "the language of the words"
             rows.append('Line %d: "%s" (%s, language tag: %s)' % (item["n"], item["text"], who, lang))
         parts.append("Dialogue: these lines are spoken, in this order, each exactly as written inside "

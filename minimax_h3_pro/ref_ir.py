@@ -122,6 +122,10 @@ def lint(prompt, seconds, n_refs, sound, lines):
         m = re.search(r"^%s:\s*(.*?)(?=^\w+:\s*$|\Z)" % name, prompt, re.MULTILINE | re.DOTALL)
         return m.group(1) if m else ""
 
+    empty = [f for f in FIELDS if f in present and not section(f).strip()]
+    if empty:
+        warnings.append("empty section(s), so the prompt is incomplete: " + ", ".join(empty)
+                        + "; run it again with a new seed, or write them in")
     defs, retention, desc = section("subject_definitions"), section("retention_analysis"), section("detailed_description")
     if "<Picture 1>" not in defs or "first frame" not in defs:
         warnings.append("subject_definitions doesn't define <Picture 1> as the first frame")
@@ -152,6 +156,7 @@ def lint(prompt, seconds, n_refs, sound, lines):
         hits = sorted({m.group(0).lower() for m in context_ir._MUSIC_RE.finditer(prompt.split("non_diegetic_music:")[0])})
         if hits:
             warnings.append("music is off but the prompt mentions: " + ", ".join(hits))
+    warnings += context_ir.speech_warnings(prompt, sound)
     for line in lines or []:
         if line["text"] not in prompt:
             warnings.append("dialogue line %d is missing or reworded: %s" % (line["n"], line["text"][:60]))

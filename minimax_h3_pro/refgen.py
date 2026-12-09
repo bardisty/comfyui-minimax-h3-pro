@@ -99,14 +99,15 @@ class GenerateCharacterReferences(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProGenerateReferences",
-            display_name="MiniMax H3 Pro: Generate Character References",
+            display_name="Generate Character References (H3 Pro)",
             category="MiniMax H3 Pro",
-            description="Makes up to three reference views of one person from a photo (e.g. the restored portrait) with "
+            search_aliases=["minimax h3 pro", "reference views", "character sheet", "h3-image", "turnaround"],
+            description="Makes up to three reference views of one person from a photo with "
                         "MiniMax H3-Image edits: the same face, hair and clothing at new angles or expressions, on a plain "
-                        "backdrop. Feed them to the character_refs of the Context-IR prompt and Image + References to "
-                        "Video. Each view is scored for identity against the photo (needs Photo Finish).",
+                        "backdrop. Connect them to the picture_2, picture_3... slots of Context-IR Prompt and Image + "
+                        "References to Video. With the Photo Finish pack installed, each view is scored for identity against the photo.",
             inputs=[
-                io.Image.Input("image", tooltip="The photo of the person, e.g. the restored and colorized portrait."),
+                io.Image.Input("image", tooltip="The photo of the person (restore or colorize it first if it needs it)."),
                 io.Model.Input("model", tooltip="minimax_h3_image_pruned_int8_convrot (UNETLoader)."),
                 io.Clip.Input("clip", tooltip="qwen3vl_32b_minimax_h3 (CLIPLoader, type minimax): the same encoder as H3 video."),
                 io.Vae.Input("vae", tooltip="minimax_h3_image_vae_fp16."),
@@ -115,13 +116,21 @@ class GenerateCharacterReferences(io.ComfyNode):
                 io.String.Input("subject", default="the person",
                                 tooltip="Who to keep when the photo shows several people, e.g. 'the woman on the left'. "
                                         "Run one node per person."),
-                io.Combo.Input("view_1", options=VIEW_CHOICES, default="front portrait"),
-                io.Combo.Input("view_2", options=VIEW_CHOICES, default="three-quarter left"),
-                io.Combo.Input("view_3", options=VIEW_CHOICES, default="smiling front"),
+                io.Combo.Input("view_1", options=VIEW_CHOICES, default="front portrait",
+                               tooltip="The angle or expression of the view_1 output. Pick the views the video needs, e.g. a front "
+                                       "view for a close-up. off: no view."),
+                io.Combo.Input("view_2", options=VIEW_CHOICES, default="three-quarter left",
+                               tooltip="The angle or expression of the view_2 output. off: no view."),
+                io.Combo.Input("view_3", options=VIEW_CHOICES, default="smiling front",
+                               tooltip="The angle or expression of the view_3 output. off: no view."),
                 io.String.Input("extra", multiline=True, default="",
+                                placeholder="Optional direction for every view, e.g. wearing the same pearl earrings",
                                 tooltip="Optional extra direction added to every view, e.g. 'wearing the same pearl "
                                         "earrings'."),
-                io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff, control_after_generate=True),
+                io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff,
+                             control_after_generate=io.ControlAfterGenerate.fixed,
+                             tooltip="view_1 uses seed, view_2 seed + 1, view_3 seed + 2, so turning one view off "
+                                     "doesn't change the others. Change it for new views."),
                 io.Int.Input("steps", default=6, min=1, max=50, advanced=True,
                              tooltip="The distilled H3-Image checkpoint is made for 6 steps at cfg 1."),
                 io.Combo.Input("tone", options=TONES, default="auto", advanced=True,
@@ -130,9 +139,13 @@ class GenerateCharacterReferences(io.ComfyNode):
                                        "match the photo. auto: tone them when the photo looks black and white or "
                                        "toned. color / black and white: skip the check, for when auto gets it wrong."),
             ],
-            outputs=[io.Image.Output(display_name="ref_1"), io.Image.Output(display_name="ref_2"),
-                     io.Image.Output(display_name="ref_3"), io.Image.Output(display_name="contact_sheet"),
-                     io.String.Output(display_name="report")],
+            outputs=[io.Image.Output(display_name="view_1", tooltip="The view_1 image. Connect the views to the picture_2, picture_3... "
+                                     "slots of Context-IR Prompt and Image + References to Video, the same view to the "
+                                     "same slot on both."),
+                     io.Image.Output(display_name="view_2", tooltip="The view_2 image (empty when view_2 is off)."),
+                     io.Image.Output(display_name="view_3", tooltip="The view_3 image (empty when view_3 is off)."),
+                     io.Image.Output(display_name="contact_sheet", tooltip="The views side by side, to check them."),
+                     io.String.Output(display_name="report", tooltip="Tone and identity scores; also shown on the node.")],
         )
 
     @classmethod
@@ -144,12 +157,16 @@ class GenerateCharacterReferences(io.ComfyNode):
             return io.NodeOutput(None, None, None, ExecutionBlocker(None), "reference generation is off",
                                  ui=ui.PreviewText("reference generation is off"))
         from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageConditioning
-        views = [v for v in (view_1, view_2, view_3) if v != "off"]
+        slots = [(k, v) for k, v in enumerate((view_1, view_2, view_3)) if v != "off"]
+        views = [v for _, v in slots]
+        if not views:
+            return io.NodeOutput(None, None, None, ExecutionBlocker(None), "all three views are off",
+                                 ui=ui.PreviewText("all three views are off"))
         src = image[:1, ..., :3]
         extra_text = (" " + extra.strip()) if extra.strip() else ""
         refs = []
         pbar = comfy.utils.ProgressBar(len(views))
-        for k, view in enumerate(views):
+        for k, view in slots:
             text, kind = VIEWS[view]
             w, h = SIZES[kind]
             prompt = PROMPT.format(subject=subject.strip() or "the person", view=text, extra=extra_text)
@@ -161,7 +178,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                 decoded = decoded[:, 0]
             refs.append(decoded[:1, ..., :3].clamp(0.0, 1.0).cpu())
             pbar.update(1)
-        lines = ["%d reference%s of %s" % (len(refs), "" if len(refs) == 1 else "s", subject)]
+        lines = ["%d reference%s of %s" % (len(refs), "" if len(refs) == 1 else "s", subject.strip() or "the person")]
         if tone == "auto":
             score = _color_score(src.cpu())
             toned = score < MAX_TONED_SCORE
@@ -180,17 +197,21 @@ class GenerateCharacterReferences(io.ComfyNode):
                 device = torch.device("cpu")
                 # a photo of several people has several faces, and each view is scored against the one that it matches best
                 anchors = _face_embeddings(fid, src[0].to(device))
-                for view, r in zip(views, refs):
+                for (k, view), r in zip(slots, refs):
                     e = _largest_face(fid, r[0].to(device)) if anchors is not None else None
                     score = "no face found" if e is None else "%.3f" % float((anchors @ e).max())
-                    lines.append("%-20s identity vs photo: %s" % (view, score))
+                    lines.append("view_%d %-20s identity vs photo: %s" % (k + 1, view, score))
                 if anchors is not None and len(anchors) > 1:
                     lines.append("(%d faces in the photo; each view is scored against the one it matches best)" % len(anchors))
             lines.append("(FaceNet cosine: same person ~0.6-0.95, different people usually < 0.4)")
         else:
-            lines.append("identity scores need Photo Finish's face model")
+            lines.append("identity scores need the Photo Finish pack's face model "
+                         "(https://github.com/bardisty/comfyui-photo-finish)")
         report = "\n".join(lines)
-        outs = refs + [None] * (3 - len(refs))
+        # each view stays on its own output (view_2 on view_2), with None where a view is off
+        outs = [None] * 3
+        for (k, _), r in zip(slots, refs):
+            outs[k] = r
         sheet = torch.cat(refs, dim=2) if refs else None
         return io.NodeOutput(*outs, sheet, report, ui=ui.PreviewText(report))
 

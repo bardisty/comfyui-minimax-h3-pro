@@ -28,29 +28,37 @@ class EncodeFramesAV(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProEncodeFrames",
-            display_name="MiniMax H3 Pro: Frames to AV Latent",
+            display_name="Frames to AV Latent (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "encode video", "refine video", "vae encode", "video to latent"],
             description="VAE-encodes frames into the joint H3 latent for refining existing video (sampled with denoise "
-                        "< 1). Any frame count works: it's padded up to H3's 17k+5 grid by repeating the last frame, and "
-                        "the frames output gives the original count for trimming the decoded video (Image From Batch). "
+                        "< 1). The frames are taken as 24 fps, H3's rate. Any frame count works: it's padded up to H3's 17k+5 grid by repeating the last frame, and "
+                        "the frame_count output gives the original count for trimming the decoded video (Image From Batch). "
                         "Optional per-region strength: H3 runs each 32 px patch at strength x sigma, so 0 keeps it "
                         "exactly, 1 refines it fully. Optional real audio, frozen, so the refine lip-syncs to the actual "
                         "soundtrack instead of an empty latent.",
-            inputs=[io.Image.Input("frames"), io.Vae.Input("vae", tooltip="The H3 video VAE."),
+            inputs=[io.Image.Input("frames", tooltip="The video's frames, at 24 fps (Get Video Components)."),
+                    io.Vae.Input("vae", tooltip="The H3 video VAE."),
                     io.Mask.Input("strength", optional=True,
-                                  tooltip="Per-frame refine strength (0-1) at the frames' size, e.g. from Detail Strength "
-                                          "Mask. Without it everything is refined."),
+                                  tooltip="Per-frame refine strength (0-1) at the frames' size, e.g. a soft mask "
+                                          "around a face. Without it everything is refined."),
                     io.Audio.Input("audio", optional=True, tooltip="The shot's soundtrack (frozen, not regenerated)."),
-                    io.Vae.Input("audio_vae", optional=True, tooltip="The H3 audio VAE, needed for audio.")],
-            outputs=[io.Latent.Output(),
-                     io.Int.Output(display_name="frames",
+                    io.Vae.Input("audio_vae", optional=True, tooltip="The H3 audio VAE, needed for audio."),
+                    io.Float.Input("fps", optional=True, force_input=True,
+                                   tooltip="The source video's frame rate (Get Video Components). H3 works at 24 fps, so "
+                                           "any other rate stops with an error instead of changing the video's speed.")],
+            outputs=[io.Latent.Output(tooltip="The joint audio-video latent with its strength mask, for a refine."),
+                     io.Int.Output(display_name="frame_count",
                                    tooltip="The input's frame count, before padding: trim the decoded video to it.")],
         )
 
     @classmethod
-    def execute(cls, frames, vae, strength=None, audio=None, audio_vae=None) -> io.NodeOutput:
+    def execute(cls, frames, vae, strength=None, audio=None, audio_vae=None, fps=None) -> io.NodeOutput:
         from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS, video_latent_t
         from .nodes import _encode_audio
+        if fps is not None and abs(float(fps) - 24) > 0.05:
+            raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.2fx as long; convert it "
+                             "to 24 fps first (for example ffmpeg -i in.mp4 -r 24 out.mp4)" % (fps, fps / 24))
         orig = frames.shape[0]
         n = max(5, orig + (5 - orig) % 17)
         if n > orig:
@@ -75,6 +83,11 @@ class EncodeFramesAV(io.ComfyNode):
         latent = {"samples": comfy.nested_tensor.NestedTensor((z, aud)),
                   "noise_mask": comfy.nested_tensor.NestedTensor((vmask, torch.zeros_like(aud)))}
         info = "%d frames" % orig if n == orig else "%d frames, padded to %d with the last frame" % (orig, n)
+        if audio is not None:
+            got, want = audio["waveform"].shape[-1] / float(audio["sample_rate"]), n / 24
+            if abs(got - want) > 0.05:
+                info += "\naudio is %.2f s; %s to the video's %.2f s" % (
+                    got, "padded with silence" if got < want else "cut", want)
         return io.NodeOutput(latent, orig, ui=ui.PreviewText(info))
 
 
@@ -83,8 +96,9 @@ class RegionHiRes(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProRegionHiRes",
-            display_name="MiniMax H3 Pro: Region Hi-Res Latent",
+            display_name="Region Hi-Res Latent (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "region", "inpaint", "masked refine"],
             description="Second pass of a region regeneration: puts the upscaled preview into the footage's own latent "
                         "inside the region and keeps the footage everywhere else. Sample it with denoise around 0.4: "
                         "the region gets hi-res detail on the preview's composition and motion, and the strength mask "
@@ -93,11 +107,14 @@ class RegionHiRes(io.ComfyNode):
                                                        "Latent Upscale With Model)."),
                     io.Latent.Input("footage", tooltip="The hi-res footage from Frames to AV Latent, with the region "
                                                        "as strength.")],
-            outputs=[io.Latent.Output()],
+            outputs=[io.Latent.Output(tooltip="The footage with the preview inside the region, to refine at denoise 0.4.")],
         )
 
     @classmethod
     def execute(cls, preview, footage) -> io.NodeOutput:
+        for name, latent in (("preview", preview), ("footage", footage)):
+            if not getattr(latent["samples"], "is_nested", False):
+                raise ValueError("%s expects the joint MiniMax H3 AV latent (video and audio)" % name)
         up, _ = preview["samples"].tensors
         z, aud = footage["samples"].tensors
         if "noise_mask" not in footage:
@@ -108,8 +125,13 @@ class RegionHiRes(io.ComfyNode):
                              "to the footage's size" % (tuple(up.shape[2:]), tuple(z.shape[2:])))
         m = vmask.to(z.device)
         video = torch.where(m > 0, up.to(z), z)   # partly regenerated cells (m < 1) come from the preview as well
+        share = float((m > 0).float().mean())
+        info = "the preview replaces %.0f%% of the footage" % (share * 100)
+        if share > 0.999:
+            info += ("\nthe strength mask covers the whole frame, so all of the footage is replaced; connect the region "
+                     "to strength on Frames to AV Latent")
         return io.NodeOutput({"samples": comfy.nested_tensor.NestedTensor((video, aud)),
-                              "noise_mask": comfy.nested_tensor.NestedTensor((vmask, amask))})
+                              "noise_mask": comfy.nested_tensor.NestedTensor((vmask, amask))}, ui=ui.PreviewText(info))
 
 
 NODES = [EncodeFramesAV, RegionHiRes]

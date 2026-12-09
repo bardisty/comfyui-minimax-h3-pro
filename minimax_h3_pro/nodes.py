@@ -2,7 +2,11 @@
 the model-facing work to the stock implementation and adds only what it lacks.
 """
 
+import hashlib
+import json
 import math
+import os
+import re
 
 import torch
 
@@ -59,23 +63,25 @@ class H3ProCanvas(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProCanvas",
-            display_name="MiniMax H3 Pro: Canvas & Timing",
+            display_name="Canvas & Timing (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "resolution", "duration", "frame count", "aspect ratio"],
             description="Picks the H3 canvas from the first frame's aspect ratio (768 short edge, the only size MiniMax trained "
                         "recipes for), crops the keyframes to it instead of stretching, and snaps the duration to the model's "
                         "17k+5 frame grid at 24 fps.",
             inputs=[
-                io.Image.Input("first_frame", optional=True),
-                io.Image.Input("last_frame", optional=True),
+                io.Image.Input("first_frame", optional=True,
+                               tooltip="The image the video starts on. Its aspect ratio picks the canvas."),
+                io.Image.Input("last_frame", optional=True, tooltip="The image the video ends on."),
                 io.Combo.Input("resolution", options=list(RESOLUTIONS), default="768p (native, best)",
                                tooltip="Short edge of the canvas. 768p is H3's native size; smaller is faster but softer."),
-                io.Float.Input("seconds", default=5.0, min=0.5, max=15.1, step=0.01,
-                               tooltip="Target duration. Snapped up to the 17k+5 grid (5.0 -> 5.167s, 8.0 -> 8.000s exactly). "
-                                       "H3 was trained on ~5-15 s; shorter clips lose motion quality."),
+                io.Float.Input("seconds", default=5.0, min=0.5, max=15.08, step=0.01,
+                               tooltip="Target duration; the shortest clip is 22 frames (0.917 s). Snapped up to the 17k+5 grid (5.0 -> 5.167s, 8.0 -> 8.000s exactly). "
+                                       "H3 was trained on about 4.5 to 15 s; shorter clips lose motion quality."),
                 io.Combo.Input("fit", options=FITS, default=FITS[0],
                                tooltip="crop to fill: center-crop the keyframes to the canvas aspect (no distortion). "
                                        "stretch: the stock node's behavior, distorts when the aspect differs."),
-                io.Combo.Input("aspect_without_image", options=list(ASPECTS), default="16:9", advanced=True,
+                io.Combo.Input("aspect_without_image", options=list(ASPECTS), default="16:9",
                                tooltip="Canvas aspect when no keyframe is connected (text-to-video)."),
                 io.Float.Input("hires_scale", default=1.5, min=1.0, max=2.5, step=0.05,
                                tooltip="Size of the optional hi-res pass relative to the canvas (768p x 1.5 = about 2K). The "
@@ -83,16 +89,18 @@ class H3ProCanvas(io.ComfyNode):
                                        "artifacts in dark skies that 2x showed in community tests."),
             ],
             outputs=[
-                io.Image.Output(display_name="first_frame"),
-                io.Image.Output(display_name="last_frame"),
-                io.Int.Output(display_name="width"),
-                io.Int.Output(display_name="height"),
-                io.Int.Output(display_name="length"),
-                io.Float.Output(display_name="seconds"),
-                io.Int.Output(display_name="hires_width"),
-                io.Int.Output(display_name="hires_height"),
-                io.Image.Output(display_name="hires_first_frame"),
-                io.Image.Output(display_name="hires_last_frame"),
+                io.Image.Output(display_name="first_frame", tooltip="The first frame fitted to the canvas."),
+                io.Image.Output(display_name="last_frame", tooltip="The last frame fitted to the canvas."),
+                io.Int.Output(display_name="width", tooltip="Canvas width, a multiple of 32."),
+                io.Int.Output(display_name="height", tooltip="Canvas height, a multiple of 32."),
+                io.Int.Output(display_name="length", tooltip="Frame count on H3's 17k+5 grid."),
+                io.Float.Output(display_name="seconds", tooltip="The real duration after snapping to the frame grid."),
+                io.Int.Output(display_name="hires_width", tooltip="Width of the hi-res pass, for MiniMax H3 Latent Upscale With Model's width."),
+                io.Int.Output(display_name="hires_height", tooltip="Height of the hi-res pass, for MiniMax H3 Latent Upscale With Model's height."),
+                io.Image.Output(display_name="hires_first_frame",
+                                tooltip="The first frame at the hi-res size, for Hi-Res Pass's first_frame."),
+                io.Image.Output(display_name="hires_last_frame",
+                                tooltip="The last frame at the hi-res size, for Hi-Res Pass's last_frame."),
             ],
         )
 
@@ -105,7 +113,7 @@ class H3ProCanvas(io.ComfyNode):
             width, height = h3_canvas(anchor.shape[2], anchor.shape[1], short)
         else:
             width, height = h3_canvas(ASPECTS[aspect_without_image] * 1000, 1000, short)
-        length = align_frame_count(max(5, round(seconds * FPS)))
+        length = align_frame_count(max(5, math.ceil(seconds * FPS - 1e-6)))
         actual = length / FPS
         first = fit_image(first_frame, width, height, fit) if first_frame is not None else None
         last = fit_image(last_frame, width, height, fit) if last_frame is not None else None
@@ -117,15 +125,129 @@ class H3ProCanvas(io.ComfyNode):
         info = "%dx%d, %d frames = %.3f s; hi-res pass %dx%d" % (width, height, length, actual, hires_w, hires_h)
         if length < 107:
             info += "\nunder ~4.5 s is below H3's trained range"
-        if anchor is not None:
-            src = anchor.shape[2] / anchor.shape[1]
-            if abs(src - width / height) > 0.02:
-                info += "\nsource aspect %.3f vs canvas %.3f: %s" % (src, width / height, "cropped" if fit == FITS[0] else "STRETCHED")
+        for name, frame in (("first_frame", first_frame), ("last_frame", last_frame)):
+            if frame is not None:
+                src = frame.shape[2] / frame.shape[1]
+                if abs(src - width / height) > 0.02:
+                    info += "\n%s aspect %.3f vs canvas %.3f: %s" % (name, src, width / height,
+                                                                    "cropped" if fit == FITS[0] else "STRETCHED")
         return io.NodeOutput(first, last, width, height, length, actual, hires_w, hires_h, hires_first, hires_last,
                              ui=ui.PreviewText(info))
 
 
 PROVIDERS = ["claude", "local LLM (llm input)"]
+# character reference slots, named after the picture each one is in the prompt (the first frame is <Picture 1>)
+CHARACTER_SLOTS = ["picture_%d" % n for n in range(2, 10)]
+TASK_NAMES = {"i2va": "image to video", "fl2va": "first and last frame", "l2va": "last frame", "t2va": "text to video"}
+
+
+def _finished(idea, ref_format):
+    """A finished prompt in the format this run writes passes through unchanged."""
+    return ("subject_definitions:" if ref_format else "integrated_multimodal_description:") in (idea or "")
+
+
+def _missing_sound(fields, sound, can_enhance):
+    """Report lines for a sound field the setting wants but the text doesn't have (assemble writes it as N/A).
+    can_enhance: turning enhance on would have the field written (plain text with enhance off)."""
+    mode = context_ir.SOUND_MODES[sound]
+    other = ", or turn enhance on" if can_enhance else ""
+    notes = []
+    if mode["soundscape"] and not (fields.get("overall_soundscape") or "").strip():
+        notes.append("your text has no overall_soundscape:, so it was written as N/A and H3 gets no ambient sound; add "
+                     "an overall_soundscape: line%s" % other)
+    if mode["music"] and sound != "auto" and not (fields.get("non_diegetic_music") or "").strip():
+        notes.append("your text has no non_diegetic_music:, so it was written as N/A and H3 gets no music; add a "
+                     "non_diegetic_music: line%s" % other)
+    return notes
+
+
+def _enforce_sound(fields, sound):
+    """The sound setting decides the music and soundscape fields. -> (fields, a report line for each one that it
+    replaced), so that a prompt used as written never loses a field without saying so."""
+    out = context_ir.enforce_sound(fields, sound)
+    notes = []
+    for name in ("non_diegetic_music", "overall_soundscape"):
+        before = (fields.get(name) or "").strip()
+        if before and before.upper() != "N/A" and out.get(name) == "N/A":
+            notes.append("sound is '%s', so the %s field was replaced with N/A; pick a sound setting that includes "
+                         "it to keep it" % (sound, name))
+    return out, notes
+# The prompts Claude already wrote, keyed by everything a prompt depends on, in memory and in
+# ComfyUI/user/minimax_h3_pro/prompts/ so that they outlast a restart. ComfyUI's own cache reruns a node when anything
+# upstream changes, such as the hi-res scale on Canvas & Timing, and is empty after a restart; either would pay Claude
+# again for the same prompt.
+_PROMPTS = {}
+_PROMPTS_MAX = 32
+_PROMPT_FILES_MAX = 500
+
+
+def _prompt_dir():
+    import folder_paths
+    return os.path.join(folder_paths.get_user_directory(), "minimax_h3_pro", "prompts")
+
+
+def _recall(key):
+    hit = _PROMPTS.get(key)
+    if hit is not None:
+        return hit
+    try:
+        with open(os.path.join(_prompt_dir(), key + ".json"), encoding="utf-8") as f:
+            saved = json.load(f)
+        hit = (dict(saved["fields"]), saved["note"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    _PROMPTS[key] = hit
+    return hit
+
+
+def _prompt_key(*parts):
+    h = hashlib.sha256()
+    for part in parts:
+        if isinstance(part, torch.Tensor):
+            t = part[:1].detach().float().cpu().contiguous()
+            h.update(repr(tuple(t.shape)).encode())
+            h.update(t.numpy().tobytes())
+        else:
+            h.update(repr(part).encode("utf-8"))
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def _remember(key, fields, note):
+    _PROMPTS.pop(key, None)
+    _PROMPTS[key] = (dict(fields), note)
+    while len(_PROMPTS) > _PROMPTS_MAX:
+        _PROMPTS.pop(next(iter(_PROMPTS)))
+    try:
+        folder = _prompt_dir()
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, key + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"fields": dict(fields), "note": note}, f, ensure_ascii=False)
+        files = sorted((os.path.join(folder, n) for n in os.listdir(folder) if n.endswith(".json")),
+                       key=os.path.getmtime)
+        for old in files[:-_PROMPT_FILES_MAX]:
+            os.remove(old)
+    except OSError:
+        pass  # a prompt that can't be saved is still used for this run
+
+
+def _dialogue_note(lines):
+    """How the dialogue rows were read: a colon early in a row makes the words before it the speaker."""
+    rows = ["%d) %s\"%s\"" % (l["n"], (l["speaker"] + ": ") if l.get("speaker") else "",
+                               ("[%s] " % l["language"] if l.get("language") else "") + l["text"]) for l in lines]
+    return "dialogue read as: " + "  ".join(rows)
+
+
+def _as_written(warnings, enhance):
+    """For text used as written, a dialogue line missing from it wasn't lost: nothing writes dialogue in."""
+    why = ("dialogue is only written in when enhance is on" if not enhance
+           else "a finished prompt keeps its own lines")
+    return [w.replace(" is missing or reworded:", " isn't in your text (%s):" % why)
+             .replace("; run it again with a new seed, or write them in",
+                      "; write them in" + ("" if enhance else ", or turn enhance on to have them written"))
+            for w in warnings]
+
+
 NO_LLM = ("provider is local but nothing is connected to llm. If the loader is bypassed (purple), select it and press "
           "Ctrl+B.")
 
@@ -136,69 +258,102 @@ class H3ProContextIR(io.ComfyNode):
         from . import llm_claude
         return io.Schema(
             node_id="MiniMaxH3ProContextIR",
-            display_name="MiniMax H3 Pro: Context-IR Prompt",
+            display_name="Context-IR Prompt (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "prompt enhancer", "prompt writer", "claude", "dialogue", "lip sync"],
             description="Produces the structured prompt H3 was trained on (alignment line + integrated_multimodal_description / "
                         "overall_soundscape / non_diegetic_music). Claude or a local vision LLM rewrites your idea while "
                         "looking at the keyframes, like MiniMax's closed H3-Context-IR. Code assembles the result, enforces "
-                        "the sound setting and lints it.",
+                        "the sound setting and lints it. Character references connect to picture_2, picture_3... and are "
+                        "<Picture 2>, <Picture 3>... in the prompt; connect the same ones to the same slots on Image + "
+                        "References to Video.",
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
+                                placeholder="What happens, in your own words. A finished Context-IR prompt passes through "
+                                            "unchanged.",
                                 tooltip="What happens, in your own words. A finished Context-IR prompt (one that already has "
                                         "the fields) is never rewritten, only given the correct alignment line and sound setting."),
-                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True),
-                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True),
-                io.Int.Input("length", default=124, min=5, max=3600, force_input=True),
-                io.Image.Input("first_frame", optional=True),
-                io.Image.Input("last_frame", optional=True),
-                io.Autogrow.Input("character_refs", optional=True, template=io.Autogrow.TemplatePrefix(
+                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("length", default=124, min=5, max=3600, force_input=True,
+                             tooltip="Frame count, from Canvas & Timing."),
+                io.Image.Input("first_frame", optional=True,
+                               tooltip="The first frame from Canvas & Timing; Claude looks at it, and it becomes <Picture 1>. "
+                                       "Character references go in picture_2...: connect the same ones to the same "
+                                       "slots on Image + References to Video."),
+                io.Image.Input("last_frame", optional=True, tooltip="The last frame from Canvas & Timing."),
+                io.Autogrow.Input("character_refs", optional=True, template=io.Autogrow.TemplateNames(
                     input=io.Image.Input("ref", tooltip="Character identity reference (a character sheet, a face "
-                                                        "close-up). Connected refs switch the prompt to ref2va format; "
-                                                        "connect the same refs, in the same order, to Image + References "
-                                                        "to Video. They become <Picture 2>, <Picture 3>..."),
-                    prefix="ref_", min=0, max=8)),
-                io.String.Input("reference_notes", multiline=True, default="",
-                                tooltip="Optional: who is who in the references, e.g. 'Picture 2 and 3: Maya'."),
-                io.Combo.Input("prompt_format", options=["auto", "ref2va"], default="auto",
-                               tooltip="auto: the ref2va format when character refs are connected, otherwise image-to-video "
-                                       "(fl2va). ref2va: always the ref2va format, also with no refs (for workflows "
-                                       "running the ref2va model)."),
+                                                        "close-up), <Picture N> in the prompt. Connected references "
+                                                        "switch the prompt to the ref2va format; connect the same ones "
+                                                        "to the same slots on Image + References to Video."),
+                    names=CHARACTER_SLOTS, min=0)),
                 io.Combo.Input("provider", options=PROVIDERS, default=PROVIDERS[0],
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
-                                       "ANTHROPIC_API_KEY, or `ant auth login`), "
+                                       "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected)."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),
-                io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0]),
+                io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
+                               tooltip="Opus 5.5 writes the best prompts for a few cents each. Fable 5.2 costs about twice "
+                                       "as much, Sonnet 5.5 half as much, and Haiku 5.5 is the cheapest and the weakest "
+                                       "writer. The report gives each prompt's cost."),
                 io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="high",
                                tooltip="How hard Claude thinks before writing. high is a good default for one prompt; "
                                        "a prompt costs a few cents on Opus 5.5."),
                 io.Combo.Input("sound", options=list(context_ir.SOUND_MODES), default="effects & ambience, no music",
-                               tooltip="Enforced in code: when music is off, non_diegetic_music is always N/A and any music "
-                                       "mention elsewhere is flagged in the report."),
+                               tooltip="effects & ambience, no music: natural sound only. auto: natural sound, plus "
+                                       "music only when the idea asks for it or the scene is quiet. effects & ambience + "
+                                       "music: both. music only: no natural sound. silent: neither. Enforced in code: "
+                                       "when music is off, non_diegetic_music is always N/A and any music mention is "
+                                       "flagged in the report."),
                 io.String.Input("music", default="", tooltip="Optional music direction, used only when sound includes music."),
                 io.Combo.Input("camera", options=context_ir.CAMERA_MODES, default="auto",
                                tooltip="auto lets the LLM choose. Otherwise it writes this move with amplitude and speed."),
                 io.Combo.Input("motion", options=list(context_ir.MOTION_MODES), default="auto",
                                tooltip="How much the subjects move. auto follows the idea."),
                 io.String.Input("dialogue", multiline=True, default="",
+                                placeholder="Spoken lines, one per row, word for word. Empty: nobody speaks. Quote a "
+                                            "line that has a colon in it.\n"
+                                            "girl: Look, it's melting!\n[French] De tout mon amour.",
                                 tooltip="Spoken lines, one per row, used word for word. Optional speaker and language: "
-                                        "\"girl: Look, it's melting!\", \"[French] De tout mon amour.\" Empty: nobody speaks."),
+                                        "\"girl: Look, it's melting!\", \"[French] De tout mon amour.\" Empty: nobody speaks. A finished "
+                                        "prompt keeps its own lines. Put a line that has a colon in it in quotes, or the words before the "
+                                        "colon are read as the speaker."),
+                io.String.Input("reference_notes", default="",
+                                placeholder="Optional, with character references: who is who, e.g. <Picture 2> and "
+                                            "<Picture 3>: Maya",
+                                tooltip="Optional: who is who in the references, e.g. '<Picture 2> and <Picture 3>: "
+                                        "Maya'. The slot picture_2 is <Picture 2>, and so on."),
+                io.Combo.Input("prompt_format", options=["auto", "ref2va"], default="auto",
+                               tooltip="auto: the ref2va format when character refs are connected, otherwise image-to-video "
+                                       "(fl2va). ref2va: always the ref2va format, also with no refs (for workflows "
+                                       "running the ref2va model)."),
                 io.Boolean.Input("enhance", default=True, tooltip="Rewrite the idea with the LLM. Off: format and lint only."),
-                io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff, control_after_generate=True,
-                             tooltip="Change it for a different take (Claude has no seed; a new value still asks again)."),
+                io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff,
+                             control_after_generate=io.ControlAfterGenerate.fixed,
+                             tooltip="Change it for a different take. Claude has no seed, but a new value asks it again "
+                                     "and pays for a new prompt. With the same seed, idea, settings, canvas, length and "
+                                     "images, the node reuses the prompt Claude already wrote (kept in ComfyUI/user/"
+                                     "minimax_h3_pro/prompts/), also after a restart."),
                 io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01, advanced=True,
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=1400, min=256, max=8192, advanced=True, tooltip="Local LLM only."),
             ],
-            outputs=[io.String.Output(display_name="prompt"), io.String.Output(display_name="report")],
+            outputs=[io.String.Output(display_name="prompt", tooltip="The finished Context-IR prompt, for Image to Video."),
+                     io.String.Output(display_name="report", tooltip="What was done and any warnings; also shown on the "
+                                                                     "node after a run.")],
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=None, **kwargs):
-        finished = "integrated_multimodal_description:" in (idea or "") or "subject_definitions:" in (idea or "")
+    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=None, character_refs=None,
+                          prompt_format="auto", **kwargs):
+        # a finished prompt in either format needs no LLM: it passes through, or execute stops on the wrong format
+        finished = _finished(idea, False) or _finished(idea, True)
         wants_local = provider != PROVIDERS[0] and enhance and not finished
         return ["llm"] if wants_local and llm is None else []
 
@@ -210,53 +365,104 @@ class H3ProContextIR(io.ComfyNode):
         if refs or prompt_format == "ref2va":
             return cls._execute_ref(idea, width, height, length, provider, claude_model, claude_effort, sound, music,
                                     camera, motion, dialogue, enhance, seed, temperature, max_tokens, first_frame, llm,
-                                    refs, reference_notes)
+                                    refs, reference_notes, _ref_names(character_refs), last_frame is not None)
         mode = context_ir.task_mode(first_frame is not None, last_frame is not None)
         seconds = length / FPS
         lines = context_ir.parse_dialogue(dialogue)
         notes = []
-        if "integrated_multimodal_description:" in idea or not enhance:
+        if _finished(idea, True):
+            raise ValueError("this is a finished ref2va prompt (it has subject_definitions:), but no character "
+                             "references are connected; connect them, or set prompt_format to ref2va")
+        if not enhance and not idea.strip():
+            raise ValueError("idea is empty: write the scene, or paste a finished prompt")
+        if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
+            notes.append("music is set, but sound is '%s', so it isn't used" % sound)
+        if _finished(idea, False) or not enhance:
             fields = context_ir.parse_fields(idea)
-            notes.append("used your text as written" if enhance else "enhance is off: used your text as written")
-        elif provider == PROVIDERS[0]:
-            fields, usage = cls._claude(idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
-                                        first_frame, last_frame, claude_model, claude_effort)
-            notes.append(usage)
+            notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
+                         "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
+                         "dialogue apply only when the LLM writes the prompt)")
+            if mode == "t2va" and (context_ir._ALIGN_RE.search(idea) or "Picture 1" in idea):
+                notes.append("the prompt refers to Picture 1, but no frame is connected, so it runs as text-to-video "
+                             "without its alignment line; connect the frame the video starts from to first_frame")
         else:
-            if llm is None:
-                raise ValueError(NO_LLM)
-            text = cls._local(llm, idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
-                              first_frame, last_frame, seed, temperature, max_tokens)
-            fields = context_ir.parse_fields(text)
-            if not fields.get("integrated_multimodal_description") or "overall_soundscape" not in fields:
-                notes.append("the local LLM's output wasn't Context-IR; fell back to your text")
-                fields = context_ir.parse_fields(idea)
+            if not idea.strip() and mode == "t2va":
+                raise ValueError("idea is empty and no frame is connected: describe the scene in idea")
+            key = _prompt_key("base", idea, mode, length, width, height, sound, music, camera, motion, dialogue, seed,
+                              provider, claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
+                              claude_effort, first_frame, last_frame)
+            cached = _recall(key) if provider == PROVIDERS[0] else None
+            if cached is not None:
+                fields, note = cached
+                notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
+            elif provider == PROVIDERS[0]:
+                fields, usage = cls._claude(idea, mode, seconds, length, width, height, sound, music, camera, motion,
+                                            lines, first_frame, last_frame, claude_model, claude_effort)
+                notes.append(usage)
+                _remember(key, fields, usage)
             else:
-                notes.append("local LLM")
-        fields = context_ir.enforce_sound(fields, sound)
+                if llm is None:
+                    raise ValueError(NO_LLM)
+                text = cls._local(llm, idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
+                                  first_frame, last_frame, seed, temperature, max_tokens)
+                fields = context_ir.parse_fields(text)
+                if not fields.get("integrated_multimodal_description") or "overall_soundscape" not in fields:
+                    notes.append("the local LLM's output wasn't Context-IR; fell back to your text")
+                    fields = context_ir.parse_fields(idea)
+                else:
+                    notes.append("local LLM")
+        notes += _missing_sound(fields, sound, not enhance and not _finished(idea, False))
+        fields, changed = _enforce_sound(fields, sound)
+        notes += changed
+        if lines and enhance and not _finished(idea, False):
+            notes.append(_dialogue_note(lines))
         prompt = context_ir.assemble(fields, mode, seconds)
         warnings = context_ir.lint(prompt, mode, seconds, sound, lines)
-        report = "\n".join(["mode %s, %.3f s, sound: %s" % (mode, seconds, sound)] + notes + ["- " + w for w in warnings])
-        return io.NodeOutput(prompt, report, ui=ui.PreviewText(report + "\n\n" + prompt))
+        if _finished(idea, False) or not enhance:
+            warnings = _as_written(warnings, enhance)
+        report = "\n".join(["%s (%s), %.3f s, sound: %s" % (TASK_NAMES[mode], mode, seconds, sound)]
+                           + notes + ["- " + w for w in warnings])
+        return io.NodeOutput(prompt, report, ui=ui.PreviewText(report))
 
     @classmethod
     def _execute_ref(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
-                     dialogue, enhance, seed, temperature, max_tokens, first_frame, llm, refs, reference_notes):
+                     dialogue, enhance, seed, temperature, max_tokens, first_frame, llm, refs, reference_notes,
+                     ref_names=(), has_last=False):
         from . import ref_ir
         if first_frame is None:
-            raise ValueError("character references need the first frame connected (it becomes <Picture 1>)")
+            raise ValueError("the ref2va format needs first_frame connected (it becomes <Picture 1>)"
+                             if refs else "prompt_format is ref2va, which needs first_frame connected (it becomes "
+                             "<Picture 1>); set prompt_format to auto for a prompt without references")
         seconds = length / FPS
         lines = context_ir.parse_dialogue(dialogue)
         images = [("<Picture 1> (exact first frame):", first_frame[:1])] + \
                  [("<Picture %d> (identity reference):" % (i + 2), r[:1]) for i, r in enumerate(refs)]
         notes = []
-        if "subject_definitions:" in idea or not enhance:
+        if _finished(idea, False) and not _finished(idea, True):
+            raise ValueError("this is a finished image-to-video prompt, but %s; the ref2va model needs a prompt with "
+                             "subject_definitions:. Disconnect the references and set prompt_format to auto, or write "
+                             "the idea in your own words" % ("character references are connected" if refs
+                                                             else "prompt_format is ref2va"))
+        if not enhance and not idea.strip():
+            raise ValueError("idea is empty: write the scene, or paste a finished prompt")
+        if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
+            notes.append("music is set, but sound is '%s', so it isn't used" % sound)
+        if _finished(idea, True) or not enhance:
             fields = ref_ir.parse_fields(idea)
-            notes.append("used your text as written" if enhance else "enhance is off: used your text as written")
+            notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
+                         "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
+                         "dialogue apply only when the LLM writes the prompt)")
         else:
+            key = _prompt_key("ref", idea, length, width, height, sound, music, camera, motion, dialogue, seed, provider,
+                              claude_model if provider == PROVIDERS[0] else (temperature, max_tokens), claude_effort,
+                              reference_notes, first_frame, *refs)
+            cached = _recall(key) if provider == PROVIDERS[0] else None
             user = ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
                                        camera, motion, lines)
-            if provider == PROVIDERS[0]:
+            if cached is not None:
+                fields, note = cached
+                notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
+            elif provider == PROVIDERS[0]:
                 from . import llm_claude
                 try:
                     fields, usage = llm_claude.write_ir(ref_ir.system_prompt(True), user, images, claude_model,
@@ -264,6 +470,7 @@ class H3ProContextIR(io.ComfyNode):
                 except llm_claude.ClaudeError as e:
                     raise RuntimeError("Context-IR: %s" % e) from e
                 notes.append(usage)
+                _remember(key, fields, usage)
             else:
                 if llm is None:
                     raise ValueError(NO_LLM)
@@ -277,13 +484,23 @@ class H3ProContextIR(io.ComfyNode):
                     images={"image%d" % (i + 1): img for i, (_, img) in enumerate(images)})
                 fields = ref_ir.parse_fields(out.args[0])
                 notes.append("local LLM")
-        fields = context_ir.enforce_sound(fields, sound)
+        notes += _missing_sound(fields, sound, not enhance and not _finished(idea, True))
+        fields, changed = _enforce_sound(fields, sound)
+        notes += changed
+        if lines and enhance and not _finished(idea, True):
+            notes.append(_dialogue_note(lines))
+        mapping = ["%s becomes <Picture %d>, because a slot before it is empty" % (name, i + 2)
+                   for i, name in enumerate(ref_names) if name != "picture_%d" % (i + 2)]
+        if has_last:
+            notes.append("last_frame is ignored: the ref2va format has no last frame")
         prompt = ref_ir.assemble(fields)
         warnings = ref_ir.lint(prompt, seconds, len(refs), sound, lines)
-        report = "\n".join(["mode ref2va (first frame + %d reference%s), %.3f s, sound: %s"
+        if _finished(idea, True) or not enhance:
+            warnings = _as_written(warnings, enhance)
+        report = "\n".join(["image + references to video (ref2va), first frame + %d reference%s, %.3f s, sound: %s"
                             % (len(refs), "" if len(refs) == 1 else "s", seconds, sound)]
-                           + notes + ["- " + w for w in warnings])
-        return io.NodeOutput(prompt, report, ui=ui.PreviewText(report + "\n\n" + prompt))
+                           + mapping + notes + ["- " + w for w in warnings])
+        return io.NodeOutput(prompt, report, ui=ui.PreviewText(report))
 
     @staticmethod
     def _images(mode, first_frame, last_frame):
@@ -367,20 +584,25 @@ class H3ProImageToVideo(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProImageToVideo",
-            display_name="MiniMax H3 Pro: Image to Video",
+            display_name="Image to Video (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "i2v", "first frame", "last frame", "text to video", "audio drive"],
             description="The stock MiniMax H3 Image to Video conditioning, plus a latent-locked first frame, the first-frame "
                         "conditioning strength, and optional audio drive (your audio locked into the latent so the video is "
                         "generated to match it).",
             inputs=[
-                io.Clip.Input("clip"),
-                io.Vae.Input("vae"),
-                io.String.Input("prompt", multiline=True, force_input=True),
-                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True),
-                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True),
-                io.Int.Input("length", default=124, min=5, max=3600, force_input=True),
-                io.Image.Input("first_frame", optional=True),
-                io.Image.Input("last_frame", optional=True),
+                io.Clip.Input("clip", tooltip="The H3 text encoder, qwen3vl_32b_minimax_h3 (CLIPLoader, type minimax)."),
+                io.Vae.Input("vae", tooltip="The H3 video VAE."),
+                io.String.Input("prompt", multiline=True, force_input=True, tooltip="From Context-IR Prompt."),
+                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("length", default=124, min=5, max=3600, force_input=True,
+                             tooltip="Frame count, from Canvas & Timing."),
+                io.Image.Input("first_frame", optional=True,
+                               tooltip="The first frame from Canvas & Timing. Without frames this is text to video."),
+                io.Image.Input("last_frame", optional=True, tooltip="The last frame from Canvas & Timing."),
                 io.Audio.Input("drive_audio", optional=True,
                                tooltip="Optional soundtrack (speech, song) that drives the video: it is locked into the "
                                        "latent and kept as the clip's audio, so mouths and motion follow it. Starts at 0:00; "
@@ -394,7 +616,8 @@ class H3ProImageToVideo(io.ComfyNode):
                                tooltip="Clean share of the keyframe condition rows (the model's trained value is 0.999). "
                                        "Lower lets a soft or compressed image drift toward the prompt."),
             ],
-            outputs=[io.Conditioning.Output(display_name="positive"), io.Latent.Output()],
+            outputs=[io.Conditioning.Output(display_name="positive", tooltip="To the guider (BasicGuider)."),
+                     io.Latent.Output(tooltip="The joint audio-video latent to sample.")],
         )
 
     @classmethod
@@ -412,7 +635,36 @@ class H3ProImageToVideo(io.ComfyNode):
         # the stock node already encoded the first frame as a one-frame causal latent, which is what the target's
         # first latent frame decodes to
         lock_z = _first_frame_latent(cond) if lock_first_frame and first_frame is not None else None
-        return io.NodeOutput(cond, _with_masks(latent, video, audio, lock_z, drive_audio is not None))
+        lines = [{"i2va": "image to video", "fl2va": "first and last frame", "l2va": "last frame",
+                  "t2va": "text to video"}[context_ir.task_mode(first_frame is not None, last_frame is not None)]
+                 + (", first frame locked" if lock_z is not None else "")]
+        if "subject_definitions:" in prompt:
+            lines.append("this is a ref2va prompt (it has subject_definitions:); use Image + References to Video with the "
+                         "ref2va model")
+        written_for = context_ir.prompt_mode(prompt)
+        connected = context_ir.task_mode(first_frame is not None, last_frame is not None)
+        if written_for is None and "subject_definitions:" not in prompt:
+            lines.append("the prompt isn't in the Context-IR format; run it through Context-IR Prompt (with enhance off "
+                         "it only formats it)")
+        if written_for and written_for != connected:
+            names = {"i2va": "a first frame", "fl2va": "first and last frame", "l2va": "a last frame",
+                     "t2va": "text to video"}
+            here = {"i2va": "only first_frame is", "fl2va": "first_frame and last_frame are", "l2va": "only last_frame is",
+                    "t2va": "no frame is"}[connected]
+            lines.append("the prompt was written for %s, but %s connected here; connect the same frames as on "
+                         "Context-IR Prompt" % (names[written_for], here))
+        if lock_first_frame and first_frame is None and last_frame is not None:
+            lines.append("lock_first_frame is on, but only last_frame is connected, so nothing is locked")
+        if drive_audio is not None:
+            got = drive_audio["waveform"].shape[-1] / float(drive_audio["sample_rate"])
+            clip = length / FPS
+            if abs(got - clip) > 0.05:
+                lines.append("drive_audio is %.2f s; %s to the clip's %.2f s" % (
+                    got, "padded with silence" if got < clip else "cut", clip))
+            else:
+                lines.append("drive_audio %.2f s, locked" % got)
+        return io.NodeOutput(cond, _with_masks(latent, video, audio, lock_z, drive_audio is not None),
+                             ui=ui.PreviewText("\n".join(lines)))
 
 
 class H3ProHiResPass(io.ComfyNode):
@@ -420,23 +672,31 @@ class H3ProHiResPass(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProHiResPass",
-            display_name="MiniMax H3 Pro: Hi-Res Pass",
+            display_name="Hi-Res Pass (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "hires fix", "upscale", "second pass", "refine"],
             description="Prepares the second (hi-res) pass from the upscaled pass-1 latent: re-encodes the keyframes at the "
                         "new size (H3 places keyframe rows on the target's spatial grid), re-locks the first frame, and "
                         "freezes pass 1's audio so only the picture is refined. The text conditioning is reused, so the "
                         "Qwen3-VL encoder doesn't run again.",
             inputs=[
                 io.Conditioning.Input("positive", tooltip="Pass 1's conditioning."),
-                io.Vae.Input("vae"),
+                io.Vae.Input("vae", tooltip="The H3 video VAE."),
                 io.Latent.Input("samples", tooltip="The upscaled AV latent (MiniMax H3 Latent Upscale With Model)."),
-                io.Image.Input("first_frame", optional=True, tooltip="The first frame fitted at the hi-res size."),
-                io.Image.Input("last_frame", optional=True, tooltip="The last frame fitted at the hi-res size."),
-                io.Boolean.Input("lock_first_frame", default=True),
+                io.Image.Input("first_frame", optional=True,
+                               tooltip="The first frame fitted at the hi-res size: Canvas & Timing's hires_first_frame."),
+                io.Image.Input("last_frame", optional=True,
+                               tooltip="The last frame fitted at the hi-res size: Canvas & Timing's hires_last_frame. "
+                                       "Used only when pass 1's Image to Video has a last frame too."),
+                io.Boolean.Input("lock_first_frame", default=True,
+                                 tooltip="Keep the hi-res first frame out of denoising, so the video still starts on "
+                                         "exactly your image. Needs first_frame connected here and on pass 1. Match pass "
+                                         "1's lock: Image to Video locks by default, Image + References to Video doesn't."),
                 io.Boolean.Input("freeze_audio", default=True,
                                  tooltip="Keep pass 1's audio exactly; the hi-res pass only refines the picture."),
             ],
-            outputs=[io.Conditioning.Output(display_name="positive"), io.Latent.Output()],
+            outputs=[io.Conditioning.Output(display_name="positive", tooltip="To the guider (BasicGuider)."),
+                     io.Latent.Output(tooltip="The joint audio-video latent to sample.")],
         )
 
     @classmethod
@@ -444,34 +704,70 @@ class H3ProHiResPass(io.ComfyNode):
                 last_frame=None) -> io.NodeOutput:
         s = samples["samples"]
         if not getattr(s, "is_nested", False):
-            raise ValueError("Hi-Res Pass expects the joint MiniMax H3 AV latent")
+            raise ValueError("Hi-Res Pass expects the joint MiniMax H3 AV latent: connect MiniMax H3 Latent Upscale With "
+                             "Model's output to samples")
         video, audio = s.tensors
         lat_t, lat_h, lat_w = video.shape[2:]
         last_index = sum((1, 4, 4, 4, 4)[k % 5] for k in range(lat_t)) - 1
 
-        def encode(image):
+        resized = []
+
+        def encode(image, name):
             image = image[:1, ..., :3]
             if (image.shape[2], image.shape[1]) != (lat_w * 16, lat_h * 16):
+                iw, ih, w, h = image.shape[2], image.shape[1], lat_w * 16, lat_h * 16
+                if abs(iw / ih - w / h) > 0.02:
+                    resized.append("%s is %dx%d but the upscaled latent is %dx%d, another shape, so it was cropped and "
+                                   "resized; wire Canvas & Timing's hires_width and hires_height into MiniMax H3 Latent "
+                                   "Upscale With Model, and its hires_%s here" % (name, iw, ih, w, h, name))
+                elif iw > w:
+                    resized.append("%s is %dx%d but the latent is only %dx%d, so the hi-res pass runs below the hi-res "
+                                   "size; wire Canvas & Timing's hires_width and hires_height into MiniMax H3 Latent "
+                                   "Upscale With Model" % (name, iw, ih, w, h))
+                else:
+                    resized.append("%s is %dx%d, resized to %dx%d; connect Canvas & Timing's hires_%s to keep the "
+                                   "photo's detail" % (name, iw, ih, w, h, name))
                 image = fit_image(image, lat_w * 16, lat_h * 16, FITS[0])
             return vae.encode(image)
 
         keyframes = []
+        replaced_first = replaced_last = False
         for kf in positive[0][1].get("minimax_keyframes", []):
             kf = dict(kf)
             if kf.get("latent") is not None:
                 if kf["resolved_frame_index"] == 0 and first_frame is not None:
-                    kf["latent"] = encode(first_frame)
+                    kf["latent"] = encode(first_frame, "first_frame")
+                    replaced_first = True
                 elif kf["resolved_frame_index"] == last_index and last_frame is not None:
-                    kf["latent"] = encode(last_frame)
+                    kf["latent"] = encode(last_frame, "last_frame")
+                    replaced_last = True
                 elif tuple(kf["latent"].shape[-2:]) != (lat_h, lat_w):
-                    raise ValueError("a keyframe at frame %d is %dx%d latent pixels but the hi-res pass is %dx%d; connect "
-                                     "its hi-res image" % (kf["resolved_frame_index"], kf["latent"].shape[-1],
-                                                            kf["latent"].shape[-2], lat_w, lat_h))
+                    which = "first" if kf["resolved_frame_index"] == 0 else (
+                        "last" if kf["resolved_frame_index"] == last_index else None)
+                    fix = ("connect Canvas & Timing's hires_%s_frame to %s_frame on this node" % (which, which) if which
+                           else "connect that keyframe's image at the hi-res size")
+                    raise ValueError("pass 1 has a keyframe at frame %d (%dx%d latent pixels), but the hi-res pass is "
+                                     "%dx%d; %s" % (kf["resolved_frame_index"], kf["latent"].shape[-1],
+                                                    kf["latent"].shape[-2], lat_w, lat_h, fix))
             keyframes.append(kf)
         if keyframes:
             positive = node_helpers.conditioning_set_values(positive, {"minimax_keyframes": keyframes})
         lock_z = _first_frame_latent(positive) if lock_first_frame and first_frame is not None else None
-        return io.NodeOutput(positive, _with_masks(samples, video, audio, lock_z, freeze_audio))
+        info = "%dx%d, %s, %s" % (lat_w * 16, lat_h * 16, "first frame locked" if lock_z is not None else "first frame free",
+                                  "audio frozen" if freeze_audio else "audio regenerated")
+        info = "\n".join([info] + resized)
+        if last_frame is not None and not replaced_last:
+            info += ("\nlast_frame is connected, but pass 1's conditioning has no last frame to replace, so it isn't "
+                     "used; connect the same image to last_frame on Image to Video and Context-IR Prompt")
+        ref2va = bool(positive[0][1].get("minimax_refs"))
+        if first_frame is not None and not replaced_first:
+            info += ("\nfirst_frame is connected, but pass 1's conditioning has no first frame to replace, so it isn't "
+                     "used; " + ("turn on anchor_first_frame on Image + References to Video" if ref2va else
+                                 "connect the same image to first_frame on Image to Video"))
+        if ref2va and lock_z is not None:
+            info += ("\nlock_first_frame is on after a ref2va pass 1, which runs unlocked by default; turn it off here "
+                     "unless pass 1 locks too")
+        return io.NodeOutput(positive, _with_masks(samples, video, audio, lock_z, freeze_audio), ui=ui.PreviewText(info))
 
 
 class H3ProReferenceImageToVideo(io.ComfyNode):
@@ -479,24 +775,29 @@ class H3ProReferenceImageToVideo(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProReferenceImageToVideo",
-            display_name="MiniMax H3 Pro: Image + References to Video",
+            display_name="Image + References to Video (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "ref2va", "reference", "character", "identity"],
             description="Character-consistent image-to-video for the ref2va checkpoint: the first frame is <Picture 1> "
-                        "(exact start, also anchored as a frame-0 keyframe and latent-locked) and the character references "
+                        "(the exact start, also anchored as a frame-0 keyframe, and optionally latent-locked) and the character references "
                         "are <Picture 2>, <Picture 3>... (identity through cuts, close-ups and new angles). Use with a "
                         "Context-IR prompt that has the same references connected.",
             inputs=[
-                io.Clip.Input("clip"),
-                io.Vae.Input("vae"),
-                io.String.Input("prompt", multiline=True, force_input=True),
-                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True),
-                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True),
-                io.Int.Input("length", default=124, min=5, max=3600, force_input=True),
-                io.Image.Input("first_frame"),
-                io.Autogrow.Input("character_refs", optional=True, template=io.Autogrow.TemplatePrefix(
-                    input=io.Image.Input("ref", tooltip="Character identity reference, in the same order as on the "
-                                                        "Context-IR node."),
-                    prefix="ref_", min=0, max=8)),
+                io.Clip.Input("clip", tooltip="The H3 text encoder, qwen3vl_32b_minimax_h3 (CLIPLoader, type minimax)."),
+                io.Vae.Input("vae", tooltip="The H3 video VAE."),
+                io.String.Input("prompt", multiline=True, force_input=True, tooltip="From Context-IR Prompt."),
+                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("length", default=124, min=5, max=3600, force_input=True,
+                             tooltip="Frame count, from Canvas & Timing."),
+                io.Image.Input("first_frame", tooltip="The first frame from Canvas & Timing; it is <Picture 1>, and the "
+                                                           "slots picture_2... below are <Picture 2>..."),
+                io.Autogrow.Input("character_refs", optional=True, template=io.Autogrow.TemplateNames(
+                    input=io.Image.Input("ref", tooltip="Character identity reference, <Picture N> in the prompt; "
+                                                        "connect the same one as on Context-IR Prompt's slot of this name."),
+                    names=CHARACTER_SLOTS, min=0)),
                 io.Combo.Input("ref_image_size", options=["match", "max"], default="match",
                                tooltip="match: references scaled down to the video's pixel area. max: up to a 2048 px short "
                                        "edge for the strongest identity, several times slower (reference tokens ride "
@@ -509,7 +810,8 @@ class H3ProReferenceImageToVideo(io.ComfyNode):
                                          "the frame-0 anchor less tightly than fl2va, and a locked frame can pop against "
                                          "frame 1."),
             ],
-            outputs=[io.Conditioning.Output(display_name="positive"), io.Latent.Output()],
+            outputs=[io.Conditioning.Output(display_name="positive", tooltip="To the guider (BasicGuider)."),
+                     io.Latent.Output(tooltip="The joint audio-video latent to sample.")],
         )
 
     @classmethod
@@ -531,24 +833,42 @@ class H3ProReferenceImageToVideo(io.ComfyNode):
         if anchor_first_frame:
             keyframes = list(cond[0][1].get("minimax_keyframes", [])) + [{"resolved_frame_index": 0, "latent": z}]
             cond = node_helpers.conditioning_set_values(cond, {"minimax_keyframes": keyframes})
-        return io.NodeOutput(cond, _with_masks(latent, video, audio, z if lock_first_frame else None, False))
+        n_images = len(refs)
+        info = ("first frame only (<Picture 1>), no character references" if n_images == 1 else
+                "first frame + %d reference%s (<Picture 1> to <Picture %d>)" % (n_images - 1, "" if n_images == 2 else "s",
+                                                                               n_images))
+        cited = [int(k) for k in re.findall(r"<Picture (\d+)>", prompt)]
+        if cited and max(cited) != n_images:
+            info += ("\nthe prompt cites up to <Picture %d>, but %d images are connected; connect the same references, "
+                     "in the same order, as on Context-IR Prompt" % (max(cited), n_images))
+        if "subject_definitions:" not in prompt:
+            info += ("\nthe prompt isn't in the ref2va format (no subject_definitions:); set prompt_format to ref2va on "
+                     "Context-IR Prompt")
+        return io.NodeOutput(cond, _with_masks(latent, video, audio, z if lock_first_frame else None, False),
+                             ui=ui.PreviewText(info))
+
+
+def _ref_names(refs):
+    """The connected autogrow slots, in slot order, e.g. ['picture_2', 'picture_3']."""
+    if not refs:
+        return []
+    return sorted((n for n in refs if refs[n] is not None), key=lambda n: int(n.rsplit("_", 1)[-1]))
 
 
 def _ordered_refs(refs):
-    """Autogrow dict {'ref_0': image, 'ref_3': image, ...} -> images in slot order, empty slots dropped."""
+    """Autogrow dict {'picture_2': image, 'picture_5': image, ...} -> images in slot order, empty slots dropped."""
     if not refs:
         return []
-    names = sorted((n for n in refs if refs[n] is not None), key=lambda n: int(n.rsplit("_", 1)[-1]))
-    return [refs[n] for n in names]
+    return [refs[n] for n in _ref_names(refs)]
 
 
 PRESETS = {
-    "Quality: base model, 30 steps": {"steps": 30, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": False},
-    "Reference: base model, 50 steps Euler (MiniMax/SGLang default)": {"steps": 50, "sampler": "euler", "shift": (12.0, 3.0), "lora": False},
-    "Draft: base model, 20 steps (stock template)": {"steps": 20, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": False},
-    "Turbo LoRA 768p (4/8-step v1.x 768p, shift 6/3)": {"steps": 8, "sampler": "euler", "shift": (6.0, 3.0), "lora": True},
-    "Turbo LoRA 544p (fl2v 8-step v1.0, shift 12/3)": {"steps": 8, "sampler": "euler", "shift": (12.0, 3.0), "lora": True},
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)": {"steps": 4, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": True},
+    "Quality: 30 steps": {"steps": 30, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": False},
+    "Reference: 50 steps Euler (MiniMax default)": {"steps": 50, "sampler": "euler", "shift": (12.0, 3.0), "lora": False},
+    "Draft: 20 steps (stock template)": {"steps": 20, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": False},
+    "Turbo LoRA 768p: 8 steps, shift 6/3": {"steps": 8, "sampler": "euler", "shift": (6.0, 3.0), "lora": True},
+    "Turbo LoRA 544p: 8 steps, shift 12/3": {"steps": 8, "sampler": "euler", "shift": (12.0, 3.0), "lora": True},
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3": {"steps": 4, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": True, "denoise": 0.3},
 }
 
 
@@ -557,29 +877,38 @@ class H3ProSamplingPreset(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProSamplingPreset",
-            display_name="MiniMax H3 Pro: Sampling Preset",
+            display_name="Sampling Preset (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "sampler", "sigmas", "steps", "turbo lora", "shift"],
             description="Applies the flow shift (and Turbo LoRA) and builds the sampler and sigmas each H3 variant was "
                         "trained for. The released H3 weights are CFG-distilled: use BasicGuider, no negative prompt.",
             inputs=[
-                io.Model.Input("model"),
-                io.Combo.Input("preset", options=list(PRESETS), default=list(PRESETS)[0]),
+                io.Model.Input("model", tooltip="The H3 video model (UNETLoader)."),
+                io.Combo.Input("preset", options=list(PRESETS), default=list(PRESETS)[0],
+                               tooltip="Quality: the best results without a LoRA. Reference: MiniMax's own settings, "
+                                       "slower. Draft: quick previews. Turbo LoRA: 8 steps with the LoRA in turbo_lora. "
+                                       "Hi-res pass: the second pass on an upscaled latent, at shift 12/3 whatever the "
+                                       "LoRA, and denoise 0.3 unless you set one."),
                 io.Combo.Input("turbo_lora", options=["none"] + folder_paths.get_filename_list("loras"), default="none",
                                tooltip="Used only by the Turbo presets. Match the LoRA to the preset: 768p LoRAs were trained "
                                        "at shift 6/3, the 544p fl2v 8-step v1.0 at 12/3."),
-                io.Float.Input("lora_strength", default=1.0, min=0.0, max=2.0, step=0.01),
+                io.Float.Input("lora_strength", default=1.0, min=0.0, max=2.0, step=0.01,
+                               tooltip="Strength of the Turbo LoRA. The step counts are made for 1.0."),
                 io.Int.Input("steps", default=0, min=0, max=200, tooltip="0 uses the preset's step count."),
-                io.Float.Input("denoise", default=1.0, min=0.01, max=1.0, step=0.01,
-                               tooltip="Below 1: only the last `steps` steps of a longer schedule (like BasicScheduler), "
-                                       "for refining an existing latent. The hi-res pass uses about 0.3."),
+                io.Float.Input("denoise", default=0.0, min=0.0, max=1.0, step=0.01,
+                               tooltip="0 uses the preset's denoise: 1.0, or 0.3 for the hi-res pass. Below 1: only the "
+                                       "last steps of a longer schedule (like BasicScheduler), for refining an "
+                                       "existing latent."),
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,
                                tooltip="simple + the flow shift reproduces the reference sigma schedule."),
             ],
-            outputs=[io.Model.Output(), io.Sampler.Output(), io.Sigmas.Output()],
+            outputs=[io.Model.Output(tooltip="The model with the flow shift (and Turbo LoRA), for the guider."),
+                     io.Sampler.Output(tooltip="For SamplerCustomAdvanced."),
+                     io.Sigmas.Output(tooltip="The schedule, for SamplerCustomAdvanced.")],
         )
 
     @classmethod
-    def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=1.0, scheduler="simple") -> io.NodeOutput:
+    def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=0.0, scheduler="simple") -> io.NodeOutput:
         p = PRESETS[preset]
         if p["lora"]:
             if turbo_lora == "none":
@@ -588,10 +917,25 @@ class H3ProSamplingPreset(io.ComfyNode):
                 model = nodes.LoraLoaderModelOnly().load_lora_model_only(model, turbo_lora, lora_strength)[0]
         model = MiniMaxH3SigmaShift.execute(model, *p["shift"]).args[0]
         n = steps or p["steps"]
+        denoise = denoise or p.get("denoise", 1.0)
         total = n if denoise >= 0.9999 else int(n / denoise)
         sigmas = comfy.samplers.calculate_sigmas(model.get_model_object("model_sampling"), scheduler, total).cpu()
         sigmas = sigmas[-(n + 1):]
-        return io.NodeOutput(model, comfy.samplers.sampler_object(p["sampler"]), sigmas)
+        lora = ""
+        if p["lora"] and lora_strength > 0:
+            lora = ", LoRA %s" % turbo_lora + (" at %.2f" % lora_strength if abs(lora_strength - 1.0) > 1e-6 else "")
+        info = "%s, %d steps, denoise %.2f, shift %g/%g%s" % (p["sampler"], n, denoise, p["shift"][0], p["shift"][1], lora)
+        if not p["lora"] and turbo_lora != "none":
+            info += "\nturbo_lora is set, but this preset doesn't use a LoRA"
+        elif p["lora"]:
+            # the 768p Turbo LoRAs say 768p in their names; the 544p ones (fl2v 8-step v1.0) carry no size
+            if "544p" in preset and "768p" in turbo_lora:
+                info += "\nturbo_lora is a 768p LoRA, but this preset is made for the 544p one"
+            elif "544p" not in preset and not preset.startswith("Hi-res") and "768p" not in turbo_lora:
+                info += "\nturbo_lora isn't a 768p LoRA (its name has no 768p), but this preset is made for one"
+        if p.get("denoise") and denoise >= 0.9999:
+            info += "\ndenoise 1.0 redraws the whole picture in %d steps; a hi-res pass uses about 0.3" % n
+        return io.NodeOutput(model, comfy.samplers.sampler_object(p["sampler"]), sigmas, ui=ui.PreviewText(info))
 
 
 class MiniMaxH3ProExtension(ComfyExtension):

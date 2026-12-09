@@ -8,7 +8,9 @@ import numpy as np
 
 MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-haiku-5-5"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
-PRICES = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-fable-5-2": (8, 40), "claude-haiku-5-5": (0.1, 0.5)}
+# $ per million tokens: input, output, cache read (cache writes cost 1.25x input)
+PRICES = {"claude-opus-5-5": (4, 20, 0.2), "claude-sonnet-5-5": (2, 10, 0.1), "claude-fable-5-2": (8, 40, 0.2),
+          "claude-haiku-5-5": (0.1, 0.5, 0.01)}
 # models that take server-side refusal fallbacks in "default" mode
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5"}
 # Claude reads images up to 2576 px on the long edge and 4784 visual tokens (28 x 28 px patches)
@@ -29,6 +31,22 @@ IR_SCHEMA = {
 
 class ClaudeError(RuntimeError):
     pass
+
+
+def _no_credentials():
+    return ClaudeError("No Claude credentials found: put the key in %s, set the ANTHROPIC_API_KEY environment variable "
+                       "before starting ComfyUI, or sign in with the Anthropic CLI (`ant auth login`). To write the prompt "
+                       "without Claude, set provider to local LLM and connect a vision LLM to the llm input." %
+                       (key_file() or "anthropic_api_key.txt in the ComfyUI user folder"))
+
+
+def _is_missing_credentials(e):
+    """The SDK raises a TypeError (or CredentialsError) when it finds no credentials, at the first request rather than
+    when the client is built."""
+    credentials_error = getattr(sys.modules.get("anthropic"), "CredentialsError", None)
+    if credentials_error is not None and isinstance(e, credentials_error):
+        return True
+    return isinstance(e, TypeError) and "authentication" in str(e).lower()
 
 
 def key_file():
@@ -78,6 +96,26 @@ def image_block(image):
                                         "data": base64.standard_b64encode(buf.getvalue()).decode("ascii")}}
 
 
+def _api_error(anthropic, e, model):
+    """A ClaudeError that says what to do about an SDK error; other exceptions pass through unchanged."""
+    if isinstance(e, anthropic.AuthenticationError):
+        return ClaudeError("Claude rejected the credentials: check the key in %s or ANTHROPIC_API_KEY (or sign in "
+                           "again with `ant auth login`)." % (key_file() or "anthropic_api_key.txt"))
+    if isinstance(e, anthropic.PermissionDeniedError):
+        return ClaudeError("Claude: this key can't use %s: %s" % (model, e.message))
+    if isinstance(e, anthropic.NotFoundError):
+        return ClaudeError("Claude: unknown model %r: %s" % (model, e.message))
+    if isinstance(e, anthropic.RateLimitError):
+        return ClaudeError("Claude rate limit reached; try again shortly: %s" % e.message)
+    if isinstance(e, anthropic.BadRequestError):
+        return ClaudeError("Claude rejected the request: %s" % e.message)
+    if isinstance(e, anthropic.APIStatusError):
+        return ClaudeError("Claude API error %s: %s" % (e.status_code, e.message))
+    if isinstance(e, anthropic.APIConnectionError):
+        return ClaudeError("Couldn't reach the Claude API; check the internet connection.")
+    return e
+
+
 def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None):
     """-> (fields dict, usage summary string)."""
     try:
@@ -104,27 +142,16 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
         request.update(betas=[])
     try:
         client = _client()
-    except TypeError as e:  # the client can't be built without any credentials
-        raise ClaudeError("No Claude credentials found: set the ANTHROPIC_API_KEY environment variable, put the key in "
-                          "%s, or sign in with `ant auth login`." % (key_file() or "anthropic_api_key.txt in the ComfyUI "
-                                                                     "user folder")) from e
-    try:
         with client.beta.messages.stream(**request) as stream:
             msg = stream.get_final_message()
-    except anthropic.AuthenticationError as e:
-        raise ClaudeError("Claude rejected the credentials: check ANTHROPIC_API_KEY or %s (or sign in with `ant auth login`)." % (key_file() or "anthropic_api_key.txt")) from e
-    except anthropic.PermissionDeniedError as e:
-        raise ClaudeError("Claude: this key can't use %s: %s" % (model, e.message)) from e
-    except anthropic.NotFoundError as e:
-        raise ClaudeError("Claude: unknown model %r: %s" % (model, e.message)) from e
-    except anthropic.RateLimitError as e:
-        raise ClaudeError("Claude rate limit reached; try again shortly: %s" % e.message) from e
-    except anthropic.BadRequestError as e:
-        raise ClaudeError("Claude rejected the request: %s" % e.message) from e
-    except anthropic.APIStatusError as e:
-        raise ClaudeError("Claude API error %s: %s" % (e.status_code, e.message)) from e
-    except anthropic.APIConnectionError as e:
-        raise ClaudeError("Couldn't reach the Claude API; check the internet connection.") from e
+    except Exception as e:
+        if _is_missing_credentials(e):
+            raise _no_credentials() from e
+        error = _api_error(anthropic, e, model)
+        if error is e:
+            raise
+        raise error from e
+
 
     if msg.stop_reason == "refusal":
         why = getattr(getattr(msg, "stop_details", None), "explanation", None)
@@ -139,11 +166,14 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
         raise ClaudeError("Claude's reply wasn't valid JSON") from e
 
     u = getattr(msg, "usage", None)
-    tin = (getattr(u, "input_tokens", 0) or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0) + \
-          (getattr(u, "cache_creation_input_tokens", 0) or 0)
+    fresh = getattr(u, "input_tokens", 0) or 0
+    read = getattr(u, "cache_read_input_tokens", 0) or 0
+    written = getattr(u, "cache_creation_input_tokens", 0) or 0
+    tin = fresh + read + written
     tout = getattr(u, "output_tokens", 0) or 0
     used = getattr(msg, "model", model)
     price = PRICES.get(model)
-    cost = ", about $%.3f" % ((tin * price[0] + tout * price[1]) / 1e6) if price else ""
+    cost = ", about $%.3f" % (((fresh + 1.25 * written) * price[0] + read * price[2] + tout * price[1]) / 1e6) \
+        if price else ""
     usage = "Claude %s (%s effort): %d tokens in / %d out%s" % (used, effort, tin, tout, cost)
     return fields, usage

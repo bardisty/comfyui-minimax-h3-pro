@@ -32,7 +32,8 @@ def _viggle():
     import nodes as comfy_nodes
     cls = comfy_nodes.NODE_CLASS_MAPPINGS.get("ViggleChunkedSampler")
     if cls is None:
-        raise RuntimeError("Viggle Hold Sampler needs the ComfyUI-Viggle-Animate-H3 node pack")
+        raise RuntimeError("Viggle Chunked Sampler, latent hold (H3 Pro) needs the ComfyUI-Viggle-Animate-H3 node pack: "
+                           "https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3")
     return sys.modules[cls.__module__], cls
 
 
@@ -49,26 +50,33 @@ class ViggleHoldSampler(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="MiniMaxH3ProViggleHoldSampler",
-            display_name="MiniMax H3 Pro: Viggle Chunked Sampler (latent hold)",
+            display_name="Viggle Chunked Sampler, latent hold (H3 Pro)",
             category=CATEGORY,
+            search_aliases=["minimax h3 pro", "viggle", "long video", "chunked", "windows", "animate"],
             description="Drop-in for Viggle Chunked Sampler with seamless joins: each window starts from a held 17-frame "
                         "cycle of the previous output's raw latent (not its degraded last frames, not re-encoded), and "
                         "replaces the previous window's tail. Set the Windowed conditioning to latent_overlap with "
                         "overlap_frames 39.",
             inputs=[
-                io.Guider.Input("guider"),
-                io.Sampler.Input("sampler"),
-                io.Sigmas.Input("sigmas"),
-                io.Custom("VIGGLE_COND_SET").Input("cond_set"),
+                io.Guider.Input("guider", tooltip="BasicGuider with the Viggle model; there is no negative prompt."),
+                io.Sampler.Input("sampler", tooltip="KSamplerSelect, e.g. euler."),
+                io.Sigmas.Input("sigmas", tooltip="The schedule for every window, e.g. Manual Sigmas."),
+                io.Custom("VIGGLE_COND_SET").Input("cond_set",
+                                                   tooltip="From Viggle-Animate Conditioning (H3, Windowed) with "
+                                                           "continuation latent_overlap and overlap_frames 39."),
                 io.Vae.Input("vae", tooltip="The H3 video VAE (final decode)."),
                 io.Int.Input("seed", default=42, min=0, max=0xffffffffffffffff,
-                             tooltip="Window i renders with seed + i."),
+                             control_after_generate=io.ControlAfterGenerate.fixed,
+                             tooltip="Window i renders with seed + i. Keep it fixed so that finished windows come from "
+                                     "the cache and rerender_window can re-roll one window."),
                 io.Int.Input("hold_frames", default=17, min=17, max=68, step=17,
                              tooltip="Frames of the previous output held at the head of each window (whole 17-frame "
-                                     "cycles)."),
-                io.Int.Input("rerender_chunk", default=0, min=0, max=64,
-                             tooltip="1-based window to re-roll with rerender_seed (0 = off). Later windows follow it."),
-                io.Int.Input("rerender_seed", default=0, min=0, max=0xffffffffffffffff),
+                                     "cycles). More than 17 needs a larger overlap_frames on the Windowed conditioning."),
+                io.Int.Input("rerender_window", default=0, min=0, max=64,
+                             tooltip="1-based window to re-roll with rerender_seed (0 = off). Later windows follow it. "
+                                     "Needs seed fixed."),
+                io.Int.Input("rerender_seed", default=0, min=0, max=0xffffffffffffffff,
+                             tooltip="The seed for the window in rerender_window."),
                 io.Latent.Input("init", optional=True,
                                 tooltip="Hi-res pass: start every window from this latent (a preview upscaled with "
                                         "MiniMax H3 Latent Upscale With Model to this conditioning's canvas) instead "
@@ -80,15 +88,17 @@ class ViggleHoldSampler(io.ComfyNode):
                                                            "for a shot whose framing or visible body changes partway, e.g. "
                                                            "an arm that only rises into frame late in the shot."),
                 io.Int.Input("late_from_window", default=0, min=0, max=64, optional=True,
-                             tooltip="1-based window from which cond_set_late is used (0 = never). See the Chunk map."),
+                             tooltip="1-based window from which cond_set_late is used (0 = never). window_map lists them."),
             ],
-            outputs=[io.Image.Output(display_name="frames"), io.String.Output(display_name="chunk_map"),
-                     io.Latent.Output(display_name="latent",
+            outputs=[io.Image.Output(display_name="frames", tooltip="The decoded shot."),
+                     io.String.Output(display_name="window_map", tooltip="The windows, their seeds and where they join; "
+                                                                        "also shown on the node."),
+                     io.Latent.Output(
                                       tooltip="The whole shot's AV latent, e.g. to upscale for a hi-res pass.")],
         )
 
     @classmethod
-    def execute(cls, guider, sampler, sigmas, cond_set, vae, seed, hold_frames, rerender_chunk,
+    def execute(cls, guider, sampler, sigmas, cond_set, vae, seed, hold_frames, rerender_window,
                 rerender_seed, init=None, cond_set_late=None, late_from_window=0) -> io.NodeOutput:
         vm, upstream = _viggle()
         base = upstream()
@@ -105,6 +115,15 @@ class ViggleHoldSampler(io.ComfyNode):
             raise ValueError("Set the Windowed conditioning's continuation to latent_overlap (overlap_frames 39); this "
                              "sampler does its own hold")
         hold = hold_frames // 17 * 5
+        # checked before any window renders, so a setting that can't work fails at once instead of after window 1
+        for i in range(1, len(windows)):
+            lat0, prev_end = windows[i][2], windows[i - 1][2] + windows[i - 1][3]
+            if lat0 % 5:
+                raise ValueError("window %d starts off the 17-frame grid" % (i + 1))
+            if prev_end - lat0 < hold:
+                raise ValueError("a %d-frame hold needs the windows to overlap by %d latent frames, but they overlap by "
+                                 "%d; raise overlap_frames on the Windowed conditioning (39 suits hold_frames 17), or "
+                                 "lower hold_frames" % (hold_frames, hold, prev_end - lat0))
         total_f = int(cond_set["total_frames"])
         ch, cw = cond_set["canvas"]
         total_lat = _frames_to_latents(total_f)
@@ -128,18 +147,16 @@ class ViggleHoldSampler(io.ComfyNode):
             init_a = init_a.to(dev) if init_a is not None and init_a.shape[-1] == total_a else None
         lines = ["%d windows, %d frames (%.1fs), %d-frame latent hold at each join:" % (len(windows), total_f,
                                                                                       total_f / FPS, hold_frames)]
+        if cond_set_late is not None and not late:
+            lines.append("cond_set_late is connected but late_from_window is 0, so it isn't used")
+        elif late and int(late_from_window) > len(windows):
+            lines.append("late_from_window is %d but there are only %d windows, so cond_set_late isn't used"
+                         % (int(late_from_window), len(windows)))
         pbar = comfy.utils.ProgressBar(len(windows))
         prev_key = b"latent_hold_v1:%d" % hold
-        filled_end = 0
         for i, (a, b, lat0, latn) in enumerate(windows):
-            seed_i = (int(rerender_seed) if int(rerender_chunk) == i + 1 else int(seed) + i) % (1 << 64)
+            seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
             carry = 0 if i == 0 else hold
-            if i > 0:
-                if lat0 % 5:
-                    raise ValueError("window %d starts off the 17-frame grid" % (i + 1))
-                if lat0 + carry > filled_end:
-                    raise ValueError("windows overlap too little for a %d-frame hold: raise overlap_frames to 39 or "
-                                     "more" % hold_frames)
             kp = prev_key
             # a refine depends on its own slice of the preview (and, via the chain, on earlier ones); kp is None when
             # the sampling can't be keyed (speed patches add model patches), and then nothing is cached
@@ -165,11 +182,11 @@ class ViggleHoldSampler(io.ComfyNode):
                 state = "cached"
             accept = lat0 + carry
             master_v[:, :, accept:lat0 + latn] = out_v[:, :, carry:].to(dev)
-            filled_end = lat0 + latn
             prev_key = key
-            lines.append("#%d: frames %d-%d, seed %d, held %d-%d, new from frame %d [%s]" % (
-                i + 1, a, b, seed_i, a if carry else -1, _frame_at_latent(lat0 + carry) - 1 if carry else -1,
-                _frame_at_latent(accept), state) + (", late reference" if late and i + 1 >= int(late_from_window) else ""))
+            held = ("held %d-%d" % (a, _frame_at_latent(lat0 + carry) - 1)) if carry else "no hold"
+            lines.append("#%d: frames %d-%d, seed %d, %s, new from frame %d [%s]" % (
+                i + 1, a, b, seed_i, held, _frame_at_latent(accept), state)
+                + (", late reference" if late and i + 1 >= int(late_from_window) else ""))
             pbar.update(1)
 
         frames = vae.decode(master_v)
