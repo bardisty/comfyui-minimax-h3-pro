@@ -62,7 +62,14 @@ function showText(node, output) {
     if (mode) mode.hidden = true;
     node.setSize(size); // adding the widgets resized the node; fit() decides the size
   }
-  previews.updateTextPreviewWidgets(node, output);
+  if (previews.updateTextPreviewWidgets) {
+    previews.updateTextPreviewWidgets(node, output);
+  } else {
+    // frontend 1.61 dropped the update helper and fills the preview only for Preview Any and Save Text; the widget's
+    // own value setter writes the text where the preview reads it
+    const preview = node.widgets.find((w) => w.name === "preview_text");
+    if (preview) preview.value = text;
+  }
   fit(node, estimate(text, node.size[0]));
   node._h3proMeasure = text;
   // check the drawn text against the estimate once its box exists (only while the node is on screen)
