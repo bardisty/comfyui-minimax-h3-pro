@@ -1,9 +1,11 @@
-"""MiniMax's official H3 prompt-writing guides, which the Claude writers send as reference.
+"""MiniMax's official H3 prompt-writing guides, which the Claude writers send as reference, and the H3-Image prompt
+expander's task prompt.
 
-The guides belong to MiniMax and are not part of this pack. They are downloaded on first use from MiniMax's repository,
-pinned to one commit so the text never changes under a workflow, and cached in the ComfyUI user folder.
+The guides and prompts belong to MiniMax and are not part of this pack. They are downloaded on first use from MiniMax's
+repositories, pinned to one commit so the text never changes under a workflow, and cached in the ComfyUI user folder.
 """
 
+import hashlib
 import os
 
 import torch
@@ -36,5 +38,41 @@ def load(name):
     except OSError as e:
         raise RuntimeError("Couldn't download MiniMax's %s prompt guide (%s). Download it yourself from %s and save it "
                            "as %s" % (name, e, url, path)) from e
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+# MiniMax-H3-Image-PE, the fine-tuned Qwen that expands a short idea into the caption H3-Image was trained on. Its
+# system and task prompts drive the same expansion on Claude or a local LLM. The hashes are the ones in the repo's
+# prompt/manifest.json at this commit.
+IMAGE_PE_REPO = "MiniMaxAI/MiniMax-H3-Image-PE"
+IMAGE_PE_COMMIT = "35603d4b63949afa12cb098227fffefedf081afa"
+IMAGE_PE_FILES = {
+    "system": ("prompt/t2i/system_prompt.txt", "818ab3f652ec36b3b489b55c29f072f87e14af703cd11a4f3bff75f423d0beac"),
+    "task": ("prompt/t2i/task_prompt.txt", "890213ad61e143bbd5b7906a802430296e82ca5c61ba16df717dcef5477bbcf4"),
+}
+
+
+def _sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def load_image_pe(name):
+    """The H3-Image prompt expander's t2i system ("system") or task ("task") prompt, exactly as MiniMax wrote it."""
+    rel, digest = IMAGE_PE_FILES[name]
+    path = os.path.join(os.path.dirname(_cache_dir()), "h3_image_pe", IMAGE_PE_COMMIT[:12], os.path.basename(rel))
+    if not (os.path.exists(path) and _sha256(path) == digest):
+        url = "https://huggingface.co/%s/resolve/%s/%s" % (IMAGE_PE_REPO, IMAGE_PE_COMMIT, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            torch.hub.download_url_to_file(url, path, progress=False)
+        except OSError as e:
+            raise RuntimeError("Couldn't download the H3-Image prompt expander's %s prompt (%s). Download it yourself "
+                               "from %s and save it as %s" % (name, e, url, path)) from e
+        if _sha256(path) != digest:
+            os.remove(path)
+            raise RuntimeError("The H3-Image prompt expander's %s prompt from %s isn't the pinned version; download "
+                               "it again" % (name, url))
     with open(path, encoding="utf-8") as f:
         return f.read()
