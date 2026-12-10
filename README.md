@@ -213,8 +213,8 @@ temporal chunks (overlap 1, Hann crossfade) for crisp 4K fabric, stone and sea t
 pass runs after the upscale: SAM 3 tracks the head and FilmComp's Mask Present checks that one was found at a usable
 size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K
 SeedVR2 shot is saved directly. Otherwise, FilmComp's Person Crop frames the 4K head box at 768 px, and Crop With Box
-pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). Base fl2va refines
-the head in 14 Euler steps at denoise 0.45 with the audio frozen, blends it into the 4K crop through a feathered SAM 3
+pulls that exact moving crop from the clean Pass 2 frames and the fitted keyframe (locking frame 0). Base fl2va refines
+the head in 14 Euler steps at denoise 0.45 with the audio frozen, blends it into the 4K crop through a tight feathered SAM 3
 mask in crop space, and pastes it directly at 1:1 into the 4K canvas. FilmComp's Write Video saves a 10-bit ProRes 422
 HQ master next to the MP4. The full cold-start run took 39 minutes.
 

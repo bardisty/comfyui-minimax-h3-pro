@@ -1,5 +1,5 @@
 {
- "id": "32e9865b-db5f-4209-9441-e6bfe9c4a443",
+ "id": "ba4a80f8-69f7-4269-87f4-1ca234f2dd4d",
  "revision": 0,
  "last_node_id": 77,
  "last_link_id": 141,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 9-frame temporal chunks (overlap 1, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos while staying comfortably within 16 GB VRAM.\n9. In the **1:1 4K head pass**, **SAM 3** tracks the head and **Mask Present** (FilmComp) checks that one was found at a usable size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K SeedVR2 upscale is saved directly. Otherwise, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nSet **Refine a person's head** (in group 9) to false to skip the head pass and SAM 3 completely—useful for landscapes, vehicles, animals or wide shots. The hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop, Paste Crop and the two switches' `on_false` inputs."
+    "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 9-frame temporal chunks (overlap 1, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos while staying comfortably within 16 GB VRAM.\n9. In the **1:1 4K head pass**, **SAM 3** tracks the head and **Mask Present** (FilmComp) checks that one was found at a usable size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K SeedVR2 upscale is saved directly. Otherwise, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the fitted keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a tight feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nSet **Refine a person's head** (in group 9) to false to skip the head pass and SAM 3 completely—useful for landscapes, vehicles, animals or wide shots. The hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop, Paste Crop and the two switches' `on_false` inputs."
    ],
    "widgets_values_named": {
-    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 9-frame temporal chunks (overlap 1, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos while staying comfortably within 16 GB VRAM.\n9. In the **1:1 4K head pass**, **SAM 3** tracks the head and **Mask Present** (FilmComp) checks that one was found at a usable size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K SeedVR2 upscale is saved directly. Otherwise, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nSet **Refine a person's head** (in group 9) to false to skip the head pass and SAM 3 completely—useful for landscapes, vehicles, animals or wide shots. The hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop, Paste Crop and the two switches' `on_false` inputs."
+    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 9-frame temporal chunks (overlap 1, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos while staying comfortably within 16 GB VRAM.\n9. In the **1:1 4K head pass**, **SAM 3** tracks the head and **Mask Present** (FilmComp) checks that one was found at a usable size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K SeedVR2 upscale is saved directly. Otherwise, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the fitted keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a tight feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nSet **Refine a person's head** (in group 9) to false to skip the head pass and SAM 3 completely—useful for landscapes, vehicles, animals or wide shots. The hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop, Paste Crop and the two switches' `on_false` inputs."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -1921,8 +1921,7 @@
      "slot_index": null,
      "links": [
       19,
-      20,
-      93
+      20
      ]
     },
     {
@@ -2336,7 +2335,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      48
+      48,
+      93
      ]
     },
     {
@@ -7522,7 +7522,7 @@
      ]
     }
    ],
-   "title": "The same crop of the 4 MP keyframe",
+   "title": "The same crop of the fitted keyframe",
    "widgets_values": [
     0
    ],
@@ -7538,7 +7538,7 @@
     1805
    ],
    "size": [
-    400,
+    375,
     350
    ],
    "flags": {},
@@ -7772,7 +7772,7 @@
      "links": null
     }
    ],
-   "title": "Head conditioning (frame 0 locked to 4 MP keyframe)",
+   "title": "Head conditioning (frame 0 locked to keyframe)",
    "widgets_values": [
     true,
     0.999
@@ -8908,14 +8908,14 @@
    "widgets_values": [
     1,
     1,
-    0.06,
+    0.015,
     0.03,
     "head"
    ],
    "widgets_values_named": {
     "head_strength": 1,
     "mouth_strength": 1,
-    "grow": 0.06,
+    "grow": 0.015,
     "mouth_grow": 0.03,
     "region": "head"
    }
@@ -9011,12 +9011,12 @@
    ],
    "title": "Feather the head mask (crop space)",
    "widgets_values": [
-    25,
-    10
+    11,
+    4
    ],
    "widgets_values_named": {
-    "blur_radius": 25,
-    "sigma": 10
+    "blur_radius": 11,
+    "sigma": 4
    }
   },
   {
@@ -10709,8 +10709,8 @@
   ],
   [
    93,
-   15,
-   0,
+   17,
+   8,
    57,
    0,
    "IMAGE"
