@@ -207,8 +207,8 @@ writes the video prompt with the line of dialogue. Image to Video locks frame 0 
 and Hi-Res Pass refines it at 2016×1152 with the base fl2va model (12 steps at denoise 0.45, no Turbo LoRA), keeping the
 keyframe at full size and the sound frozen.
 
-From there, ComfyUI's built-in SeedVR2 7B nodes double the shot 2× to 4032×2304 using tiled VAE and overlapping 17-frame
-temporal chunks (overlap 3, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos. Because
+From there, ComfyUI's built-in SeedVR2 7B nodes double the shot 2× to 4032×2304 using tiled VAE and overlapping 9-frame
+temporal chunks (overlap 1, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos. Because
 1-step video upscalers tend to give moving faces an animated-painting look during fast turns, a single clean 1:1 4K head
 pass runs after the upscale: SAM 3 tracks the head and FilmComp's Mask Present checks that one was found at a usable
 size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K
