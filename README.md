@@ -210,11 +210,13 @@ keyframe at full size and the sound frozen.
 From there, ComfyUI's built-in SeedVR2 7B nodes double the shot 2× to 4032×2304 using tiled VAE and overlapping 17-frame
 temporal chunks (overlap 3, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos. Because
 1-step video upscalers tend to give moving faces an animated-painting look during fast turns, a single clean 1:1 4K head
-pass runs after the upscale: SAM 3 tracks his head, FilmComp's Person Crop frames the 4K head box at 768 px, and Crop
-With Box pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). Base fl2va
-refines the head in 14 Euler steps at denoise 0.45 with the audio frozen, blends it into the 4K crop through a feathered
-SAM 3 mask in crop space, and pastes it directly at 1:1 into the 4K canvas. FilmComp's Write Video saves a 10-bit ProRes
-422 HQ master next to the MP4. The full cold-start run took 39 minutes.
+pass runs after the upscale: SAM 3 tracks the head and FilmComp's Mask Present checks that one was found at a usable
+size—if the shot has no person (or only a tiny distant figure), the head pass is skipped automatically and the 4K
+SeedVR2 shot is saved directly. Otherwise, FilmComp's Person Crop frames the 4K head box at 768 px, and Crop With Box
+pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). Base fl2va refines
+the head in 14 Euler steps at denoise 0.45 with the audio frozen, blends it into the 4K crop through a feathered SAM 3
+mask in crop space, and pastes it directly at 1:1 into the 4K canvas. FilmComp's Write Video saves a 10-bit ProRes 422
+HQ master next to the MP4. The full cold-start run took 39 minutes.
 
 ![The lighthouse keeper looks out to sea, turns to the camera and speaks while the lamp's beam sweeps the dusk sky](docs/images/keeper.webp)
 
@@ -222,8 +224,9 @@ SAM 3 mask in crop space, and pastes it directly at 1:1 into the 4K canvas. Film
 
 ![His face in the hi-res pass, enlarged 2x, next to the finished 4K frame after SeedVR2 and the 1:1 H3 head pass](docs/images/keeper_face.jpg)
 
-To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop and Paste
-Crop's `frames` inputs.
+Set **Refine a person's head** (in group 9) to false to skip the head pass and SAM 3 completely—useful for landscapes,
+vehicles, animals or wide shots. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode
+directly to Person Crop, Paste Crop and the two switches' `on_false` inputs.
 
 ## Nodes
 
