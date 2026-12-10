@@ -1,5 +1,5 @@
 {
- "id": "6c3a9a3a-d019-42ac-8dec-199f957f6999",
+ "id": "ff57be5d-9c51-42b0-b408-70806b3bb7d1",
  "revision": 0,
  "last_node_id": 73,
  "last_link_id": 134,
@@ -8,12 +8,12 @@
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    40,
-    100
+    50,
+    105
    ],
    "size": [
     600,
-    1180
+    1200
    ],
    "flags": {},
    "order": 0,
@@ -24,7 +24,7 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 17-frame temporal chunks (overlap 3, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos.\n9. In the **1:1 4K head pass**, **SAM 3** tracks his head, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nThe hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop and Paste Crop's `frames` inputs.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
+    "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 17-frame temporal chunks (overlap 3, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos.\n9. In the **1:1 4K head pass**, **SAM 3** tracks his head, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nThe hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop and Paste Crop's `frames` inputs."
    ],
    "widgets_values_named": {
     "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 4K shot with sound: an H3-Image keyframe you approve first, a video that starts on it, a non-Turbo hi-res pass, a 4K SeedVR2 upscale, and a 1:1 4K H3 head pass that keeps the face natural in motion.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at 4 MP in about 25 seconds.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Smart Tone** and **Smart Saturation** (Photo Finish) grade the single keyframe image. The video starts on it, so it inherits the grade without running per-frame single-image filters on video.\n4. **Canvas & Timing** fits the keyframe to H3's 768p canvas and gives the hi-res pass the keyframe at 2016×1152, scaled down from the 4 MP still instead of up.\n5. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n6. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n7. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of res_multistep at denoise 0.45, no Turbo LoRA), with the keyframe at full size as frame 0 and pass 1's sound frozen.\n8. **SeedVR2 7B** doubles the shot 2× to 4032×2304 using tiled VAE and overlapping 17-frame temporal chunks (overlap 3, Hann crossfade) for crisp 4K fabric, stone and sea texture without sharpening halos.\n9. In the **1:1 4K head pass**, **SAM 3** tracks his head, **Person Crop** (FilmComp) frames the moving 4K box at 768 px, and **Crop With Box** pulls that exact moving crop from the clean Pass 2 frames and the 4 MP keyframe (locking frame 0). A single clean base fl2va Euler pass (14 steps at denoise 0.45, with the audio frozen) refines the head with full 3D temporal coherence—avoiding SeedVR2's painterly smear on moving faces—then blends the head into the 4K crop through a feathered SAM 3 mask and pastes it directly at 1:1 into the 4K canvas.\n10. The shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nThe hi-res pass is saved before the 4K upscale and head pass, so you can compare them. To stay at 2016×1152 without SeedVR2, bypass group 7 and wire Pass 2's VAEDecode directly to Person Crop and Paste Crop's `frames` inputs."
@@ -36,12 +36,12 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    690,
-    100
+    50,
+    1805
    ],
    "size": [
     600,
-    660
+    675
    ],
    "flags": {},
    "order": 1,
@@ -64,12 +64,12 @@
    "id": 3,
    "type": "CLIPLoader",
    "pos": [
-    1460,
-    100
+    850,
+    105
    ],
    "size": [
-    340,
-    110
+    350,
+    125
    ],
    "flags": {},
    "order": 2,
@@ -168,15 +168,15 @@
    "id": 4,
    "type": "MiniMaxH3ProImagePrompt",
    "pos": [
-    1460,
-    280
+    1325,
+    105
    ],
    "size": [
-    440,
-    688
+    450,
+    700
    ],
    "flags": {},
-   "order": 3,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -528,15 +528,15 @@
    "id": 5,
    "type": "PreviewAny",
    "pos": [
-    1950,
-    100
+    1900,
+    105
    ],
    "size": [
-    440,
-    380
+    450,
+    400
    ],
    "flags": {},
-   "order": 4,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -585,15 +585,15 @@
    "id": 6,
    "type": "UNETLoader",
    "pos": [
-    2560,
-    100
+    3550,
+    105
    ],
    "size": [
-    340,
-    85
+    350,
+    100
    ],
    "flags": {},
-   "order": 5,
+   "order": 3,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -669,15 +669,15 @@
    "id": 7,
    "type": "CLIPLoader",
    "pos": [
-    2560,
-    255
+    2550,
+    380
    ],
    "size": [
-    340,
-    110
+    350,
+    125
    ],
    "flags": {},
-   "order": 6,
+   "order": 4,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -774,15 +774,15 @@
    "id": 8,
    "type": "VAELoader",
    "pos": [
-    2560,
-    435
+    4025,
+    1130
    ],
    "size": [
-    340,
-    60
+    350,
+    75
    ],
    "flags": {},
-   "order": 7,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -839,15 +839,15 @@
    "id": 9,
    "type": "MiniMaxH3ImageConditioning",
    "pos": [
-    2950,
-    100
+    3025,
+    380
    ],
    "size": [
     400,
-    196
+    225
    ],
    "flags": {},
-   "order": 8,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1021,15 +1021,15 @@
    "id": 10,
    "type": "ConditioningZeroOut",
    "pos": [
-    2950,
-    366
+    3550,
+    380
    ],
    "size": [
-    340,
+    350,
     50
    ],
    "flags": {},
-   "order": 9,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1078,15 +1078,15 @@
    "id": 11,
    "type": "KSampler",
    "pos": [
-    2950,
-    486
+    4025,
+    305
    ],
    "size": [
-    340,
-    270
+    350,
+    275
    ],
    "flags": {},
-   "order": 10,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1300,15 +1300,15 @@
    "id": 12,
    "type": "VAEDecode",
    "pos": [
-    2950,
-    826
+    4500,
+    680
    ],
    "size": [
-    240,
-    50
+    250,
+    75
    ],
    "flags": {},
-   "order": 11,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1371,15 +1371,15 @@
    "id": 13,
    "type": "PhotoFinishQAGate",
    "pos": [
-    3520,
-    100
+    4950,
+    105
    ],
    "size": [
-    480,
+    500,
     600
    ],
    "flags": {},
-   "order": 12,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1584,15 +1584,15 @@
    "id": 14,
    "type": "PhotoFinishSmartTone",
    "pos": [
-    4050,
-    100
+    5575,
+    105
    ],
    "size": [
-    340,
-    170
+    350,
+    175
    ],
    "flags": {},
-   "order": 13,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1738,15 +1738,15 @@
    "id": 15,
    "type": "PhotoFinishSmartSaturation",
    "pos": [
-    4050,
-    340
+    6050,
+    105
    ],
    "size": [
-    340,
+    350,
     250
    ],
    "flags": {},
-   "order": 14,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1966,15 +1966,15 @@
    "id": 16,
    "type": "SaveImage",
    "pos": [
-    4050,
-    660
+    6525,
+    105
    ],
    "size": [
-    360,
+    375,
     300
    ],
    "flags": {},
-   "order": 15,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -2042,15 +2042,15 @@
    "id": 17,
    "type": "MiniMaxH3ProCanvas",
    "pos": [
-    4580,
-    100
+    7100,
+    105
    ],
    "size": [
-    340,
-    410
+    350,
+    425
    ],
    "flags": {},
-   "order": 16,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2375,15 +2375,15 @@
    "id": 18,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    4970,
-    100
+    7575,
+    155
    ],
    "size": [
-    480,
-    760
+    500,
+    775
    ],
    "flags": {},
-   "order": 17,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2846,15 +2846,15 @@
    "id": 19,
    "type": "PreviewAny",
    "pos": [
-    5500,
-    100
+    8200,
+    155
    ],
    "size": [
-    480,
+    500,
     400
    ],
    "flags": {},
-   "order": 18,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2903,15 +2903,15 @@
    "id": 20,
    "type": "UNETLoader",
    "pos": [
-    6150,
-    100
+    8900,
+    355
    ],
    "size": [
-    340,
-    85
+    350,
+    100
    ],
    "flags": {},
-   "order": 19,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2989,15 +2989,15 @@
    "id": 21,
    "type": "VAELoader",
    "pos": [
-    6150,
-    255
+    8900,
+    730
    ],
    "size": [
-    340,
-    60
+    350,
+    75
    ],
    "flags": {},
-   "order": 20,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3059,15 +3059,15 @@
    "id": 22,
    "type": "VAELoader",
    "pos": [
-    6150,
-    385
+    8900,
+    555
    ],
    "size": [
-    340,
-    60
+    350,
+    75
    ],
    "flags": {},
-   "order": 21,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3125,15 +3125,15 @@
    "id": 23,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    6150,
-    515
+    9375,
+    730
    ],
    "size": [
-    340,
-    338
+    350,
+    350
    ],
    "flags": {},
-   "order": 22,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3379,15 +3379,15 @@
    "id": 24,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    6540,
-    100
+    9375,
+    280
    ],
    "size": [
     575,
-    345
+    350
    ],
    "flags": {},
-   "order": 23,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3610,15 +3610,15 @@
    "id": 25,
    "type": "RandomNoise",
    "pos": [
-    6540,
-    412
+    10075,
+    105
    ],
    "size": [
-    340,
-    85
+    350,
+    100
    ],
    "flags": {},
-   "order": 24,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3676,15 +3676,15 @@
    "id": 26,
    "type": "BasicGuider",
    "pos": [
-    6540,
-    567
+    10075,
+    305
    ],
    "size": [
-    340,
-    50
+    350,
+    75
    ],
    "flags": {},
-   "order": 25,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3748,15 +3748,15 @@
    "id": 27,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    6540,
-    687
+    10550,
+    380
    ],
    "size": [
-    340,
-    110
+    350,
+    125
    ],
    "flags": {},
-   "order": 26,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3881,15 +3881,15 @@
    "id": 28,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    7285,
-    100
+    11100,
+    755
    ],
    "size": [
-    340,
-    60
+    350,
+    75
    ],
    "flags": {},
-   "order": 27,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3945,15 +3945,15 @@
    "id": 29,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    7285,
-    230
+    11575,
+    755
    ],
    "size": [
-    360.8619140625,
-    110
+    375,
+    125
    ],
    "flags": {},
-   "order": 28,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4058,15 +4058,15 @@
    "id": 30,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    7285,
-    410
+    12075,
+    730
    ],
    "size": [
-    340,
-    246
+    350,
+    250
    ],
    "flags": {},
-   "order": 29,
+   "order": 38,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4236,15 +4236,15 @@
    "id": 31,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    7695.8619140625,
-    100
+    12075,
+    280
    ],
    "size": [
     575,
-    345
+    350
    ],
    "flags": {},
-   "order": 30,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4468,15 +4468,15 @@
    "id": 32,
    "type": "RandomNoise",
    "pos": [
-    7695.8619140625,
-    412
+    12775,
+    105
    ],
    "size": [
-    340,
-    85
+    350,
+    100
    ],
    "flags": {},
-   "order": 31,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4535,15 +4535,15 @@
    "id": 33,
    "type": "BasicGuider",
    "pos": [
-    7695.8619140625,
-    567
+    12775,
+    305
    ],
    "size": [
-    340,
-    50
+    350,
+    75
    ],
    "flags": {},
-   "order": 32,
+   "order": 39,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4606,15 +4606,15 @@
    "id": 34,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    7695.8619140625,
-    687
+    13250,
+    380
    ],
    "size": [
-    340,
-    110
+    350,
+    125
    ],
    "flags": {},
-   "order": 33,
+   "order": 40,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4740,15 +4740,15 @@
    "id": 35,
    "type": "VAEDecode",
    "pos": [
-    8320.8619140625,
-    100
+    13725,
+    305
    ],
    "size": [
-    240,
-    50
+    250,
+    75
    ],
    "flags": {},
-   "order": 34,
+   "order": 41,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4814,15 +4814,15 @@
    "id": 36,
    "type": "VAEDecodeAudio",
    "pos": [
-    8320.8619140625,
-    220
+    13725,
+    480
    ],
    "size": [
-    240,
-    50
+    250,
+    75
    ],
    "flags": {},
-   "order": 35,
+   "order": 42,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4888,15 +4888,15 @@
    "id": 37,
    "type": "CreateVideo",
    "pos": [
-    8320.8619140625,
-    340
+    14100,
+    380
    ],
    "size": [
-    284.158203125,
-    175
+    300,
+    200
    ],
    "flags": {},
-   "order": 36,
+   "order": 45,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5058,15 +5058,15 @@
    "id": 38,
    "type": "SaveVideo",
    "pos": [
-    8655.0201171875,
-    100
+    14525,
+    380
    ],
    "size": [
-    420,
-    360
+    425,
+    150
    ],
    "flags": {},
-   "order": 37,
+   "order": 48,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -5191,15 +5191,15 @@
    "id": 39,
    "type": "ImageScaleBy",
    "pos": [
-    9245.0201171875,
-    100
+    850,
+    2005
    ],
    "size": [
-    320,
+    325,
     100
    ],
    "flags": {},
-   "order": 38,
+   "order": 43,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5290,15 +5290,15 @@
    "id": 40,
    "type": "SeedVR2Preprocess",
    "pos": [
-    9245.0201171875,
-    270
+    1300,
+    2005
    ],
    "size": [
-    280,
-    60
+    300,
+    75
    ],
    "flags": {},
-   "order": 39,
+   "order": 46,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5346,15 +5346,15 @@
    "id": 41,
    "type": "UNETLoader",
    "pos": [
-    9245.0201171875,
-    400
+    2225,
+    1855
    ],
    "size": [
-    340,
-    85
+    350,
+    100
    ],
    "flags": {},
-   "order": 40,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5431,15 +5431,15 @@
    "id": 42,
    "type": "VAELoader",
    "pos": [
-    9245.0201171875,
-    555
+    1300,
+    2180
    ],
    "size": [
-    340,
-    60
+    350,
+    75
    ],
    "flags": {},
-   "order": 41,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5497,15 +5497,15 @@
    "id": 43,
    "type": "VAEEncodeTiled",
    "pos": [
-    9635.0201171875,
-    100
+    1775,
+    2005
    ],
    "size": [
-    320,
-    160
+    325,
+    175
    ],
    "flags": {},
-   "order": 42,
+   "order": 49,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5649,15 +5649,15 @@
    "id": 44,
    "type": "SeedVR2TemporalChunk",
    "pos": [
-    9635.0201171875,
-    330
+    2225,
+    2055
    ],
    "size": [
-    340,
+    350,
     150
    ],
    "flags": {},
-   "order": 43,
+   "order": 50,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5786,15 +5786,15 @@
    "id": 45,
    "type": "SeedVR2Conditioning",
    "pos": [
-    9635.0201171875,
-    550
+    2700,
+    1880
    ],
    "size": [
     300,
-    80
+    100
    ],
    "flags": {},
-   "order": 44,
+   "order": 51,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -5875,15 +5875,15 @@
    "id": 46,
    "type": "KSampler",
    "pos": [
-    10025.0201171875,
-    100
+    3125,
+    1805
    ],
    "size": [
-    320,
-    270
+    325,
+    275
    ],
    "flags": {},
-   "order": 45,
+   "order": 52,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6097,15 +6097,15 @@
    "id": 47,
    "type": "SeedVR2TemporalMerge",
    "pos": [
-    10025.0201171875,
-    440
+    3575,
+    2530
    ],
    "size": [
     300,
-    80
+    100
    ],
    "flags": {},
-   "order": 46,
+   "order": 53,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6168,15 +6168,15 @@
    "id": 48,
    "type": "VAEDecodeTiled",
    "pos": [
-    10025.0201171875,
-    590
+    4000,
+    2605
    ],
    "size": [
-    320,
-    160
+    325,
+    175
    ],
    "flags": {},
-   "order": 47,
+   "order": 54,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6320,15 +6320,15 @@
    "id": 49,
    "type": "ImageFromBatch",
    "pos": [
-    10025.0201171875,
-    820
+    4450,
+    2605
    ],
    "size": [
     300,
-    110
+    125
    ],
    "flags": {},
-   "order": 48,
+   "order": 55,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6420,15 +6420,15 @@
    "id": 50,
    "type": "CheckpointLoaderSimple",
    "pos": [
-    10515.0201171875,
-    100
+    4950,
+    2355
    ],
    "size": [
-    340,
-    100
+    350,
+    125
    ],
    "flags": {},
-   "order": 49,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6520,15 +6520,15 @@
    "id": 51,
    "type": "CLIPTextEncode",
    "pos": [
-    10515.0201171875,
-    270
+    5425,
+    2380
    ],
    "size": [
     400,
     100
    ],
    "flags": {},
-   "order": 50,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6601,15 +6601,15 @@
    "id": 52,
    "type": "SAM3_VideoTrack",
    "pos": [
-    10515.0201171875,
-    440
+    5950,
+    2255
    ],
    "size": [
     300,
-    166
+    200
    ],
    "flags": {},
-   "order": 51,
+   "order": 44,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6764,15 +6764,15 @@
    "id": 53,
    "type": "SAM3_TrackToMask",
    "pos": [
-    10515.0201171875,
-    676
+    6375,
+    2380
    ],
    "size": [
-    270,
-    60
+    275,
+    75
    ],
    "flags": {},
-   "order": 52,
+   "order": 47,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -6843,15 +6843,15 @@
    "id": 54,
    "type": "FilmCompPersonCrop",
    "pos": [
-    10965.0201171875,
-    100
+    6775,
+    2155
    ],
    "size": [
-    340,
-    278
+    350,
+    300
    ],
    "flags": {},
-   "order": 53,
+   "order": 56,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -7144,15 +7144,15 @@
    "id": 55,
    "type": "FilmCompCropWithBox",
    "pos": [
-    10965.0201171875,
-    448
+    7250,
+    2380
    ],
    "size": [
-    340,
-    130
+    350,
+    150
    ],
    "flags": {},
-   "order": 54,
+   "order": 58,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -7270,15 +7270,15 @@
    "id": 56,
    "type": "FilmCompCropWithBox",
    "pos": [
-    10965.0201171875,
-    648
+    7250,
+    2130
    ],
    "size": [
-    340,
-    130
+    350,
+    150
    ],
    "flags": {},
-   "order": 55,
+   "order": 59,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -7396,15 +7396,15 @@
    "id": 57,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    11355.0201171875,
-    100
+    7725,
+    1805
    ],
    "size": [
-    340,
-    338
+    400,
+    350
    ],
    "flags": {},
-   "order": 56,
+   "order": 62,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -7648,15 +7648,15 @@
    "id": 58,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    11355.0201171875,
-    432
+    7725,
+    2255
    ],
    "size": [
     575,
-    345
+    350
    ],
    "flags": {},
-   "order": 57,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -7880,15 +7880,15 @@
    "id": 59,
    "type": "BasicGuider",
    "pos": [
-    11355.0201171875,
-    744
+    8425,
+    2205
    ],
    "size": [
     300,
-    50
+    75
    ],
    "flags": {},
-   "order": 58,
+   "order": 64,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -7951,15 +7951,15 @@
    "id": 60,
    "type": "MiniMaxH3ProEncodeFrames",
    "pos": [
-    11980.0201171875,
-    100
+    7725,
+    2705
    ],
    "size": [
     300,
-    216
+    225
    ],
    "flags": {},
-   "order": 59,
+   "order": 61,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8101,15 +8101,15 @@
    "id": 61,
    "type": "RandomNoise",
    "pos": [
-    11980.0201171875,
-    310
+    8425,
+    2005
    ],
    "size": [
     300,
-    85
+    100
    ],
    "flags": {},
-   "order": 60,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8168,15 +8168,15 @@
    "id": 62,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    11980.0201171875,
-    465
+    8900,
+    2130
    ],
    "size": [
     300,
-    110
+    125
    ],
    "flags": {},
-   "order": 61,
+   "order": 66,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8301,15 +8301,15 @@
    "id": 63,
    "type": "VAEDecode",
    "pos": [
-    11980.0201171875,
-    645
+    9325,
+    2405
    ],
    "size": [
-    240,
-    50
+    250,
+    75
    ],
    "flags": {},
-   "order": 62,
+   "order": 67,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8372,15 +8372,15 @@
    "id": 64,
    "type": "SAM3_VideoTrack",
    "pos": [
-    12330.0201171875,
-    100
+    7250,
+    2630
    ],
    "size": [
     300,
-    166
+    200
    ],
    "flags": {},
-   "order": 63,
+   "order": 57,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8535,15 +8535,15 @@
    "id": 65,
    "type": "SAM3_TrackToMask",
    "pos": [
-    12330.0201171875,
-    336
+    7725,
+    3030
    ],
    "size": [
-    270,
-    60
+    275,
+    75
    ],
    "flags": {},
-   "order": 64,
+   "order": 60,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8614,15 +8614,15 @@
    "id": 66,
    "type": "FilmCompDetailStrengthMask",
    "pos": [
-    12330.0201171875,
-    466
+    8425,
+    2630
    ],
    "size": [
-    340,
-    230
+    350,
+    250
    ],
    "flags": {},
-   "order": 65,
+   "order": 63,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8786,15 +8786,15 @@
    "id": 67,
    "type": "ImageBlur",
    "pos": [
-    12330.0201171875,
-    766
+    8900,
+    2805
    ],
    "size": [
     300,
-    90
+    100
    ],
    "flags": {},
-   "order": 66,
+   "order": 65,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -8885,15 +8885,15 @@
    "id": 68,
    "type": "ImageCompositeMasked",
    "pos": [
-    12720.0201171875,
-    100
+    9700,
+    2380
    ],
    "size": [
-    320,
-    150
+    325,
+    175
    ],
    "flags": {},
-   "order": 67,
+   "order": 68,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -9033,15 +9033,15 @@
    "id": 69,
    "type": "FilmCompPasteCrop",
    "pos": [
-    12720.0201171875,
-    320
+    10150,
+    2480
    ],
    "size": [
     300,
-    110
+    125
    ],
    "flags": {},
-   "order": 68,
+   "order": 69,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -9153,15 +9153,15 @@
    "id": 70,
    "type": "PrimitiveFloat",
    "pos": [
-    13210.0201171875,
-    345
+    10650,
+    2280
    ],
    "size": [
-    280,
-    60
+    300,
+    75
    ],
    "flags": {},
-   "order": 69,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -9218,12 +9218,12 @@
    "id": 71,
    "type": "CreateVideo",
    "pos": [
-    13210.0201171875,
-    100
+    10650,
+    1980
    ],
    "size": [
-    284.158203125,
-    175
+    300,
+    200
    ],
    "flags": {},
    "order": 70,
@@ -9388,15 +9388,15 @@
    "id": 72,
    "type": "SaveVideo",
    "pos": [
-    13660.0201171875,
-    100
+    11075,
+    1805
    ],
    "size": [
-    460,
-    420
+    475,
+    150
    ],
    "flags": {},
-   "order": 71,
+   "order": 72,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -9521,15 +9521,15 @@
    "id": 73,
    "type": "FilmCompWriteVideo",
    "pos": [
-    13210.0201171875,
-    475
+    11075,
+    2455
    ],
    "size": [
     400,
-    150
+    175
    ],
    "flags": {},
-   "order": 72,
+   "order": 71,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -9675,52 +9675,12 @@
    "CLIP"
   ],
   [
-   2,
-   3,
-   0,
-   18,
-   22,
-   "CLIP"
-  ],
-  [
    3,
    4,
    0,
    5,
    0,
    "STRING"
-  ],
-  [
-   4,
-   7,
-   0,
-   9,
-   0,
-   "CLIP"
-  ],
-  [
-   5,
-   4,
-   0,
-   9,
-   1,
-   "STRING"
-  ],
-  [
-   6,
-   4,
-   1,
-   9,
-   2,
-   "INT"
-  ],
-  [
-   7,
-   4,
-   2,
-   9,
-   3,
-   "INT"
   ],
   [
    8,
@@ -9825,38 +9785,6 @@
    17,
    5,
    "IMAGE"
-  ],
-  [
-   21,
-   17,
-   0,
-   18,
-   18,
-   "IMAGE"
-  ],
-  [
-   22,
-   17,
-   2,
-   18,
-   1,
-   "INT"
-  ],
-  [
-   23,
-   17,
-   3,
-   18,
-   2,
-   "INT"
-  ],
-  [
-   24,
-   17,
-   4,
-   18,
-   3,
-   "INT"
   ],
   [
    25,
@@ -10163,14 +10091,6 @@
    "AUDIO"
   ],
   [
-   63,
-   37,
-   0,
-   38,
-   0,
-   "VIDEO"
-  ],
-  [
    64,
    35,
    0,
@@ -10201,14 +10121,6 @@
    43,
    1,
    "VAE"
-  ],
-  [
-   68,
-   43,
-   0,
-   44,
-   0,
-   "LATENT"
   ],
   [
    69,
@@ -10707,14 +10619,6 @@
    "AUDIO"
   ],
   [
-   131,
-   71,
-   0,
-   72,
-   0,
-   "VIDEO"
-  ],
-  [
    132,
    69,
    0,
@@ -10737,6 +10641,102 @@
    73,
    1,
    "FLOAT"
+  ],
+  [
+   4,
+   7,
+   0,
+   9,
+   0,
+   "CLIP"
+  ],
+  [
+   5,
+   4,
+   0,
+   9,
+   1,
+   "STRING"
+  ],
+  [
+   6,
+   4,
+   1,
+   9,
+   2,
+   "INT"
+  ],
+  [
+   7,
+   4,
+   2,
+   9,
+   3,
+   "INT"
+  ],
+  [
+   22,
+   17,
+   2,
+   18,
+   1,
+   "INT"
+  ],
+  [
+   23,
+   17,
+   3,
+   18,
+   2,
+   "INT"
+  ],
+  [
+   24,
+   17,
+   4,
+   18,
+   3,
+   "INT"
+  ],
+  [
+   21,
+   17,
+   0,
+   18,
+   18,
+   "IMAGE"
+  ],
+  [
+   2,
+   3,
+   0,
+   18,
+   22,
+   "CLIP"
+  ],
+  [
+   68,
+   43,
+   0,
+   44,
+   0,
+   "LATENT"
+  ],
+  [
+   63,
+   37,
+   0,
+   38,
+   0,
+   "VIDEO"
+  ],
+  [
+   131,
+   71,
+   0,
+   72,
+   0,
+   "VIDEO"
   ]
  ],
  "floatingLinks": null,
@@ -10747,8 +10747,8 @@
    "bounding": [
     0,
     0,
-    1330,
-    1320
+    700,
+    1400
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -10757,10 +10757,10 @@
    "id": 2,
    "title": "1. Keyframe caption (H3-Image Prompt)",
    "bounding": [
-    1420,
+    800,
     0,
-    1010,
-    920
+    1600,
+    900
    ],
    "color": "#a1309b",
    "flags": {}
@@ -10769,10 +10769,10 @@
    "id": 3,
    "title": "2. Keyframe, 4 MP",
    "bounding": [
-    2520,
+    2500,
     0,
-    870,
-    916
+    2300,
+    1300
    ],
    "color": "#8A8",
    "flags": {}
@@ -10781,10 +10781,10 @@
    "id": 4,
    "title": "3. Approve and grade the keyframe (Photo Finish)",
    "bounding": [
-    3480,
+    4900,
     0,
-    970,
-    1000
+    2050,
+    800
    ],
    "color": "#3f789e",
    "flags": {}
@@ -10793,10 +10793,10 @@
    "id": 5,
    "title": "4. Canvas & video prompt (Context-IR)",
    "bounding": [
-    4540,
+    7050,
     0,
-    1480,
-    900
+    1700,
+    1025
    ],
    "color": "#a1309b",
    "flags": {}
@@ -10805,10 +10805,10 @@
    "id": 6,
    "title": "5. Pass 1: 768p",
    "bounding": [
-    6110,
+    8850,
     0,
-    1045,
-    837
+    2100,
+    1175
    ],
    "color": "#8A8",
    "flags": {}
@@ -10817,46 +10817,58 @@
    "id": 7,
    "title": "6. Pass 2: hi-res refine",
    "bounding": [
-    7245,
+    11050,
     0,
-    1870.0201171874996,
-    837
+    3950,
+    1075
    ],
    "color": "#8A8",
    "flags": {}
   },
   {
    "id": 8,
-   "title": "7. 4K upscale (SeedVR2 7B)",
+   "title": "Models",
    "bounding": [
-    9205.0201171875,
     0,
-    1180,
-    970
+    1700,
+    700,
+    875
    ],
    "color": "#3f9e8c",
    "flags": {}
   },
   {
    "id": 9,
+   "title": "7. 4K upscale (SeedVR2 7B)",
+   "bounding": [
+    800,
+    1700,
+    4000,
+    1175
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
+   "id": 10,
    "title": "8. 1:1 4K head pass (SAM 3, FilmComp)",
    "bounding": [
-    10475.0201171875,
-    0,
-    2605,
-    896
+    4900,
+    1700,
+    5600,
+    1500
    ],
    "color": "#8A8",
    "flags": {}
   },
   {
-   "id": 10,
+   "id": 11,
    "title": "9. Save & ProRes master (FilmComp)",
    "bounding": [
-    13170.0201171875,
-    0,
-    990,
-    665
+    10600,
+    1700,
+    1000,
+    1350
    ],
    "color": "#b06634",
    "flags": {}
@@ -10866,10 +10878,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.55,
+   "scale": 1.25,
    "offset": [
-    80,
-    120
+    60,
+    60
    ]
   },
   "reroutes": null
