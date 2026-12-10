@@ -9,6 +9,9 @@ from . import context_ir
 FIELDS = ("subject_definitions", "summary", "retention_analysis", "detailed_description", "overall_soundscape",
           "non_diegetic_music")
 _FIELD_RE = re.compile(r"^\s*(%s)\s*:" % "|".join(FIELDS), re.MULTILINE)
+_CLEAN_PREFIX_RE = re.compile(r"^\s*(%s)\s*:\s*" % "|".join(FIELDS))
+_LENGTH_RE = re.compile(r"Length: integrated_multimodal_description must be at least \d+ words\.")
+_SECTION_RES = {f: re.compile(r"^%s:\s*(.*?)(?=^\w+:\s*$|\Z)" % f, re.MULTILINE | re.DOTALL) for f in FIELDS}
 VISIBLE_MARKERS = ("fully_preserved", "partially_preserved", "attribute_transfer", "weak_reference")
 
 SCHEMA = {
@@ -68,8 +71,7 @@ def user_message(idea, seconds, frames, width, height, n_refs, notes, sound, mus
     base = context_ir.user_message(idea, "i2va", seconds, frames, width, height, sound, music_hint, camera, motion, lines,
                                    structured=True)
     # the base message describes an image-to-video task, so its task line is swapped for the reference layout
-    body = re.sub(r"Length: integrated_multimodal_description must be at least \d+ words\.",
-                  "Length: detailed_description must be 350-550 words.", base.split("\n", 1)[1])
+    body = _LENGTH_RE.sub("Length: detailed_description must be 350-550 words.", base.split("\n", 1)[1])
     refs = ", ".join("<Picture %d>" % (i + 2) for i in range(n_refs))
     if n_refs:
         task = ("Task: full-reference image-to-video. Attached in order: <Picture 1> is the exact first frame at 0.00 s; "
@@ -85,7 +87,7 @@ def user_message(idea, seconds, frames, width, height, n_refs, notes, sound, mus
 
 
 def _clean(value):
-    value = re.sub(r"^\s*(%s)\s*:\s*" % "|".join(FIELDS), "", str(value or "").strip())
+    value = _CLEAN_PREFIX_RE.sub("", str(value or "").strip())
     return value.strip()
 
 
@@ -119,7 +121,7 @@ def lint(prompt, seconds, n_refs, sound, lines):
         warnings.append("missing section(s): " + ", ".join(missing))
 
     def section(name):
-        m = re.search(r"^%s:\s*(.*?)(?=^\w+:\s*$|\Z)" % name, prompt, re.MULTILINE | re.DOTALL)
+        m = _SECTION_RES[name].search(prompt)
         return m.group(1) if m else ""
 
     empty = [f for f in FIELDS if f in present and not section(f).strip()]
@@ -143,7 +145,7 @@ def lint(prompt, seconds, n_refs, sound, lines):
     if words < 300:
         warnings.append("detailed_description is %d words; ref2va does best with ~350-550" % words)
     last = 0.0
-    for shot, mm, ss in re.findall(r"\[Shot (\d+)\]\s*At (\d+):(\d+(?:\.\d+)?)", desc):
+    for shot, mm, ss in context_ir._CUT_RE.findall(desc):
         t = int(mm) * 60 + float(ss)
         if t <= last or t >= seconds:
             warnings.append("[Shot %s] cut time %.3fs is out of order or past the %.3fs video" % (shot, t, seconds))

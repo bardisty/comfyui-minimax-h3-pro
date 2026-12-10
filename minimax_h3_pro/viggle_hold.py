@@ -14,6 +14,7 @@ Use Viggle-Animate Conditioning (H3, Windowed) with continuation = latent_overla
 of overlap = 12 latents: a 5-latent hold plus 7 dropped tail latents at chunk_frames 124).
 """
 
+import copy
 import hashlib
 import sys
 
@@ -23,6 +24,8 @@ import comfy.model_management
 import comfy.nested_tensor
 import comfy.utils
 from comfy_api.latest import io, ui
+
+from . import accelerate
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = 24
@@ -89,6 +92,10 @@ class ViggleHoldSampler(io.ComfyNode):
                                                            "an arm that only rises into frame late in the shot."),
                 io.Int.Input("late_from_window", default=0, min=0, max=64, optional=True,
                              tooltip="1-based window from which cond_set_late is used (0 = never). window_map lists them."),
+                io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
+                               tooltip="auto: INT8 attention + Sol-Attn sparse attention + fast chunked DiT blocks "
+                                       "(2.5-4x faster while keeping chunk caching working). dense int8: INT8 dense "
+                                       "attention + fast blocks. off (stock): unpatched PyTorch attention."),
             ],
             outputs=[io.Image.Output(display_name="frames", tooltip="The decoded shot."),
                      io.String.Output(display_name="window_map", tooltip="The windows, their seeds and where they join; "
@@ -99,7 +106,7 @@ class ViggleHoldSampler(io.ComfyNode):
 
     @classmethod
     def execute(cls, guider, sampler, sigmas, cond_set, vae, seed, hold_frames, rerender_window,
-                rerender_seed, init=None, cond_set_late=None, late_from_window=0) -> io.NodeOutput:
+                rerender_seed, init=None, cond_set_late=None, late_from_window=0, speed="auto") -> io.NodeOutput:
         vm, upstream = _viggle()
         base = upstream()
         vm._validate_sigmas(sigmas)
@@ -133,6 +140,16 @@ class ViggleHoldSampler(io.ComfyNode):
         noise = vm.core_sampler.Noise_RandomNoise(int(seed))
         owners = (model, guider, sampler)
         sampling_key = base._sampling_key(noise, guider, sampler)
+        # Apply H3 acceleration AFTER computing sampling_key on the stock guider, so Viggle's per-window chunk cache
+        # still works cleanly (speed mode is mixed into prev_key below).
+        accel_note = accelerate.describe_acceleration(model, speed)
+        run_guider = guider
+        if speed != "off (stock)":
+            fast_model = accelerate.apply_h3_acceleration(model, mode=speed, sigmas=sigmas)
+            if fast_model is not model:
+                run_guider = copy.copy(guider)
+                run_guider.model_patcher = fast_model
+                run_guider.model_options = fast_model.model_options
 
         master_v = torch.zeros([1, 24, total_lat, ch // 16, cw // 16], device=dev)
         master_a = torch.zeros([1, 32, 2, total_a], device=dev)
@@ -145,23 +162,24 @@ class ViggleHoldSampler(io.ComfyNode):
                                  "preview to %dx%d" % (tuple(init_v.shape[2:]), tuple(master_v.shape[2:]), cw, ch))
             init_v = init_v.to(dev)
             init_a = init_a.to(dev) if init_a is not None and init_a.shape[-1] == total_a else None
-        lines = ["%d windows, %d frames (%.1fs), %d-frame latent hold at each join:" % (len(windows), total_f,
-                                                                                      total_f / FPS, hold_frames)]
+        lines = ["%d windows, %d frames (%.1fs), %d-frame latent hold at each join%s:" % (
+            len(windows), total_f, total_f / FPS, hold_frames, accel_note)]
         if cond_set_late is not None and not late:
             lines.append("cond_set_late is connected but late_from_window is 0, so it isn't used")
         elif late and int(late_from_window) > len(windows):
             lines.append("late_from_window is %d but there are only %d windows, so cond_set_late isn't used"
                          % (int(late_from_window), len(windows)))
         pbar = comfy.utils.ProgressBar(len(windows))
-        prev_key = b"latent_hold_v1:%d" % hold
+        prev_key = b"latent_hold_v1:%d:%s" % (hold, (speed + accel_note).encode("utf-8"))
         for i, (a, b, lat0, latn) in enumerate(windows):
             seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
             carry = 0 if i == 0 else hold
             kp = prev_key
             # a refine depends on its own slice of the preview (and, via the chain, on earlier ones); kp is None when
             # the sampling can't be keyed (speed patches add model patches), and then nothing is cached
-            if init_v is not None and kp is not None:
-                kp += b":init:" + hashlib.sha1(init_v[:, :, lat0:lat0 + latn].float().cpu().numpy().tobytes()).digest()
+            if init_v is not None and kp is not None and sampling_key is not None:
+                sl = init_v[:, :, lat0:lat0 + latn].float().cpu().contiguous()
+                kp += b":init:" + hashlib.sha1(memoryview(sl.numpy()).cast("B")).digest()
             key = base._chunk_key(kp, sampling_key, conds[i], seed_i, ch, cw, (a, b, lat0, latn, carry), sigmas)
             cached = vm._chunk_cache_get(key, owners)
             if cached is None:
@@ -173,7 +191,7 @@ class ViggleHoldSampler(io.ComfyNode):
                     v[:, :, :carry] = master_v[:, :, lat0:lat0 + carry]
                 a0, a1 = min(round(a / FPS * 40), total_a), min(round((b + 1) / FPS * 40), total_a)
                 au = init_a[..., a0:a1].clone() if init_a is not None else torch.zeros_like(master_a[..., a0:a1])
-                out_v, out_a = base._sample_window(noise, guider, sampler, sigmas, conds[i], seed_i, ch, cw, a, b,
+                out_v, out_a = base._sample_window(noise, run_guider, sampler, sigmas, conds[i], seed_i, ch, cw, a, b,
                                                    carry, v, au)
                 vm._chunk_cache_put(key, owners, out_v, out_a)
                 state = "rendered"

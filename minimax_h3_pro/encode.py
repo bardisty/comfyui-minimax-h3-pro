@@ -10,16 +10,28 @@ CATEGORY = "MiniMax H3 Pro"
 
 
 def _mask_to_latent_grid(mask, latent_t, lat_h, lat_w):
-    """[N, H, W] strength per frame (N = 17k+5) -> [1, 1, latent_t, lat_h, lat_w]. H3 packs the first frame alone and then
-    groups of 4, so each latent frame takes the max over the frames it covers, and each cell the max over its pixels.
+    """[N, H, W] strength per frame (N = 17k+5, or 1 for a static mask) -> [1, 1, latent_t, lat_h, lat_w]. H3 packs
+    the first frame alone and then groups of 4, so each latent frame takes the max over the frames it covers, and each
+    cell the max over its pixels.
     """
+    n, h, w = mask.shape
+    if n == 1:
+        m = mask[:, None]
+        if h % lat_h == 0 and w % lat_w == 0:
+            m = F.max_pool2d(m, (h // lat_h, w // lat_w))[:, 0]
+        else:
+            m = F.adaptive_max_pool2d(m, (lat_h, lat_w))[:, 0]
+        return m.clamp(0, 1).expand(latent_t, lat_h, lat_w)[None, None].contiguous()
     rows = []
     for k in range(latent_t):
         start = 17 * (k // 5) + (0, 1, 5, 9, 13)[k % 5]
         count = 1 if k % 5 == 0 else 4
         rows.append(mask[start:start + count].amax(0))
     m = torch.stack(rows)[:, None]
-    m = F.adaptive_max_pool2d(m, (lat_h, lat_w))[:, 0]
+    if h % lat_h == 0 and w % lat_w == 0:
+        m = F.max_pool2d(m, (h // lat_h, w // lat_w))[:, 0]
+    else:
+        m = F.adaptive_max_pool2d(m, (lat_h, lat_w))[:, 0]
     return m[None, None].clamp(0, 1)
 
 
@@ -62,7 +74,7 @@ class EncodeFramesAV(io.ComfyNode):
         orig = frames.shape[0]
         n = max(5, orig + (5 - orig) % 17)
         if n > orig:
-            frames = torch.cat([frames, frames[-1:].repeat(n - orig, 1, 1, 1)], 0)
+            frames = torch.cat([frames, frames[-1:].expand(n - orig, -1, -1, -1)], 0)
         z = vae.encode(frames[..., :3]).float()
         if z.shape[2] != video_latent_t(n):
             raise ValueError("unexpected latent length %d for %d frames; is this the H3 video VAE?" % (z.shape[2], n))
@@ -75,9 +87,12 @@ class EncodeFramesAV(io.ComfyNode):
             aud = z.new_zeros((1, 32, 2, audio_t))
         if strength is not None:
             sm = strength.float()
-            if sm.shape[0] < n:
-                sm = torch.cat([sm, sm[-1:].repeat(n - sm.shape[0], 1, 1)], 0)
-            vmask = _mask_to_latent_grid(sm[:n], z.shape[2], z.shape[3], z.shape[4]).to(z.device)
+            if sm.shape[0] == 1:
+                vmask = _mask_to_latent_grid(sm, z.shape[2], z.shape[3], z.shape[4]).to(z.device)
+            else:
+                if sm.shape[0] < n:
+                    sm = torch.cat([sm, sm[-1:].expand(n - sm.shape[0], -1, -1)], 0)
+                vmask = _mask_to_latent_grid(sm[:n], z.shape[2], z.shape[3], z.shape[4]).to(z.device)
         else:
             vmask = torch.ones((1, 1) + tuple(z.shape[2:]), dtype=torch.float32, device=z.device)
         latent = {"samples": comfy.nested_tensor.NestedTensor((z, aud)),
@@ -124,8 +139,9 @@ class RegionHiRes(io.ComfyNode):
             raise ValueError("the upscaled preview is %s latent cells (t, h, w) but the footage is %s; upscale the preview "
                              "to the footage's size" % (tuple(up.shape[2:]), tuple(z.shape[2:])))
         m = vmask.to(z.device)
-        video = torch.where(m > 0, up.to(z), z)   # partly regenerated cells (m < 1) come from the preview as well
-        share = float((m > 0).float().mean())
+        mask_pos = m > 0
+        video = torch.where(mask_pos, up.to(z), z)   # partly regenerated cells (m < 1) come from the preview as well
+        share = float(mask_pos.sum()) / mask_pos.numel()
         info = "the preview replaces %.0f%% of the footage" % (share * 100)
         if share > 0.999:
             info += ("\nthe strength mask covers the whole frame, so all of the footage is replaced; connect the region "

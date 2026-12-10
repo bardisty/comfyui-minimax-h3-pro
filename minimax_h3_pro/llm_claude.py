@@ -4,7 +4,7 @@ import json
 import os
 import sys
 
-import numpy as np
+import torch
 
 MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-haiku-5-5"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
@@ -66,12 +66,19 @@ def _file_key():
     return key or None
 
 
+_CLIENT_CACHE = (None, None)
+
+
 def _client():
+    global _CLIENT_CACHE
     import anthropic
     key = _file_key()
-    if key:
-        return anthropic.Anthropic(api_key=key)
-    return anthropic.Anthropic()
+    cache_key = (key, os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    if _CLIENT_CACHE[0] == cache_key and _CLIENT_CACHE[1] is not None:
+        return _CLIENT_CACHE[1]
+    client = anthropic.Anthropic(api_key=key) if key else anthropic.Anthropic()
+    _CLIENT_CACHE = (cache_key, client)
+    return client
 
 
 def _fit(width, height):
@@ -85,7 +92,7 @@ def _fit(width, height):
 def image_block(image):
     from PIL import Image
 
-    arr = (image[0, ..., :3].clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8)
+    arr = image[0, ..., :3].clamp(0, 1).mul(255.0).round().to(torch.uint8).cpu().numpy()
     im = Image.fromarray(arr)
     size = _fit(im.width, im.height)
     if size != im.size:
