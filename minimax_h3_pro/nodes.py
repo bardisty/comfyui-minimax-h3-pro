@@ -20,7 +20,7 @@ import nodes
 from comfy_api.latest import ComfyExtension, io, ui
 from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageToVideo, MiniMaxH3SigmaShift, align_frame_count
 
-from . import context_ir
+from . import accelerate, context_ir
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = 24
@@ -53,7 +53,10 @@ def h3_canvas(width, height, short_edge):
 
 
 def fit_image(image, width, height, fit):
-    samples = image[:1, ..., :3].movedim(-1, 1)
+    img = image[:1, ..., :3]
+    if img.shape[2] == width and img.shape[1] == height:
+        return img.clamp(0.0, 1.0)
+    samples = img.movedim(-1, 1)
     crop = "center" if fit == FITS[0] else "disabled"
     return comfy.utils.common_upscale(samples, width, height, "lanczos", crop).movedim(1, -1).clamp(0.0, 1.0)
 
@@ -120,8 +123,9 @@ class H3ProCanvas(io.ComfyNode):
         hires_w = max(GRID, round(width * hires_scale / GRID) * GRID)
         hires_h = max(GRID, round(height * hires_scale / GRID) * GRID)
         # fitted from the source image, so the hi-res keyframes keep the detail that the canvas-sized copy lost
-        hires_first = fit_image(first_frame, hires_w, hires_h, fit) if first_frame is not None else None
-        hires_last = fit_image(last_frame, hires_w, hires_h, fit) if last_frame is not None else None
+        same_hires = (hires_w, hires_h) == (width, height)
+        hires_first = first if same_hires else (fit_image(first_frame, hires_w, hires_h, fit) if first_frame is not None else None)
+        hires_last = last if same_hires else (fit_image(last_frame, hires_w, hires_h, fit) if last_frame is not None else None)
         info = "%dx%d, %d frames = %.3f s; hi-res pass %dx%d" % (width, height, length, actual, hires_w, hires_h)
         if length < 107:
             info += "\nunder ~4.5 s is below H3's trained range"
@@ -204,9 +208,14 @@ def _prompt_key(*parts):
     h = hashlib.sha256()
     for part in parts:
         if isinstance(part, torch.Tensor):
-            t = part[:1].detach().float().cpu().contiguous()
+            t = part[:1].detach()
+            if t.dtype != torch.float32:
+                t = t.float()
+            if t.device.type != "cpu":
+                t = t.cpu()
+            t = t.contiguous()
             h.update(repr(tuple(t.shape)).encode())
-            h.update(t.numpy().tobytes())
+            h.update(memoryview(t.numpy()).cast("B"))
         else:
             h.update(repr(part).encode("utf-8"))
         h.update(b"\0")
@@ -223,10 +232,11 @@ def _remember(key, fields, note):
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, key + ".json"), "w", encoding="utf-8") as f:
             json.dump({"fields": dict(fields), "note": note}, f, ensure_ascii=False)
-        files = sorted((os.path.join(folder, n) for n in os.listdir(folder) if n.endswith(".json")),
-                       key=os.path.getmtime)
-        for old in files[:-_PROMPT_FILES_MAX]:
-            os.remove(old)
+        names = [n for n in os.listdir(folder) if n.endswith(".json")]
+        if len(names) > _PROMPT_FILES_MAX:
+            files = sorted((os.path.join(folder, n) for n in names), key=os.path.getmtime)
+            for old in files[:-_PROMPT_FILES_MAX]:
+                os.remove(old)
     except OSError:
         pass  # a prompt that can't be saved is still used for this run
 
@@ -821,15 +831,23 @@ class H3ProReferenceImageToVideo(io.ComfyNode):
         refs = {"ref_image_0": first_frame[:1]}
         for i, r in enumerate(_ordered_refs(character_refs)):
             refs["ref_image_%d" % (i + 1)] = r[:1]
+        # Reuse ref_image_0's VAE latent when first_frame already matches the canvas; otherwise encode the
+        # fitted keyframe before MiniMaxH3ReferenceToVideo so the video VAE runs consecutively instead of
+        # swapping back onto the GPU after Qwen3-VL-32B.
+        need_z = anchor_first_frame or lock_first_frame
+        z = None
+        same_size = (first_frame.shape[2], first_frame.shape[1]) == (width, height)
+        if need_z and not same_size:
+            z = vae.encode(fit_image(first_frame, width, height, FITS[0]))
         cond, latent = MiniMaxH3ReferenceToVideo.execute(clip, prompt, width, height, length, ref_image_size=ref_image_size,
                                                          vae=vae, ref_images=refs).args
         video, audio = latent["samples"].tensors
-        z = None
-        if anchor_first_frame or lock_first_frame:
-            image = first_frame[:1, ..., :3]
-            if (image.shape[2], image.shape[1]) != (width, height):
-                image = fit_image(image, width, height, FITS[0])
-            z = vae.encode(image)
+        if need_z and z is None:
+            ref_blocks = cond[0][1].get("minimax_refs") or []
+            if ref_blocks and tuple(ref_blocks[0]["latent"].shape[-2:]) == (height // 16, width // 16):
+                z = ref_blocks[0]["latent"]
+            else:
+                z = vae.encode(first_frame[:1, ..., :3])
         if anchor_first_frame:
             keyframes = list(cond[0][1].get("minimax_keyframes", [])) + [{"resolved_frame_index": 0, "latent": z}]
             cond = node_helpers.conditioning_set_values(cond, {"minimax_keyframes": keyframes})
@@ -901,6 +919,11 @@ class H3ProSamplingPreset(io.ComfyNode):
                                        "existing latent."),
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,
                                tooltip="simple + the flow shift reproduces the reference sigma schedule."),
+                io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
+                               tooltip="auto: INT8 attention on early steps, training-free Sol-Attn on long video sequences, "
+                                       "fused AdaLN/MLP epilogues, and chunked MLP (2.5-5x faster, much lower peak VRAM). "
+                                       "dense int8: INT8 dense attention + fast blocks everywhere (no sparsity). "
+                                       "off (stock): unpatched PyTorch attention."),
             ],
             outputs=[io.Model.Output(tooltip="The model with the flow shift (and Turbo LoRA), for the guider."),
                      io.Sampler.Output(tooltip="For SamplerCustomAdvanced."),
@@ -908,7 +931,8 @@ class H3ProSamplingPreset(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=0.0, scheduler="simple") -> io.NodeOutput:
+    def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=0.0, scheduler="simple",
+                speed="auto") -> io.NodeOutput:
         p = PRESETS[preset]
         if p["lora"]:
             if turbo_lora == "none":
@@ -921,10 +945,12 @@ class H3ProSamplingPreset(io.ComfyNode):
         total = n if denoise >= 0.9999 else int(n / denoise)
         sigmas = comfy.samplers.calculate_sigmas(model.get_model_object("model_sampling"), scheduler, total).cpu()
         sigmas = sigmas[-(n + 1):]
+        accel_note = accelerate.describe_acceleration(model, speed)
+        model = accelerate.apply_h3_acceleration(model, mode=speed, sigmas=sigmas)
         lora = ""
         if p["lora"] and lora_strength > 0:
             lora = ", LoRA %s" % turbo_lora + (" at %.2f" % lora_strength if abs(lora_strength - 1.0) > 1e-6 else "")
-        info = "%s, %d steps, denoise %.2f, shift %g/%g%s" % (p["sampler"], n, denoise, p["shift"][0], p["shift"][1], lora)
+        info = "%s, %d steps, denoise %.2f, shift %g/%g%s%s" % (p["sampler"], n, denoise, p["shift"][0], p["shift"][1], lora, accel_note)
         if not p["lora"] and turbo_lora != "none":
             info += "\nturbo_lora is set, but this preset doesn't use a LoRA"
         elif p["lora"]:

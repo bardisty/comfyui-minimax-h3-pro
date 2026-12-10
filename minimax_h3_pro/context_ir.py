@@ -20,6 +20,14 @@ _SHOT_RE = re.compile(r"\[Shot (\d+)\]")
 _CUT_RE = re.compile(r"\[Shot (\d+)\]\s*At (\d+):(\d+(?:\.\d+)?)")
 _NEGATIVE_RE = re.compile(r"\b(no|not|\w+n['’]t|do not|never|without|avoid|nothing)\b[^.,;\n]{0,40}", re.IGNORECASE)
 _FIELD_RE = re.compile(r"^\s*(integrated_multimodal_description|overall_soundscape|non_diegetic_music)\s*:", re.MULTILINE)
+_FIELD_VAL_RE = re.compile(r"^\s*(%s):[ \t]*\n*[ \t]*" % "|".join(FIELDS), re.MULTILINE)
+_FIELD_SEP_RE = re.compile(r"\n*^(%s): " % "|".join(FIELDS[1:]), re.MULTILINE)
+_CLEAN_PREFIX_RE = re.compile(r"^\s*(%s)\s*:\s*" % "|".join(FIELDS))
+_CLEAN_NL_RE = re.compile(r"[ \t]*\n+[ \t]*")
+_DESC_PREFIX_RE = re.compile(r"^\s*integrated_multimodal_description\s*:")
+_FENCE_RE = re.compile(r"```[a-zA-Z]*\n(.*?)```", re.DOTALL)
+_SPEAKER_RE = re.compile(r"^([A-Za-z][^:\"“\[\]]{0,40}):\s+(.+)$")
+_LANG_RE = re.compile(r"^\[([A-Za-z]+)[^\]]*\]\s*(.+)$")
 _SPOKEN_RE = re.compile(r"<d>.*?</d>", re.DOTALL)
 
 
@@ -71,7 +79,7 @@ def alignment_line(mode, seconds, shot=1):
 
 def strip_wrapping(text):
     text = text.strip()
-    fence = re.search(r"```[a-zA-Z]*\n(.*?)```", text, re.DOTALL)
+    fence = _FENCE_RE.search(text)
     if fence:
         text = fence.group(1).strip()
     starts = [i for i in (text.find(m) for m in ("For the target video", "How the reference pictures",
@@ -85,8 +93,8 @@ def format_prompt(text, mode, seconds):
     """Make the text a well-formed Context-IR prompt without rewriting its content."""
     body = _ALIGN_RE.sub("", strip_wrapping(text), count=1).strip()
     # "field:\n[Shot 1]" -> "field: [Shot 1]", one blank line between fields, as in the official examples
-    body = re.sub(r"^\s*(%s):[ \t]*\n*[ \t]*" % "|".join(FIELDS), r"\1: ", body, flags=re.MULTILINE)
-    body = re.sub(r"\n*^(%s): " % "|".join(FIELDS[1:]), r"\n\n\1: ", body, flags=re.MULTILINE)
+    body = _FIELD_VAL_RE.sub(r"\1: ", body)
+    body = _FIELD_SEP_RE.sub(r"\n\n\1: ", body)
     if not _FIELD_RE.search(body):
         if not body.startswith("[Shot 1]"):
             body = "[Shot 1] " + body
@@ -123,7 +131,7 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
     if found:
         warnings.append("negative phrasing reaches the positive conditioning (there is no negative prompt): "
                         + "; ".join(found[:6]))
-    words = len(re.sub(r"^\s*integrated_multimodal_description\s*:", "", _ALIGN_RE.sub("", desc, count=1).strip()).split())
+    words = len(_DESC_PREFIX_RE.sub("", _ALIGN_RE.sub("", desc, count=1).strip()).split())
     floor = 180 if mode == "t2va" else 250
     if words < floor:
         warnings.append("description is %d words; H3 does best with dense prompts (~%d-550)" % (words, floor))
@@ -233,10 +241,10 @@ def parse_dialogue(text):
         if not s:
             continue
         speaker = language = None
-        m = re.match(r"^([A-Za-z][^:\"“\[\]]{0,40}):\s+(.+)$", s)
+        m = _SPEAKER_RE.match(s)
         if m:
             speaker, s = m.group(1).strip(), m.group(2).strip()
-        m = re.match(r"^\[([A-Za-z]+)[^\]]*\]\s*(.+)$", s)
+        m = _LANG_RE.match(s)
         if m:
             language, s = m.group(1).capitalize(), m.group(2).strip()
         if len(s) >= 2 and s[0] in "\"“" and s[-1] in "\"”":
@@ -290,8 +298,8 @@ def user_message(idea, mode, seconds, frames, width, height, sound="auto", music
 
 
 def _clean(value):
-    value = re.sub(r"^\s*(%s)\s*:\s*" % "|".join(FIELDS), "", str(value or "").strip())
-    return re.sub(r"[ \t]*\n+[ \t]*", " ", value).strip()
+    value = _CLEAN_PREFIX_RE.sub("", str(value or "").strip())
+    return _CLEAN_NL_RE.sub(" ", value).strip()
 
 
 def parse_fields(text):

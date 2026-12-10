@@ -23,6 +23,8 @@ MAX_MP = 20.0
 
 # words that set a canvas, which H3-Image renders as content (a "4K" badge) rather than obeying
 _CANVAS_RE = re.compile(r"\b(?:\d+\s?k|uhd|aspect ratio|megapixels?|\d{3,5}\s?[x×]\s?\d{3,5}|resolution)\b", re.I)
+_THINK_RE = re.compile(r"<think>.*?</think>", re.S)
+_JSON_RE = re.compile(r"\{.*\}", re.S)
 
 
 def canvas(ratio, megapixels):
@@ -45,8 +47,8 @@ def user_message(task, idea, ratio):
 
 def parse_reply(text):
     """The expander's JSON object from a local LLM's reply, which may wrap it in thinking or a code fence."""
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
-    for m in reversed(list(re.finditer(r"\{.*\}", text, re.S))):
+    text = _THINK_RE.sub("", text).strip()
+    for m in reversed(list(_JSON_RE.finditer(text))):
         try:
             obj = json.loads(m.group(0))
         except json.JSONDecodeError:

@@ -72,14 +72,16 @@ function showText(node, output) {
   }
   fit(node, estimate(text, node.size[0]));
   node._h3proMeasure = text;
+  if (node._h3proRaf != null) cancelAnimationFrame(node._h3proRaf);
   // check the drawn text against the estimate once its box exists (only while the node is on screen)
   let frames = 0;
   const check = () => {
+    node._h3proRaf = null;
     if (!node._h3proMeasure) return;
     measure(node);
-    if (node._h3proMeasure && ++frames < 60) requestAnimationFrame(check);
+    if (node._h3proMeasure && ++frames < 60) node._h3proRaf = requestAnimationFrame(check);
   };
-  requestAnimationFrame(check);
+  node._h3proRaf = requestAnimationFrame(check);
 }
 
 // Fit the preview to the drawn text's real height, which the estimate can miss by a line.
@@ -87,8 +89,15 @@ function measure(node) {
   const text = node._h3proMeasure;
   // the node's own text box; two nodes can show the same text
   const preview = node.widgets?.find((w) => w.name === "preview_text");
-  const area = preview?.element?.querySelector?.("textarea")
-    ?? [...document.querySelectorAll("textarea")].find((t) => t.value === text);
+  let area = preview?.element?.querySelector?.("textarea") ?? null;
+  if (!area) {
+    for (const t of document.querySelectorAll("textarea")) {
+      if (t.value === text) {
+        area = t;
+        break;
+      }
+    }
+  }
   // wait until the box has its place in the node: a box that isn't laid out yet is narrow and wraps every few letters
   if (!area || area.clientWidth < node.size[0] * 0.6 || area.clientHeight < node.properties[ADDED] - 40) return;
   node._h3proMeasure = null;

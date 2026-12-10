@@ -25,21 +25,27 @@ def _cache_dir():
     return os.path.join(root, "minimax_h3_pro", "guides", COMMIT[:12])
 
 
+_CACHE = {}
+
+
 def load(name):
     path = os.path.join(_cache_dir(), name + "-en.txt")
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            return f.read()
-    url = "https://github.com/%s/raw/%s/%s" % (REPO, COMMIT, FILES[name])
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    try:
-        # writes to a temporary file and moves it into place, so a failed download leaves no partial guide
-        torch.hub.download_url_to_file(url, path, progress=False)
-    except OSError as e:
-        raise RuntimeError("Couldn't download MiniMax's %s prompt guide (%s). Download it yourself from %s and save it "
-                           "as %s" % (name, e, url, path)) from e
+    hit = _CACHE.get(path)
+    if hit is not None:
+        return hit
+    if not os.path.exists(path):
+        url = "https://github.com/%s/raw/%s/%s" % (REPO, COMMIT, FILES[name])
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            # writes to a temporary file and moves it into place, so a failed download leaves no partial guide
+            torch.hub.download_url_to_file(url, path, progress=False)
+        except OSError as e:
+            raise RuntimeError("Couldn't download MiniMax's %s prompt guide (%s). Download it yourself from %s and save it "
+                               "as %s" % (name, e, url, path)) from e
     with open(path, encoding="utf-8") as f:
-        return f.read()
+        text = f.read()
+    _CACHE[path] = text
+    return text
 
 
 # MiniMax-H3-Image-PE, the fine-tuned Qwen that expands a short idea into the caption H3-Image was trained on. Its
@@ -53,16 +59,23 @@ IMAGE_PE_FILES = {
 }
 
 
-def _sha256(path):
+def _read_verified(path, digest):
+    if not os.path.exists(path):
+        return None
     with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+        raw = f.read()
+    return raw.decode("utf-8") if hashlib.sha256(raw).hexdigest() == digest else None
 
 
 def load_image_pe(name):
     """The H3-Image prompt expander's t2i system ("system") or task ("task") prompt, exactly as MiniMax wrote it."""
     rel, digest = IMAGE_PE_FILES[name]
     path = os.path.join(os.path.dirname(_cache_dir()), "h3_image_pe", IMAGE_PE_COMMIT[:12], os.path.basename(rel))
-    if not (os.path.exists(path) and _sha256(path) == digest):
+    hit = _CACHE.get(path)
+    if hit is not None:
+        return hit
+    text = _read_verified(path, digest)
+    if text is None:
         url = "https://huggingface.co/%s/resolve/%s/%s" % (IMAGE_PE_REPO, IMAGE_PE_COMMIT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         try:
@@ -70,9 +83,10 @@ def load_image_pe(name):
         except OSError as e:
             raise RuntimeError("Couldn't download the H3-Image prompt expander's %s prompt (%s). Download it yourself "
                                "from %s and save it as %s" % (name, e, url, path)) from e
-        if _sha256(path) != digest:
+        text = _read_verified(path, digest)
+        if text is None:
             os.remove(path)
             raise RuntimeError("The H3-Image prompt expander's %s prompt from %s isn't the pinned version; download "
                                "it again" % (name, url))
-    with open(path, encoding="utf-8") as f:
-        return f.read()
+    _CACHE[path] = text
+    return text
