@@ -43,7 +43,6 @@ Each example's Models note names the exact files it loads. They come from these 
 | Turbo LoRAs, for the Turbo presets and the hi-res pass | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
 | Latent upscaler, for the hi-res pass | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
 | H3-Image and its VAE, for Generate Character References, example 07's repaint and example 08 | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
-| SAM 3.1, for the head pass of example 08 | `checkpoints/` | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |
 | Viggle-Animate model, LoRA and text embedding, for example 07 | `diffusion_models/`, `loras/`, `text_cond/` | [drbaph/Viggle-Animate-ComfyUI](https://huggingface.co/drbaph/Viggle-Animate-ComfyUI) |
 | A local vision LLM such as qwen3vl_8b_fp8_scaled, to write prompts without Claude | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
@@ -65,7 +64,7 @@ VRAM and 64 GB of RAM.
 | [05 Make a photo speak a recording](examples/05_make_a_photo_speak.json) | Image to Video with drive_audio, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
 | [06 Add a hi-res pass to a finished video](examples/06_hires_pass_on_a_video.json) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
 | [07 Animate a new character through a long shot](examples/07_new_character_long_shot.json) | Viggle Chunked Sampler, latent hold | The Viggle-Animate pack and models, H3-Image | 17 min |
-| [08 Make a film shot from text](examples/08_make_a_film_shot_from_text.json) | An approved H3-Image keyframe, Image to Video, Hi-Res Pass, a head and eyes pass that keeps the lip sync, RTX 4K and a ProRes master | H3-Image, Claude API key, latent upscaler, Turbo LoRA, SAM 3.1, the FilmComp, Photo Finish and NVIDIA RTX packs | 32 min |
+| [08 Make a film shot from text](examples/08_make_a_film_shot_from_text.json) | An approved 16 MP H3-Image keyframe, Image to Video, non-Turbo 2K Hi-Res Pass (Euler), and a ProRes master | H3-Image, Claude API key, latent upscaler, the FilmComp and Photo Finish packs | 19 min |
 
 ### Animate an old photo
 
@@ -197,30 +196,25 @@ back on the original footage.
 ### Make a film shot from text
 
 [08_make_a_film_shot_from_text.json](examples/08_make_a_film_shot_from_text.json)
-turns two lines of text, one for the picture and one for what happens, into a finished 4K shot with sound. It starts
-from a keyframe instead of from text alone. H3-Image Prompt writes the keyframe's caption, H3-Image renders it at 4 MP
-in 25 seconds, and Photo Finish's QA Gate holds the run there, so you choose the composition and the face on a still
-instead of on an 8-minute render. Smart Tone and Smart Saturation grade the keyframe, and the video inherits the grade.
-Context-IR Prompt looks at the keyframe and writes the video prompt with the line of dialogue. Image to Video locks
-frame 0 to the keyframe, pass 1 renders at 768p, and Hi-Res Pass refines it at 2016×1152 with the keyframe at full
-size and the sound frozen.
+turns two lines of text, one for the picture and one for what happens, into a finished 2K film shot with sound. It
+starts from a keyframe instead of from text alone. H3-Image Prompt writes the keyframe's caption, H3-Image renders it at
+its native 16 MP (5344×3008) in under a minute—avoiding the synthetic eyes and digital sharpening that 4 MP drafts tend
+to show—and Photo Finish's QA Gate holds the run there, so you choose the composition and the face on a still instead of
+on a full video render.
 
-Then comes the head pass from FilmComp's example 05, Replace a person. SAM 3 tracks the head, Person Crop follows it at
-768 px, and H3 refines the crop at denoise 0.4. Its conditioning anchors frame 0 to the same crop of the sharp
-keyframe, Detail Strength Mask holds the mouth at 0.35 so the lips stay in sync with the frozen sound, and a second
-pass refines only the band across the eyes. Paste Crop puts the head back through a feathered mask. Smart Halation
-and Smart Grain add the glow and moving grain, RTX Video Super Resolution doubles the shot to 4032×2304, and FilmComp's
-Write Video saves a 10-bit ProRes 422 HQ master next to the MP4. The run took 32 minutes, 16 of them for pass 1.
+Context-IR Prompt looks at the keyframe and writes the video prompt with the line of dialogue. Image to Video locks
+frame 0 to the keyframe, pass 1 renders 5 seconds at 768p with the Quality preset (30 steps), and Hi-Res Pass refines it
+at 2016×1152 with the base fl2va model (12 Euler steps at denoise 0.45, no Turbo LoRA), keeping the keyframe at full
+size and the sound frozen. Using Euler instead of res_multistep avoids unsharp-mask halos while preserving natural skin
+texture and motion. FilmComp's Write Video saves a 10-bit ProRes 422 HQ master next to the MP4. The run took 19 minutes.
 
 ![The lighthouse keeper looks out to sea, turns to the camera and speaks while the lamp's beam sweeps the dusk sky](docs/images/keeper.webp)
 
 [Watch it with sound](docs/images/keeper.mp4). He says "Forty years, and she has never once gone dark."
 
-![His face in the hi-res pass, enlarged 2x, next to the finished 4K frame after the head and eyes pass](docs/images/keeper_face.jpg)
-
-The grain goes on before the upscale. At 4K, 124 frames are 14 GB per copy, and grain after the upscale would need
-three copies at once. RTX VSR's HIGHBITRATE_ULTRA mode keeps the grain; it comes out a little coarser than grain added
-at 4K. To skip the upscale, bypass RTX Video Super Resolution.
+If you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as FilmComp's Topaz Video
+Upscale or NVIDIA RTX Video Super Resolution; 1-step diffusion upscalers like SeedVR2 do well on textures and stills,
+but add an animated-painting crawl on moving faces.
 
 ## Nodes
 
