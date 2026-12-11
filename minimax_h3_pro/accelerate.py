@@ -141,22 +141,24 @@ def _sigma_start_for_schedule(model, sigmas, start_percent=DENSE_STEP_FRACTION):
     return float(model_sampling.percent_to_sigma(start_percent))
 
 
-def _new_sparse_patch(sigma_start, tau=SOL_TAU, extra_tokens=SOL_EXTRA_TOKENS):
-    """ComfyUI's Sol-Attn patch, or None when this ComfyUI can't build one (logged as a warning, since `auto` then
-    runs as `dense int8`). Arguments ComfyUI added later are passed only when its constructor takes them:
-    `spark_attn` (Dec 2026) selects the Spark-Attn method instead, so it is off here.
+def _new_sparse_patch(sigma_start, tau=SOL_TAU, extra_tokens=SOL_EXTRA_TOKENS, warn=True):
+    """`(patch, h3_eligible, producer_chunk)` from ComfyUI's sparse attention module, or None when this ComfyUI can't
+    build a Sol-Attn patch (with `warn`, logged as a warning, since `auto` then runs as `dense int8`). Arguments
+    ComfyUI added later are passed only when its constructor takes them: `spark_attn` (Dec 2026) selects the
+    Spark-Attn method instead, so it is off here.
     """
     try:
-        from comfy_extras.nodes_sparse_attention import SparseAttnPatch
+        from comfy_extras.nodes_sparse_attention import PRODUCER_CHUNK, SparseAttnPatch, h3_eligible
         kwargs = dict(tau=tau, topk_ratio=0.0, vsa=False, sigma_start=sigma_start, sigma_end=0.0,
                       min_tokens=MIN_SPARSE_TOKENS, dense_blocks=set(), sink_conditioning="exact_kv_and_rows",
                       extra_tokens=extra_tokens, verbose=False)
         if "spark_attn" in inspect.signature(SparseAttnPatch).parameters:
             kwargs["spark_attn"] = False
-        return SparseAttnPatch(**kwargs)
+        return SparseAttnPatch(**kwargs), h3_eligible, PRODUCER_CHUNK
     except Exception as e:
-        logging.warning("MiniMax H3 Pro: sparse attention unavailable (%s: %s); speed=auto runs as dense int8",
-                        type(e).__name__, e)
+        if warn:
+            logging.warning("MiniMax H3 Pro: sparse attention unavailable (%s: %s); speed=auto runs as dense int8",
+                            type(e).__name__, e)
         return None
 
 
@@ -243,11 +245,9 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
     if use_sparse:
         sigma_start = _sigma_start_for_schedule(m, sigmas)
         if sigma_start > 0.0:
-            sparse_patch = _new_sparse_patch(sigma_start, tau, extra_tokens)
-            if sparse_patch is not None:
-                from comfy_extras.nodes_sparse_attention import PRODUCER_CHUNK, h3_eligible
-                h3_eligible_fn = h3_eligible
-                producer_chunk = PRODUCER_CHUNK
+            parts = _new_sparse_patch(sigma_start, tau, extra_tokens)
+            if parts is not None:
+                sparse_patch, h3_eligible_fn, producer_chunk = parts
 
     step_cache = {}
 
@@ -380,7 +380,8 @@ def describe_acceleration(model, mode="auto", enable_sparse=True):
         and ck is not None
         and hasattr(ck, "sol_attn_chunked")
         and hasattr(ck, "sol_attn_is_available")
-        and _new_sparse_patch(1.0) is not None
+        and ck.sol_attn_is_available(getattr(model, "load_device", None))
+        and _new_sparse_patch(1.0, warn=False) is not None
     )
     if has_sol and has_int8:
         return ", fast (INT8 + Sol-Attn)"

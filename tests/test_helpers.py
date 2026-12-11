@@ -150,6 +150,8 @@ def test_guides_read_verified(tmp_path):
 def _sparse_module(monkeypatch, cls):
     mod = types.ModuleType("comfy_extras.nodes_sparse_attention")
     mod.SparseAttnPatch = cls
+    mod.h3_eligible = "h3_eligible"
+    mod.PRODUCER_CHUNK = 4096
     monkeypatch.setitem(sys.modules, "comfy_extras.nodes_sparse_attention", mod)
 
 
@@ -165,10 +167,11 @@ def test_new_sparse_patch_passes_spark_attn_only_when_comfyui_takes_it(monkeypat
             self.sigma_start = sigma_start
 
     _sparse_module(monkeypatch, WithSpark)
-    patch = accelerate._new_sparse_patch(0.5)
+    patch, eligible, chunk = accelerate._new_sparse_patch(0.5)
     assert patch.spark_attn is False and patch.sigma_start == 0.5
+    assert (eligible, chunk) == ("h3_eligible", 4096)
     _sparse_module(monkeypatch, WithoutSpark)
-    assert accelerate._new_sparse_patch(0.5).sigma_start == 0.5
+    assert accelerate._new_sparse_patch(0.5)[0].sigma_start == 0.5
 
 
 def test_new_sparse_patch_warns_when_comfyui_cannot_build_one(monkeypatch, caplog):
@@ -181,3 +184,36 @@ def test_new_sparse_patch_warns_when_comfyui_cannot_build_one(monkeypatch, caplo
     with caplog.at_level("WARNING"):
         assert accelerate._new_sparse_patch(0.5) is None
     assert "runs as dense int8" in caplog.text
+    caplog.clear()
+    with caplog.at_level("WARNING"):
+        assert accelerate._new_sparse_patch(0.5, warn=False) is None
+    assert caplog.text == ""
+
+
+def test_describe_acceleration_reports_only_the_sparse_attention_it_can_apply(monkeypatch):
+    class Patch:
+        def __init__(self, tau, topk_ratio, vsa, spark_attn, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            pass
+
+    class Kitchen:
+        available = True
+
+        def sol_attn_chunked(self):
+            pass
+
+        def sol_attn_is_available(self, device=None):
+            return self.available
+
+    kitchen = Kitchen()
+    model = types.SimpleNamespace(model_options={}, load_device="cuda:0")
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: kitchen)
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: "int8")
+    _sparse_module(monkeypatch, Patch)
+    assert accelerate.describe_acceleration(model, "auto") == ", fast (INT8 + Sol-Attn)"
+    assert accelerate.describe_acceleration(model, "dense int8") == ", fast (INT8)"
+    kitchen.available = False  # no compiled kernel for this GPU
+    assert accelerate.describe_acceleration(model, "auto") == ", fast (INT8)"
+    kitchen.available = True
+    _sparse_module(monkeypatch, object)  # a ComfyUI whose patch can't be built
+    assert accelerate.describe_acceleration(model, "auto") == ", fast (INT8)"
