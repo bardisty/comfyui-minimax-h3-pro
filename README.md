@@ -3,10 +3,10 @@
 <h1 align="center">MiniMax H3 Pro</h1>
 
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#models">Models</a> ·
-  <a href="#examples">Examples</a> ·
-  <a href="#nodes">Nodes</a> ·
+  <a href="#install">Install</a>&emsp;
+  <a href="#models">Models</a>&emsp;
+  <a href="#examples">Examples</a>&emsp;
+  <a href="#nodes">Nodes</a>&emsp;
   <a href="#credentials">Credentials</a>
 </p>
 
