@@ -149,6 +149,8 @@ def _new_sparse_patch(sigma_start, tau=SOL_TAU, extra_tokens=SOL_EXTRA_TOKENS, w
     """
     try:
         from comfy_extras.nodes_sparse_attention import PRODUCER_CHUNK, SparseAttnPatch, h3_eligible
+        if not hasattr(SparseAttnPatch, "sol_attn_chunked"):  # added in ComfyUI v0.47
+            raise AttributeError("this ComfyUI's SparseAttnPatch has no sol_attn_chunked")
         kwargs = dict(tau=tau, topk_ratio=0.0, vsa=False, sigma_start=sigma_start, sigma_end=0.0,
                       min_tokens=MIN_SPARSE_TOKENS, dense_blocks=set(), sink_conditioning="exact_kv_and_rows",
                       extra_tokens=extra_tokens, verbose=False)

@@ -161,10 +161,16 @@ def test_new_sparse_patch_passes_spark_attn_only_when_comfyui_takes_it(monkeypat
                      sink_conditioning, extra_tokens, verbose):
             self.spark_attn, self.sigma_start = spark_attn, sigma_start
 
+        def sol_attn_chunked(self):
+            pass
+
     class WithoutSpark:
         def __init__(self, tau, topk_ratio, vsa, sigma_start, sigma_end, min_tokens, dense_blocks,
                      sink_conditioning, extra_tokens, verbose):
             self.sigma_start = sigma_start
+
+        def sol_attn_chunked(self):
+            pass
 
     _sparse_module(monkeypatch, WithSpark)
     patch, eligible, chunk = accelerate._new_sparse_patch(0.5)
@@ -180,10 +186,20 @@ def test_new_sparse_patch_warns_when_comfyui_cannot_build_one(monkeypatch, caplo
                      sink_conditioning, extra_tokens, verbose, required_later):
             pass
 
+        def sol_attn_chunked(self):
+            pass
+
+    class BeforeChunked:  # ComfyUI v0.45-v0.46: the constructor works, but there is no chunked producer
+        def __init__(self, tau, topk_ratio, vsa, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            pass
+
     _sparse_module(monkeypatch, NewArgument)
     with caplog.at_level("WARNING"):
         assert accelerate._new_sparse_patch(0.5) is None
     assert "runs as dense int8" in caplog.text
+    _sparse_module(monkeypatch, BeforeChunked)
+    assert accelerate._new_sparse_patch(0.5, warn=False) is None
     caplog.clear()
     with caplog.at_level("WARNING"):
         assert accelerate._new_sparse_patch(0.5, warn=False) is None
@@ -196,6 +212,9 @@ def test_describe_acceleration_reports_only_the_sparse_attention_it_can_apply(mo
                      sink_conditioning, extra_tokens, verbose):
             pass
 
+        def sol_attn_chunked(self):
+            pass
+
     class Kitchen:
         available = True
 
@@ -206,7 +225,7 @@ def test_describe_acceleration_reports_only_the_sparse_attention_it_can_apply(mo
             return self.available
 
     kitchen = Kitchen()
-    model = types.SimpleNamespace(model_options={}, load_device="cuda:0")
+    model = types.SimpleNamespace(model_options={}, load_device=torch.device("cuda:0"))
     monkeypatch.setattr(accelerate, "_kitchen", lambda: kitchen)
     monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: "int8")
     _sparse_module(monkeypatch, Patch)
