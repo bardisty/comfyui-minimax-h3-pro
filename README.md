@@ -264,13 +264,13 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 **Sampling Preset.** Returns the patched `model`, `sampler`, and `sigmas` with the flow shift (and optional Turbo LoRA) each H3 variant expects. Presets cover 30-step `res_multistep` (Quality), MiniMax's 50-step `euler` reference, 20-step Draft, the 768p and 544p 8-step Turbo LoRAs, and the 4-step hi-res pass (default denoise `0.3`). Leaving `steps` or `denoise` at `0` uses the preset's own value. Released H3 weights are CFG-distilled, so pair this with **BasicGuider** and no negative prompt.
 
-Its advanced `speed` setting accelerates H3 DiT sampling (typically 2.5-5x faster, with lower peak VRAM on hi-res clips):
+Its advanced `speed` setting makes H3 renders roughly 2.5-5x faster and cuts the VRAM spikes that normally hit during hi-res passes:
 
-- `auto` (default): `comfy_kitchen` INT8 dense attention on early steps, training-free Sol-Attn block-sparse attention on long video sequences (keeping conditioning, references, and audio dense), run-length-encoded modulation segments, fused RMSNorm + AdaLN, and chunked MLP with fused INT8 residual epilogues.
-- `dense int8`: INT8 dense attention and fast DiT blocks on every step, without sparse attention.
-- `off (stock)`: unpatched PyTorch attention and blocks.
+- `auto` (default). The fastest option, and fine to leave on for almost everything. Early steps run full INT8 attention so layout and motion lock in. Later steps and hi-res passes switch to sparse attention, skipping the weakest frame-to-frame comparisons. Your prompt, reference images, and audio still get full attention.
+- `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want output closer to stock without giving up most of the speedup.
+- `off (stock)`. Leaves ComfyUI's stock H3 model untouched. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
-If an upstream node already set a custom attention override, **Sampling Preset** keeps it and applies only the fast block patches.
+If an upstream node already sets a custom attention backend, **Sampling Preset** leaves it alone and only applies the other speed and VRAM optimizations.
 
 <details>
 <summary>Screenshot</summary>
