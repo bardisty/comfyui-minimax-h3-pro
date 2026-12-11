@@ -3,6 +3,7 @@
 <h1 align="center">MiniMax H3 Pro</h1>
 
 <p align="center">
+  <a href="#speed">Speed</a>&emsp;
   <a href="#install">Install</a>&emsp;
   <a href="#models">Models</a>&emsp;
   <a href="#examples">Examples</a>&emsp;
@@ -10,11 +11,26 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps and adds a hi-res second pass, character reference generation, audio-driven lip sync, faster sampling, and chunked Viggle-Animate rendering for long shots.
+A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle-Animate rendering for long shots. It also samples H3 2-5x faster than the stock nodes, on by default ([Speed](#speed)).
 
 ![A 1930s photo of a couple on a ship's deck, then the video that starts from it](docs/images/hero.webp)
 
 *A 1927-1939 photograph animated with **Context-IR Prompt**, **Image to Video**, and **Hi-Res Pass** ([Example 01](#01-animate-an-old-photo)). The man says, "We'll see the harbor lights tonight," and the woman turns toward him. [Watch with sound](docs/images/ship_deck.mp4).*
+
+## Speed
+
+**Sampling Preset** makes H3 sample 2-5x faster than ComfyUI's stock nodes and cuts the VRAM spikes of hi-res passes. It's on by default (`speed=auto`), so every workflow that samples through Sampling Preset gets it without extra setup. Examples 09 and 10 race the same render with stock nodes and with H3 Pro, so you can measure it on your own GPU. On an RTX 5080 with 16 GB of VRAM:
+
+| Render | Stock | `dense int8` | `auto` (default) |
+| --- | ---: | ---: | ---: |
+| 768p text to video, 8 Turbo steps ([Example 09](#09-race-stock-h3-against-h3-pro)) | 25.9 s/step | 13.2 s/step, **2.0x** | 10.9 s/step, **2.4x** |
+| 2K hi-res pass, 4 Turbo steps ([Example 10](#10-race-a-2k-hi-res-pass)) | 111.9 s/step | 52.4 s/step, **2.1x** | 25.6 s/step, **4.4x** |
+
+Times are per step after the first, since the first step also loads the model. The 2K pass gains the most because sparse attention saves more on longer sequences.
+
+![Example 10's 2K hi-res pass: 7:28 with stock nodes, 1:49 with H3 Pro, side by side](docs/images/race_hires.webp)
+
+At 2K the two passes match in detail. At 768p, `auto`'s sparse attention makes a different take of the same shot, with the same setting and people but different poses and framing. `dense int8` stays closer to stock. The [`speed` setting](#sampling-hi-res-and-refinement) explains the three modes.
 
 ## Install
 
@@ -306,14 +322,7 @@ Its advanced `speed` setting makes H3 renders roughly 2-5x faster and cuts the V
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want output closer to stock without giving up most of the speedup.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
-Examples 09 and 10 race the same render with stock nodes and with `auto`. On the RTX 5080, comparing the time per step after the first (the first step also loads the model):
-
-| Render | Stock | `auto` | Faster |
-| --- | ---: | ---: | ---: |
-| 768p text to video, 8 Turbo steps ([Example 09](#09-race-stock-h3-against-h3-pro)) | 25.9 s/step | 10.9 s/step | 2.4x |
-| 2K hi-res pass, 4 Turbo steps ([Example 10](#10-race-a-2k-hi-res-pass)) | 111.9 s/step | 25.6 s/step | 4.4x |
-
-The 2K pass has 2.25 times as many tokens per frame, and sparse attention saves more on longer sequences.
+[Speed](#speed) lists measured speedups for `auto` and `dense int8`.
 
 If an upstream node already sets a custom attention backend, **Sampling Preset** leaves it alone and only applies the other speed and VRAM optimizations.
 
