@@ -188,9 +188,9 @@ Two short lines of text (one for the frame, one for what happens) turn into a fi
 
 Once approved, **Context-IR Prompt** looks at the keyframe and writes the video prompt with the spoken line. **Image to Video** locks frame 0 to the keyframe and renders 5 seconds at 768p with the Quality preset (30 steps). **Hi-Res Pass** refines it at `2016x1152` with the base `fl2va` model (12 `euler` steps at denoise `0.45`, no Turbo LoRA), keeping the full-resolution keyframe on frame 0 and pass 1's audio frozen. Using `euler` instead of `res_multistep` avoids unsharp-mask halos while preserving natural skin texture and motion. [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s **Write Video** saves a 10-bit ProRes 422 HQ master next to the MP4.
 
-![The lighthouse keeper looks out to sea, turns to the camera and speaks while the lamp's beam sweeps the dusk sky](docs/images/keeper.webp)
+![A street-food cook tosses noodles in a flaring wok at a night market, then looks up at the camera and speaks](docs/images/wok.webp)
 
-[Watch with sound](docs/images/keeper.mp4). He says, "Forty years, and she has never once gone dark."
+[Watch with sound](docs/images/wok.mp4). She says, "Thirty seconds on the fire. Any longer and they go soft."
 
 If you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as FilmComp's **Topaz Video Upscale** or NVIDIA RTX Video Super Resolution. Single-step diffusion upscalers like SeedVR2 do well on stills and static textures, but they add an animated-painting crawl to moving faces.
 
