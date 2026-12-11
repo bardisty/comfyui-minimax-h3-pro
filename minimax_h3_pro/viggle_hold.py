@@ -93,7 +93,7 @@ class ViggleHoldSampler(io.ComfyNode):
                 io.Int.Input("late_from_window", default=0, min=0, max=64, optional=True,
                              tooltip="1-based window from which cond_set_late is used (0 = never). window_map lists them."),
                 io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
-                               tooltip="auto: fastest (roughly 2.5-4x faster, lower peak VRAM, keeps window caching "
+                               tooltip="auto: fastest (roughly 2-3x faster, lower peak VRAM, keeps window caching "
                                        "working). Uses full INT8 attention on early steps, then sparse attention. "
                                        "dense int8: full INT8 attention on every step with the same VRAM savings, for "
                                        "shots where auto softens detail. off (stock): stock ComfyUI model untouched."),

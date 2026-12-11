@@ -89,6 +89,18 @@ def test_stopwatch_replaces_an_upstream_stopwatch(monkeypatch):
     assert once.wrappers[(race.comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, race.KEY)] == ["upstream"]
 
 
+def test_verdict_with_about_the_same_total():
+    # faster steps, but the totals print the same (a paid more of the model load on its first step)
+    a = _laps("a", 100.4, 8, 30.4, 10.0)
+    b = _laps("b", 99.6, 8, 15.6, 12.0)
+    assert race.verdict(a, b) == "a sampled 1.2x faster than b per step after the first (about the same in total)"
+
+
+def test_describe_a_fast_model():
+    laps = _laps("fast model", 0.9, 20, 0.2, 0.037)
+    assert race.describe(laps) == "fast model: 20 steps in 0.9 s (first step 0.2 s, then 0.04 s/step)"
+
+
 def test_verdict_with_a_zero_step_time():
     assert race.verdict(_laps("a", 0.001, 8, 0.001, 0.0), _laps("b", 1.0, 8, 0.2, 0.1)) is None
 

@@ -73,7 +73,8 @@ def describe(laps):
         return "%s: not timed (no sampler ran with this Stopwatch's model in this run)" % laps.label
     line = "%s: %s in %s" % (laps.label, steps(laps.steps), clock(laps.sampling))
     if laps.steady is not None:
-        line += " (first step %s, then %.1f s/step)" % (clock(laps.first), laps.steady)
+        line += " (first step %s, then %s s/step)" % (clock(laps.first),
+                                                      ("%.2f" if laps.steady < 1 else "%.1f") % laps.steady)
     return line
 
 
@@ -99,7 +100,9 @@ def verdict(a, b):
         return "%s sampled %.1fx faster than %s" % (fast.label, ratio, slow.label)
     line = "%s sampled %.1fx faster than %s per step after the first" % (fast.label, ratio, slow.label)
     total = slow.sampling / fast.sampling
-    if total >= 1:
+    if round(total, 1) == 1.0 or clock(slow.sampling) == clock(fast.sampling):
+        return line + " (about the same in total)"
+    if total > 1:
         return line + " (%.1fx in total)" % total
     return line + " (%s had the faster total, %s against %s)" % (slow.label, clock(slow.sampling), clock(fast.sampling))
 
