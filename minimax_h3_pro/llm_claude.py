@@ -73,11 +73,10 @@ def _client():
     global _CLIENT_CACHE
     import anthropic
     key = _file_key()
-    cache_key = (key, os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("ANTHROPIC_AUTH_TOKEN"))
-    if _CLIENT_CACHE[0] == cache_key and _CLIENT_CACHE[1] is not None:
+    if _CLIENT_CACHE[0] == key and _CLIENT_CACHE[1] is not None:
         return _CLIENT_CACHE[1]
     client = anthropic.Anthropic(api_key=key) if key else anthropic.Anthropic()
-    _CLIENT_CACHE = (cache_key, client)
+    _CLIENT_CACHE = (key, client)
     return client
 
 
