@@ -198,21 +198,61 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execution, most nodes display a run summary right on the node itself (canvas size and real duration, prompt lint warnings, padding, sampler and acceleration settings, or window join positions).
 
+<img src="docs/images/nodes/chain.png" width="944" alt="Canvas &amp; Timing wired into Context-IR Prompt after a run. Canvas &amp; Timing reads 960x768, 124 frames = 5.167 s; hi-res pass 1440x1152. Context-IR Prompt reports the task, the sound setting, the Claude tokens and cost, and the dialogue line it read.">
+
+*Canvas & Timing and Context-IR Prompt from [Example 01](#01-animate-an-old-photo), after a run.*
+
 ### Canvas and prompts
 
 **Canvas & Timing.** Applies H3's native canvas rule (`768` px short edge by default, area capped at `768x1344`, multiples of `32`) to your image's aspect ratio and crops to fill instead of stretching. Snaps duration to H3's `17k+5` frame grid at 24 fps, and outputs matching hi-res dimensions and full-detail keyframes for the second pass.
 
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/canvas_timing.png" width="334" alt="The Canvas & Timing node with its inputs, outputs and settings">
+
+</details>
+
 **Context-IR Prompt.** Writes H3's structured Context-IR prompt from an idea and your keyframes, using Claude or a local vision LLM (lazy-loaded only when `provider` is local). Settings for `sound`, `music`, `camera`, `motion`, and verbatim `dialogue` override the raw idea, and code enforces the `sound` setting so disallowed music or soundscape fields are forced to `N/A`. Finished prompts pass through unchanged. Every run adds the alignment line and outputs a lint report flagging negative phrasing, music leaks, missing or altered dialogue, short descriptions, and cut timestamps past the clip end. Unlike ComfyUI's paid partner node (**MiniMax H3 Context IR (Prompt Enhancer)**), this uses your own Claude key or a local model and shows every check it ran.
 
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/context_ir_prompt.png" width="444" alt="The Context-IR Prompt node with its inputs, outputs and settings">
+
+</details>
+
 **H3-Image Prompt.** Expands a short idea into the long caption H3-Image was trained on by running MiniMax's own prompt expander instructions (`MiniMax-H3-Image-PE`) on Claude or a local LLM. Keeps quoted text, names, counts, and stated styles intact, picks one of H3-Image's aspect ratios unless you set one yourself, and outputs canvas dimensions for a draft (4 MP by default) and a hi-res pass (2x width and height, H3-Image's native 16 MP).
+
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/h3_image_prompt.png" width="444" alt="The H3-Image Prompt node with its inputs, outputs and settings">
+
+</details>
 
 ### Generation and character references
 
 **Image to Video.** Wraps ComfyUI's stock H3 conditioning and adds `lock_first_frame` (on by default). That puts the encoded first frame into the target latent with a zero denoise mask so frame 0 stays your exact image rather than a regenerated copy. It also exposes `first_frame_strength` and optional `drive_audio` (requires `audio_vae`), which locks an audio track into the latent so H3 animates lips and motion to match it. Works with no frames connected for text-to-video.
 
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/image_to_video.png" width="321" alt="The Image to Video node with its inputs, outputs and settings">
+
+</details>
+
 **Image + References to Video.** Feeds the `ref2va` model your first frame (`<Picture 1>`, anchored at frame 0 by default) plus up to eight character reference slots (`picture_2` through `picture_9`) so faces stay consistent across cuts and new camera angles.
 
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/image_references_to_video.png" width="394" alt="The Image + References to Video node with its inputs, outputs and settings">
+
+</details>
+
 **Generate Character References.** Uses H3-Image edits to produce up to three plain-backdrop reference views of one person from a single photo, plus a side-by-side contact sheet. Multiple views share a single Qwen3-VL-32B prefix pass and batched DiT sampling so generating several angles is much faster than running them one by one. With [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) installed, each view is scored against the best-matching face in the source photo with FaceNet. Black-and-white or sepia photos are automatically detected and their views are toned to match so `ref2va` doesn't bleed color into the video (override with `tone` if auto-detection guesses wrong).
+
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/generate_character_references.png" width="444" alt="The Generate Character References node with its inputs, outputs and settings">
+
+</details>
 
 ### Sampling, hi-res, and refinement
 
@@ -226,15 +266,39 @@ Its advanced `speed` setting accelerates H3 DiT sampling (typically 2.5-5x faste
 
 If an upstream node already set a custom attention override, **Sampling Preset** keeps it and applies only the fast block patches.
 
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/sampling_preset.png" width="619" alt="The Sampling Preset node with its inputs, outputs and settings">
+
+</details>
+
 **Hi-Res Pass.** Prepares pass 2 from an upscaled pass-1 AV latent (**MiniMax H3 Latent Upscale With Model**). Re-encodes your keyframes at the hi-res size, optionally re-locks frame 0, and freezes pass 1's audio by default so only the video is refined. Reuses pass 1's text conditioning so Qwen3-VL doesn't run again.
 
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/hires_pass.png" width="314" alt="The Hi-Res Pass node with its inputs, outputs and settings">
+
+</details>
+
 **Frames to AV Latent.** Encodes an existing 24 fps video (and optional frozen soundtrack) into H3's joint AV latent for refinement. Accepts any frame count by padding up to H3's `17k+5` grid with the last frame, and outputs the original `frame_count` so you can trim the decoded result back. An optional `strength` mask controls per-region refine strength (`0` keeps a region untouched, `1` refines it fully). Stops with an error if a connected `fps` input isn't 24 fps.
+
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/frames_to_av_latent.png" width="344" alt="The Frames to AV Latent node with its inputs, outputs and settings">
+
+</details>
 
 **Region Hi-Res Latent.** Second pass for masked regional edits. Places an upscaled low-res preview latent into the full-res footage latent inside the masked region while leaving everything outside untouched for a refine pass around denoise `0.4`. Used in [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s Example 06 (*Change a sign in a moving shot*).
 
 ### Long shots (Viggle-Animate)
 
 **Viggle Chunked Sampler, latent hold.** Drop-in replacement for **Viggle Chunked Sampler** (requires [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3), with `continuation` set to `latent_overlap` and `overlap_frames` at `39` on **Viggle-Animate Conditioning (H3, Windowed)**). Each window holds a 17-frame cycle of the previous window's raw latent from before its degraded tail, so there are no jumps at window joins. Supports per-window caching, single-window re-rolls (`rerender_window` / `rerender_seed`), hi-res refinement from an upscaled preview (`init`), switching to a second reference still mid-shot (`cond_set_late` / `late_from_window`), and the same `speed` acceleration modes as **Sampling Preset**.
+
+<details><summary>Show the node</summary>
+
+<img src="docs/images/nodes/viggle_latent_hold.png" width="442" alt="The Viggle Chunked Sampler, latent hold node with its inputs, outputs and settings">
+
+</details>
 
 ## Credentials
 
