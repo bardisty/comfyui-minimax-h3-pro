@@ -201,9 +201,15 @@ Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.
 
 This workflow renders Example 03's bakery scene twice from the same prompt, canvas, and seed, so you can measure the speedup on your own GPU. The top row uses only ComfyUI's stock nodes: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 6/3, **BasicScheduler**, **KSamplerSelect**, and **SamplerCustomAdvanced**. The bottom row replaces the first four with **Sampling Preset**, which builds the same LoRA, shift, sampler, and sigmas and adds `speed=auto`.
 
-**Stopwatch** times every step of each sampler from inside its sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first. It also reports each run's total time and saves a side-by-side video with each run's time above it. On the RTX 5080, H3 Pro took 1:52 for the 8 Turbo steps and stock took 3:33, 1.9x faster in total.
+**Stopwatch** times every step of each sampler from inside its sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first. It also reports each run's total time and saves a side-by-side video with each run's time above it. On the RTX 5080, with stock running first, Race Results reported:
 
-![The bakery scene rendered with stock nodes in 3:33 and with H3 Pro in 1:52, side by side](docs/images/race.webp)
+```text
+stock: 8 steps in 3:40 (first step 32.1 s, then 26.8 s/step)
+H3 Pro: 8 steps in 1:48 (first step 15.4 s, then 13.2 s/step)
+H3 Pro sampled 2.0x faster than stock per step after the first (2.0x in total)
+```
+
+![The bakery scene rendered with stock nodes in 3:40 and with H3 Pro in 1:48, side by side](docs/images/race.webp)
 
 Both rows start from the same seed, so they share the composition, the people, and the staging. INT8 and sparse attention take a slightly different path through the steps, so framing and small details drift a little. To race again, change the seed on **RandomNoise**. To compare `dense int8`, change `speed` on **Sampling Preset**, and only the H3 Pro row runs again.
 
