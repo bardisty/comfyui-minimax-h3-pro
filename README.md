@@ -41,7 +41,7 @@ Then install `requirements.txt` with ComfyUI's Python environment (`pip install 
 - **Companion packs (optional).** [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds FaceNet identity scoring to character references and supplies the keyframe QA Gate in Example 08. [FilmComp](https://github.com/bardisty/comfyui-filmcomp) supplies the 10-bit ProRes writer in Example 08.
 
 > [!NOTE]
-> Versions 0.1.0 through 0.2.2 triggered the ComfyUI Registry's automated security scan because the code downloads guides and reads API keys. Version 0.2.3 and later pass cleanly. The pack's only network calls go to the Claude API and a one-time download of MiniMax's pinned prompt guides from GitHub and Hugging Face. If you expose ComfyUI to your network (for example with `--listen 0.0.0.0`) and ComfyUI-Manager still blocks the install, add `minimax-h3-pro` on its own line in `ComfyUI/user/__manager/nodepack-whitelist.list` (next to `config.ini`).
+> Versions 0.1.0 through 0.2.2 (and 0.5.0) triggered the ComfyUI Registry's automated security scan because of guide downloads and API-key checks. Version 0.5.1 and later pass cleanly. The pack's only network calls go to the Claude API and a one-time download of MiniMax's pinned prompt guides from GitHub and Hugging Face. If you expose ComfyUI to your network (for example with `--listen 0.0.0.0`) and ComfyUI-Manager still blocks the install, add `minimax-h3-pro` on its own line in `ComfyUI/user/__manager/nodepack-whitelist.list` (next to `config.ini`).
 
 ## Models
 
@@ -60,7 +60,7 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 All eight workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03 and 08 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM.
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Example 08 with it).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
