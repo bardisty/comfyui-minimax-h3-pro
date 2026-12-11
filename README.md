@@ -58,9 +58,9 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 ## Examples
 
-All nine workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08 and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
+All ten workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08 and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Examples 08 and 09 with it).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Examples 08-10 with it).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -72,7 +72,8 @@ If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is 
 | [06. Add a hi-res pass to a finished video](#06-add-a-hi-res-pass-to-a-finished-video) ([workflow](examples/06_hires_pass_on_a_video.json)) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
 | [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Viggle Chunked Sampler with raw latent hold | ComfyUI-Viggle-Animate-H3 pack and models, H3-Image | 17 min |
 | [08. Make a film shot from text](#08-make-a-film-shot-from-text) ([workflow](examples/08_make_a_film_shot_from_text.json)) | Approved 16 MP H3-Image keyframe, non-Turbo 2K Euler Hi-Res Pass, ProRes master | H3-Image, Claude API key, latent upscaler, FilmComp, Photo Finish | 19 min |
-| [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | The same Turbo render with stock nodes and with Sampling Preset, timed by Stopwatch and Race Results | Turbo LoRA | 7 min |
+| [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | The same Turbo render with stock nodes and with Sampling Preset, timed by Stopwatch and Race Results | Turbo LoRA | 6 min |
+| [10. Race a 2K hi-res pass](#10-race-a-2k-hi-res-pass) ([workflow](examples/10_race_a_hires_pass.json)) | Example 06's hi-res pass with stock nodes and with Sampling Preset, timed by Stopwatch and Race Results | Latent upscaler, Turbo LoRA | 11 min |
 
 ### 01. Animate an old photo
 
@@ -197,21 +198,37 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 ### 09. Race stock H3 against H3 Pro
 
-Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.json) (7 min)
+Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.json) (6 min)
 
 This workflow renders Example 03's bakery scene twice from the same prompt, canvas, and seed, so you can measure the speedup on your own GPU. The top row uses only ComfyUI's stock nodes: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 6/3, **BasicScheduler**, **KSamplerSelect**, and **SamplerCustomAdvanced**. The bottom row replaces the first four with **Sampling Preset**, which builds the same LoRA, shift, sampler, and sigmas and adds `speed=auto`.
 
 **Stopwatch** times every step of each sampler from inside its sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first. It also reports each run's total time and saves a side-by-side video with each run's time above it. On the RTX 5080, with stock running first, Race Results reported:
 
 ```text
-stock: 8 steps in 3:40 (first step 32.1 s, then 26.8 s/step)
-H3 Pro: 8 steps in 1:48 (first step 15.4 s, then 13.2 s/step)
-H3 Pro sampled 2.0x faster than stock per step after the first (2.0x in total)
+stock: 8 steps in 3:44 (first step 42.7 s, then 25.9 s/step)
+H3 Pro: 8 steps in 1:30 (first step 14.1 s, then 10.9 s/step)
+H3 Pro sampled 2.4x faster than stock per step after the first (2.5x in total)
 ```
 
-![The bakery scene rendered with stock nodes in 3:40 and with H3 Pro in 1:48, side by side](docs/images/race.webp)
+![The bakery scene rendered with stock nodes in 3:44 and with H3 Pro in 1:30, side by side](docs/images/race.webp)
 
-Both rows start from the same seed, so they share the composition, the people, and the staging. INT8 and sparse attention take a slightly different path through the steps, so framing and small details drift a little. To race again, change the seed on **RandomNoise**. To compare `dense int8`, change `speed` on **Sampling Preset**, and only the H3 Pro row runs again.
+Both rows start from the same seed, so they share the setting, the people, and the layout. Sparse attention takes a different path through the steps, so poses, framing, and motion differ: compare the two as takes of the same shot, not as copies. `dense int8` stays closer to stock. To race again, change the seed on **RandomNoise**. To compare `dense int8`, change `speed` on **Sampling Preset**, and only the H3 Pro row runs again.
+
+### 10. Race a 2K hi-res pass
+
+Workflow: [`10_race_a_hires_pass.json`](examples/10_race_a_hires_pass.json) (11 min)
+
+Hi-res passes are where `speed=auto` saves the most time. This workflow refines Example 03's saved Turbo render at `2016x1152` twice, with Example 06's hi-res pass (4 Turbo steps at denoise 0.3). Both rows refine the same latent: **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it, and **Hi-Res Pass** freezes the sound. Stock ComfyUI has no node that encodes a finished video with its sound into H3's latent, so that shared part uses H3 Pro's nodes. The top row then samples with stock nodes (shift 12/3, **BasicScheduler** at denoise 0.3, `res_multistep`), and the bottom row with **Sampling Preset**'s hi-res pass preset and `speed=auto`.
+
+```text
+stock: 4 steps in 7:28 (first step 1:53, then 111.9 s/step)
+H3 Pro: 4 steps in 1:49 (first step 32.3 s, then 25.6 s/step)
+H3 Pro sampled 4.4x faster than stock per step after the first (4.1x in total)
+```
+
+![The 2K hi-res pass with stock nodes in 7:28 and with H3 Pro in 1:49, side by side](docs/images/race_hires.webp)
+
+At denoise 0.3 both rows keep the input video's composition and motion, so the two passes differ only in fine detail. Download `bakery_turbo.mp4` from [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media) into `ComfyUI/input/` before running it.
 
 ## Nodes
 
@@ -288,6 +305,15 @@ Its advanced `speed` setting makes H3 renders roughly 2-5x faster and cuts the V
 - `auto` (default). The fastest option, and fine to leave on for almost everything. Early steps run full INT8 attention so layout and motion lock in. Later steps and hi-res passes switch to sparse attention, skipping the weakest frame-to-frame comparisons. Your prompt, reference images, and audio still get full attention.
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want output closer to stock without giving up most of the speedup.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
+
+Examples 09 and 10 race the same render with stock nodes and with `auto`. On the RTX 5080, comparing the time per step after the first (the first step also loads the model):
+
+| Render | Stock | `auto` | Faster |
+| --- | ---: | ---: | ---: |
+| 768p text to video, 8 Turbo steps ([Example 09](#09-race-stock-h3-against-h3-pro)) | 25.9 s/step | 10.9 s/step | 2.4x |
+| 2K hi-res pass, 4 Turbo steps ([Example 10](#10-race-a-2k-hi-res-pass)) | 111.9 s/step | 25.6 s/step | 4.4x |
+
+The 2K pass has 2.25 times as many tokens per frame, and sparse attention saves more on longer sequences.
 
 If an upstream node already sets a custom attention backend, **Sampling Preset** leaves it alone and only applies the other speed and VRAM optimizations.
 

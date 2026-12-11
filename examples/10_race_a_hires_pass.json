@@ -1,0 +1,5043 @@
+{
+ "id": "7c2e5a90-3b1f-4d6e-8a2c-1e5f0b7d3a10",
+ "revision": 0,
+ "last_node_id": 38,
+ "last_link_id": 63,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    50,
+    105
+   ],
+   "size": [
+    600,
+    1250
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [],
+   "outputs": [],
+   "title": "Read me",
+   "properties": {},
+   "widgets_values": [
+    "## Speed race: a 2K hi-res pass, stock H3 against H3 Pro\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling nodes and once with H3 Pro's Sampling Preset, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3). Put bakery_turbo.mp4 from the pack's `examples/media` folder in `ComfyUI/input/` first.**\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) is the stock chain: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep) and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) is **Sampling Preset** on its hi-res pass preset, which builds the same LoRA, shift, sampler and sigmas and adds the `speed` patch (`auto`).\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a side-by-side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change the seed on **RandomNoise**. **To compare `dense int8`**, change speed on Sampling Preset (an advanced setting); only the H3 Pro row runs again."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    2775,
+    105
+   ],
+   "size": [
+    500,
+    600
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [],
+   "outputs": [],
+   "title": "Models",
+   "properties": {},
+   "widgets_values": [
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and both rows use minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written, so no API key is needed."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadVideo",
+   "pos": [
+    850,
+    105
+   ],
+   "size": [
+    400,
+    500
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "file",
+     "locked": null,
+     "name": "file",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "file"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "choose file to upload",
+     "locked": null,
+     "name": "upload",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGEUPLOAD",
+     "widget": {
+      "name": "upload"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      1
+     ]
+    }
+   ],
+   "title": "The finished video (example 03's Turbo render)",
+   "properties": {
+    "Node name for S&R": "LoadVideo"
+   },
+   "widgets_values": [
+    "bakery_turbo.mp4",
+    "image"
+   ],
+   "widgets_values_named": {
+    "file": "bakery_turbo.mp4",
+    "upload": "image"
+   }
+  },
+  {
+   "id": 4,
+   "type": "GetVideoComponents",
+   "pos": [
+    1350,
+    105
+   ],
+   "size": [
+    300,
+    125
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "video",
+     "name": "video",
+     "shape": null,
+     "type": "VIDEO",
+     "link": 1,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "images",
+     "name": "images",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      2,
+      3
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": null,
+     "type": "AUDIO",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      8,
+      39,
+      55,
+      62
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": null,
+     "type": "FLOAT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      10
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "bit_depth",
+     "name": "bit_depth",
+     "shape": null,
+     "type": "COMBO",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "color_space",
+     "name": "color_space",
+     "shape": null,
+     "type": "COMBO",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 5,
+   "type": "MiniMaxH3ProCanvas",
+   "pos": [
+    1350,
+    305
+   ],
+   "size": [
+    350,
+    425
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "resolution",
+     "name": "resolution",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "resolution"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "seconds",
+     "name": "seconds",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "seconds"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "fit",
+     "name": "fit",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "fit"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "aspect_without_image",
+     "name": "aspect_without_image",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "aspect_without_image"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "hires_scale",
+     "name": "hires_scale",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "hires_scale"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 2,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "width",
+     "name": "width",
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      4,
+      17
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "height",
+     "name": "height",
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      5,
+      18
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "length",
+     "name": "length",
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      19
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "seconds",
+     "name": "seconds",
+     "shape": null,
+     "type": "FLOAT",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "hires_width",
+     "name": "hires_width",
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      13
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "hires_height",
+     "name": "hires_height",
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      14
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "hires_first_frame",
+     "name": "hires_first_frame",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "hires_last_frame",
+     "name": "hires_last_frame",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    "768p (native, best)",
+    5,
+    "crop to fill",
+    "16:9",
+    1.5
+   ],
+   "widgets_values_named": {
+    "resolution": "768p (native, best)",
+    "seconds": 5,
+    "fit": "crop to fill",
+    "aspect_without_image": "16:9",
+    "hires_scale": 1.5
+   }
+  },
+  {
+   "id": 6,
+   "type": "ImageScale",
+   "pos": [
+    1825,
+    105
+   ],
+   "size": [
+    300,
+    200
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "image",
+     "name": "image",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 3,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "upscale_method",
+     "name": "upscale_method",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "upscale_method"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "width",
+     "name": "width",
+     "shape": null,
+     "type": "INT",
+     "link": 4,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "height",
+     "name": "height",
+     "shape": null,
+     "type": "INT",
+     "link": 5,
+     "widget": {
+      "name": "height"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "crop",
+     "name": "crop",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "crop"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      6
+     ]
+    }
+   ],
+   "title": "Upscale Image (fit canvas)",
+   "properties": {
+    "Node name for S&R": "ImageScale"
+   },
+   "widgets_values": [
+    "lanczos",
+    1344,
+    768,
+    "center"
+   ],
+   "widgets_values_named": {
+    "upscale_method": "lanczos",
+    "width": 1344,
+    "height": 768,
+    "crop": "center"
+   }
+  },
+  {
+   "id": 7,
+   "type": "UNETLoader",
+   "pos": [
+    2325,
+    105
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "unet_name",
+     "name": "unet_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "unet_name"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "weight_dtype",
+     "name": "weight_dtype",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "weight_dtype"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      23,
+      41
+     ]
+    }
+   ],
+   "title": "H3 model (fl2va)",
+   "properties": {
+    "Node name for S&R": "UNETLoader"
+   },
+   "widgets_values": [
+    "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "default"
+   ],
+   "widgets_values_named": {
+    "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  {
+   "id": 8,
+   "type": "CLIPLoader",
+   "pos": [
+    2325,
+    280
+   ],
+   "size": [
+    350,
+    125
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "clip_name",
+     "name": "clip_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "clip_name"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "type",
+     "name": "type",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "type"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "device",
+     "name": "device",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "device"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "shape": null,
+     "type": "CLIP",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      15
+     ]
+    }
+   ],
+   "title": "H3 text encoder (Qwen3-VL-32B)",
+   "properties": {
+    "Node name for S&R": "CLIPLoader"
+   },
+   "widgets_values": [
+    "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "minimax",
+    "default"
+   ],
+   "widgets_values_named": {
+    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "type": "minimax",
+    "device": "default"
+   }
+  },
+  {
+   "id": 9,
+   "type": "VAELoader",
+   "pos": [
+    2325,
+    480
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae_name",
+     "name": "vae_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "vae_name"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "VAE",
+     "name": "VAE",
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      7,
+      16,
+      21,
+      35,
+      51
+     ]
+    }
+   ],
+   "title": "H3 video VAE",
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "widgets_values": [
+    "minimax_h3_video_vae_int8_convrot.safetensors"
+   ],
+   "widgets_values_named": {
+    "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+   }
+  },
+  {
+   "id": 10,
+   "type": "VAELoader",
+   "pos": [
+    2325,
+    630
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae_name",
+     "name": "vae_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "vae_name"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "VAE",
+     "name": "VAE",
+     "shape": null,
+     "type": "VAE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      9
+     ]
+    }
+   ],
+   "title": "H3 audio VAE",
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "widgets_values": [
+    "minimax_h3_audio_vae_fp32.safetensors"
+   ],
+   "widgets_values_named": {
+    "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+   }
+  },
+  {
+   "id": 11,
+   "type": "MiniMaxH3ProEncodeFrames",
+   "pos": [
+    3475,
+    105
+   ],
+   "size": [
+    350,
+    225
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "frames",
+     "name": "frames",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 6,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae",
+     "name": "vae",
+     "shape": null,
+     "type": "VAE",
+     "link": 7,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "strength",
+     "name": "strength",
+     "shape": 7,
+     "type": "MASK",
+     "link": null,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 8,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "audio_vae",
+     "name": "audio_vae",
+     "shape": 7,
+     "type": "VAE",
+     "link": 9,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": 7,
+     "type": "FLOAT",
+     "link": 10,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      12
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "frame_count",
+     "name": "frame_count",
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      37,
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProEncodeFrames",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 12,
+   "type": "LatentUpscaleModelLoader",
+   "pos": [
+    2325,
+    780
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model_name",
+     "name": "model_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "model_name"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "LATENT_UPSCALE_MODEL",
+     "name": "LATENT_UPSCALE_MODEL",
+     "shape": null,
+     "type": "LATENT_UPSCALE_MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LatentUpscaleModelLoader"
+   },
+   "widgets_values": [
+    "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+   ],
+   "widgets_values_named": {
+    "model_name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+   }
+  },
+  {
+   "id": 13,
+   "type": "MiniMaxH3LatentUpscaleWithModel",
+   "pos": [
+    3475,
+    405
+   ],
+   "size": [
+    375,
+    125
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "LATENT_UPSCALE_MODEL",
+     "link": 11,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "samples",
+     "name": "samples",
+     "shape": null,
+     "type": "LATENT",
+     "link": 12,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "width",
+     "name": "width",
+     "shape": null,
+     "type": "INT",
+     "link": 13,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "height",
+     "name": "height",
+     "shape": null,
+     "type": "INT",
+     "link": 14,
+     "widget": {
+      "name": "height"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel"
+   },
+   "widgets_values": [
+    2016,
+    1152
+   ],
+   "widgets_values_named": {
+    "width": 2016,
+    "height": 1152
+   }
+  },
+  {
+   "id": 14,
+   "type": "MiniMaxH3ImageToVideo",
+   "pos": [
+    3950,
+    105
+   ],
+   "size": [
+    650,
+    850
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "clip",
+     "name": "clip",
+     "shape": null,
+     "type": "CLIP",
+     "link": 15,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae",
+     "name": "vae",
+     "shape": null,
+     "type": "VAE",
+     "link": 16,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "prompt",
+     "name": "prompt",
+     "shape": null,
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "prompt"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "width",
+     "name": "width",
+     "shape": null,
+     "type": "INT",
+     "link": 17,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "height",
+     "name": "height",
+     "shape": null,
+     "type": "INT",
+     "link": 18,
+     "widget": {
+      "name": "height"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "length",
+     "name": "length",
+     "shape": null,
+     "type": "INT",
+     "link": 19,
+     "widget": {
+      "name": "length"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "positive",
+     "name": "positive",
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      20
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "Shared prompt (stock encode, conditioning only)",
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ImageToVideo"
+   },
+   "widgets_values": [
+    "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
+    1344,
+    768,
+    124
+   ],
+   "widgets_values_named": {
+    "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
+    "width": 1344,
+    "height": 768,
+    "length": 124
+   }
+  },
+  {
+   "id": 15,
+   "type": "MiniMaxH3ProHiResPass",
+   "pos": [
+    4700,
+    105
+   ],
+   "size": [
+    350,
+    250
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "positive",
+     "name": "positive",
+     "shape": null,
+     "type": "CONDITIONING",
+     "link": 20,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae",
+     "name": "vae",
+     "shape": null,
+     "type": "VAE",
+     "link": 21,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "samples",
+     "name": "samples",
+     "shape": null,
+     "type": "LATENT",
+     "link": 22,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "lock_first_frame",
+     "name": "lock_first_frame",
+     "shape": null,
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "lock_first_frame"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "freeze_audio",
+     "name": "freeze_audio",
+     "shape": null,
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "freeze_audio"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "positive",
+     "name": "positive",
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      28,
+      44
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      33,
+      49
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    false,
+    true
+   ],
+   "widgets_values_named": {
+    "lock_first_frame": false,
+    "freeze_audio": true
+   }
+  },
+  {
+   "id": 16,
+   "type": "RandomNoise",
+   "pos": [
+    4700,
+    430
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "noise_seed",
+     "name": "noise_seed",
+     "shape": null,
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "noise_seed"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "NOISE",
+     "name": "NOISE",
+     "shape": null,
+     "type": "NOISE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      29,
+      45
+     ]
+    }
+   ],
+   "title": "Shared seed",
+   "properties": {
+    "Node name for S&R": "RandomNoise"
+   },
+   "widgets_values": [
+    20261209,
+    "fixed"
+   ],
+   "widgets_values_named": {
+    "noise_seed": 20261209,
+    "control_after_generate": "fixed"
+   }
+  },
+  {
+   "id": 17,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    5300,
+    105
+   ],
+   "size": [
+    500,
+    100
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 23,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "lora_name",
+     "name": "lora_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "lora_name"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "strength_model",
+     "name": "strength_model",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "strength_model"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      24
+     ]
+    }
+   ],
+   "title": "Turbo LoRA",
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly"
+   },
+   "widgets_values": [
+    "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    1.0
+   ],
+   "widgets_values_named": {
+    "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  {
+   "id": 18,
+   "type": "MiniMaxH3SigmaShift",
+   "pos": [
+    5300,
+    280
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 24,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "shift_video",
+     "name": "shift_video",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "shift_video"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "shift_audio",
+     "name": "shift_audio",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "shift_audio"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      25,
+      26
+     ]
+    }
+   ],
+   "title": "Shift 12/3 (stock)",
+   "properties": {
+    "Node name for S&R": "MiniMaxH3SigmaShift"
+   },
+   "widgets_values": [
+    12.0,
+    3.0
+   ],
+   "widgets_values_named": {
+    "shift_video": 12.0,
+    "shift_audio": 3.0
+   }
+  },
+  {
+   "id": 19,
+   "type": "BasicScheduler",
+   "pos": [
+    5300,
+    455
+   ],
+   "size": [
+    350,
+    125
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 25,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "scheduler",
+     "name": "scheduler",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "scheduler"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "steps",
+     "name": "steps",
+     "shape": null,
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "steps"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "denoise",
+     "name": "denoise",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "denoise"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "SIGMAS",
+     "name": "SIGMAS",
+     "shape": null,
+     "type": "SIGMAS",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "BasicScheduler"
+   },
+   "widgets_values": [
+    "simple",
+    4,
+    0.3
+   ],
+   "widgets_values_named": {
+    "scheduler": "simple",
+    "steps": 4,
+    "denoise": 0.3
+   }
+  },
+  {
+   "id": 20,
+   "type": "KSamplerSelect",
+   "pos": [
+    5300,
+    655
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "sampler_name",
+     "name": "sampler_name",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "sampler_name"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "SAMPLER",
+     "name": "SAMPLER",
+     "shape": null,
+     "type": "SAMPLER",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSamplerSelect"
+   },
+   "widgets_values": [
+    "res_multistep"
+   ],
+   "widgets_values_named": {
+    "sampler_name": "res_multistep"
+   }
+  },
+  {
+   "id": 21,
+   "type": "MiniMaxH3ProStopwatch",
+   "pos": [
+    5975,
+    105
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 26,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "label",
+     "name": "label",
+     "shape": null,
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "label"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      27
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "stopwatch",
+     "name": "stopwatch",
+     "shape": null,
+     "type": "H3PRO_STOPWATCH",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      57
+     ]
+    }
+   ],
+   "title": "Stopwatch: stock",
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProStopwatch",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    "stock"
+   ],
+   "widgets_values_named": {
+    "label": "stock"
+   }
+  },
+  {
+   "id": 22,
+   "type": "BasicGuider",
+   "pos": [
+    5975,
+    280
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 27,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "conditioning",
+     "name": "conditioning",
+     "shape": null,
+     "type": "CONDITIONING",
+     "link": 28,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "GUIDER",
+     "name": "GUIDER",
+     "shape": null,
+     "type": "GUIDER",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "BasicGuider"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 23,
+   "type": "SamplerCustomAdvanced",
+   "pos": [
+    5975,
+    430
+   ],
+   "size": [
+    350,
+    125
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "noise",
+     "name": "noise",
+     "shape": null,
+     "type": "NOISE",
+     "link": 29,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "guider",
+     "name": "guider",
+     "shape": null,
+     "type": "GUIDER",
+     "link": 30,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "sampler",
+     "name": "sampler",
+     "shape": null,
+     "type": "SAMPLER",
+     "link": 31,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "sigmas",
+     "name": "sigmas",
+     "shape": null,
+     "type": "SIGMAS",
+     "link": 32,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "shape": null,
+     "type": "LATENT",
+     "link": 33,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "output",
+     "name": "output",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      34
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "denoised_output",
+     "name": "denoised_output",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "Stock sampler",
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 24,
+   "type": "VAEDecode",
+   "pos": [
+    6450,
+    105
+   ],
+   "size": [
+    250,
+    75
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "samples",
+     "name": "samples",
+     "shape": null,
+     "type": "LATENT",
+     "link": 34,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae",
+     "name": "vae",
+     "shape": null,
+     "type": "VAE",
+     "link": 35,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 25,
+   "type": "ImageFromBatch",
+   "pos": [
+    6450,
+    255
+   ],
+   "size": [
+    300,
+    125
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "image",
+     "name": "image",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 36,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "batch_index",
+     "name": "batch_index",
+     "shape": null,
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "batch_index"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "length",
+     "name": "length",
+     "shape": null,
+     "type": "INT",
+     "link": 37,
+     "widget": {
+      "name": "length"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      38,
+      58
+     ]
+    }
+   ],
+   "title": "Image From Batch (trim)",
+   "properties": {
+    "Node name for S&R": "ImageFromBatch"
+   },
+   "widgets_values": [
+    0,
+    124
+   ],
+   "widgets_values_named": {
+    "batch_index": 0,
+    "length": 124
+   }
+  },
+  {
+   "id": 26,
+   "type": "CreateVideo",
+   "pos": [
+    6450,
+    455
+   ],
+   "size": [
+    300,
+    200
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "images",
+     "name": "images",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 38,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "fps"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 39,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "bit_depth",
+     "name": "bit_depth",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "bit_depth"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "color_space",
+     "name": "color_space",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "color_space"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "chroma_subsampling",
+     "name": "chroma_subsampling",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "chroma_subsampling"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "codec",
+     "name": "codec",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "codec"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    24,
+    "auto",
+    "sRGB",
+    "auto",
+    "none"
+   ],
+   "widgets_values_named": {
+    "fps": 24,
+    "bit_depth": "auto",
+    "color_space": "sRGB",
+    "chroma_subsampling": "auto",
+    "codec": "none"
+   }
+  },
+  {
+   "id": 27,
+   "type": "SaveVideo",
+   "pos": [
+    6900,
+    105
+   ],
+   "size": [
+    450,
+    425
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "link": 40
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "format",
+     "locked": null,
+     "name": "format",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "codec",
+     "locked": null,
+     "name": "format.codec",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format.codec"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "codec",
+     "locked": null,
+     "name": "codec",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "codec"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "video",
+     "name": "video",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "Save the stock pass",
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "h3_pro_examples/race_hires_stock",
+    "auto",
+    "auto",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "h3_pro_examples/race_hires_stock",
+    "format": "auto",
+    "format.codec": "auto",
+    "codec": "auto"
+   }
+  },
+  {
+   "id": 28,
+   "type": "MiniMaxH3ProSamplingPreset",
+   "pos": [
+    5300,
+    1205
+   ],
+   "size": [
+    575,
+    350
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 41,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "preset",
+     "name": "preset",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "preset"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "turbo_lora",
+     "name": "turbo_lora",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "turbo_lora"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "lora_strength",
+     "name": "lora_strength",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "lora_strength"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "steps",
+     "name": "steps",
+     "shape": null,
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "steps"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "denoise",
+     "name": "denoise",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "denoise"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "scheduler",
+     "name": "scheduler",
+     "shape": null,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "scheduler"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "speed",
+     "name": "speed",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "speed"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      42
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "SAMPLER",
+     "name": "SAMPLER",
+     "shape": null,
+     "type": "SAMPLER",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      47
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "SIGMAS",
+     "name": "SIGMAS",
+     "shape": null,
+     "type": "SIGMAS",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
+    "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    1.0,
+    0,
+    0.0,
+    "simple",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
+    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "lora_strength": 1.0,
+    "steps": 0,
+    "denoise": 0.0,
+    "scheduler": "simple",
+    "speed": "auto"
+   }
+  },
+  {
+   "id": 29,
+   "type": "MiniMaxH3ProStopwatch",
+   "pos": [
+    5975,
+    1205
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 42,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "label",
+     "name": "label",
+     "shape": null,
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "label"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      43
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "stopwatch",
+     "name": "stopwatch",
+     "shape": null,
+     "type": "H3PRO_STOPWATCH",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      59
+     ]
+    }
+   ],
+   "title": "Stopwatch: H3 Pro",
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProStopwatch",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    "H3 Pro"
+   ],
+   "widgets_values_named": {
+    "label": "H3 Pro"
+   }
+  },
+  {
+   "id": 30,
+   "type": "BasicGuider",
+   "pos": [
+    5975,
+    1380
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "model",
+     "name": "model",
+     "shape": null,
+     "type": "MODEL",
+     "link": 43,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "conditioning",
+     "name": "conditioning",
+     "shape": null,
+     "type": "CONDITIONING",
+     "link": 44,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "GUIDER",
+     "name": "GUIDER",
+     "shape": null,
+     "type": "GUIDER",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "BasicGuider"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 31,
+   "type": "SamplerCustomAdvanced",
+   "pos": [
+    5975,
+    1530
+   ],
+   "size": [
+    350,
+    125
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "noise",
+     "name": "noise",
+     "shape": null,
+     "type": "NOISE",
+     "link": 45,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "guider",
+     "name": "guider",
+     "shape": null,
+     "type": "GUIDER",
+     "link": 46,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "sampler",
+     "name": "sampler",
+     "shape": null,
+     "type": "SAMPLER",
+     "link": 47,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "sigmas",
+     "name": "sigmas",
+     "shape": null,
+     "type": "SIGMAS",
+     "link": 48,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "shape": null,
+     "type": "LATENT",
+     "link": 49,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "output",
+     "name": "output",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      50
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "denoised_output",
+     "name": "denoised_output",
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "H3 Pro sampler",
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 32,
+   "type": "VAEDecode",
+   "pos": [
+    6450,
+    1205
+   ],
+   "size": [
+    250,
+    75
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "samples",
+     "name": "samples",
+     "shape": null,
+     "type": "LATENT",
+     "link": 50,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "vae",
+     "name": "vae",
+     "shape": null,
+     "type": "VAE",
+     "link": 51,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      52
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 33,
+   "type": "ImageFromBatch",
+   "pos": [
+    6450,
+    1355
+   ],
+   "size": [
+    300,
+    125
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "image",
+     "name": "image",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 52,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "batch_index",
+     "name": "batch_index",
+     "shape": null,
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "batch_index"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "length",
+     "name": "length",
+     "shape": null,
+     "type": "INT",
+     "link": 53,
+     "widget": {
+      "name": "length"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      54,
+      60
+     ]
+    }
+   ],
+   "title": "Image From Batch (trim)",
+   "properties": {
+    "Node name for S&R": "ImageFromBatch"
+   },
+   "widgets_values": [
+    0,
+    124
+   ],
+   "widgets_values_named": {
+    "batch_index": 0,
+    "length": 124
+   }
+  },
+  {
+   "id": 34,
+   "type": "CreateVideo",
+   "pos": [
+    6450,
+    1555
+   ],
+   "size": [
+    300,
+    200
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "images",
+     "name": "images",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 54,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "fps"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 55,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "bit_depth",
+     "name": "bit_depth",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "bit_depth"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "color_space",
+     "name": "color_space",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "color_space"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "chroma_subsampling",
+     "name": "chroma_subsampling",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "chroma_subsampling"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "codec",
+     "name": "codec",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "codec"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      56
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    24,
+    "auto",
+    "sRGB",
+    "auto",
+    "none"
+   ],
+   "widgets_values_named": {
+    "fps": 24,
+    "bit_depth": "auto",
+    "color_space": "sRGB",
+    "chroma_subsampling": "auto",
+    "codec": "none"
+   }
+  },
+  {
+   "id": 35,
+   "type": "SaveVideo",
+   "pos": [
+    6900,
+    1205
+   ],
+   "size": [
+    450,
+    425
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "link": 56
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "format",
+     "locked": null,
+     "name": "format",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "codec",
+     "locked": null,
+     "name": "format.codec",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format.codec"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "codec",
+     "locked": null,
+     "name": "codec",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "codec"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "video",
+     "name": "video",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "Save the H3 Pro pass",
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "h3_pro_examples/race_hires_pro",
+    "auto",
+    "auto",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "h3_pro_examples/race_hires_pro",
+    "format": "auto",
+    "format.codec": "auto",
+    "codec": "auto"
+   }
+  },
+  {
+   "id": 36,
+   "type": "MiniMaxH3ProRaceResults",
+   "pos": [
+    7550,
+    105
+   ],
+   "size": [
+    550,
+    300
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "stopwatch_a",
+     "name": "stopwatch_a",
+     "shape": null,
+     "type": "H3PRO_STOPWATCH",
+     "link": 57,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "frames_a",
+     "name": "frames_a",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 58,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "stopwatch_b",
+     "name": "stopwatch_b",
+     "shape": null,
+     "type": "H3PRO_STOPWATCH",
+     "link": 59,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "frames_b",
+     "name": "frames_b",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 60,
+     "pos": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "side_by_side",
+     "name": "side_by_side",
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      61
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "report",
+     "name": "report",
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProRaceResults",
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 37,
+   "type": "CreateVideo",
+   "pos": [
+    7550,
+    555
+   ],
+   "size": [
+    300,
+    200
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "images",
+     "name": "images",
+     "shape": null,
+     "type": "IMAGE",
+     "link": 61,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": null,
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "fps"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 62,
+     "pos": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "bit_depth",
+     "name": "bit_depth",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "bit_depth"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "color_space",
+     "name": "color_space",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "color_space"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "chroma_subsampling",
+     "name": "chroma_subsampling",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "chroma_subsampling"
+     }
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "codec",
+     "name": "codec",
+     "shape": 7,
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "codec"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      63
+     ]
+    }
+   ],
+   "title": "Side by side (original sound)",
+   "properties": {
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    24,
+    "auto",
+    "sRGB",
+    "auto",
+    "none"
+   ],
+   "widgets_values_named": {
+    "fps": 24,
+    "bit_depth": "auto",
+    "color_space": "sRGB",
+    "chroma_subsampling": "auto",
+    "codec": "none"
+   }
+  },
+  {
+   "id": 38,
+   "type": "SaveVideo",
+   "pos": [
+    8225,
+    105
+   ],
+   "size": [
+    800,
+    500
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "link": 63
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "format",
+     "locked": null,
+     "name": "format",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "codec",
+     "locked": null,
+     "name": "format.codec",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "format.codec"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "codec",
+     "locked": null,
+     "name": "codec",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "COMFY_DYNAMICCOMBO_V3",
+     "widget": {
+      "name": "codec"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "locked": null,
+     "nameLocked": null,
+     "removable": null,
+     "localized_name": "video",
+     "name": "video",
+     "shape": null,
+     "type": "VIDEO",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "Save the side-by-side",
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "h3_pro_examples/race_hires_side_by_side",
+    "auto",
+    "auto",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "h3_pro_examples/race_hires_side_by_side",
+    "format": "auto",
+    "format.codec": "auto",
+    "codec": "auto"
+   }
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   4,
+   0,
+   "VIDEO"
+  ],
+  [
+   2,
+   4,
+   0,
+   5,
+   5,
+   "IMAGE"
+  ],
+  [
+   3,
+   4,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   5,
+   2,
+   6,
+   2,
+   "INT"
+  ],
+  [
+   5,
+   5,
+   3,
+   6,
+   3,
+   "INT"
+  ],
+  [
+   6,
+   6,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   9,
+   0,
+   11,
+   1,
+   "VAE"
+  ],
+  [
+   8,
+   4,
+   1,
+   11,
+   3,
+   "AUDIO"
+  ],
+  [
+   9,
+   10,
+   0,
+   11,
+   4,
+   "VAE"
+  ],
+  [
+   10,
+   4,
+   2,
+   11,
+   5,
+   "FLOAT"
+  ],
+  [
+   11,
+   12,
+   0,
+   13,
+   0,
+   "LATENT_UPSCALE_MODEL"
+  ],
+  [
+   12,
+   11,
+   0,
+   13,
+   1,
+   "LATENT"
+  ],
+  [
+   13,
+   5,
+   6,
+   13,
+   2,
+   "INT"
+  ],
+  [
+   14,
+   5,
+   7,
+   13,
+   3,
+   "INT"
+  ],
+  [
+   15,
+   8,
+   0,
+   14,
+   0,
+   "CLIP"
+  ],
+  [
+   16,
+   9,
+   0,
+   14,
+   1,
+   "VAE"
+  ],
+  [
+   17,
+   5,
+   2,
+   14,
+   3,
+   "INT"
+  ],
+  [
+   18,
+   5,
+   3,
+   14,
+   4,
+   "INT"
+  ],
+  [
+   19,
+   5,
+   4,
+   14,
+   5,
+   "INT"
+  ],
+  [
+   20,
+   14,
+   0,
+   15,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   21,
+   9,
+   0,
+   15,
+   1,
+   "VAE"
+  ],
+  [
+   22,
+   13,
+   0,
+   15,
+   2,
+   "LATENT"
+  ],
+  [
+   23,
+   7,
+   0,
+   17,
+   0,
+   "MODEL"
+  ],
+  [
+   24,
+   17,
+   0,
+   18,
+   0,
+   "MODEL"
+  ],
+  [
+   25,
+   18,
+   0,
+   19,
+   0,
+   "MODEL"
+  ],
+  [
+   26,
+   18,
+   0,
+   21,
+   0,
+   "MODEL"
+  ],
+  [
+   27,
+   21,
+   0,
+   22,
+   0,
+   "MODEL"
+  ],
+  [
+   28,
+   15,
+   0,
+   22,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   29,
+   16,
+   0,
+   23,
+   0,
+   "NOISE"
+  ],
+  [
+   30,
+   22,
+   0,
+   23,
+   1,
+   "GUIDER"
+  ],
+  [
+   31,
+   20,
+   0,
+   23,
+   2,
+   "SAMPLER"
+  ],
+  [
+   32,
+   19,
+   0,
+   23,
+   3,
+   "SIGMAS"
+  ],
+  [
+   33,
+   15,
+   1,
+   23,
+   4,
+   "LATENT"
+  ],
+  [
+   34,
+   23,
+   0,
+   24,
+   0,
+   "LATENT"
+  ],
+  [
+   35,
+   9,
+   0,
+   24,
+   1,
+   "VAE"
+  ],
+  [
+   36,
+   24,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   37,
+   11,
+   1,
+   25,
+   2,
+   "INT"
+  ],
+  [
+   38,
+   25,
+   0,
+   26,
+   0,
+   "IMAGE"
+  ],
+  [
+   39,
+   4,
+   1,
+   26,
+   2,
+   "AUDIO"
+  ],
+  [
+   40,
+   26,
+   0,
+   27,
+   0,
+   "VIDEO"
+  ],
+  [
+   41,
+   7,
+   0,
+   28,
+   0,
+   "MODEL"
+  ],
+  [
+   42,
+   28,
+   0,
+   29,
+   0,
+   "MODEL"
+  ],
+  [
+   43,
+   29,
+   0,
+   30,
+   0,
+   "MODEL"
+  ],
+  [
+   44,
+   15,
+   0,
+   30,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   45,
+   16,
+   0,
+   31,
+   0,
+   "NOISE"
+  ],
+  [
+   46,
+   30,
+   0,
+   31,
+   1,
+   "GUIDER"
+  ],
+  [
+   47,
+   28,
+   1,
+   31,
+   2,
+   "SAMPLER"
+  ],
+  [
+   48,
+   28,
+   2,
+   31,
+   3,
+   "SIGMAS"
+  ],
+  [
+   49,
+   15,
+   1,
+   31,
+   4,
+   "LATENT"
+  ],
+  [
+   50,
+   31,
+   0,
+   32,
+   0,
+   "LATENT"
+  ],
+  [
+   51,
+   9,
+   0,
+   32,
+   1,
+   "VAE"
+  ],
+  [
+   52,
+   32,
+   0,
+   33,
+   0,
+   "IMAGE"
+  ],
+  [
+   53,
+   11,
+   1,
+   33,
+   2,
+   "INT"
+  ],
+  [
+   54,
+   33,
+   0,
+   34,
+   0,
+   "IMAGE"
+  ],
+  [
+   55,
+   4,
+   1,
+   34,
+   2,
+   "AUDIO"
+  ],
+  [
+   56,
+   34,
+   0,
+   35,
+   0,
+   "VIDEO"
+  ],
+  [
+   57,
+   21,
+   1,
+   36,
+   0,
+   "H3PRO_STOPWATCH"
+  ],
+  [
+   58,
+   25,
+   0,
+   36,
+   1,
+   "IMAGE"
+  ],
+  [
+   59,
+   29,
+   1,
+   36,
+   2,
+   "H3PRO_STOPWATCH"
+  ],
+  [
+   60,
+   33,
+   0,
+   36,
+   3,
+   "IMAGE"
+  ],
+  [
+   61,
+   36,
+   0,
+   37,
+   0,
+   "IMAGE"
+  ],
+  [
+   62,
+   4,
+   1,
+   37,
+   2,
+   "AUDIO"
+  ],
+  [
+   63,
+   37,
+   0,
+   38,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "floatingLinks": null,
+ "groups": [
+  {
+   "id": 1,
+   "title": "Read me",
+   "bounding": [
+    0,
+    0,
+    700,
+    1400
+   ],
+   "color": "#b58b2a",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "1. The finished video & canvas",
+   "bounding": [
+    800,
+    0,
+    1375,
+    800
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "2. Models",
+   "bounding": [
+    2275,
+    0,
+    1050,
+    900
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "3. Same hi-res latent, prompt and seed for both",
+   "bounding": [
+    3425,
+    0,
+    1725,
+    1050
+   ],
+   "color": "#a1309b",
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "4. Stock H3 nodes",
+   "bounding": [
+    5250,
+    0,
+    2150,
+    1000
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "5. H3 Pro nodes (speed: auto)",
+   "bounding": [
+    5250,
+    1100,
+    2150,
+    1000
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "6. Race results",
+   "bounding": [
+    7500,
+    0,
+    1575,
+    900
+   ],
+   "color": "#b06634",
+   "flags": {}
+  }
+ ],
+ "definitions": null,
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 1.0,
+   "offset": [
+    60,
+    60
+   ]
+  },
+  "reroutes": null
+ },
+ "version": 0.4
+}
