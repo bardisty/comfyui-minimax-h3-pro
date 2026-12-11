@@ -1,6 +1,6 @@
 [project]
 name = "minimax-h3-pro"
-description = "ComfyUI nodes for MiniMax H3 video and H3-Image, with H3's native canvas and timing, structured Context-IR prompts written by Claude or a local LLM, a locked first frame, character references, a hi-res pass, accelerated sampling presets, a chunked Viggle-Animate sampler for long shots, and H3-Image captions written from MiniMax's own prompt expander instructions."
+description = "ComfyUI nodes for MiniMax H3 and H3-Image with roughly 2-5x faster sampling. Adds 2K hi-res passes, locked frame 0, Claude/local LLM prompts, character references, audio lip sync, and chunked Viggle-Animate."
 version = "0.6.0"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
