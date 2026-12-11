@@ -920,10 +920,11 @@ class H3ProSamplingPreset(io.ComfyNode):
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,
                                tooltip="simple + the flow shift reproduces the reference sigma schedule."),
                 io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
-                               tooltip="auto: INT8 attention on early steps, training-free Sol-Attn on long video sequences, "
-                                       "fused AdaLN/MLP epilogues, and chunked MLP (2.5-5x faster, much lower peak VRAM). "
-                                       "dense int8: INT8 dense attention + fast blocks everywhere (no sparsity). "
-                                       "off (stock): unpatched PyTorch attention."),
+                               tooltip="auto: fastest (roughly 2.5-5x faster, lower peak VRAM on hi-res passes). Uses "
+                                       "full INT8 attention on early steps, then sparse attention while keeping your "
+                                       "prompt, references, and audio full. dense int8: full INT8 attention on every "
+                                       "step with the same VRAM savings, for shots where auto softens detail. "
+                                       "off (stock): stock ComfyUI model untouched."),
             ],
             outputs=[io.Model.Output(tooltip="The model with the flow shift (and Turbo LoRA), for the guider."),
                      io.Sampler.Output(tooltip="For SamplerCustomAdvanced."),
