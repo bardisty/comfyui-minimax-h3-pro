@@ -1,7 +1,7 @@
 [project]
 name = "minimax-h3-pro"
 description = "ComfyUI nodes for MiniMax H3 video and H3-Image, with H3's native canvas and timing, structured Context-IR prompts written by Claude or a local LLM, a locked first frame, character references, a hi-res pass, accelerated sampling presets, a chunked Viggle-Animate sampler for long shots, and H3-Image captions written from MiniMax's own prompt expander instructions."
-version = "0.5.1"
+version = "0.5.2"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 classifiers = ["Operating System :: OS Independent"]
@@ -15,3 +15,4 @@ Repository = "https://github.com/bardisty/comfyui-minimax-h3-pro"
 PublisherId = "bardisty"
 DisplayName = "MiniMax H3 Pro"
 Icon = "https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/main/docs/images/icon.png"
+Banner = "https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/main/docs/images/banner.png"
