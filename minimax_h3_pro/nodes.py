@@ -920,7 +920,7 @@ class H3ProSamplingPreset(io.ComfyNode):
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,
                                tooltip="simple + the flow shift reproduces the reference sigma schedule."),
                 io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
-                               tooltip="auto: fastest (roughly 2.5-5x faster, lower peak VRAM on hi-res passes). Uses "
+                               tooltip="auto: fastest (roughly 2-5x faster, lower peak VRAM on hi-res passes). Uses "
                                        "full INT8 attention on early steps, then sparse attention while keeping your "
                                        "prompt, references, and audio full. dense int8: full INT8 attention on every "
                                        "step with the same VRAM savings, for shots where auto softens detail. "

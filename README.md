@@ -199,9 +199,9 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.json) (7 min)
 
-This workflow renders Example 03's bakery scene twice from the same prompt, canvas, and seed, so you can measure the speedup on your own GPU. The top row uses only ComfyUI's stock nodes: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 6/3, **BasicScheduler**, **KSamplerSelect**, and **SamplerCustomAdvanced**. The bottom row replaces them with **Sampling Preset**, which builds the same LoRA, shift, sampler, and sigmas and adds `speed=auto`.
+This workflow renders Example 03's bakery scene twice from the same prompt, canvas, and seed, so you can measure the speedup on your own GPU. The top row uses only ComfyUI's stock nodes: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 6/3, **BasicScheduler**, **KSamplerSelect**, and **SamplerCustomAdvanced**. The bottom row replaces the first four with **Sampling Preset**, which builds the same LoRA, shift, sampler, and sigmas and adds `speed=auto`.
 
-**Stopwatch** times each sampler from inside its sampling call, so the result doesn't depend on which row ComfyUI happens to run first. **Race Results** reports both times and the speedup, and saves a side-by-side video with each run's time above it. On the RTX 5080, H3 Pro sampled the 8 Turbo steps 1.9x faster than stock (1:52 against 3:33, or 13.3 s per step against 26.6 s after the first step, which also loads the model).
+**Stopwatch** times every step of each sampler from inside its sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first. It also reports each run's total time and saves a side-by-side video with each run's time above it. On the RTX 5080, H3 Pro took 1:52 for the 8 Turbo steps and stock took 3:33, 1.9x faster in total.
 
 ![The bakery scene rendered with stock nodes in 3:33 and with H3 Pro in 1:52, side by side](docs/images/race.webp)
 
@@ -277,7 +277,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 **Sampling Preset.** Returns the patched `model`, `sampler`, and `sigmas` with the flow shift (and optional Turbo LoRA) each H3 variant expects. Presets cover 30-step `res_multistep` (Quality), MiniMax's 50-step `euler` reference, 20-step Draft, the 768p and 544p 8-step Turbo LoRAs, and the 4-step hi-res pass (default denoise `0.3`). Leaving `steps` or `denoise` at `0` uses the preset's own value. Released H3 weights are CFG-distilled, so pair this with **BasicGuider** and no negative prompt.
 
-Its advanced `speed` setting makes H3 renders roughly 2.5-5x faster and cuts the VRAM spikes that normally hit during hi-res passes:
+Its advanced `speed` setting makes H3 renders roughly 2-5x faster and cuts the VRAM spikes that normally hit during hi-res passes:
 
 - `auto` (default). The fastest option, and fine to leave on for almost everything. Early steps run full INT8 attention so layout and motion lock in. Later steps and hi-res passes switch to sparse attention, skipping the weakest frame-to-frame comparisons. Your prompt, reference images, and audio still get full attention.
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want output closer to stock without giving up most of the speedup.
@@ -325,9 +325,9 @@ If an upstream node already sets a custom attention backend, **Sampling Preset**
 
 ### Benchmarking
 
-**Stopwatch.** Times the sampler that uses its model, step by step, without changing the model's math. Place it last in the model chain before the guider, give it a `label`, and connect its `stopwatch` output to **Race Results**. Because it wraps the sampling call itself, it doesn't time any loaders or other branches that ComfyUI runs around the sampler.
+**Stopwatch.** Times the sampler that uses its model, step by step, without changing the model's math. Place it last in the model chain before the guider, give it a `label`, and connect its `stopwatch` output to **Race Results**. Because it wraps the sampling call itself, it doesn't time any loaders or other branches that ComfyUI runs around the sampler. If more than one sampler uses the model, it keeps the last one's times.
 
-**Race Results.** Takes two Stopwatches and the two decoded videos. It reports each run's total sampling time, its first step (where ComfyUI also moves the model onto the GPU), and its steady time per step, then states how much faster one run was. It also outputs the two videos side by side, each under a strip with its label and time.
+**Race Results.** Takes two Stopwatches and the two decoded videos. It reports each run's total sampling time, its first step (where ComfyUI also moves the model onto the GPU), and its steady time per step after that. It ranks the runs by that steady time, which doesn't depend on which run went first. It also outputs the two videos side by side, each under a strip with its label and time.
 
 ## Credentials
 

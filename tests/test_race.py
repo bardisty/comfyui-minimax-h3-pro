@@ -39,13 +39,14 @@ def test_clock():
     assert race.clock(41.24) == "41.2 s"
     assert race.clock(238) == "3:58"
     assert race.clock(3600) == "60:00"
+    assert race.clock(59.96) == "1:00"
 
 
 def test_describe_and_verdict():
     stock = _laps("stock", 213.0, 8, 27.0, 26.6)
     pro = _laps("H3 Pro", 112.0, 8, 19.0, 13.3)
     assert race.describe(stock) == "stock: 8 steps in 3:33 (first step 27.0 s, then 26.6 s/step)"
-    assert race.verdict(stock, pro) == "H3 Pro sampled 1.9x faster than stock (2.0x per step after the first)"
+    assert race.verdict(stock, pro) == "H3 Pro sampled 2.0x faster than stock per step after the first (1.9x in total)"
     assert race.verdict(pro, stock) == race.verdict(stock, pro)
     assert race.describe(_laps("a", 60.0, 1)) == "a: 1 step in 1:00"
 
@@ -54,6 +55,38 @@ def test_verdict_compares_per_step_when_step_counts_differ():
     a = _laps("a", 300.0, 30)
     b = _laps("b", 40.0, 8)
     assert race.verdict(a, b) == "b sampled 2.0x faster per step than a (they ran different step counts)"
+
+
+def test_verdict_ranks_by_steady_steps_not_the_first_step():
+    # a went first and paid the model load on step 1, so b has the faster total but the slower steps
+    a = _laps("a", 100.0, 8, 30.0, 10.0)
+    b = _laps("b", 95.0, 8, 11.0, 12.0)
+    assert race.verdict(a, b) == "a sampled 1.2x faster than b per step after the first (0.9x in total)"
+    assert race.verdict(_laps("a", 80.0, 8, 10.0, 10.0), _laps("b", 81.0, 8, 10.0, 10.2)) == \
+        "a and b sampled at about the same speed"
+
+
+def test_stopwatch_replaces_an_upstream_stopwatch(monkeypatch):
+    class Model:
+        def __init__(self, wrappers=None):
+            self.wrappers = dict(wrappers or {})
+
+        def clone(self):
+            return Model(self.wrappers)
+
+        def remove_wrappers_with_key(self, kind, key):
+            self.wrappers.pop((kind, key), None)
+
+        def add_wrapper_with_key(self, kind, key, wrapper):
+            self.wrappers.setdefault((kind, key), []).append(wrapper)
+
+    once = Model()
+    once.add_wrapper_with_key(race.comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, race.KEY, "upstream")
+    monkeypatch.setattr(race.io, "NodeOutput", lambda *args, **kwargs: args)
+    model, laps = race.Stopwatch.execute(once, " pro ")
+    assert laps.label == "pro"
+    assert [len(w) for w in model.wrappers.values()] == [1]
+    assert once.wrappers[(race.comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, race.KEY)] == ["upstream"]
 
 
 def test_untimed_run():
@@ -74,3 +107,5 @@ def test_side_by_side():
     assert float(out[0, :bar].max()) > 0.5  # the caption text
     with pytest.raises(ValueError):
         race.side_by_side(a, torch.zeros((5, 32, 96, 3)), "a", "b")
+    rgba = race.side_by_side(a, torch.ones((5, 64, 96, 4)), "a", "b")
+    assert rgba.shape == (5, 64 + bar, 192, 3)
