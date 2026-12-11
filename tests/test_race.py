@@ -61,7 +61,7 @@ def test_verdict_ranks_by_steady_steps_not_the_first_step():
     # a went first and paid the model load on step 1, so b has the faster total but the slower steps
     a = _laps("a", 100.0, 8, 30.0, 10.0)
     b = _laps("b", 95.0, 8, 11.0, 12.0)
-    assert race.verdict(a, b) == "a sampled 1.2x faster than b per step after the first (0.9x in total)"
+    assert race.verdict(a, b) == "a sampled 1.2x faster than b per step after the first (b had the faster total, 1:35 against 1:40)"
     assert race.verdict(_laps("a", 80.0, 8, 10.0, 10.0), _laps("b", 81.0, 8, 10.0, 10.2)) == \
         "a and b sampled at about the same speed"
 

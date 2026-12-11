@@ -97,8 +97,11 @@ def verdict(a, b):
             fast.label, ratio, slow.label)
     if fast.steady is None or slow.steady is None:
         return "%s sampled %.1fx faster than %s" % (fast.label, ratio, slow.label)
-    return "%s sampled %.1fx faster than %s per step after the first (%.1fx in total)" % (
-        fast.label, ratio, slow.label, slow.sampling / fast.sampling)
+    line = "%s sampled %.1fx faster than %s per step after the first" % (fast.label, ratio, slow.label)
+    total = slow.sampling / fast.sampling
+    if total >= 1:
+        return line + " (%.1fx in total)" % total
+    return line + " (%s had the faster total, %s against %s)" % (slow.label, clock(slow.sampling), clock(fast.sampling))
 
 
 def caption(text, width, height):
@@ -163,6 +166,7 @@ class RaceResults(io.ComfyNode):
             display_name="Race Results (H3 Pro)",
             category=CATEGORY,
             search_aliases=["minimax h3 pro", "timer", "benchmark", "speed", "race", "compare", "side by side"],
+            is_output_node=True,
             description="Reports the sampling times two Stopwatches measured and which run was faster, and puts the two "
                         "renders side by side with their times above them.",
             inputs=[StopwatchType.Input("stopwatch_a", tooltip="The first run's Stopwatch."),

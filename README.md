@@ -76,7 +76,7 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 All ten workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08 and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Examples 08-10 with it).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Example 08 while a ComfyUI change held `auto` to `dense int8` speed; Examples 09 and 10 with full `auto`).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -234,7 +234,7 @@ Both rows start from the same seed, so they share the setting, the people, and t
 
 Workflow: [`10_race_a_hires_pass.json`](examples/10_race_a_hires_pass.json) (11 min)
 
-Hi-res passes are where `speed=auto` saves the most time. This workflow refines Example 03's saved Turbo render at `2016x1152` twice, with Example 06's hi-res pass (4 Turbo steps at denoise 0.3). Both rows refine the same latent: **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it, and **Hi-Res Pass** freezes the sound. Stock ComfyUI has no node that encodes a finished video with its sound into H3's latent, so that shared part uses H3 Pro's nodes. The top row then samples with stock nodes (shift 12/3, **BasicScheduler** at denoise 0.3, `res_multistep`), and the bottom row with **Sampling Preset**'s hi-res pass preset and `speed=auto`.
+Hi-res passes are where `speed=auto` saves the most time. This workflow refines Example 03's saved Turbo render at `2016x1152` twice, with Example 06's hi-res pass (4 Turbo steps at denoise 0.3). Both rows refine the same latent: **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it, and **Hi-Res Pass** freezes the sound. Stock ComfyUI has no node that encodes a finished video with its sound into H3's latent, so that shared part uses H3 Pro's nodes. The top row then samples with stock nodes (shift 12/3, **BasicScheduler** at denoise 0.3, `res_multistep`), and the bottom row with **Sampling Preset**'s hi-res pass preset and `speed=auto`. On the RTX 5080, with H3 Pro running first, Race Results reported:
 
 ```text
 stock: 4 steps in 7:28 (first step 1:53, then 111.9 s/step)
@@ -319,7 +319,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 Its advanced `speed` setting makes H3 renders roughly 2-5x faster and cuts the VRAM spikes that normally hit during hi-res passes:
 
 - `auto` (default). The fastest option, and fine to leave on for almost everything. Early steps run full INT8 attention so layout and motion lock in. Later steps and hi-res passes switch to sparse attention, skipping the weakest frame-to-frame comparisons. Your prompt, reference images, and audio still get full attention.
-- `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want output closer to stock without giving up most of the speedup.
+- `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock without giving up most of the speedup.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
 [Speed](#speed) lists measured speedups for `auto` and `dense int8`.
