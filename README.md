@@ -11,7 +11,7 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle-Animate rendering for long shots. It also samples H3 2-5x faster than the stock nodes, on by default ([Speed](#speed)).
+A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle-Animate rendering for long shots. It also samples H3 roughly 2-5x faster than the stock nodes, on by default ([Speed](#speed)).
 
 ![A 1930s photo of a couple on a ship's deck, then the video that starts from it](docs/images/hero.webp)
 
@@ -19,18 +19,18 @@ A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 suppor
 
 ## Speed
 
-**Sampling Preset** makes H3 sample 2-5x faster than ComfyUI's stock nodes and cuts the VRAM spikes of hi-res passes. It's on by default (`speed=auto`), so every workflow that samples through Sampling Preset gets it without extra setup. Examples 09 and 10 race the same render with stock nodes and with H3 Pro, so you can measure it on your own GPU. On an RTX 5080 with 16 GB of VRAM:
+**Sampling Preset** makes H3 sample roughly 2-5x faster than ComfyUI's stock nodes and cuts the VRAM spikes of hi-res passes. It's on by default (`speed=auto`), so every workflow that samples through Sampling Preset gets it without extra setup. Examples 09 and 10 race the same render with stock nodes and with H3 Pro, so you can measure it on your own GPU. On an RTX 5080 with 16 GB of VRAM:
 
 | Render | Stock | `dense int8` | `auto` (default) |
 | --- | ---: | ---: | ---: |
 | 768p text to video, 8 Turbo steps ([Example 09](#09-race-stock-h3-against-h3-pro)) | 25.9 s/step | 13.2 s/step, **2.0x** | 10.9 s/step, **2.4x** |
 | 2K hi-res pass, 4 Turbo steps ([Example 10](#10-race-a-2k-hi-res-pass)) | 111.9 s/step | 52.4 s/step, **2.1x** | 25.6 s/step, **4.4x** |
 
-Times are per step after the first, since the first step also loads the model. The 2K pass gains the most because sparse attention saves more on longer sequences.
+Times are per step after the first, since the first step also loads the model. The `dense int8` column comes from a separate race of the same renders, and its speedups use that race's own stock times (26.8 and 111.3 s/step). The 2K pass gains the most because sparse attention saves more on longer sequences.
 
 ![Example 10's 2K hi-res pass: 7:28 with stock nodes, 1:49 with H3 Pro, side by side](docs/images/race_hires.webp)
 
-At 2K the two passes match in detail. At 768p, `auto`'s sparse attention makes a different take of the same shot, with the same setting and people but different poses and framing. `dense int8` stays closer to stock. The [`speed` setting](#sampling-hi-res-and-refinement) explains the three modes.
+At 2K both modes match stock in detail, and `dense int8` comes closer (SSIM 0.98 against stock, where `auto` scores 0.95). At 768p, where H3 starts from noise, both modes make a different take of the same shot, with the same setting and people but different poses and framing. The [`speed` setting](#sampling-hi-res-and-refinement) explains the three modes.
 
 ## Install
 
@@ -228,7 +228,7 @@ H3 Pro sampled 2.4x faster than stock per step after the first (2.5x in total)
 
 ![The bakery scene rendered with stock nodes in 3:44 and with H3 Pro in 1:30, side by side](docs/images/race.webp)
 
-Both rows start from the same seed, so they share the setting, the people, and the layout. Sparse attention takes a different path through the steps, so poses, framing, and motion differ: compare the two as takes of the same shot, not as copies. `dense int8` stays closer to stock. To race again, change the seed on **RandomNoise**. To compare `dense int8`, change `speed` on **Sampling Preset**, and only the H3 Pro row runs again.
+Both rows start from the same seed, so they share the setting, the people, and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing, and motion differ: compare the two as takes of the same shot, not as copies. `dense int8` differs about as much as `auto` here. To race again, change the seed on **RandomNoise**. To compare `dense int8`, change `speed` on **Sampling Preset**, and only the H3 Pro row runs again.
 
 ### 10. Race a 2K hi-res pass
 

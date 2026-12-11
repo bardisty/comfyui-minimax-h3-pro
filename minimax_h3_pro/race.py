@@ -87,6 +87,8 @@ def verdict(a, b):
     if a.sampling is None or b.sampling is None or not a.steps or not b.steps or min(a.sampling, b.sampling) <= 0:
         return None
     fast, slow = sorted((a, b), key=_per_step)
+    if _per_step(fast) <= 0:
+        return None
     ratio = _per_step(slow) / _per_step(fast)
     if round(ratio, 1) <= 1.0:
         return "%s and %s sampled at about the same speed" % (a.label, b.label)

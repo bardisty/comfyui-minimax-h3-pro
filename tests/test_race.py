@@ -89,6 +89,10 @@ def test_stopwatch_replaces_an_upstream_stopwatch(monkeypatch):
     assert once.wrappers[(race.comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, race.KEY)] == ["upstream"]
 
 
+def test_verdict_with_a_zero_step_time():
+    assert race.verdict(_laps("a", 0.001, 8, 0.001, 0.0), _laps("b", 1.0, 8, 0.2, 0.1)) is None
+
+
 def test_untimed_run():
     laps = race.Laps("stock")
     assert "not timed" in race.describe(laps)
