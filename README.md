@@ -58,9 +58,9 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 ## Examples
 
-All eight workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03 and 08 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
+All nine workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08 and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Example 08 with it).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. Run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `speed=auto` acceleration; Examples 08 and 09 with it).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -72,6 +72,7 @@ If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is 
 | [06. Add a hi-res pass to a finished video](#06-add-a-hi-res-pass-to-a-finished-video) ([workflow](examples/06_hires_pass_on_a_video.json)) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
 | [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Viggle Chunked Sampler with raw latent hold | ComfyUI-Viggle-Animate-H3 pack and models, H3-Image | 17 min |
 | [08. Make a film shot from text](#08-make-a-film-shot-from-text) ([workflow](examples/08_make_a_film_shot_from_text.json)) | Approved 16 MP H3-Image keyframe, non-Turbo 2K Euler Hi-Res Pass, ProRes master | H3-Image, Claude API key, latent upscaler, FilmComp, Photo Finish | 19 min |
+| [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | The same Turbo render with stock nodes and with Sampling Preset, timed by Stopwatch and Race Results | Turbo LoRA | 7 min |
 
 ### 01. Animate an old photo
 
@@ -194,6 +195,18 @@ Once approved, **Context-IR Prompt** looks at the keyframe and writes the video 
 
 If you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as FilmComp's **Topaz Video Upscale** or NVIDIA RTX Video Super Resolution. Single-step diffusion upscalers like SeedVR2 do well on stills and static textures, but they add an animated-painting crawl to moving faces.
 
+### 09. Race stock H3 against H3 Pro
+
+Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.json) (7 min)
+
+This workflow renders Example 03's bakery scene twice from the same prompt, canvas, and seed, so you can measure the speedup on your own GPU. The top row uses only ComfyUI's stock nodes: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 6/3, **BasicScheduler**, **KSamplerSelect**, and **SamplerCustomAdvanced**. The bottom row replaces them with **Sampling Preset**, which builds the same LoRA, shift, sampler, and sigmas and adds `speed=auto`.
+
+**Stopwatch** times each sampler from inside its sampling call, so the result doesn't depend on which row ComfyUI happens to run first. **Race Results** reports both times and the speedup, and saves a side-by-side video with each run's time above it. On the RTX 5080, H3 Pro sampled the 8 Turbo steps 1.9x faster than stock (1:52 against 3:33, or 13.3 s per step against 26.6 s after the first step, which also loads the model).
+
+![The bakery scene rendered with stock nodes in 3:33 and with H3 Pro in 1:52, side by side](docs/images/race.webp)
+
+Both rows start from the same seed, so they share the composition, the people, and the staging. INT8 and sparse attention take a slightly different path through the steps, so framing and small details drift a little. To race again, change the seed on **RandomNoise**. To compare `dense int8`, change `speed` on **Sampling Preset**, and only the H3 Pro row runs again.
+
 ## Nodes
 
 Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execution, most nodes display a run summary right on the node itself (canvas size and real duration, prompt lint warnings, padding, sampler and acceleration settings, or window join positions).
@@ -309,6 +322,12 @@ If an upstream node already sets a custom attention backend, **Sampling Preset**
 <img src="docs/images/nodes/viggle_latent_hold.webp" width="442" alt="Viggle Chunked Sampler, latent hold node with its guider, conditioning and init inputs, the hold_frames and re-render settings, and the advanced speed setting shown">
 
 </details>
+
+### Benchmarking
+
+**Stopwatch.** Times the sampler that uses its model, step by step, without changing the model's math. Place it last in the model chain before the guider, give it a `label`, and connect its `stopwatch` output to **Race Results**. Because it wraps the sampling call itself, it doesn't time any loaders or other branches that ComfyUI runs around the sampler.
+
+**Race Results.** Takes two Stopwatches and the two decoded videos. It reports each run's total sampling time, its first step (where ComfyUI also moves the model onto the GPU), and its steady time per step, then states how much faster one run was. It also outputs the two videos side by side, each under a strip with its label and time.
 
 ## Credentials
 
