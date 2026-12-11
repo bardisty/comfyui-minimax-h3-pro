@@ -145,3 +145,39 @@ def test_guides_read_verified(tmp_path):
     p.write_bytes(content)
     assert guides._read_verified(str(p), digest) == "verified guide text"
     assert guides._read_verified(str(p), "0" * 64) is None
+
+
+def _sparse_module(monkeypatch, cls):
+    mod = types.ModuleType("comfy_extras.nodes_sparse_attention")
+    mod.SparseAttnPatch = cls
+    monkeypatch.setitem(sys.modules, "comfy_extras.nodes_sparse_attention", mod)
+
+
+def test_new_sparse_patch_passes_spark_attn_only_when_comfyui_takes_it(monkeypatch):
+    class WithSpark:
+        def __init__(self, tau, topk_ratio, vsa, spark_attn, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            self.spark_attn, self.sigma_start = spark_attn, sigma_start
+
+    class WithoutSpark:
+        def __init__(self, tau, topk_ratio, vsa, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            self.sigma_start = sigma_start
+
+    _sparse_module(monkeypatch, WithSpark)
+    patch = accelerate._new_sparse_patch(0.5)
+    assert patch.spark_attn is False and patch.sigma_start == 0.5
+    _sparse_module(monkeypatch, WithoutSpark)
+    assert accelerate._new_sparse_patch(0.5).sigma_start == 0.5
+
+
+def test_new_sparse_patch_warns_when_comfyui_cannot_build_one(monkeypatch, caplog):
+    class NewArgument:
+        def __init__(self, tau, topk_ratio, vsa, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose, required_later):
+            pass
+
+    _sparse_module(monkeypatch, NewArgument)
+    with caplog.at_level("WARNING"):
+        assert accelerate._new_sparse_patch(0.5) is None
+    assert "runs as dense int8" in caplog.text
