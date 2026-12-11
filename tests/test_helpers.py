@@ -17,6 +17,13 @@ def test_h3_canvas_native_and_capped():
     assert w * h <= 768 * 1344 + 32 * 2000
 
 
+def test_hires_presets_default_to_partial_denoise():
+    hires = {k: v for k, v in nodes.PRESETS.items() if k.startswith("Hi-res pass")}
+    assert all(0 < v["denoise"] < 1 for v in hires.values())
+    euler = hires["Hi-res pass: Euler, 12 steps, denoise 0.3"]
+    assert (euler["sampler"], euler["steps"], euler["lora"]) == ("euler", 12, False)
+
+
 def test_ordered_refs_and_names():
     refs = {"picture_5": "e", "picture_2": "b", "picture_3": None, "picture_10": "j"}
     assert nodes._ref_names(refs) == ["picture_2", "picture_5", "picture_10"]

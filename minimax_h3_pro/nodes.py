@@ -887,6 +887,7 @@ PRESETS = {
     "Turbo LoRA 768p: 8 steps, shift 6/3": {"steps": 8, "sampler": "euler", "shift": (6.0, 3.0), "lora": True},
     "Turbo LoRA 544p: 8 steps, shift 12/3": {"steps": 8, "sampler": "euler", "shift": (12.0, 3.0), "lora": True},
     "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3": {"steps": 4, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": True, "denoise": 0.3},
+    "Hi-res pass: Euler, 12 steps, denoise 0.3": {"steps": 12, "sampler": "euler", "shift": (12.0, 3.0), "lora": False, "denoise": 0.3},
 }
 
 
@@ -905,8 +906,8 @@ class H3ProSamplingPreset(io.ComfyNode):
                 io.Combo.Input("preset", options=list(PRESETS), default=list(PRESETS)[0],
                                tooltip="Quality: the best results without a LoRA. Reference: MiniMax's own settings, "
                                        "slower. Draft: quick previews. Turbo LoRA: 8 steps with the LoRA in turbo_lora. "
-                                       "Hi-res pass: the second pass on an upscaled latent, at shift 12/3 whatever the "
-                                       "LoRA, and denoise 0.3 unless you set one."),
+                                       "Hi-res pass: the second pass on an upscaled latent, at shift 12/3 and denoise "
+                                       "0.3 unless you set one; Turbo needs the LoRA, Euler runs without one."),
                 io.Combo.Input("turbo_lora", options=["none"] + folder_paths.get_filename_list("loras"), default="none",
                                tooltip="Used only by the Turbo presets. Match the LoRA to the preset: 768p LoRAs were trained "
                                        "at shift 6/3, the 544p fl2v 8-step v1.0 at 12/3."),
@@ -914,7 +915,7 @@ class H3ProSamplingPreset(io.ComfyNode):
                                tooltip="Strength of the Turbo LoRA. The step counts are made for 1.0."),
                 io.Int.Input("steps", default=0, min=0, max=200, tooltip="0 uses the preset's step count."),
                 io.Float.Input("denoise", default=0.0, min=0.0, max=1.0, step=0.01,
-                               tooltip="0 uses the preset's denoise: 1.0, or 0.3 for the hi-res pass. Below 1: only the "
+                               tooltip="0 uses the preset's denoise: 1.0, or 0.3 for the hi-res passes. Below 1: only the "
                                        "last steps of a longer schedule (like BasicScheduler), for refining an "
                                        "existing latent."),
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,

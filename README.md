@@ -318,7 +318,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 ### Sampling, hi-res, and refinement
 
-**Sampling Preset.** Returns the patched `model`, `sampler`, and `sigmas` with the flow shift (and optional Turbo LoRA) each H3 variant expects. Presets cover 30-step `res_multistep` (Quality), MiniMax's 50-step `euler` reference, 20-step Draft, the 768p and 544p 8-step Turbo LoRAs, and the 4-step hi-res pass (default denoise `0.3`). Leaving `steps` or `denoise` at `0` uses the preset's own value. Released H3 weights are CFG-distilled, so pair this with **BasicGuider** and no negative prompt.
+**Sampling Preset.** Returns the patched `model`, `sampler`, and `sigmas` with the flow shift (and optional Turbo LoRA) each H3 variant expects. Presets cover 30-step `res_multistep` (Quality), MiniMax's 50-step `euler` reference, 20-step Draft, the 768p and 544p 8-step Turbo LoRAs, and two hi-res passes (default denoise `0.3`): 4 Turbo steps with the LoRA, or 12 `euler` steps without one. Leaving `steps` or `denoise` at `0` uses the preset's own value. Released H3 weights are CFG-distilled, so pair this with **BasicGuider** and no negative prompt.
 
 Its advanced `speed` setting makes H3 renders roughly 2-5x faster and cuts the VRAM spikes that normally hit during hi-res passes:
 
