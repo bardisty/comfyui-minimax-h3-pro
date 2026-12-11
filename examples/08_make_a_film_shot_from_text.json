@@ -4057,19 +4057,19 @@
    ],
    "title": "Hi-res sampling (Euler, 12 steps, 0.45)",
    "widgets_values": [
-    "Reference: 50 steps Euler (MiniMax default)",
+    "Hi-res pass: Euler, 12 steps, denoise 0.3",
     "none",
     1,
-    12,
+    0,
     0.45,
     "simple",
     "auto"
    ],
    "widgets_values_named": {
-    "preset": "Reference: 50 steps Euler (MiniMax default)",
+    "preset": "Hi-res pass: Euler, 12 steps, denoise 0.3",
     "turbo_lora": "none",
     "lora_strength": 1,
-    "steps": 12,
+    "steps": 0,
     "denoise": 0.45,
     "scheduler": "simple",
     "speed": "auto"
