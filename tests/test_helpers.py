@@ -189,7 +189,7 @@ def test_new_sparse_patch_warns_when_comfyui_cannot_build_one(monkeypatch, caplo
         def sol_attn_chunked(self):
             pass
 
-    class BeforeChunked:  # ComfyUI v0.45-v0.46: the constructor works, but there is no chunked producer
+    class BeforeChunked:  # ComfyUI before v0.47: the constructor works, but there is no chunked producer
         def __init__(self, tau, topk_ratio, vsa, sigma_start, sigma_end, min_tokens, dense_blocks,
                      sink_conditioning, extra_tokens, verbose):
             pass
@@ -198,8 +198,11 @@ def test_new_sparse_patch_warns_when_comfyui_cannot_build_one(monkeypatch, caplo
     with caplog.at_level("WARNING"):
         assert accelerate._new_sparse_patch(0.5) is None
     assert "runs as dense int8" in caplog.text
+    caplog.clear()
     _sparse_module(monkeypatch, BeforeChunked)
-    assert accelerate._new_sparse_patch(0.5, warn=False) is None
+    with caplog.at_level("WARNING"):
+        assert accelerate._new_sparse_patch(0.5) is None
+    assert "sol_attn_chunked" in caplog.text
     caplog.clear()
     with caplog.at_level("WARNING"):
         assert accelerate._new_sparse_patch(0.5, warn=False) is None
