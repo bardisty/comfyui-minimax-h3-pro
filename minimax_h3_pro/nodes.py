@@ -920,7 +920,7 @@ class H3ProSamplingPreset(io.ComfyNode):
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,
                                tooltip="simple + the flow shift reproduces the reference sigma schedule."),
                 io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
-                               tooltip="auto: fastest (roughly 2.5-5x faster, lower peak VRAM on hi-res passes). Uses "
+                               tooltip="auto: fastest (roughly 2-5x faster, lower peak VRAM on hi-res passes). Uses "
                                        "full INT8 attention on early steps, then sparse attention while keeping your "
                                        "prompt, references, and audio full. dense int8: full INT8 attention on every "
                                        "step with the same VRAM savings, for shots where auto softens detail. "
@@ -971,8 +971,9 @@ class MiniMaxH3ProExtension(ComfyExtension):
         from .encode import NODES as ENCODE_NODES
         from .viggle_hold import NODES as HOLD_NODES
         from .image_prompt import NODES as IMAGE_PROMPT_NODES
+        from .race import NODES as RACE_NODES
         return [H3ProCanvas, H3ProContextIR, H3ProImageToVideo, H3ProReferenceImageToVideo, H3ProHiResPass,
-                H3ProSamplingPreset, *REFGEN_NODES, *ENCODE_NODES, *HOLD_NODES, *IMAGE_PROMPT_NODES]
+                H3ProSamplingPreset, *REFGEN_NODES, *ENCODE_NODES, *HOLD_NODES, *IMAGE_PROMPT_NODES, *RACE_NODES]
 
 
 async def comfy_entrypoint() -> MiniMaxH3ProExtension:
