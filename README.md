@@ -252,6 +252,8 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 ## Nodes
 
+[Canvas](#canvas-and-prompts) (3)&emsp;[Generation](#generation-and-character-references) (3)&emsp;[Sampling](#sampling-hi-res-and-refinement) (4)&emsp;[Long shots](#long-shots-viggle-animate) (1)&emsp;[Benchmarking](#benchmarking) (2)
+
 Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execution, most nodes display a run summary right on the node itself (canvas size and real duration, prompt lint warnings, padding, sampler and acceleration settings, or window join positions).
 
 <img src="docs/images/nodes/chain.webp" width="944" alt="Canvas &amp; Timing wired into Context-IR Prompt after a run. Canvas &amp; Timing reads 960x768, 124 frames = 5.167 s; hi-res pass 1440x1152. Context-IR Prompt reports the task, the sound setting, the Claude tokens and cost, and the dialogue line it read.">
