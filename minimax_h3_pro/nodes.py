@@ -21,7 +21,7 @@ from comfy_api.latest import ComfyExtension, io, ui
 from comfy_execution.graph import ExecutionBlocker
 from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageToVideo, MiniMaxH3SigmaShift, align_frame_count
 
-from . import accelerate, context_ir
+from . import context_ir
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = 24
@@ -939,12 +939,6 @@ class H3ProSamplingPreset(io.ComfyNode):
                                        "existing latent."),
                 io.Combo.Input("scheduler", options=comfy.samplers.SCHEDULER_NAMES, default="simple", advanced=True,
                                tooltip="simple + the flow shift reproduces the reference sigma schedule."),
-                io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
-                               tooltip="auto: fastest (roughly 2-5x faster, lower peak VRAM on hi-res passes). Uses "
-                                       "full INT8 attention on early steps, then sparse attention while keeping your "
-                                       "prompt, references, and audio full. dense int8: full INT8 attention on every "
-                                       "step with the same VRAM savings, for shots where auto softens detail. "
-                                       "off (stock): stock ComfyUI model untouched."),
             ],
             outputs=[io.Model.Output(tooltip="The model with the flow shift (and Turbo LoRA), for the guider."),
                      io.Sampler.Output(tooltip="For SamplerCustomAdvanced."),
@@ -952,8 +946,7 @@ class H3ProSamplingPreset(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=0.0, scheduler="simple",
-                speed="auto") -> io.NodeOutput:
+    def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=0.0, scheduler="simple") -> io.NodeOutput:
         p = PRESETS[preset]
         if p["lora"]:
             if turbo_lora == "none":
@@ -966,12 +959,10 @@ class H3ProSamplingPreset(io.ComfyNode):
         total = n if denoise >= 0.9999 else int(n / denoise)
         sigmas = comfy.samplers.calculate_sigmas(model.get_model_object("model_sampling"), scheduler, total).cpu()
         sigmas = sigmas[-(n + 1):]
-        accel_note = accelerate.describe_acceleration(model, speed)
-        model = accelerate.apply_h3_acceleration(model, mode=speed, sigmas=sigmas)
         lora = ""
         if p["lora"] and lora_strength > 0:
             lora = ", LoRA %s" % turbo_lora + (" at %.2f" % lora_strength if abs(lora_strength - 1.0) > 1e-6 else "")
-        info = "%s, %d steps, denoise %.2f, shift %g/%g%s%s" % (p["sampler"], n, denoise, p["shift"][0], p["shift"][1], lora, accel_note)
+        info = "%s, %d steps, denoise %.2f, shift %g/%g%s" % (p["sampler"], n, denoise, p["shift"][0], p["shift"][1], lora)
         if not p["lora"] and turbo_lora != "none":
             info += "\nturbo_lora is set, but this preset doesn't use a LoRA"
         elif p["lora"]:
@@ -987,13 +978,14 @@ class H3ProSamplingPreset(io.ComfyNode):
 
 class MiniMaxH3ProExtension(ComfyExtension):
     async def get_node_list(self):
+        from .accelerate import NODES as ACCEL_NODES
         from .refgen import NODES as REFGEN_NODES
         from .encode import NODES as ENCODE_NODES
         from .viggle_hold import NODES as HOLD_NODES
         from .image_prompt import NODES as IMAGE_PROMPT_NODES
         from .race import NODES as RACE_NODES
         return [H3ProCanvas, H3ProContextIR, H3ProImageToVideo, H3ProReferenceImageToVideo, H3ProHiResPass,
-                H3ProSamplingPreset, *REFGEN_NODES, *ENCODE_NODES, *HOLD_NODES, *IMAGE_PROMPT_NODES, *RACE_NODES]
+                H3ProSamplingPreset, *ACCEL_NODES, *REFGEN_NODES, *ENCODE_NODES, *HOLD_NODES, *IMAGE_PROMPT_NODES, *RACE_NODES]
 
 
 async def comfy_entrypoint() -> MiniMaxH3ProExtension:

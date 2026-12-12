@@ -1,8 +1,8 @@
 {
  "id": "dc657718-efa3-48fb-bc60-3c97bb61dfba",
  "revision": 0,
- "last_node_id": 38,
- "last_link_id": 64,
+ "last_node_id": 39,
+ "last_link_id": 65,
  "nodes": [
   {
    "id": 1,
@@ -2595,8 +2595,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      31,
-      47
+      65
      ]
     }
    ],
@@ -2810,7 +2809,7 @@
    "id": 22,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    9150,
+    9600,
     730
    ],
    "size": [
@@ -3064,7 +3063,7 @@
    "id": 23,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    9150,
+    9600,
     280
    ],
    "size": [
@@ -3197,23 +3196,6 @@
       "name": "scheduler"
      },
      "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "speed",
-     "locked": null,
-     "name": "speed",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "speed"
-     },
-     "link": null
     }
    ],
    "outputs": [
@@ -3278,8 +3260,7 @@
     1,
     0,
     0,
-    "simple",
-    "auto"
+    "simple"
    ],
    "widgets_values_named": {
     "preset": "Quality: 30 steps",
@@ -3287,15 +3268,14 @@
     "lora_strength": 1,
     "steps": 0,
     "denoise": 0,
-    "scheduler": "simple",
-    "speed": "auto"
+    "scheduler": "simple"
    }
   },
   {
    "id": 24,
    "type": "RandomNoise",
    "pos": [
-    9850,
+    10300,
     105
    ],
    "size": [
@@ -3363,7 +3343,7 @@
    "id": 25,
    "type": "BasicGuider",
    "pos": [
-    9850,
+    10300,
     305
    ],
    "size": [
@@ -3435,7 +3415,7 @@
    "id": 26,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    10325,
+    10775,
     380
    ],
    "size": [
@@ -3568,7 +3548,7 @@
    "id": 27,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    10875,
+    11325,
     755
    ],
    "size": [
@@ -3681,7 +3661,7 @@
    "id": 28,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    11375,
+    11825,
     730
    ],
    "size": [
@@ -3859,7 +3839,7 @@
    "id": 29,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    11375,
+    11825,
     280
    ],
    "size": [
@@ -3992,23 +3972,6 @@
       "name": "scheduler"
      },
      "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "speed",
-     "locked": null,
-     "name": "speed",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "speed"
-     },
-     "link": null
     }
    ],
    "outputs": [
@@ -4074,8 +4037,7 @@
     1,
     0,
     0.45,
-    "simple",
-    "auto"
+    "simple"
    ],
    "widgets_values_named": {
     "preset": "Hi-res pass: Euler, 12 steps, denoise 0.3",
@@ -4083,15 +4045,14 @@
     "lora_strength": 1,
     "steps": 0,
     "denoise": 0.45,
-    "scheduler": "simple",
-    "speed": "auto"
+    "scheduler": "simple"
    }
   },
   {
    "id": 30,
    "type": "RandomNoise",
    "pos": [
-    12075,
+    12525,
     105
    ],
    "size": [
@@ -4160,7 +4121,7 @@
    "id": 31,
    "type": "BasicGuider",
    "pos": [
-    12075,
+    12525,
     305
    ],
    "size": [
@@ -4231,7 +4192,7 @@
    "id": 32,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    12550,
+    13000,
     380
    ],
    "size": [
@@ -4365,7 +4326,7 @@
    "id": 33,
    "type": "VAEDecode",
    "pos": [
-    13100,
+    13550,
     105
    ],
    "size": [
@@ -4437,7 +4398,7 @@
    "id": 34,
    "type": "VAEDecodeAudio",
    "pos": [
-    13100,
+    13550,
     280
    ],
    "size": [
@@ -4509,7 +4470,7 @@
    "id": 35,
    "type": "PrimitiveFloat",
    "pos": [
-    13100,
+    13550,
     455
    ],
    "size": [
@@ -4574,7 +4535,7 @@
    "id": 36,
    "type": "CreateVideo",
    "pos": [
-    13525,
+    13975,
     105
    ],
    "size": [
@@ -4744,7 +4705,7 @@
    "id": 37,
    "type": "SaveVideo",
    "pos": [
-    14050,
+    14500,
     105
    ],
    "size": [
@@ -4879,7 +4840,7 @@
    "id": 38,
    "type": "FilmCompWriteVideo",
    "pos": [
-    13525,
+    13975,
     405
    ],
    "size": [
@@ -5023,6 +4984,88 @@
    },
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 39,
+   "type": "MiniMaxH3ProFastSampling",
+   "pos": [
+    9050,
+    105
+   ],
+   "size": [
+    325,
+    160
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model",
+     "locked": null,
+     "name": "model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "link": 65
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "speed",
+     "locked": null,
+     "name": "speed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "speed"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MODEL",
+     "locked": null,
+     "name": "MODEL",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      31,
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProFastSampling",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    "auto"
+   ],
+   "widgets_values_named": {
+    "speed": "auto"
+   }
   }
  ],
  "links": [
@@ -5196,7 +5239,7 @@
   ],
   [
    31,
-   18,
+   39,
    0,
    23,
    0,
@@ -5324,7 +5367,7 @@
   ],
   [
    47,
-   18,
+   39,
    0,
    29,
    0,
@@ -5537,6 +5580,14 @@
    37,
    0,
    "VIDEO"
+  ],
+  [
+   65,
+   18,
+   0,
+   39,
+   0,
+   "MODEL"
   ]
  ],
  "floatingLinks": null,
@@ -5607,7 +5658,7 @@
    "bounding": [
     7900,
     0,
-    1100,
+    1550,
     825
    ],
    "color": "#3f9e8c",
@@ -5617,7 +5668,7 @@
    "id": 7,
    "title": "5. Pass 1: 768p",
    "bounding": [
-    9100,
+    9550,
     0,
     1625,
     1175
@@ -5629,7 +5680,7 @@
    "id": 8,
    "title": "6. Pass 2: 2K hi-res refine",
    "bounding": [
-    10825,
+    11275,
     0,
     2125,
     1075
@@ -5641,7 +5692,7 @@
    "id": 9,
    "title": "7. Decode & save (MP4 + ProRes)",
    "bounding": [
-    13050,
+    13500,
     0,
     1525,
     1000

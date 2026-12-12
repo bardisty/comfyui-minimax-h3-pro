@@ -24,7 +24,7 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 nodes and once with H3 Pro's Sampling Preset, and times both. Queue it once and you get both videos, a video showing them side by side, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's bakery prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas and the seed.\n2. **Stock** (top row) is the stock chain: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 6/3, **BasicScheduler** (simple, 8 steps), **KSamplerSelect** (euler) and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) is **Sampling Preset** on its Turbo preset, which applies the same LoRA, shift, sampler and sigmas and adds the `speed` patch (`auto`).\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change the seed on **RandomNoise**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, set speed on Sampling Preset (it's an advanced setting) and queue. Only the H3 Pro row runs again.\n\n**To race the Quality preset**, set Sampling Preset to Quality, and in the stock row bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30 and the sampler to res_multistep.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice — once with ComfyUI's stock MiniMax H3 chain and once with Fast Sampling (H3 Pro) dropped into that exact same chain — and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's bakery prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) inserts a single node — **Fast Sampling (H3 Pro)** set to `auto` — before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change the seed on **RandomNoise**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and the sampler to `res_multistep` — both rows update together.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -121,8 +121,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      3,
-      21
+      3
      ]
     }
    ],
@@ -831,7 +830,8 @@
      "slot_index": null,
      "links": [
       5,
-      6
+      6,
+      21
      ]
     }
    ],
@@ -947,7 +947,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      12
+      12,
+      28
      ]
     }
    ],
@@ -1015,7 +1016,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      11
+      11,
+      27
      ]
     }
    ],
@@ -1793,14 +1795,14 @@
   },
   {
    "id": 20,
-   "type": "MiniMaxH3ProSamplingPreset",
+   "type": "MiniMaxH3ProFastSampling",
    "pos": [
     2825,
     1205
    ],
    "size": [
-    575,
-    350
+    350,
+    160
    ],
    "flags": {},
    "order": 19,
@@ -1812,134 +1814,32 @@
      "color_on": null,
      "dir": null,
      "label": null,
+     "localized_name": "model",
      "locked": null,
+     "name": "model",
      "nameLocked": null,
      "removable": null,
-     "localized_name": "model",
-     "name": "model",
      "shape": null,
      "type": "MODEL",
-     "link": 21,
-     "pos": null
+     "pos": null,
+     "link": 21
     },
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "preset",
-     "name": "preset",
-     "shape": null,
-     "type": "COMBO",
-     "link": null,
-     "widget": {
-      "name": "preset"
-     }
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "turbo_lora",
-     "name": "turbo_lora",
-     "shape": null,
-     "type": "COMBO",
-     "link": null,
-     "widget": {
-      "name": "turbo_lora"
-     }
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "lora_strength",
-     "name": "lora_strength",
-     "shape": null,
-     "type": "FLOAT",
-     "link": null,
-     "widget": {
-      "name": "lora_strength"
-     }
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "steps",
-     "name": "steps",
-     "shape": null,
-     "type": "INT",
-     "link": null,
-     "widget": {
-      "name": "steps"
-     }
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "denoise",
-     "name": "denoise",
-     "shape": null,
-     "type": "FLOAT",
-     "link": null,
-     "widget": {
-      "name": "denoise"
-     }
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "scheduler",
-     "name": "scheduler",
-     "shape": null,
-     "type": "COMBO",
-     "link": null,
-     "widget": {
-      "name": "scheduler"
-     }
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
      "localized_name": "speed",
+     "locked": null,
      "name": "speed",
-     "shape": 7,
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
      "type": "COMBO",
-     "link": null,
      "widget": {
       "name": "speed"
-     }
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -1948,11 +1848,11 @@
      "color_on": null,
      "dir": null,
      "label": null,
+     "localized_name": "MODEL",
      "locked": null,
+     "name": "MODEL",
      "nameLocked": null,
      "removable": null,
-     "localized_name": "MODEL",
-     "name": "MODEL",
      "shape": null,
      "type": "MODEL",
      "pos": null,
@@ -1960,64 +1860,17 @@
      "links": [
       22
      ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "SAMPLER",
-     "name": "SAMPLER",
-     "shape": null,
-     "type": "SAMPLER",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      27
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "locked": null,
-     "nameLocked": null,
-     "removable": null,
-     "localized_name": "SIGMAS",
-     "name": "SIGMAS",
-     "shape": null,
-     "type": "SIGMAS",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      28
-     ]
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "Node name for S&R": "MiniMaxH3ProFastSampling",
+    "h3pro_preview_height": 76,
     "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Turbo LoRA 768p: 8 steps, shift 6/3",
-    "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
-    1.0,
-    0,
-    0.0,
-    "simple",
     "auto"
    ],
    "widgets_values_named": {
-    "preset": "Turbo LoRA 768p: 8 steps, shift 6/3",
-    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
-    "lora_strength": 1.0,
-    "steps": 0,
-    "denoise": 0.0,
-    "scheduler": "simple",
     "speed": "auto"
    },
    "color": "#223544",
@@ -3380,7 +3233,7 @@
   ],
   [
    21,
-   3,
+   10,
    0,
    20,
    0,
@@ -3428,16 +3281,16 @@
   ],
   [
    27,
-   20,
-   1,
+   12,
+   0,
    23,
    2,
    "SAMPLER"
   ],
   [
    28,
-   20,
-   2,
+   11,
+   0,
    23,
    3,
    "SIGMAS"
@@ -3615,7 +3468,7 @@
   },
   {
    "id": 5,
-   "title": "3. H3 Pro nodes (speed: auto)",
+   "title": "3. Stock + Fast Sampling (H3 Pro)",
    "bounding": [
     2775,
     1100,
