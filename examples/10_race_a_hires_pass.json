@@ -24,7 +24,7 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Speed race: a 2K hi-res pass, stock H3 against H3 Pro\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling nodes and once with H3 Pro's Sampling Preset, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3). Put bakery_turbo.mp4 from the pack's `examples/media` folder in `ComfyUI/input/` first.**\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) is the stock chain: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep) and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) is **Sampling Preset** on its hi-res pass preset, which builds the same LoRA, shift, sampler and sigmas and adds the `speed` patch (`auto`).\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a side-by-side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change the seed on **RandomNoise**. **To compare `dense int8`**, change speed on Sampling Preset (an advanced setting); only the H3 Pro row runs again."
+    "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling nodes and once with H3 Pro's Sampling Preset, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `bakery_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) is the stock chain: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep) and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) uses **Sampling Preset** on the hi-res setting, which applies the same LoRA, shift, sampler and sigmas and adds the `speed` patch (`auto`).\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change the seed on **RandomNoise**.\n\n**To compare `dense int8`**, change speed on Sampling Preset (an advanced setting); only the H3 Pro row runs again.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -136,7 +136,9 @@
    "widgets_values_named": {
     "file": "bakery_turbo.mp4",
     "upload": "image"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -591,7 +593,9 @@
     "fit": "crop to fill",
     "aspect_without_image": "16:9",
     "hires_scale": 1.5
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 6,
@@ -1825,7 +1829,9 @@
    "widgets_values_named": {
     "noise_seed": 20261209,
     "control_after_generate": "fixed"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 17,
@@ -2990,7 +2996,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 28,
@@ -3220,7 +3228,9 @@
     "denoise": 0.0,
     "scheduler": "simple",
     "speed": "auto"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 29,
@@ -4005,7 +4015,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 36,
@@ -4125,7 +4137,9 @@
     "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 37,
@@ -4431,7 +4445,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -4968,7 +4984,7 @@
   },
   {
    "id": 3,
-   "title": "2. Models",
+   "title": "Models",
    "bounding": [
     2275,
     0,
@@ -4980,7 +4996,7 @@
   },
   {
    "id": 4,
-   "title": "3. Same hi-res latent, prompt and seed for both",
+   "title": "2. Same hi-res latent, prompt and seed for both",
    "bounding": [
     3425,
     0,
@@ -4992,7 +5008,7 @@
   },
   {
    "id": 5,
-   "title": "4. Stock H3 nodes",
+   "title": "3. Stock H3 nodes",
    "bounding": [
     5250,
     0,
@@ -5004,7 +5020,7 @@
   },
   {
    "id": 6,
-   "title": "5. H3 Pro nodes (speed: auto)",
+   "title": "4. H3 Pro nodes (speed: auto)",
    "bounding": [
     5250,
     1100,
@@ -5016,7 +5032,7 @@
   },
   {
    "id": 7,
-   "title": "6. Race results",
+   "title": "5. Race results",
    "bounding": [
     7500,
     0,

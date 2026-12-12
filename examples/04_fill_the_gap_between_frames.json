@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt, which describes how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
+    "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt, which describes how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
    "widgets_values_named": {
-    "text": "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt: how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Use hi-res result** to false to see pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/`.\n\nContext-IR Prompt's two text boxes are, from the top, the idea and the dialogue."
+    "text": "## Fill the gap between two frames\n\n**This gives H3 the first and the last frame of a real 1950 shot and lets it make the 5 seconds in between.**\n\n1. **Canvas & Timing** fits both frames to the same 768p canvas and snaps 5 s to H3's frame grid. The real shot is 124 frames, the same length.\n2. **Context-IR Prompt** sees both frames, so it writes an fl2va prompt, which describes how the scene gets from the first frame to the last. The alignment line tells H3 that the last frame is at the end of the clip.\n3. **Image to Video** locks frame 0 to the first frame. The last frame is conditioned, not locked, so the video ends very close to it but not on the exact pixels.\n4. Pass 1 renders at 768p with the Quality preset.\n5. **Hi-Res Pass** places both frames again at the hi-res size and refines the picture in 4 Turbo steps, keeping pass 1's audio.\n\nThe real shot is in FilmComp's examples (examples/media/paris_carriage.mp4 in https://github.com/bardisty/comfyui-filmcomp), if you want to compare.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe two frames are the first and last of a 124-frame shot from *Europe at Your Window* (Kenneth Richter for Linjebuss, 1950), a public-domain 16 mm film in the Prelinger Archives (https://archive.org/details/202272_Europe_At_Your_Window). Download [paris_carriage_1950_first.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [paris_carriage_1950_last.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -52,10 +52,10 @@
    "title": "Models",
    "properties": {},
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B).\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B).\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -158,7 +158,9 @@
    "widgets_values_named": {
     "image": "paris_carriage_1950_first.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -497,7 +499,9 @@
     "fit": "crop to fill",
     "aspect_without_image": "16:9",
     "hires_scale": 1.5
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 5,
@@ -1079,7 +1083,7 @@
     "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the pavement slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
     "claude",
     "claude-opus-5-5",
-    "high",
+    "medium",
     "effects & ambience, no music",
     "",
     "auto",
@@ -1097,7 +1101,7 @@
     "idea": "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the pavement slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
-    "claude_effort": "high",
+    "claude_effort": "medium",
     "sound": "effects & ambience, no music",
     "music": "",
     "camera": "auto",
@@ -1110,7 +1114,9 @@
     "control_after_generate": "fixed",
     "temperature": 0.6,
     "max_tokens": 1400
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 8,
@@ -2020,7 +2026,9 @@
    "widgets_values_named": {
     "noise_seed": 31927039415,
     "control_after_generate": "fixed"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 16,
@@ -2203,8 +2211,8 @@
      "slot_index": null,
      "links": [
       25,
-      41,
-      50
+      50,
+      45
      ]
     },
     {
@@ -2232,8 +2240,8 @@
    "id": 18,
    "type": "PrimitiveBoolean",
    "pos": [
-    9625,
-    505
+    1775,
+    930
    ],
    "size": [
     300,
@@ -2282,7 +2290,7 @@
      ]
     }
    ],
-   "title": "Use hi-res result",
+   "title": "Run hi-res pass",
    "properties": {
     "Node name for S&R": "PrimitiveBoolean"
    },
@@ -2291,7 +2299,9 @@
    ],
    "widgets_values_named": {
     "value": true
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 19,
@@ -2479,7 +2489,7 @@
    ],
    "size": [
     350,
-    276
+    301
    ],
    "flags": {},
    "order": 25,
@@ -2594,6 +2604,15 @@
       "name": "freeze_audio"
      },
      "link": null
+    },
+    {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": 40
     }
    ],
    "outputs": [
@@ -2641,11 +2660,13 @@
    },
    "widgets_values": [
     true,
+    true,
     true
    ],
    "widgets_values_named": {
     "lock_first_frame": true,
-    "freeze_audio": true
+    "freeze_audio": true,
+    "enabled": true
    }
   },
   {
@@ -2926,7 +2947,9 @@
    "widgets_values_named": {
     "noise_seed": 31927039416,
     "control_after_generate": "fixed"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 24,
@@ -3107,7 +3130,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      42
+      43
      ]
     },
     {
@@ -3130,102 +3153,6 @@
    "title": "Hi-res sampler",
    "properties": {
     "Node name for S&R": "SamplerCustomAdvanced"
-   }
-  },
-  {
-   "id": 26,
-   "type": "ComfySwitchNode",
-   "pos": [
-    10050,
-    455
-   ],
-   "size": [
-    300,
-    125
-   ],
-   "flags": {},
-   "order": 28,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_false",
-     "locked": null,
-     "name": "on_false",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "LATENT",
-     "pos": null,
-     "link": 41
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_true",
-     "locked": null,
-     "name": "on_true",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "LATENT",
-     "pos": null,
-     "link": 42
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "switch",
-     "locked": null,
-     "name": "switch",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "switch"
-     },
-     "link": 40
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "output",
-     "locked": null,
-     "name": "output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      43,
-      45
-     ]
-    }
-   ],
-   "title": "Pass 1 or hi-res",
-   "properties": {
-    "Node name for S&R": "ComfySwitchNode"
-   },
-   "widgets_values": [
-    false
-   ],
-   "widgets_values_named": {
-    "switch": false
    }
   },
   {
@@ -3297,7 +3224,8 @@
    ],
    "properties": {
     "Node name for S&R": "VAEDecode"
-   }
+   },
+   "title": "Decode hi-res"
   },
   {
    "id": 28,
@@ -3659,7 +3587,7 @@
      "links": null
     }
    ],
-   "title": "Save video",
+   "title": "Save hi-res video",
    "properties": {},
    "widgets_values": [
     "h3_pro_examples/paris_carriage",
@@ -3672,7 +3600,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 31,
@@ -4047,7 +3977,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 34,
@@ -4147,7 +4079,9 @@
    "widgets_values_named": {
     "image": "paris_carriage_1950_last.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 35,
@@ -4522,29 +4456,13 @@
    40,
    18,
    0,
-   26,
-   2,
+   21,
+   7,
    "BOOLEAN"
   ],
   [
-   41,
-   17,
-   0,
-   26,
-   0,
-   "LATENT"
-  ],
-  [
-   42,
-   25,
-   0,
-   26,
-   1,
-   "LATENT"
-  ],
-  [
    43,
-   26,
+   25,
    0,
    27,
    0,
@@ -4560,7 +4478,7 @@
   ],
   [
    45,
-   26,
+   17,
    0,
    28,
    0,
@@ -4719,7 +4637,7 @@
   },
   {
    "id": 4,
-   "title": "3. Models",
+   "title": "Models",
    "bounding": [
     4225,
     0,
@@ -4731,7 +4649,7 @@
   },
   {
    "id": 5,
-   "title": "4. Pass 1: 768p",
+   "title": "3. Pass 1: 768p",
    "bounding": [
     5475,
     0,
@@ -4743,19 +4661,19 @@
   },
   {
    "id": 6,
-   "title": "5. Pass 2: hi-res refine",
+   "title": "4. Pass 2: hi-res refine",
    "bounding": [
     7025,
     0,
     2450,
     1050
    ],
-   "color": "#8A8",
+   "color": "#567d62",
    "flags": {}
   },
   {
    "id": 7,
-   "title": "6. Decode & save",
+   "title": "5. Decode & save",
    "bounding": [
     9575,
     0,

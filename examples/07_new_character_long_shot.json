@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot: 294 frames at 24 fps, which Viggle-Animate needs.\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at 1024×768. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), from 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`."
+    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at 1024×768. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
    "widgets_values_named": {
-    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot: 294 frames at 24 fps, which Viggle-Animate needs.\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at 1024×768. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the joins don't jump. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), from 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`."
+    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at 1024×768. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -142,7 +142,9 @@
    "widgets_values_named": {
     "file": "dancer_1949.mp4",
     "upload": "image"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -364,7 +366,9 @@
    "widgets_values_named": {
     "batch_index": 72,
     "length": 1
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 6,
@@ -936,7 +940,9 @@
     "prompt": "Edit <Picture 1>. Replace the young woman in the light blouse and dark shorts who is dancing on the lawn with a different young woman: a 1920s flapper in a knee-length dark beaded dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She stands in exactly the same pose, at the same size and in the same place on the lawn, with her arms spread the same way and her hands empty. The lawn, the hedges and the white house behind her are unchanged. Everything else in <Picture 1> stays exactly the same, including the black-and-white tones, the bright sunlight and the soft focus and fine grain of the 1949 16 mm film frame.",
     "width": 0,
     "height": 0
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 11,
@@ -1341,7 +1347,9 @@
    "title": "Check: the repainted frame (the reference)",
    "properties": {
     "Node name for S&R": "PreviewImage"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 15,
@@ -2360,7 +2368,9 @@
     "rerender_window": 0,
     "rerender_seed": 0,
     "late_from_window": 0
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 24,
@@ -2720,7 +2730,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -3005,7 +3017,7 @@
   },
   {
    "id": 4,
-   "title": "3. Viggle-Animate models",
+   "title": "Viggle-Animate models",
    "bounding": [
     5175,
     0,
@@ -3017,7 +3029,7 @@
   },
   {
    "id": 5,
-   "title": "4. Render in windows",
+   "title": "3. Render in windows",
    "bounding": [
     6900,
     0,
@@ -3029,7 +3041,7 @@
   },
   {
    "id": 6,
-   "title": "5. Save",
+   "title": "4. Save",
    "bounding": [
     9225,
     0,

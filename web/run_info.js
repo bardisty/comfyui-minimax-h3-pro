@@ -1,6 +1,7 @@
 // Shows the text each MiniMax H3 Pro node returns when it runs (the canvas size and duration, the prompt report,
 // padding and preset notes) on the node itself, in the same text preview that Preview Any uses. The preview is added
 // the first time a node has text, so fresh nodes stay compact, and its text is never saved in the workflow.
+// Also tints the readout by outcome (green / amber / red) and labels multiline inputs on classic canvas.
 import { app } from "../../scripts/app.js";
 
 const PREFIX = "MiniMaxH3Pro";
@@ -18,6 +19,26 @@ const MIN_WIDTH = {
 };
 // fresh Context-IR Prompt and H3-Image Prompt tall enough for a few lines in idea
 const MIN_HEIGHT = { MiniMaxH3ProContextIR: 760, MiniMaxH3ProImagePrompt: 520 };
+// multiline STRING widgets that lose their placeholder once filled on classic canvas (Nodes 2.0 labels them natively)
+const MULTILINE_LABELS = { idea: "idea", dialogue: "dialogue", extra: "extra" };
+
+const STATUS_STYLES = {
+  ok: { dot: "#4caf7a", border: "rgba(76, 175, 122, 0.42)", bg: "rgba(76, 175, 122, 0.11)" },
+  warn: { dot: "#e2a03f", border: "rgba(226, 160, 63, 0.48)", bg: "rgba(226, 160, 63, 0.13)" },
+  error: { dot: "#e05a5a", border: "rgba(224, 90, 90, 0.52)", bg: "rgba(224, 90, 90, 0.14)" },
+};
+
+const ERROR_RE =
+  /^- (?:dialogue line \d+ (?:is missing or reworded|isn't in your text)|missing field\(s\)|fields out of order|\[Shot [^\]]+\] cut time)|identity vs photo:\s*(?:no face found|0\.[0-3]\d\d)\b/im;
+const WARN_RE =
+  /^- |^WARNING:|below H3's trained range|isn't in the Context-IR format|runs below the hi-res|lock_first_frame is on after a ref2va|turbo_lora (?:is set, but|is a 768p LoRA, but|isn't a 768p LoRA)|denoise 1\.0 redraws|reference generation is off|all three views are off|hi-res pass is off|identity vs photo:\s*0\.[45]\d\d\b/im;
+
+function classifyStatus(text) {
+  if (!text || !text.trim()) return null;
+  if (ERROR_RE.test(text)) return "error";
+  if (WARN_RE.test(text)) return "warn";
+  return "ok";
+}
 
 function textOf(output) {
   const text = output?.text;
@@ -29,6 +50,73 @@ function estimate(text, width) {
   const perLine = Math.max(20, Math.floor((width - 60) / CHAR_WIDTH));
   const lines = text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / perLine)), 0);
   return lines * LINE_HEIGHT + PADDING;
+}
+
+function findPreviewArea(node, text) {
+  if (node.id != null) {
+    const vueArea = document.querySelector(`[data-node-id="${node.id}"] .widget-text-preview textarea`);
+    if (vueArea) return vueArea;
+  }
+  const preview = node.widgets?.find((w) => w.name === "preview_text");
+  const fromEl = preview?.element?.querySelector?.("textarea") ?? null;
+  if (fromEl) return fromEl;
+  for (const t of document.querySelectorAll("textarea")) {
+    if (t.value === text) return t;
+  }
+  return null;
+}
+
+function stylePreviewArea(area, status) {
+  if (!area) return;
+  const st = STATUS_STYLES[status];
+  if (!st) return;
+  area.style.border = `1px solid ${st.border}`;
+  area.style.borderRadius = "6px";
+  area.style.backgroundColor = st.bg;
+}
+
+// On classic canvas, multiline text widgets drop their placeholder once they have text, leaving unlabeled boxes.
+// ComfyUI mounts .dom-widget overlays lazily as nodes enter the viewport, so check both on create and on draw.
+// Nodes 2.0 already draws a header above each textarea (and leaves w.element.parentElement null), so skip it there.
+function ensureMultilineLabels(node) {
+  const widgets = (node.widgets || []).filter((w) => w.type === "customtext" && MULTILINE_LABELS[w.name]);
+  if (!widgets.length) return true;
+  if (node.id != null && document.querySelector(`[data-node-id="${node.id}"]`)) return true;
+  let allDone = true;
+  for (const w of widgets) {
+    const el = w.inputEl || w.element;
+    const parent = el?.parentElement;
+    if (!parent || !parent.classList?.contains("dom-widget")) {
+      allDone = false;
+      continue;
+    }
+    if (parent.querySelector(".h3pro-field-label")) continue;
+    const label = document.createElement("div");
+    label.className = "h3pro-field-label";
+    label.textContent = MULTILINE_LABELS[w.name];
+    Object.assign(label.style, {
+      font: "11px/16px sans-serif",
+      height: "18px",
+      boxSizing: "border-box",
+      color: "rgba(255, 255, 255, 0.58)",
+      padding: "0 4px 2px",
+      pointerEvents: "none",
+      userSelect: "none",
+    });
+    parent.insertBefore(label, el);
+    el.style.setProperty("height", "calc(100% - 18px)", "important");
+    el.style.boxSizing = "border-box";
+  }
+  return allDone;
+}
+
+function labelMultilineWidgets(node) {
+  let frames = 0;
+  const attach = () => {
+    if (ensureMultilineLabels(node)) return;
+    if (++frames < 45) requestAnimationFrame(attach);
+  };
+  requestAnimationFrame(attach);
 }
 
 // The preview takes exactly `height`, so the node's own text boxes keep the space they had, and the node grows by
@@ -52,6 +140,7 @@ function fit(node, height) {
 function showText(node, output) {
   const text = textOf(output);
   if (!text) return;
+  node._h3proStatus = classifyStatus(text);
   const previews = window.comfyAPI?.textPreviewWidgets;
   if (!previews?.addTextPreviewWidgets) return; // a frontend without the shared text preview
   if (!node.widgets?.some((w) => w.name === "preview_text")) {
@@ -87,23 +176,15 @@ function showText(node, output) {
 // Fit the preview to the drawn text's real height, which the estimate can miss by a line.
 function measure(node) {
   const text = node._h3proMeasure;
-  // the node's own text box; two nodes can show the same text
-  const preview = node.widgets?.find((w) => w.name === "preview_text");
-  let area = preview?.element?.querySelector?.("textarea") ?? null;
-  if (!area) {
-    for (const t of document.querySelectorAll("textarea")) {
-      if (t.value === text) {
-        area = t;
-        break;
-      }
-    }
-  }
+  const area = findPreviewArea(node, text);
+  if (area) stylePreviewArea(area, node._h3proStatus);
   // wait until the box has its place in the node: a box that isn't laid out yet is narrow and wraps every few letters
   if (!area || area.clientWidth < node.size[0] * 0.6 || area.clientHeight < node.properties[ADDED] - 40) return;
   node._h3proMeasure = null;
   if (area.scrollHeight > area.clientHeight) fit(node, area.scrollHeight + (node.properties[ADDED] - area.clientHeight));
   // text past the cap scrolls: show the scrollbar, so the user can tell there is more
   requestAnimationFrame(() => {
+    stylePreviewArea(area, node._h3proStatus);
     const more = area.scrollHeight > area.clientHeight + 1;
     area.style.overflowY = more ? "scroll" : "";
     area.style.scrollbarColor = more ? "rgba(255, 255, 255, 0.45) transparent" : "";
@@ -121,6 +202,31 @@ app.registerExtension({
       if (min && this.size[0] < min) this.setSize([min, this.size[1]]);
       const minH = MIN_HEIGHT[nodeData.name];
       if (minH && this.size[1] < minH) this.setSize([this.size[0], minH]);
+      labelMultilineWidgets(this);
+      return r;
+    };
+    const onConfigure = nodeType.prototype.onConfigure;
+    nodeType.prototype.onConfigure = function () {
+      const r = onConfigure?.apply(this, arguments);
+      labelMultilineWidgets(this);
+      return r;
+    };
+    const onDrawForeground = nodeType.prototype.onDrawForeground;
+    nodeType.prototype.onDrawForeground = function (ctx) {
+      const r = onDrawForeground?.apply(this, arguments);
+      if (!this.flags?.collapsed) {
+        ensureMultilineLabels(this);
+        const st = STATUS_STYLES[this._h3proStatus];
+        if (st && ctx) {
+          const titleH = window.LiteGraph?.NODE_TITLE_HEIGHT ?? 30;
+          ctx.save();
+          ctx.fillStyle = st.dot;
+          ctx.beginPath();
+          ctx.arc(this.size[0] - 14, -titleH / 2, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
       return r;
     };
     const onExecuted = nodeType.prototype.onExecuted;

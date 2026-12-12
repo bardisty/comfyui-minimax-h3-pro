@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP H3-Image keyframe you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and gives the hi-res pass a crisp downscaled 2016×1152 frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution—1-step diffusion upscalers like SeedVR2 work well on stills and textures, but add an animated-painting crawl on moving faces."
+    "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
    "widgets_values_named": {
-    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP H3-Image keyframe you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and gives the hi-res pass a crisp downscaled 2016×1152 frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution—1-step diffusion upscalers like SeedVR2 work well on stills and textures, but add an animated-painting crawl on moving faces."
+    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe keyframe needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\nThe keyframe gate needs [Photo Finish](https://github.com/bardisty/comfyui-photo-finish), and the ProRes master needs [FilmComp](https://github.com/bardisty/comfyui-filmcomp).\n\nClaude writes both prompts, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. The two cost about 12 cents. To write them locally instead, set both providers to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe keyframe needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\nThe keyframe gate needs [Photo Finish](https://github.com/bardisty/comfyui-photo-finish), and the ProRes master needs [FilmComp](https://github.com/bardisty/comfyui-filmcomp).\n\nClaude writes both prompts, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. The two cost about 12 cents. To write them locally instead, set both providers to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B).\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe keyframe needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\nThe keyframe gate needs [Photo Finish](https://github.com/bardisty/comfyui-photo-finish), and the ProRes master needs [FilmComp](https://github.com/bardisty/comfyui-filmcomp).\n\nClaude writes both prompts, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. The two cost about 12 cents. To write them locally instead, set both providers to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass the Local prompt LLM loader (select it and press Ctrl+B).\n"
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe keyframe needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\nThe keyframe gate needs [Photo Finish](https://github.com/bardisty/comfyui-photo-finish), and the ProRes master needs [FilmComp](https://github.com/bardisty/comfyui-filmcomp).\n\nClaude writes both prompts, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. The two cost about 12 cents. To write them locally instead, set both providers to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B).\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -502,7 +502,7 @@
     1,
     "claude",
     "claude-opus-5-5",
-    "high",
+    "medium",
     true,
     31930911,
     "fixed",
@@ -516,13 +516,15 @@
     "hires_scale": 1,
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
-    "claude_effort": "high",
+    "claude_effort": "medium",
     "enhance": true,
     "seed": 31930911,
     "control_after_generate": "fixed",
     "temperature": 1,
     "max_tokens": 4096
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 5,
@@ -1578,7 +1580,9 @@
     "approval": "",
     "auto_approve_faces": 0,
     "min_face": 96
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 14,
@@ -1654,7 +1658,9 @@
    ],
    "widgets_values_named": {
     "filename_prefix": "h3_pro_examples/wok_keyframe"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 15,
@@ -1986,7 +1992,9 @@
     "fit": "crop to fill",
     "aspect_without_image": "16:9",
     "hires_scale": 1.5
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 16,
@@ -2425,7 +2433,7 @@
     "She tosses the noodles high in the wok and flames flare up around the pan, then she looks up at the camera with a sly smile and speaks. Steam drifts through the lantern light, and out-of-focus customers move past the stalls behind her. The camera holds still.",
     "claude",
     "claude-opus-5-5",
-    "high",
+    "medium",
     "effects & ambience, no music",
     "",
     "static",
@@ -2443,7 +2451,7 @@
     "idea": "She tosses the noodles high in the wok and flames flare up around the pan, then she looks up at the camera with a sly smile and speaks. Steam drifts through the lantern light, and out-of-focus customers move past the stalls behind her. The camera holds still.",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
-    "claude_effort": "high",
+    "claude_effort": "medium",
     "sound": "effects & ambience, no music",
     "music": "",
     "camera": "static",
@@ -2456,7 +2464,9 @@
     "control_after_generate": "fixed",
     "temperature": 0.6,
     "max_tokens": 1400
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 17,
@@ -3345,7 +3355,9 @@
    "widgets_values_named": {
     "noise_seed": 31930903,
     "control_after_generate": "fixed"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 25,
@@ -4140,7 +4152,9 @@
    "widgets_values_named": {
     "noise_seed": 31930904,
     "control_after_generate": "fixed"
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 31,
@@ -4857,7 +4871,9 @@
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 38,
@@ -5004,7 +5020,9 @@
     "filename_prefix": "h3_pro_examples/wok",
     "format": "ProRes 422 HQ, 10-bit (.mov, master)",
     "review_copy": false
-   }
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -5585,7 +5603,7 @@
   },
   {
    "id": 6,
-   "title": "5. Video models",
+   "title": "Video models",
    "bounding": [
     7900,
     0,
@@ -5597,7 +5615,7 @@
   },
   {
    "id": 7,
-   "title": "6. Pass 1: 768p",
+   "title": "5. Pass 1: 768p",
    "bounding": [
     9100,
     0,
@@ -5609,19 +5627,19 @@
   },
   {
    "id": 8,
-   "title": "7. Pass 2: 2K hi-res refine",
+   "title": "6. Pass 2: 2K hi-res refine",
    "bounding": [
     10825,
     0,
     2125,
     1075
    ],
-   "color": "#8A8",
+   "color": "#567d62",
    "flags": {}
   },
   {
    "id": 9,
-   "title": "8. Decode & save (MP4 + ProRes)",
+   "title": "7. Decode & save (MP4 + ProRes)",
    "bounding": [
     13050,
     0,

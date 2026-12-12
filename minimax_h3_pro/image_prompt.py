@@ -119,7 +119,7 @@ class H3ProImagePrompt(io.ComfyNode):
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
                                tooltip="Opus 5.5 writes the best captions for a few cents each. The report gives each "
                                        "caption's cost."),
-                io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="high",
+                io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="medium",
                                tooltip="How hard Claude thinks before writing. MiniMax runs its own expander at xhigh."),
                 io.Boolean.Input("enhance", default=True,
                                  tooltip="Expand the idea with the LLM. Off: the idea is the caption, word for word "

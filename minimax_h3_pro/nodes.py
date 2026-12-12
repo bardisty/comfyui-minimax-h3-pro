@@ -18,6 +18,7 @@ import folder_paths
 import node_helpers
 import nodes
 from comfy_api.latest import ComfyExtension, io, ui
+from comfy_execution.graph import ExecutionBlocker
 from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageToVideo, MiniMaxH3SigmaShift, align_frame_count
 
 from . import accelerate, context_ir
@@ -312,8 +313,8 @@ class H3ProContextIR(io.ComfyNode):
                                tooltip="Opus 5.5 writes the best prompts for a few cents each. Fable 5.2 costs about twice "
                                        "as much, Sonnet 5.5 half as much, and Haiku 5.5 is the cheapest and the weakest "
                                        "writer. The report gives each prompt's cost."),
-                io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="high",
-                               tooltip="How hard Claude thinks before writing. high is a good default for one prompt; "
+                io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="medium",
+                               tooltip="How hard Claude thinks before writing. medium is a good default for one prompt; "
                                        "a prompt costs a few cents on Opus 5.5."),
                 io.Combo.Input("sound", options=list(context_ir.SOUND_MODES), default="effects & ambience, no music",
                                tooltip="effects & ambience, no music: natural sound only. auto: natural sound, plus "
@@ -677,6 +678,9 @@ class H3ProImageToVideo(io.ComfyNode):
                              ui=ui.PreviewText("\n".join(lines)))
 
 
+_UNSET = object()
+
+
 class H3ProHiResPass(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -690,12 +694,12 @@ class H3ProHiResPass(io.ComfyNode):
                         "freezes pass 1's audio so only the picture is refined. The text conditioning is reused, so the "
                         "Qwen3-VL encoder doesn't run again.",
             inputs=[
-                io.Conditioning.Input("positive", tooltip="Pass 1's conditioning."),
-                io.Vae.Input("vae", tooltip="The H3 video VAE."),
-                io.Latent.Input("samples", tooltip="The upscaled AV latent (MiniMax H3 Latent Upscale With Model)."),
-                io.Image.Input("first_frame", optional=True,
+                io.Conditioning.Input("positive", lazy=True, tooltip="Pass 1's conditioning."),
+                io.Vae.Input("vae", lazy=True, tooltip="The H3 video VAE."),
+                io.Latent.Input("samples", lazy=True, tooltip="The upscaled AV latent (MiniMax H3 Latent Upscale With Model)."),
+                io.Image.Input("first_frame", optional=True, lazy=True,
                                tooltip="The first frame fitted at the hi-res size: Canvas & Timing's hires_first_frame."),
-                io.Image.Input("last_frame", optional=True,
+                io.Image.Input("last_frame", optional=True, lazy=True,
                                tooltip="The last frame fitted at the hi-res size: Canvas & Timing's hires_last_frame. "
                                        "Used only when pass 1's Image to Video has a last frame too."),
                 io.Boolean.Input("lock_first_frame", default=True,
@@ -704,14 +708,29 @@ class H3ProHiResPass(io.ComfyNode):
                                          "1's lock: Image to Video locks by default, Image + References to Video doesn't."),
                 io.Boolean.Input("freeze_audio", default=True,
                                  tooltip="Keep pass 1's audio exactly; the hi-res pass only refines the picture."),
+                io.Boolean.Input("enabled", default=True,
+                                 tooltip="Off: skips the latent upscaler and blocks everything downstream of this node "
+                                         "(the hi-res sampler, decode, and save) so only pass 1 runs and saves."),
             ],
             outputs=[io.Conditioning.Output(display_name="positive", tooltip="To the guider (BasicGuider)."),
                      io.Latent.Output(tooltip="The joint audio-video latent to sample.")],
         )
 
     @classmethod
-    def execute(cls, positive, vae, samples, lock_first_frame, freeze_audio, first_frame=None,
-                last_frame=None) -> io.NodeOutput:
+    def check_lazy_status(cls, lock_first_frame=True, freeze_audio=True, enabled=True,
+                          positive=_UNSET, vae=_UNSET, samples=_UNSET,
+                          first_frame=_UNSET, last_frame=_UNSET):
+        if not enabled:
+            return []
+        return [name for name, val in (("positive", positive), ("vae", vae), ("samples", samples),
+                                       ("first_frame", first_frame), ("last_frame", last_frame)) if val is None]
+
+    @classmethod
+    def execute(cls, positive=None, vae=None, samples=None, lock_first_frame=True, freeze_audio=True,
+                first_frame=None, last_frame=None, enabled=True) -> io.NodeOutput:
+        if not enabled:
+            return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None),
+                                 ui=ui.PreviewText("hi-res pass is off"))
         s = samples["samples"]
         if not getattr(s, "is_nested", False):
             raise ValueError("Hi-Res Pass expects the joint MiniMax H3 AV latent: connect MiniMax H3 Latent Upscale With "
