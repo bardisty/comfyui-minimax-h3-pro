@@ -246,3 +246,25 @@ def test_describe_acceleration_reports_only_the_sparse_attention_it_can_apply(mo
     kitchen.available = True
     _sparse_module(monkeypatch, object)  # a ComfyUI whose patch can't be built
     assert accelerate.describe_acceleration(model, "auto") == ", fast (INT8)"
+
+
+def test_hires_pass_disabled_skips_lazy_inputs_and_blocks_downstream(monkeypatch):
+    cls = nodes.H3ProHiResPass
+    assert cls.check_lazy_status(enabled=False, positive=None, vae=None, samples=None,
+                                 first_frame=None, last_frame=None) == []
+    assert cls.check_lazy_status(enabled=True, positive=None, vae=None, samples=None) == [
+        "positive", "vae", "samples"
+    ]
+    assert cls.check_lazy_status(enabled=True, positive="p", vae="v", samples="s", first_frame=None) == [
+        "first_frame"
+    ]
+    assert cls.check_lazy_status(enabled=True, positive="p", vae="v", samples="s",
+                                 first_frame="f", last_frame="l") == []
+
+    sentinel = object()
+    monkeypatch.setattr(nodes, "ExecutionBlocker", lambda msg: ("blocked", msg))
+    monkeypatch.setattr(nodes.io, "NodeOutput", lambda *args, **kw: (args, kw))
+    monkeypatch.setattr(nodes.ui, "PreviewText", lambda txt: ("preview", txt))
+    args, kw = cls.execute(positive=sentinel, vae=sentinel, samples=sentinel, enabled=False)
+    assert args == (("blocked", None), ("blocked", None))
+    assert kw == {"ui": ("preview", "hi-res pass is off")}

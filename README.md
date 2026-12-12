@@ -21,6 +21,12 @@ A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 suppor
 
 **Sampling Preset** speeds up H3 sampling by roughly 2-5x over ComfyUI's stock nodes and cuts peak VRAM spikes during hi-res passes. Acceleration is on by default (`speed=auto`), so any workflow using **Sampling Preset** picks it up automatically.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
+  <img alt="MiniMax H3 Pro speed vs. stock H3 nodes across five RTX 5080 workflows" src="docs/images/benchmarks_light.png">
+</picture>
+
 If you want to benchmark it on your own GPU, Examples 09 and 10 run the same render through both stock nodes and H3 Pro back to back. On an RTX 5080 (16 GB VRAM):
 
 | Render | Stock | `dense int8` | `auto` (default) |
