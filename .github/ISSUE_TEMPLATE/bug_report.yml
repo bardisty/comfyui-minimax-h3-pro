@@ -22,7 +22,7 @@ body:
     attributes:
       label: Versions
       description: ComfyUI version, ComfyUI frontend version, and MiniMax H3 Pro version.
-      placeholder: e.g. ComfyUI v0.48.0, frontend 1.61.17, MiniMax H3 Pro 0.5.1
+      placeholder: e.g. ComfyUI v0.48.0, frontend 1.61.17, MiniMax H3 Pro 0.6.1
     validations:
       required: true
 
@@ -36,4 +36,4 @@ body:
     id: workflow
     attributes:
       label: Workflow or example
-      description: Name the example workflow (01-08) or attach/describe the workflow setup.
+      description: Name the example workflow (01-10) or attach/describe the workflow setup. For sampling issues, note whether speed on Sampling Preset was auto, dense int8, or off (stock).
