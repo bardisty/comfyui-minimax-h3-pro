@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a new node, option, or example workflow
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the workflow gap or what ComfyUI's stock H3 nodes can't do today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested change
+      description: Outline the node, input, or behavior change you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Extra context
+      description: Example prompts, reference workflows, or links to upstream ComfyUI/MiniMax changes (optional).

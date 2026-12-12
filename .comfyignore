@@ -1,6 +1,10 @@
 # kept in git for the README and the examples, but left out of the registry package
+.comfyignore
 .github/
 .gitignore
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+SECURITY.md
 docs/
 examples/media/
 tests/
