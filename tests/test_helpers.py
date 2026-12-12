@@ -268,3 +268,371 @@ def test_hires_pass_disabled_skips_lazy_inputs_and_blocks_downstream(monkeypatch
     args, kw = cls.execute(positive=sentinel, vae=sentinel, samples=sentinel, enabled=False)
     assert args == (("blocked", None), ("blocked", None))
     assert kw == {"ui": ("preview", "hi-res pass is off")}
+
+
+class _FakeModelSampling:
+    def percent_to_sigma(self, percent):
+        return 1.0 - float(percent)
+
+
+class _FakeModelPatcher:
+    """Minimal ModelPatcher stand-in exercising clone, patches_replace, attention override, callbacks, and wrappers."""
+
+    def __init__(self, dm):
+        self._dm = dm
+        self.load_device = torch.device("cuda:0")
+        self.model_options = {"transformer_options": {}}
+        self.callbacks = {}
+        self.wrappers = {}
+
+    def get_model_object(self, name):
+        if name == "diffusion_model":
+            return self._dm
+        if name == "model_sampling":
+            return _FakeModelSampling()
+        return None
+
+    def clone(self):
+        import copy as _copy
+        m = _FakeModelPatcher(self._dm)
+        m.load_device = self.load_device
+        m.model_options = _copy.deepcopy(self.model_options)
+        m.callbacks = {k: {k1: list(v1) for k1, v1 in v.items()} for k, v in self.callbacks.items()}
+        m.wrappers = {k: {k1: list(v1) for k1, v1 in v.items()} for k, v in self.wrappers.items()}
+        return m
+
+    def set_model_optimized_attention(self, fn):
+        def override(_, *args, **kwargs):
+            return fn(*args, **kwargs)
+
+        self.model_options.setdefault("transformer_options", {})["optimized_attention_override"] = override
+
+    def set_model_patch_replace(self, patch, name, block_name, number):
+        pr = self.model_options.setdefault("transformer_options", {}).setdefault("patches_replace", {})
+        pr.setdefault(name, {})[(block_name, number)] = patch
+
+    def add_callback_with_key(self, call_type, key, cb):
+        self.callbacks.setdefault(call_type, {}).setdefault(key, []).append(cb)
+
+    def remove_callbacks_with_key(self, call_type, key):
+        self.callbacks.get(call_type, {}).pop(key, None)
+
+    def add_wrapper_with_key(self, wrapper_type, key, wrapper):
+        self.wrappers.setdefault(wrapper_type, {}).setdefault(key, []).append(wrapper)
+
+    def remove_wrappers_with_key(self, wrapper_type, key):
+        self.wrappers.get(wrapper_type, {}).pop(key, None)
+
+
+def _install_fake_minimax_models(monkeypatch):
+    class FakeH3Video:
+        audio_latents_dim = 32
+
+        def __init__(self):
+            self.blocks = [object(), object()]
+
+    class FakeH3Image(FakeH3Video):
+        audio_latents_dim = None
+
+    mod = types.ModuleType("comfy.ldm.minimax.model")
+    mod.MiniMaxH3Model = FakeH3Video
+    mod.MiniMaxH3ImageModel = FakeH3Image
+    monkeypatch.setitem(sys.modules, "comfy.ldm.minimax", types.ModuleType("comfy.ldm.minimax"))
+    monkeypatch.setitem(sys.modules, "comfy.ldm.minimax.model", mod)
+    return FakeH3Video, FakeH3Image
+
+
+def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
+    FakeH3Video, _ = _install_fake_minimax_models(monkeypatch)
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
+                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
+                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
+
+    created_patches = []
+
+    class FakeSparsePatch:
+        def __init__(self, tau, topk_ratio, vsa, spark_attn, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            self.sigma_start = sigma_start
+            self.resets = 0
+            created_patches.append(self)
+
+        def reset(self):
+            self.resets += 1
+
+        def sol_attn_chunked(self):
+            pass
+
+    class FakeKitchen:
+        def sol_attn_chunked(self):
+            pass
+
+        def sol_attn_is_available(self, device=None):
+            return True
+
+    _sparse_module(monkeypatch, FakeSparsePatch)
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: FakeKitchen())
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+
+    upstream_patch = lambda args, extra: extra["original_block"](args)
+    base = _FakeModelPatcher(FakeH3Video())
+    base.set_model_patch_replace(upstream_patch, "dit", "double_block", 0)
+
+    # Apply auto -> sets INT8 override, dit patches, cleanup callback, and SAMPLER_SAMPLE wrapper
+    fast = accelerate.apply_h3_acceleration(base, mode="auto")
+    assert accelerate.get_acceleration_info(fast)["mode"] == "auto"
+    assert accelerate.get_acceleration_info(fast)["enable_sparse"] is True
+    assert not accelerate._has_external_attn_override(fast.model_options["transformer_options"])
+    assert "h3pro_accel" in fast.callbacks["on_cleanup"]
+    assert "h3pro_accel" in fast.wrappers["sampler_sample"]
+    assert fast.model_options["transformer_options"]["patches_replace"]["dit"][("double_block", 0)]._h3pro_accel_prev is upstream_patch
+
+    # SAMPLER_SAMPLE wrapper updates sigma_start per run (full denoise vs hi-res refine)
+    prep = fast.wrappers["sampler_sample"]["h3pro_accel"][0]
+    sp = created_patches[-1]
+    guider = types.SimpleNamespace(model_patcher=fast)
+    full_sigmas = torch.linspace(1.0, 0.0, 11)
+    assert prep(lambda *a, **k: "pass1", guider, full_sigmas, {}) == "pass1"
+    assert abs(sp.sigma_start - (float(full_sigmas[2]) + 1e-4)) < 1e-6
+    hires_sigmas = torch.tensor([0.84, 0.60, 0.30, 0.0])
+    assert prep(lambda *a, **k: "pass2", guider, hires_sigmas, {}) == "pass2"
+    assert sp.sigma_start == 1.0
+    assert sp.resets == 2
+    fast.callbacks["on_cleanup"]["h3pro_accel"][0](fast)
+    assert abs(sp.sigma_start - 0.8) < 1e-6
+
+    # Chaining dense int8 cleanly replaces auto without double-wrapping upstream_patch
+    dense = accelerate.apply_h3_acceleration(fast, mode="dense int8")
+    assert accelerate.get_acceleration_info(dense)["mode"] == "dense int8"
+    assert "sampler_sample" not in dense.wrappers
+    assert dense.model_options["transformer_options"]["patches_replace"]["dit"][("double_block", 0)]._h3pro_accel_prev is upstream_patch
+
+    # Chaining off (stock) removes acceleration cleanly and restores upstream_patch
+    off = accelerate.apply_h3_acceleration(dense, mode="off (stock)")
+    assert accelerate.get_acceleration_info(off) is None
+    assert off.callbacks == {}
+    assert off.wrappers == {}
+    assert "optimized_attention_override" not in off.model_options["transformer_options"]
+    assert off.model_options["transformer_options"]["patches_replace"]["dit"] == {("double_block", 0): upstream_patch}
+
+    # Stripping a model with no upstream dit patches prunes patches_replace completely (for Viggle cache keying)
+    clean_base = _FakeModelPatcher(FakeH3Video())
+    fast2 = accelerate.apply_h3_acceleration(clean_base, mode="auto")
+    stripped, info = accelerate.strip_h3_acceleration(fast2)
+    assert info["mode"] == "auto"
+    assert stripped.model_options == {"transformer_options": {}}
+    assert stripped.callbacks == {}
+    assert stripped.wrappers == {}
+
+
+def test_h3_image_disables_sparse_and_fast_sampling_node_readouts(monkeypatch):
+    FakeH3Video, FakeH3Image = _install_fake_minimax_models(monkeypatch)
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
+                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
+                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
+    monkeypatch.setattr(accelerate.io, "NodeOutput", lambda *args, **kw: (args, kw))
+    monkeypatch.setattr(accelerate.ui, "PreviewText", lambda txt: ("preview", txt))
+
+    class FakeKitchen:
+        def sol_attn_chunked(self):
+            pass
+
+        def sol_attn_is_available(self, device=None):
+            return True
+
+    class FakeSparsePatch:
+        def __init__(self, tau, topk_ratio, vsa, spark_attn, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            self.sigma_start = sigma_start
+
+        def reset(self):
+            pass
+
+        def sol_attn_chunked(self):
+            pass
+
+    _sparse_module(monkeypatch, FakeSparsePatch)
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: FakeKitchen())
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+
+    # H3-Image stays dense INT8 even in auto mode
+    img_model = _FakeModelPatcher(FakeH3Image())
+    (out_img,), kw_img = accelerate.H3ProFastSampling.execute(img_model, speed="auto")
+    assert accelerate.get_acceleration_info(out_img)["enable_sparse"] is False
+    assert "sampler_sample" not in out_img.wrappers
+    assert kw_img["ui"] == ("preview", "auto (H3-Image): fast (INT8)")
+
+    # H3 video gets INT8 + Sol-Attn in auto mode
+    vid_model = _FakeModelPatcher(FakeH3Video())
+    (out_vid,), kw_vid = accelerate.H3ProFastSampling.execute(vid_model, speed="auto")
+    assert kw_vid["ui"] == ("preview", "auto: fast (INT8 + Sol-Attn)")
+
+    # Turning off removes upstream acceleration cleanly
+    (out_off,), kw_off = accelerate.H3ProFastSampling.execute(out_vid, speed="off (stock)")
+    assert accelerate.get_acceleration_info(out_off) is None
+    assert kw_off["ui"] == ("preview", "off (stock): removed upstream Fast Sampling")
+
+    # Non-H3 model passes through untouched with a warning readout
+    other_model = _FakeModelPatcher(object())
+    (out_other,), kw_other = accelerate.H3ProFastSampling.execute(other_model, speed="auto")
+    assert out_other is other_model
+    assert kw_other["ui"] == ("preview", "not a MiniMax H3 model; left untouched")
+
+
+def test_external_attention_override_distinguished_from_our_int8(monkeypatch):
+    FakeH3Video, _ = _install_fake_minimax_models(monkeypatch)
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
+                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
+                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+
+    base = _FakeModelPatcher(FakeH3Video())
+    fast = accelerate.apply_h3_acceleration(base, mode="dense int8")
+    t_opts = fast.model_options["transformer_options"]
+    assert "optimized_attention_override" in t_opts
+    assert not accelerate._has_external_attn_override(t_opts)
+    assert accelerate.describe_acceleration(fast, "dense int8") == ", fast (INT8)"
+
+    # Downstream custom attention override (e.g. SageAttention) replaces ours and is recognized as external
+    downstream = fast.clone()
+    downstream.model_options["transformer_options"]["optimized_attention_override"] = lambda *a, **k: None
+    assert accelerate._has_external_attn_override(downstream.model_options["transformer_options"])
+    assert accelerate.describe_acceleration(downstream, "auto") == ", fast blocks (upstream attention kept)"
+
+
+def test_viggle_hold_keys_cleanly_with_upstream_fast_sampling(monkeypatch):
+    FakeH3Video, _ = _install_fake_minimax_models(monkeypatch)
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
+                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
+                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+    monkeypatch.setattr(viggle_hold.comfy.model_management, "intermediate_device", lambda: torch.device("cpu"))
+    monkeypatch.setattr(viggle_hold.io, "NodeOutput", lambda *args, **kw: (args, kw))
+    monkeypatch.setattr(viggle_hold.ui, "PreviewText", lambda txt: ("preview", txt))
+
+    seen = []
+
+    class FakeUpstreamViggle:
+        def _sampling_key(self, _noise, guider, _sampler):
+            m = guider.model_patcher
+            # Mirrors ViggleChunkedSampler._sampling_key: rejects any opaque closures in options/callbacks/wrappers
+            if m.callbacks or m.wrappers:
+                return None
+            if m.model_options != {"transformer_options": {}}:
+                return None
+            if guider.model_options != {"transformer_options": {}}:
+                return None
+            return b"stock-sampling-key"
+
+        def _chunk_key(self, prev_key, sampling_key, *_args):
+            assert sampling_key == b"stock-sampling-key"
+            seen.append(("prev_key", prev_key))
+            return prev_key + b":" + sampling_key
+
+        def _sample_window(self, _noise, run_guider, *_args):
+            seen.append(("run_guider_accel", accelerate.get_acceleration_info(run_guider.model_patcher)))
+            return torch.zeros((1, 24, 2, 1, 1)), torch.zeros((1, 32, 2, 8))
+
+    fake_vm = types.SimpleNamespace(
+        core_sampler=types.SimpleNamespace(Noise_RandomNoise=lambda s: types.SimpleNamespace(seed=s)),
+        _validate_sigmas=lambda _s: None,
+        _chunk_cache_get=lambda _k, _o: None,
+        _chunk_cache_put=lambda *_a: None,
+    )
+    monkeypatch.setattr(viggle_hold, "_viggle", lambda: (fake_vm, FakeUpstreamViggle))
+
+    class FakeVAE:
+        def decode(self, v):
+            return torch.zeros((1, 5, 16, 16, 3))
+
+    cond_set = {
+        "spans": [(0, 4, 0, 2)],
+        "conds": ["c0"],
+        "continuation": "latent_overlap",
+        "total_frames": 5,
+        "source_frames": 5,
+        "canvas": (16, 16),
+    }
+    sigmas = torch.tensor([1.0, 0.0])
+
+    prev_keys = {}
+    for mode in ("off (stock)", "dense int8", "auto"):
+        seen.clear()
+        base = _FakeModelPatcher(FakeH3Video())
+        patched = accelerate.apply_h3_acceleration(base, mode=mode)
+        guider = types.SimpleNamespace(model_patcher=patched, model_options=patched.model_options)
+        viggle_hold.ViggleHoldSampler.execute(guider, object(), sigmas, cond_set, FakeVAE(), 42, 17, 0, 0)
+        prev_keys[mode] = dict(seen)["prev_key"]
+        run_info = dict(seen)["run_guider_accel"]
+        if mode == "off (stock)":
+            assert run_info is None
+        else:
+            assert run_info["mode"] == mode
+
+    assert len(set(prev_keys.values())) == 3
+
+
+def test_refgen_batched_strips_upstream_fast_sampling(monkeypatch):
+    _, FakeH3Image = _install_fake_minimax_models(monkeypatch)
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
+                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
+                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample",
+                                              DIFFUSION_MODEL="diffusion_model",
+                                              APPLY_MODEL="apply_model"))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+
+    # Give FakeModelPatcher the attributes _sample_views_batched checks right after stripping
+    model = accelerate.apply_h3_acceleration(_FakeModelPatcher(FakeH3Image()), mode="dense int8")
+    assert accelerate.get_acceleration_info(model) is not None
+
+    class FakeH3ImageBase:
+        def get_dtype_inference(self):
+            return torch.bfloat16
+
+    model.model = FakeH3ImageBase()
+    # Stub comfy.model_base + comfy.ldm.minimax.model symbols required by _sample_views_batched
+    mm_mod = sys.modules["comfy.ldm.minimax.model"]
+    for attr in ("PackedLayout", "SEG_TAG", "VISUAL_COND_TIMESTEP", "_tag_runs",
+                 "patchify_video", "rope_rotation_table", "unpatchify_video"):
+        setattr(mm_mod, attr, object())
+    mb_mod = types.ModuleType("comfy.model_base")
+    mb_mod.MiniMaxH3Image = FakeH3ImageBase
+    monkeypatch.setitem(sys.modules, "comfy.model_base", mb_mod)
+    monkeypatch.setattr(refgen.comfy.patcher_extension, "get_all_wrappers", lambda *a, **k: [])
+
+    # Stop right after the eligibility checks (inside memory_required) to confirm it did NOT bail on dit patches
+    reached_memory = []
+
+    def stop_at_memory(_shape):
+        reached_memory.append(True)
+        raise RuntimeError("reached_batched_path")
+
+    model.memory_required = stop_at_memory
+    orig_clone = model.clone
+
+    def clone_with_attrs():
+        c = orig_clone()
+        c.model = model.model
+        c.memory_required = stop_at_memory
+        return c
+
+    model.clone = clone_with_attrs
+    try:
+        refgen._sample_views_batched(model, [(0, "a"), (1, "b")], [(64, 64), (64, 64)], [None, None], None, None, 0, 6, None)
+    except RuntimeError as e:
+        assert str(e) == "reached_batched_path"
+    assert reached_memory == [True]
+
+
+def test_sampling_preset_and_viggle_no_longer_take_speed():
+    import inspect
+    assert "speed" not in inspect.signature(nodes.H3ProSamplingPreset.execute).parameters
+    assert "speed" not in inspect.signature(viggle_hold.ViggleHoldSampler.execute).parameters

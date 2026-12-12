@@ -8,7 +8,7 @@ For security issues, use [GitHub's private advisory form](https://github.com/bar
 
 Use the [bug report form](https://github.com/bardisty/comfyui-minimax-h3-pro/issues/new?template=bug_report.yml). Include the run report shown on the node (or the full ComfyUI console traceback), your GPU and VRAM, and the exact versions of ComfyUI, the frontend, and this pack.
 
-If a render looks wrong or crashes during sampling, try switching `speed` on **Sampling Preset** to `off (stock)` and say whether the bug still happens. That separates issues in `accelerate.py` from upstream ComfyUI or H3 behavior.
+If a render looks wrong or crashes during sampling, try switching `speed` on **Fast Sampling** to `off (stock)` (or bypassing the node) and say whether the bug still happens. That separates issues in `accelerate.py` from upstream ComfyUI or H3 behavior.
 
 ## Local setup
 
@@ -33,7 +33,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 | Path | What's in it |
 | --- | --- |
-| `minimax_h3_pro/` | Node definitions (`nodes.py`, `encode.py`, `refgen.py`, `viggle_hold.py`, `race.py`), DiT speed patches (`accelerate.py`), and prompt writers (`context_ir.py`, `ref_ir.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`). |
+| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `viggle_hold.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`). |
 | `web/run_info.js` | Frontend ES module that shows each node's `ui.PreviewText` run summary on the node itself. |
 | `examples/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `examples/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |

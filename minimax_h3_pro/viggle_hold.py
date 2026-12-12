@@ -92,11 +92,6 @@ class ViggleHoldSampler(io.ComfyNode):
                                                            "an arm that only rises into frame late in the shot."),
                 io.Int.Input("late_from_window", default=0, min=0, max=64, optional=True,
                              tooltip="1-based window from which cond_set_late is used (0 = never). window_map lists them."),
-                io.Combo.Input("speed", options=accelerate.MODES, default=accelerate.MODES[0], optional=True, advanced=True,
-                               tooltip="auto: fastest (roughly 2-3x faster, lower peak VRAM, keeps window caching "
-                                       "working). Uses full INT8 attention on early steps, then sparse attention. "
-                                       "dense int8: full INT8 attention on every step with the same VRAM savings, for "
-                                       "shots where auto softens detail. off (stock): stock ComfyUI model untouched."),
             ],
             outputs=[io.Image.Output(display_name="frames", tooltip="The decoded shot."),
                      io.String.Output(display_name="window_map", tooltip="The windows, their seeds and where they join; "
@@ -107,7 +102,7 @@ class ViggleHoldSampler(io.ComfyNode):
 
     @classmethod
     def execute(cls, guider, sampler, sigmas, cond_set, vae, seed, hold_frames, rerender_window,
-                rerender_seed, init=None, cond_set_late=None, late_from_window=0, speed="auto") -> io.NodeOutput:
+                rerender_seed, init=None, cond_set_late=None, late_from_window=0) -> io.NodeOutput:
         vm, upstream = _viggle()
         base = upstream()
         vm._validate_sigmas(sigmas)
@@ -140,17 +135,21 @@ class ViggleHoldSampler(io.ComfyNode):
         model = guider.model_patcher
         noise = vm.core_sampler.Noise_RandomNoise(int(seed))
         owners = (model, guider, sampler)
-        sampling_key = base._sampling_key(noise, guider, sampler)
-        # Apply H3 acceleration AFTER computing sampling_key on the stock guider, so Viggle's per-window chunk cache
-        # still works cleanly (speed mode is mixed into prev_key below).
-        accel_note = accelerate.describe_acceleration(model, speed)
-        run_guider = guider
-        if speed != "off (stock)":
-            fast_model = accelerate.apply_h3_acceleration(model, mode=speed, sigmas=sigmas)
-            if fast_model is not model:
-                run_guider = copy.copy(guider)
-                run_guider.model_patcher = fast_model
-                run_guider.model_options = fast_model.model_options
+        # If Fast Sampling (H3 Pro) was wired upstream of BasicGuider, compute Viggle's cache key on a copy without
+        # our acceleration patches so per-window caching still works, and mix the acceleration settings into prev_key.
+        clean_model, accel_info = accelerate.strip_h3_acceleration(model)
+        if accel_info is not None:
+            key_guider = copy.copy(guider)
+            key_guider.model_patcher = clean_model
+            key_guider.model_options = clean_model.model_options
+            sampling_key = base._sampling_key(noise, key_guider, sampler)
+            accel_note = accelerate.describe_acceleration(clean_model, accel_info["mode"],
+                                                          enable_sparse=accel_info["enable_sparse"])
+            accel_tag = "%s:%s:%s:%s" % (accel_info["mode"], accel_info["tau"], accel_info["extra_tokens"], accel_note)
+        else:
+            sampling_key = base._sampling_key(noise, guider, sampler)
+            accel_note = ""
+            accel_tag = "off"
 
         master_v = torch.zeros([1, 24, total_lat, ch // 16, cw // 16], device=dev)
         master_a = torch.zeros([1, 32, 2, total_a], device=dev)
@@ -171,13 +170,13 @@ class ViggleHoldSampler(io.ComfyNode):
             lines.append("late_from_window is %d but there are only %d windows, so cond_set_late isn't used"
                          % (int(late_from_window), len(windows)))
         pbar = comfy.utils.ProgressBar(len(windows))
-        prev_key = b"latent_hold_v1:%d:%s" % (hold, (speed + accel_note).encode("utf-8"))
+        prev_key = b"latent_hold_v1:%d:%s" % (hold, accel_tag.encode("utf-8"))
         for i, (a, b, lat0, latn) in enumerate(windows):
             seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
             carry = 0 if i == 0 else hold
             kp = prev_key
             # a refine depends on its own slice of the preview (and, via the chain, on earlier ones); kp is None when
-            # the sampling can't be keyed (speed patches add model patches), and then nothing is cached
+            # the sampling can't be keyed (unknown upstream model patches), and then nothing is cached
             if init_v is not None and kp is not None and sampling_key is not None:
                 sl = init_v[:, :, lat0:lat0 + latn].float().cpu().contiguous()
                 kp += b":init:" + hashlib.sha1(memoryview(sl.numpy()).cast("B")).digest()
@@ -192,7 +191,7 @@ class ViggleHoldSampler(io.ComfyNode):
                     v[:, :, :carry] = master_v[:, :, lat0:lat0 + carry]
                 a0, a1 = min(round(a / FPS * 40), total_a), min(round((b + 1) / FPS * 40), total_a)
                 au = init_a[..., a0:a1].clone() if init_a is not None else torch.zeros_like(master_a[..., a0:a1])
-                out_v, out_a = base._sample_window(noise, run_guider, sampler, sigmas, conds[i], seed_i, ch, cw, a, b,
+                out_v, out_a = base._sample_window(noise, guider, sampler, sigmas, conds[i], seed_i, ch, cw, a, b,
                                                    carry, v, au)
                 vm._chunk_cache_put(key, owners, out_v, out_a)
                 state = "rendered"

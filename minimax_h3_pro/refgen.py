@@ -342,6 +342,9 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
     if not isinstance(model.model, MiniMaxH3Image) or not isinstance(dm, MiniMaxH3ImageModel):
         return None
 
+    # If Fast Sampling (H3 Pro) was wired upstream, strip it so batched multi-view sampling still takes the fast path.
+    model, _ = accelerate.strip_h3_acceleration(model)
+
     # Fall back to standard common_ksampler if custom wrappers/patches/CFG hooks are attached.
     opts = model.model_options
     if (opts.get("model_function_wrapper") is not None

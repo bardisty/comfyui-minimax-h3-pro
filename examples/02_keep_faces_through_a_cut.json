@@ -1,8 +1,8 @@
 {
  "id": "e1496938-0b6b-4a95-b252-36aeca589f74",
  "revision": 0,
- "last_node_id": 41,
- "last_link_id": 74,
+ "last_node_id": 42,
+ "last_link_id": 75,
  "nodes": [
   {
    "id": 1,
@@ -1298,8 +1298,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      16,
-      32
+      75
      ]
     }
    ],
@@ -1558,7 +1557,7 @@
    "id": 13,
    "type": "MiniMaxH3ProReferenceImageToVideo",
    "pos": [
-    7150,
+    7600,
     705
    ],
    "size": [
@@ -1861,7 +1860,7 @@
    "id": 14,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    7150,
+    7600,
     280
    ],
    "size": [
@@ -2073,7 +2072,7 @@
    "id": 15,
    "type": "RandomNoise",
    "pos": [
-    7700,
+    8150,
     105
    ],
    "size": [
@@ -2141,7 +2140,7 @@
    "id": 16,
    "type": "BasicGuider",
    "pos": [
-    7700,
+    8150,
     305
    ],
    "size": [
@@ -2213,7 +2212,7 @@
    "id": 17,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    8175,
+    8625,
     380
    ],
    "size": [
@@ -2414,7 +2413,7 @@
    "id": 19,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    8725,
+    9175,
     680
    ],
    "size": [
@@ -2478,7 +2477,7 @@
    "id": 20,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    9200,
+    9650,
     680
    ],
    "size": [
@@ -2591,7 +2590,7 @@
    "id": 21,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    9700,
+    10150,
     705
    ],
    "size": [
@@ -2780,7 +2779,7 @@
    "id": 22,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    9700,
+    10150,
     280
    ],
    "size": [
@@ -2993,7 +2992,7 @@
    "id": 23,
    "type": "RandomNoise",
    "pos": [
-    10250,
+    10700,
     105
    ],
    "size": [
@@ -3062,7 +3061,7 @@
    "id": 24,
    "type": "BasicGuider",
    "pos": [
-    10250,
+    10700,
     305
    ],
    "size": [
@@ -3133,7 +3132,7 @@
    "id": 25,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    10725,
+    11175,
     380
    ],
    "size": [
@@ -3266,7 +3265,7 @@
    "id": 27,
    "type": "VAEDecode",
    "pos": [
-    12125,
+    12575,
     380
    ],
    "size": [
@@ -3338,7 +3337,7 @@
    "id": 28,
    "type": "VAEDecodeAudio",
    "pos": [
-    12125,
+    12575,
     555
    ],
    "size": [
@@ -3410,7 +3409,7 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    12525,
+    12975,
     405
    ],
    "size": [
@@ -3580,7 +3579,7 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    12950,
+    13400,
     105
    ],
    "size": [
@@ -3715,7 +3714,7 @@
    "id": 31,
    "type": "VAEDecode",
    "pos": [
-    12125,
+    12575,
     730
    ],
    "size": [
@@ -3787,7 +3786,7 @@
    "id": 32,
    "type": "CreateVideo",
    "pos": [
-    12525,
+    12975,
     705
    ],
    "size": [
@@ -3957,7 +3956,7 @@
    "id": 33,
    "type": "SaveVideo",
    "pos": [
-    12950,
+    13400,
     980
    ],
    "size": [
@@ -5138,6 +5137,88 @@
    },
    "widgets_values": [],
    "widgets_values_named": {}
+  },
+  {
+   "id": 42,
+   "type": "MiniMaxH3ProFastSampling",
+   "pos": [
+    7050,
+    105
+   ],
+   "size": [
+    325,
+    160
+   ],
+   "flags": {},
+   "order": 41,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model",
+     "locked": null,
+     "name": "model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "link": 75
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "speed",
+     "locked": null,
+     "name": "speed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "speed"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MODEL",
+     "locked": null,
+     "name": "MODEL",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      16,
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProFastSampling",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "widgets_values": [
+    "auto"
+   ],
+   "widgets_values_named": {
+    "speed": "auto"
+   }
   }
  ],
  "links": [
@@ -5167,7 +5248,7 @@
   ],
   [
    16,
-   9,
+   42,
    0,
    14,
    0,
@@ -5295,7 +5376,7 @@
   ],
   [
    32,
-   9,
+   42,
    0,
    22,
    0,
@@ -5716,6 +5797,14 @@
    13,
    13,
    "IMAGE"
+  ],
+  [
+   75,
+   9,
+   0,
+   42,
+   0,
+   "MODEL"
   ]
  ],
  "floatingLinks": null,
@@ -5774,7 +5863,7 @@
    "bounding": [
     5850,
     0,
-    1150,
+    1600,
     875
    ],
    "color": "#3f9e8c",
@@ -5784,7 +5873,7 @@
    "id": 6,
    "title": "4. Pass 1: 768p (ref2va)",
    "bounding": [
-    7100,
+    7550,
     0,
     1475,
     1208
@@ -5796,7 +5885,7 @@
    "id": 7,
    "title": "5. Pass 2: hi-res refine",
    "bounding": [
-    8675,
+    9125,
     0,
     2450,
     1050
@@ -5808,7 +5897,7 @@
    "id": 8,
    "title": "6. Decode & save",
    "bounding": [
-    11225,
+    11675,
     0,
     2200,
     1850

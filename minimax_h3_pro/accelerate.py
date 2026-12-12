@@ -26,7 +26,10 @@ import comfy.model_management as mm
 import comfy.model_prefetch
 import comfy.ops
 import comfy.patcher_extension
+from comfy_api.latest import io, ui
 
+CATEGORY = "MiniMax H3 Pro"
+ACCEL_KEY = "h3pro_accel"
 MODES = ["auto", "dense int8", "off (stock)"]
 CHUNK_SIZE = 8192
 MIN_SPARSE_TOKENS = 12288
@@ -41,6 +44,85 @@ def _kitchen():
         return ck
     except Exception:
         return None
+
+
+def _h3_diffusion_model(model):
+    """Return the underlying `MiniMaxH3Model` (video or image), or None."""
+    try:
+        from comfy.ldm.minimax.model import MiniMaxH3Model
+    except Exception:
+        return None
+    get_obj = getattr(model, "get_model_object", None)
+    if get_obj is None:
+        return None
+    dm = get_obj("diffusion_model")
+    return dm if isinstance(dm, MiniMaxH3Model) else None
+
+
+def _is_image_model(model):
+    dm = _h3_diffusion_model(model)
+    if dm is None:
+        return False
+    try:
+        from comfy.ldm.minimax.model import MiniMaxH3ImageModel
+        return isinstance(dm, MiniMaxH3ImageModel)
+    except Exception:
+        return getattr(dm, "audio_latents_dim", None) is None
+
+
+def _is_our_attn_override(fn):
+    return bool(getattr(fn, "_h3pro_int8_attn", False))
+
+
+def _has_external_attn_override(t_opts):
+    fn = t_opts.get("optimized_attention_override")
+    return fn is not None and not _is_our_attn_override(fn)
+
+
+def get_acceleration_info(model):
+    """Return the active H3 Pro acceleration config dict on `model`, or None."""
+    dit = model.model_options.get("transformer_options", {}).get("patches_replace", {}).get("dit", {})
+    for fn in dit.values():
+        info = getattr(fn, "_h3pro_accel_info", None)
+        if info is not None:
+            return dict(info)
+    return None
+
+
+def strip_h3_acceleration(model):
+    """Return `(clean_model, accel_info)` with H3 Pro's acceleration patches removed, or `(model, None)` if absent."""
+    info = get_acceleration_info(model)
+    if info is None:
+        return model, None
+
+    m = model.clone()
+    t_opts = m.model_options.get("transformer_options", {})
+    patches_replace = t_opts.get("patches_replace")
+    if isinstance(patches_replace, dict) and isinstance(patches_replace.get("dit"), dict):
+        dit = patches_replace["dit"]
+        for k in list(dit):
+            fn = dit[k]
+            if hasattr(fn, "_h3pro_accel_prev"):
+                prev = fn._h3pro_accel_prev
+                if prev is None:
+                    dit.pop(k, None)
+                else:
+                    dit[k] = prev
+        if not dit:
+            patches_replace.pop("dit", None)
+        if not patches_replace:
+            t_opts.pop("patches_replace", None)
+
+    if _is_our_attn_override(t_opts.get("optimized_attention_override")):
+        t_opts.pop("optimized_attention_override", None)
+
+    m.remove_callbacks_with_key(comfy.patcher_extension.CallbacksMP.ON_CLEANUP, ACCEL_KEY)
+    if not m.callbacks.get(comfy.patcher_extension.CallbacksMP.ON_CLEANUP):
+        m.callbacks.pop(comfy.patcher_extension.CallbacksMP.ON_CLEANUP, None)
+    m.remove_wrappers_with_key(comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, ACCEL_KEY)
+    if not m.wrappers.get(comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE):
+        m.wrappers.pop(comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, None)
+    return m, info
 
 
 def _rle_mod_segments(mod_segments, max_runs=64):
@@ -208,48 +290,52 @@ def _sol_sinks(sparse_patch, opts, n_tokens, block_size=64):
 
 def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_tokens=SOL_EXTRA_TOKENS,
                           chunk_size=CHUNK_SIZE, enable_sparse=True):
-    """Return a cloned model patched for fast MiniMax H3 inference, or `(model, note)` via `patch_model`."""
+    """Return a cloned model patched for fast MiniMax H3 inference.
+
+    Idempotent: any earlier H3 Pro acceleration patch on `model` is cleanly replaced (or removed when
+    `mode == "off (stock)"`), preserving other upstream `dit` patches.
+    """
+    base_model, _ = strip_h3_acceleration(model)
     if mode == "off (stock)":
-        return model
-    try:
-        from comfy.ldm.minimax.model import MiniMaxH3Model
-    except Exception:
-        return model
+        return base_model
+    dm = _h3_diffusion_model(base_model)
+    if dm is None:
+        return base_model
 
-    dm = model.get_model_object("diffusion_model")
-    if not isinstance(dm, MiniMaxH3Model):
-        return model
-
-    m = model.clone()
+    m = base_model.clone()
     ck = _kitchen()
     ck_rms_adaln = getattr(ck, "rms_adaln", None) if ck is not None else None
     t_opts = m.model_options.get("transformer_options", {})
-    has_user_attn = "optimized_attention_override" in t_opts
+    has_user_attn = _has_external_attn_override(t_opts)
 
     # Dense INT8 attention when no custom attention backend was set upstream
     if not has_user_attn:
         int8_fn = _dense_int8_attention()
         if int8_fn is not None:
             m.set_model_optimized_attention(int8_fn)
+            override = m.model_options.get("transformer_options", {}).get("optimized_attention_override")
+            if override is not None:
+                override._h3pro_int8_attn = True
 
     # Adaptive block-sparse attention (Sol-Attn) in `auto` mode on long video sequences
     sparse_patch = None
     h3_eligible_fn = None
     producer_chunk = 4096
+    effective_sparse = bool(enable_sparse) and not _is_image_model(m)
     use_sparse = (
         mode == "auto"
-        and enable_sparse
+        and effective_sparse
         and not has_user_attn
         and ck is not None
         and hasattr(ck, "sol_attn_chunked")
         and hasattr(ck, "sol_attn_is_available")
     )
+    initial_sigma_start = None
     if use_sparse:
-        sigma_start = _sigma_start_for_schedule(m, sigmas)
-        if sigma_start > 0.0:
-            parts = _new_sparse_patch(sigma_start, tau, extra_tokens)
-            if parts is not None:
-                sparse_patch, h3_eligible_fn, producer_chunk = parts
+        initial_sigma_start = _sigma_start_for_schedule(m, sigmas)
+        parts = _new_sparse_patch(initial_sigma_start, tau, extra_tokens)
+        if parts is not None:
+            sparse_patch, h3_eligible_fn, producer_chunk = parts
 
     step_cache = {}
 
@@ -257,9 +343,25 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
         step_cache.clear()
         if sparse_patch is not None:
             sparse_patch.reset()
+            sparse_patch.sigma_start = initial_sigma_start
 
-    m.add_callback_with_key(comfy.patcher_extension.CallbacksMP.ON_CLEANUP, "h3pro_accel", _cleanup)
+    m.add_callback_with_key(comfy.patcher_extension.CallbacksMP.ON_CLEANUP, ACCEL_KEY, _cleanup)
 
+    if sparse_patch is not None:
+        def _prepare_sample(executor, guider, run_sigmas, extra_args, *args, **kwargs):
+            sparse_patch.reset()
+            sparse_patch.sigma_start = _sigma_start_for_schedule(getattr(guider, "model_patcher", m), run_sigmas)
+            return executor(guider, run_sigmas, extra_args, *args, **kwargs)
+
+        m.add_wrapper_with_key(comfy.patcher_extension.WrappersMP.SAMPLER_SAMPLE, ACCEL_KEY, _prepare_sample)
+
+    accel_info = {
+        "mode": mode,
+        "enable_sparse": effective_sparse,
+        "tau": tau,
+        "extra_tokens": extra_tokens,
+        "chunk_size": chunk_size,
+    }
     blocks_replace = m.model_options.get("transformer_options", {}).get("patches_replace", {}).get("dit", {})
 
     def make_block_patch(block, idx, prev):
@@ -278,6 +380,7 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
             use_sparse_now = (
                 sparse_patch is not None
                 and args_in.get("attention") is None
+                and not _has_external_attn_override(opts)
                 and h3_eligible_fn(block.attn, x, rope_freqs, opts, sparse_patch, idx)
             )
 
@@ -360,6 +463,8 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                 return fast_block_wrap(b_args)
             return prev(b_args, {**extra, "original_block": fast_block_wrap})
 
+        block_patch._h3pro_accel_prev = prev
+        block_patch._h3pro_accel_info = accel_info
         return block_patch
 
     for i, block in enumerate(dm.blocks):
@@ -373,12 +478,13 @@ def describe_acceleration(model, mode="auto", enable_sparse=True):
         return ""
     ck = _kitchen()
     t_opts = model.model_options.get("transformer_options", {})
-    if "optimized_attention_override" in t_opts:
+    if _has_external_attn_override(t_opts):
         return ", fast blocks (upstream attention kept)"
+    effective_sparse = bool(enable_sparse) and not _is_image_model(model)
     has_int8 = _dense_int8_attention() is not None
     has_sol = (
         mode == "auto"
-        and enable_sparse
+        and effective_sparse
         and ck is not None
         and hasattr(ck, "sol_attn_chunked")
         and hasattr(ck, "sol_attn_is_available")
@@ -392,3 +498,56 @@ def describe_acceleration(model, mode="auto", enable_sparse=True):
     if has_int8:
         return ", fast (INT8)"
     return ", fast blocks"
+
+
+def _node_summary(base_model, mode, prev_info=None):
+    if mode == "off (stock)":
+        return "off (stock): removed upstream Fast Sampling" if prev_info else "off (stock): model left untouched"
+    if _h3_diffusion_model(base_model) is None:
+        return "not a MiniMax H3 model; left untouched"
+    is_img = _is_image_model(base_model)
+    desc = describe_acceleration(base_model, mode, enable_sparse=not is_img).lstrip(", ")
+    line = "%s (H3-Image): %s" % (mode, desc) if is_img else "%s: %s" % (mode, desc)
+    t_opts = base_model.model_options.get("transformer_options", {})
+    if mode == "auto" and not is_img and not _has_external_attn_override(t_opts) and "Sol-Attn" not in desc:
+        line += "\nSol-Attn unavailable on this setup; running dense INT8" if "INT8" in desc else "\nSol-Attn unavailable on this setup"
+    return line
+
+
+class H3ProFastSampling(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="MiniMaxH3ProFastSampling",
+            display_name="Fast Sampling (H3 Pro)",
+            category=CATEGORY,
+            search_aliases=["minimax h3 pro", "accelerate", "speed", "fast", "int8", "sparse", "sol-attn", "vram", "optimize"],
+            description="Speeds up MiniMax H3 sampling roughly 2-5x and cuts peak VRAM spikes on hi-res passes. "
+                        "Drop it anywhere in a MiniMax H3 model chain — works with stock ComfyUI nodes, Sampling "
+                        "Preset, KSampler, Viggle-Animate, and H3-Image. One node right after UNETLoader can feed "
+                        "both Pass 1 and Pass 2.",
+            inputs=[
+                io.Model.Input("model", tooltip="A MiniMax H3 video or H3-Image model (from UNETLoader, a LoRA loader, "
+                                                "or ModelSamplingMiniMaxH3)."),
+                io.Combo.Input("speed", options=MODES, default=MODES[0],
+                               tooltip="auto: fastest (roughly 2-5x faster on video, lower peak VRAM on hi-res passes). "
+                                       "Uses full INT8 attention on early steps, then sparse attention (Sol-Attn) while "
+                                       "keeping your prompt, references, and audio full. On hi-res/refine passes, runs "
+                                       "sparse on every step. On H3-Image, uses dense INT8 and fast blocks. "
+                                       "dense int8: full INT8 attention on every step with the same VRAM savings, for "
+                                       "shots where auto softens detail or hi-res passes closer to stock. "
+                                       "off (stock): leaves ComfyUI's stock H3 model untouched (or removes an upstream "
+                                       "Fast Sampling patch) for A/B tests or troubleshooting."),
+            ],
+            outputs=[io.Model.Output(tooltip="The accelerated model, for Sampling Preset, BasicGuider, KSampler, or Viggle.")],
+        )
+
+    @classmethod
+    def execute(cls, model, speed="auto") -> io.NodeOutput:
+        base_model, prev_info = strip_h3_acceleration(model)
+        summary = _node_summary(base_model, speed, prev_info=prev_info)
+        out = apply_h3_acceleration(base_model, mode=speed)
+        return io.NodeOutput(out, ui=ui.PreviewText(summary))
+
+
+NODES = [H3ProFastSampling]
