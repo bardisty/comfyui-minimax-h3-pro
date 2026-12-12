@@ -49,6 +49,6 @@ jobs:
 
       - name: Publish Custom Node
         if: ${{ github.event_name == 'workflow_dispatch' || steps.check.outputs.changed == 'true' }}
-        uses: Comfy-Org/publish-node-action@main
+        uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9 # main (2025-05-10)
         with:
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
