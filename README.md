@@ -11,7 +11,7 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps, adds a drop-in **Fast Sampling** node that speeds up sampling roughly 2-5x ([Speed](#speed)), and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle-Animate rendering for long shots.
+A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps, speeds up sampling roughly 2-5x with **Fast Sampling** ([Speed](#speed)), and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle-Animate rendering for long shots.
 
 ![A 1930s photo of a couple on a ship's deck, then the video that starts from it](docs/images/hero.webp)
 
@@ -19,7 +19,7 @@ A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 suppor
 
 ## Speed
 
-**Fast Sampling** (`MODEL -> MODEL`) speeds up H3 sampling by roughly 2-5x over ComfyUI's stock nodes and cuts peak VRAM spikes during hi-res passes. Drop it anywhere in a MiniMax H3 model chain — it works with stock ComfyUI templates, custom workflows, **Sampling Preset**, **KSampler**, **Viggle-Animate**, and **H3-Image**, and a single node after `UNETLoader` covers both pass 1 and pass 2.
+**Fast Sampling** (`MODEL -> MODEL`) speeds up H3 sampling by roughly 2-5x over ComfyUI's stock nodes and cuts peak VRAM spikes during hi-res passes. Drop it anywhere along the model wire for H3. It works with ComfyUI's stock templates, custom workflows, **Sampling Preset**, **KSampler**, **Viggle-Animate**, and **H3-Image**, and one node after `UNETLoader` covers both pass 1 and pass 2.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
@@ -84,7 +84,7 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 All ten workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now ship with **Fast Sampling** set to `auto`; the historical run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `auto` acceleration, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `auto` acceleration, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -224,7 +224,7 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.json) (6 min)
 
-This workflow runs Example 03's 5-second bakery prompt twice on the same `1344x768` canvas and seed so you can measure the speedup directly on your own GPU. Both branches share the exact same stock H3 chain (Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift `6/3`, **BasicScheduler**, and **KSamplerSelect** set to `euler`). The top branch feeds the shifted model straight into **BasicGuider** and **SamplerCustomAdvanced**; the bottom branch drops in a single **Fast Sampling** node (`speed=auto`) before the guider.
+This workflow runs Example 03's 5-second bakery prompt twice on the same `1344x768` canvas and seed so you can measure the speedup directly on your own GPU. Both branches share the same stock setup (Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift `6/3`, **BasicScheduler**, and **KSamplerSelect** set to `euler`). The top branch feeds the shifted model straight into **BasicGuider** and **SamplerCustomAdvanced**. The bottom branch adds **Fast Sampling** (`speed=auto`) before the guider.
 
 Each branch passes through a **Stopwatch** node right before the guider. Because **Stopwatch** wraps the sampling call itself, loaders and VAE decoding elsewhere in the graph aren't counted. Step 1 still carries weight-loading overhead for whichever branch ComfyUI runs first, so **Race Results** splits out the first step and compares steady sampling speed from step 2 onward. It prints both totals and stitches the two videos into a labeled side-by-side clip. On an RTX 5080 (stock ran first):
 
@@ -244,7 +244,7 @@ Workflow: [`10_race_a_hires_pass.json`](examples/10_race_a_hires_pass.json) (11 
 
 Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved bakery clip. Download `bakery_turbo.mp4` from [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media) into `ComfyUI/input/` before running it.
 
-Both branches refine the same prepared latent. **Frames to AV Latent** encodes the clip and its audio, **MiniMax H3 Latent Upscale With Model** scales the latent 1.5x, and **Hi-Res Pass** freezes the audio track (ComfyUI doesn't ship a node that encodes an existing video with audio back into an H3 latent, so this shared setup uses H3 Pro nodes). From there, both branches share the exact same stock sampling chain (Turbo LoRA, **ModelSamplingMiniMaxH3** at shift `12/3`, **BasicScheduler** at 4 steps / denoise `0.3`, and `res_multistep`), with the bottom branch inserting a single **Fast Sampling** node (`speed=auto`) before the guider. On an RTX 5080 (H3 Pro ran first):
+Both branches refine the same prepared latent. **Frames to AV Latent** encodes the clip and its audio, **MiniMax H3 Latent Upscale With Model** scales the latent 1.5x, and **Hi-Res Pass** freezes the audio track (ComfyUI doesn't ship a node that encodes an existing video with audio back into an H3 latent, so this shared setup uses H3 Pro nodes). From there, both branches share the same stock setup (Turbo LoRA, **ModelSamplingMiniMaxH3** at shift `12/3`, **BasicScheduler** at 4 steps / denoise `0.3`, and `res_multistep`). The bottom branch adds **Fast Sampling** (`speed=auto`) before the guider. On an RTX 5080 (H3 Pro ran first):
 
 ```text
 stock: 4 steps in 7:28 (first step 1:53, then 111.9 s/step)
@@ -326,13 +326,13 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 ### Sampling, hi-res, and refinement
 
-**Fast Sampling.** Standalone `MODEL -> MODEL` accelerator that makes H3 renders roughly 2-5x faster and cuts the peak VRAM spikes that normally hit during hi-res passes. Place it anywhere in a MiniMax H3 model chain — before or after LoRAs and **ModelSamplingMiniMaxH3**, with stock ComfyUI nodes, **Sampling Preset**, **KSampler**, **Viggle-Animate**, or **H3-Image**. Because it reads each sampling run's sigma schedule at sample time, one **Fast Sampling** node right after **UNETLoader** can feed both pass 1 and pass 2 cleanly.
+**Fast Sampling.** Patches a MiniMax H3 model (`MODEL -> MODEL`) so renders run roughly 2-5x faster and avoid the VRAM spikes that normally hit during hi-res passes. You can place it anywhere along the model wire, before or after LoRAs and **ModelSamplingMiniMaxH3**, and use it with ComfyUI's stock nodes, **Sampling Preset**, **KSampler**, **Viggle-Animate**, or **H3-Image**. Because it reads each run's sigma schedule when sampling starts, one **Fast Sampling** right after **UNETLoader** can feed both pass 1 and pass 2.
 
-- `auto` (default). The fastest option, and fine to leave on for almost everything. On H3 video models, early steps from noise run full INT8 attention so layout and motion lock in, then later steps and hi-res/refine passes switch to sparse attention (Sol-Attn) while keeping your prompt, references, and audio full. On H3-Image, uses dense INT8 attention and fast blocks.
+- `auto` (default). The fastest option, and fine to leave on for almost everything. On H3 video models, early steps from noise run full INT8 attention so layout and motion lock in, then later steps and hi-res passes switch to sparse attention (Sol-Attn) while keeping your prompt, references, and audio full. On H3-Image, it uses dense INT8 attention and fast blocks.
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock without giving up most of the speedup.
-- `off (stock)`. Leaves ComfyUI's stock H3 model untouched (or removes an upstream **Fast Sampling** patch). Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
+- `off (stock)`. Leaves ComfyUI's stock H3 model untouched, or removes an earlier patch from **Fast Sampling**. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
-See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling. If an upstream or downstream node sets a custom attention backend, **Fast Sampling** leaves it alone and only applies the block-level speed and VRAM optimizations. With Viggle-Animate, pair **Fast Sampling** with **Viggle Chunked Sampler, latent hold** to keep per-window caching working (the upstream **Viggle Chunked Sampler** disables chunk reuse when model patches are attached).
+See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations. With Viggle-Animate, pair **Fast Sampling** with **Viggle Chunked Sampler, latent hold** to keep per-window caching working (the upstream **Viggle Chunked Sampler** disables chunk reuse when model patches are attached).
 
 <details>
 <summary>Screenshot</summary>
@@ -341,7 +341,7 @@ See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and 
 
 </details>
 
-**Sampling Preset.** Returns the `model`, `sampler`, and `sigmas` with the flow shift (and optional Turbo LoRA) each H3 variant expects. Presets cover 30-step `res_multistep` (Quality), MiniMax's 50-step `euler` reference, 20-step Draft, the 768p and 544p 8-step Turbo LoRAs, and two hi-res passes (default denoise `0.3`): 4 Turbo steps with the LoRA, or 12 `euler` steps without one. Leaving `steps` or `denoise` at `0` uses the preset's own value. Released H3 weights are CFG-distilled, so pair this with **BasicGuider** and no negative prompt, and wire **Fast Sampling** before or after it for accelerated inference.
+**Sampling Preset.** Returns the `model`, `sampler`, and `sigmas` with the flow shift (and optional Turbo LoRA) that each H3 variant uses. Presets cover 30-step `res_multistep` (Quality), MiniMax's 50-step `euler` reference, 20-step Draft, the 768p and 544p 8-step Turbo LoRAs, and two hi-res passes (default denoise `0.3`): 4 Turbo steps with the LoRA, or 12 `euler` steps without one. Leaving `steps` or `denoise` at `0` uses the preset's own value. Released H3 weights are CFG-distilled, so pair this with **BasicGuider** and no negative prompt, and wire **Fast Sampling** before or after it for faster sampling.
 
 <details>
 <summary>Screenshot</summary>
