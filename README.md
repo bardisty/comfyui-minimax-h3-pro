@@ -83,7 +83,7 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 All ten workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-06 before v0.5.0's `auto` acceleration, Example 07 with `auto` (its first run, from cold), Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-06 before v0.5.0's `auto` acceleration, Example 07 with `auto`, from cold, about a minute of it Claude writing the prompts, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is 
 | [04. Fill the gap between two frames](#04-fill-the-gap-between-two-frames) ([workflow](examples/04_fill_the_gap_between_frames.json)) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
 | [05. Make a photo speak a recording](#05-make-a-photo-speak-a-recording) ([workflow](examples/05_make_a_photo_speak.json)) | Image to Video with `drive_audio`, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
 | [06. Add a hi-res pass to a finished video](#06-add-a-hi-res-pass-to-a-finished-video) ([workflow](examples/06_hires_pass_on_a_video.json)) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
-| [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Remake Chunked Sampler with raw latent hold | Viggle Remake LoRA, H3-Image | 4 min |
+| [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Remake Prompt, Remake Chunked Sampler with raw latent hold | Claude API key, Viggle Remake LoRA, H3-Image | 5 min |
 | [08. Make a film shot from text](#08-make-a-film-shot-from-text) ([workflow](examples/08_make_a_film_shot_from_text.json)) | Approved 16 MP H3-Image keyframe, non-Turbo 2K Euler Hi-Res Pass, ProRes master | H3-Image, Claude API key, latent upscaler, FilmComp, Photo Finish | 19 min |
 | [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | 768p Turbo speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Turbo LoRA | 6 min |
 | [10. Race a 2K hi-res pass](#10-race-a-2k-hi-res-pass) ([workflow](examples/10_race_a_hires_pass.json)) | 2K hi-res pass speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Latent upscaler, Turbo LoRA | 11 min |
@@ -195,11 +195,11 @@ To run it on your own video:
 
 ### 07. Animate a new character through a long shot
 
-Workflow: [`07_new_character_long_shot.json`](examples/07_new_character_long_shot.json) (4 min)
+Workflow: [`07_new_character_long_shot.json`](examples/07_new_character_long_shot.json) (5 min)
 
 A 12-second (294-frame) clip of a dancer from 1949 turns into a 1920s flapper. H3-Image repaints one frame with the flapper in the dancer's pose, and [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake) carries that character through the original shot's motion.
 
-A 16 GB card renders about 124 frames at a time, so **Remake Chunked Sampler, latent hold** splits the shot into three overlapping windows. Each window starts from a 17-frame cycle of the previous window's raw latent, taken before its degraded tail, so frame-to-frame motion across both joins matches the original footage without jumps. Remake's prompt has one part per window, because its timestamps count from each window's start. Besides the Remake LoRA, the workflow needs only the stock H3 and H3-Image models; no other node pack.
+A 16 GB card renders about 124 frames at a time, so **Remake Chunked Sampler, latent hold** splits the shot into three overlapping windows. Each window starts from a 17-frame cycle of the previous window's raw latent, taken before its degraded tail, so frame-to-frame motion across both joins matches the original footage without jumps. Remake's prompt has one part per window, because its timestamps count from each window's start. You don't write them: you tell **Remake Prompt** what changes in one line, and it has Claude (or a local vision LLM) write each window's prompt from the repaint and a contact sheet of the window, about 25 cents for this shot. Besides the Remake LoRA, the workflow needs only the stock H3 and H3-Image models; no other node pack.
 
 ![The 1949 dancer next to the flapper that Viggle Remake rendered in her place](docs/images/example_viggle.webp)
 
@@ -257,7 +257,7 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 ## Nodes
 
-[Canvas](#canvas-and-prompts) (3)&emsp;[Generation](#generation-and-character-references) (3)&emsp;[Sampling](#sampling-hi-res-and-refinement) (5)&emsp;[Long shots](#long-shots-viggle-remake) (1)&emsp;[Benchmarking](#benchmarking) (2)
+[Canvas](#canvas-and-prompts) (3)&emsp;[Generation](#generation-and-character-references) (3)&emsp;[Sampling](#sampling-hi-res-and-refinement) (5)&emsp;[Long shots](#long-shots-viggle-remake) (2)&emsp;[Benchmarking](#benchmarking) (2)
 
 Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execution, most nodes display a run summary right on the node itself (canvas size and real duration, prompt lint warnings, padding, sampler and acceleration settings, or window join positions).
 
@@ -371,12 +371,21 @@ See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and 
 
 ### Long shots (Viggle Remake)
 
-**Remake Chunked Sampler, latent hold.** Re-renders a source shot of any length with [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake): the shot supplies motion, camera and framing, up to four pictures (usually a frame of the shot repainted in an image editor) supply the new look, and the shot's soundtrack is kept. Feed it H3 `fl2va` with Remake's swap or edit LoRA from **Load LoRA (Bypass, Model Only)**, plus the H3 text encoder and both VAEs; Viggle's own node pack isn't needed, because this node includes its conditioning (ported under Apache 2.0). It renders overlapping windows of `chunk_frames` (124 suits a 16 GB card at `short_edge` 480; one window covers up to 345 frames). Each window holds a 17-frame cycle of the previous window's raw latent from before its degraded tail, so there are no jumps at the joins. `pins` places each picture as a keyframe at a frame of the shot, in the window that contains it. Give the prompt one part per window, separated by lines holding only `---`, since Remake's timestamps count from each window's start; the report lists the windows. Supports per-window caching and single-window re-rolls (`rerender_window` / `rerender_seed`).
+**Remake Chunked Sampler, latent hold.** Re-renders a source shot of any length with [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake): the shot supplies motion, camera and framing, up to four pictures (usually a frame of the shot repainted in an image editor) supply the new look, and the shot's soundtrack is kept. Feed it H3 `fl2va` with Remake's swap or edit LoRA from **Load LoRA (Bypass, Model Only)**, plus the H3 text encoder and both VAEs; Viggle's own node pack isn't needed, because this node includes its conditioning (ported under Apache 2.0). It renders overlapping windows of `chunk_frames` (124 suits a 16 GB card at `short_edge` 480; one window covers up to 345 frames). Each window holds a 17-frame cycle of the previous window's raw latent from before its degraded tail, so there are no jumps at the joins. `pins` places each picture as a keyframe at a frame of the shot, in the window that contains it. Give the prompt one part per window, separated by lines holding only `---`, since Remake's timestamps count from each window's start (**Remake Prompt** writes them); the report lists the windows. Supports per-window caching and single-window re-rolls (`rerender_window` / `rerender_seed`).
 
 <details>
 <summary>Screenshot</summary>
 
 <img src="docs/images/nodes/remake_latent_hold.webp" width="454" alt="Remake Chunked Sampler, latent hold node with its model, text encoder, VAE, source and picture inputs, the prompt, and the window and re-render settings">
+
+</details>
+
+**Remake Prompt.** Writes Remake's six-section prompt for every window, so you describe the change once: "the dancer becomes a 1920s flapper". For each window, Claude or a local vision LLM sees the painted pictures and a contact sheet of the window's frames (every half second, labelled with its time), with the cuts the node detects, and is told which picture is pinned in that window and which only sets the look. It writes in Remake's swap or edit format (`task`), and the report checks each part: missing sections or pictures, times past the window's end, and the word "dim", which darkens a render. The node also owns `chunk_frames`, `overlap_frames`, `hold_frames` and `pins`: connect all its outputs to **Remake Chunked Sampler**, so the windows the prompt was written for are the windows that render. Claude writes the windows in parallel, about 25 cents for a 12-second shot on Opus 5.5, and a window whose frames and pictures didn't change reuses its prompt. A finished prompt in `idea` passes through and is only checked, so you can paste one back to edit it by hand. Remake keeps the source's sound, which the LLM can't hear: say what's on it in `soundtrack` if you want the prompt to describe it.
+
+<details>
+<summary>Screenshot</summary>
+
+<img src="docs/images/nodes/remake_prompt.webp" width="444" alt="Remake Prompt node with its source and picture inputs, the idea, task, pins and window settings, the provider and Claude settings, and outputs for the sampler">
 
 </details>
 

@@ -33,7 +33,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 | Path | What's in it |
 | --- | --- |
-| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`). |
+| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`). |
 | `web/run_info.js` | Frontend ES module that shows each node's `ui.PreviewText` run summary on the node itself. |
 | `examples/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `examples/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |

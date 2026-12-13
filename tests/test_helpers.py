@@ -4,7 +4,7 @@ import types
 
 import torch
 
-from minimax_h3_pro import accelerate, encode, guides, llm_claude, nodes, refgen, remake
+from minimax_h3_pro import accelerate, encode, guides, llm_claude, nodes, refgen, remake, remake_prompt
 
 
 def test_h3_canvas_native_and_capped():
@@ -624,3 +624,46 @@ def test_sampling_preset_and_remake_take_no_speed():
     import inspect
     assert "speed" not in inspect.signature(nodes.H3ProSamplingPreset.execute).parameters
     assert "speed" not in inspect.signature(remake.RemakeHoldSampler.execute).parameters
+
+
+def test_remake_prompt_cuts_sheet_and_pictures():
+    # a steady shot with one hard cut at frame 30
+    frames = torch.full((60, 36, 64, 3), 0.2)
+    frames[:, :, :32] += torch.linspace(0, 0.05, 60)[:, None, None, None]  # slow motion, never a cut
+    frames[30:] = 0.8
+    assert remake_prompt.detect_cuts(frames) == [30]
+    assert remake_prompt.detect_cuts(frames[:30]) == []
+    assert remake_prompt.sheet_layout(124) == (list(range(0, 124, 12)), 4)
+    assert remake_prompt.sheet_layout(345)[1] == 6
+    assert remake_prompt.mmss(0) == "00:00.000" and remake_prompt.mmss(123) == "00:05.125"
+    # Example 07: the picture pinned at 72 is a keyframe in window 1 and a look reference in windows 2 and 3
+    w1 = remake_prompt.picture_lines([72], 1, 0, 124, 0)
+    w2 = remake_prompt.picture_lines([72], 1, 85, 124, 17)
+    assert "pinned at window frame 72 (00:03.000)" in w1[0]
+    assert "outside this window" in w2[0] and "look only" in w2[0]
+    assert "previous one" in remake_prompt.picture_lines([90], 1, 85, 124, 17)[0]
+    assert "no frame is pinned" in remake_prompt.picture_lines([], 2, 0, 124, 0)[1]
+
+
+def test_remake_prompt_lint_and_ascii():
+    good = remake_prompt.ref_ir.assemble({
+        "subject_definitions": "<Video 1> is the source video. <Picture 1> is a frame of the target video.",
+        "summary": "[video editing + character replacement] The target video ...",
+        "retention_analysis": "<Video 1> (source video editing): fully_preserved - all of it.",
+        "detailed_description": "[Shot 1] At 00:03.000 she stands, matching <Picture 1>.",
+        "overall_soundscape": "The source soundtrack continues.", "non_diegetic_music": "N/A"})
+    assert remake_prompt.lint(good, 124, 1, "swap (people)") == []
+    edit = remake_prompt.lint(good, 124, 1, "edit (objects, setting, weather, light)")
+    assert edit == ["summary should start with [video editing]"]
+    bad = good.replace("00:03.000", "00:07.250").replace("<Picture 1>", "the frame") + " A dim room."
+    warnings = remake_prompt.lint(bad, 124, 1, "swap (people)")
+    assert any("past the window" in w for w in warnings)
+    assert any("never names <Picture 1>" in w for w in warnings)
+    assert any("dim" in w for w in warnings)
+    assert remake_prompt.fold_ascii("a \u2014 b \u201cc\u201d <d>[French] \u00ab\u2014\u00bb</d>") == \
+        'a - b "c" <d>[French] \u00ab\u2014\u00bb</d>'
+    # both formats the writer is given name every section it must fill
+    for task in remake_prompt.TASKS:
+        text = remake_prompt.system_prompt(task, False)
+        assert all(f in text for f in remake_prompt.ref_ir.FIELDS) and remake_prompt.TASKS[task]["tag"] in (
+            text + remake_prompt.EXAMPLE_SWAP)
