@@ -11,7 +11,7 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps, speeds up sampling roughly 2-5x with **Fast Sampling** ([Speed](#speed)), and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle-Animate rendering for long shots.
+A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps, speeds up sampling roughly 2-5x with **Fast Sampling** ([Speed](#speed)), and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle Remake rendering for long shots.
 
 ![A 1930s photo of a couple on a ship's deck, then the video that starts from it](docs/images/hero.webp)
 
@@ -19,7 +19,7 @@ A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 suppor
 
 ## Speed
 
-**Fast Sampling** (`MODEL -> MODEL`) speeds up H3 sampling by roughly 2-5x over ComfyUI's stock nodes and cuts peak VRAM spikes during hi-res passes. Drop it anywhere along the model wire for H3. It works with ComfyUI's stock templates, custom workflows, **Sampling Preset**, **KSampler**, **Viggle-Animate**, and **H3-Image**, and one node after `UNETLoader` covers both pass 1 and pass 2.
+**Fast Sampling** (`MODEL -> MODEL`) speeds up H3 sampling by roughly 2-5x over ComfyUI's stock nodes and cuts peak VRAM spikes during hi-res passes. Drop it anywhere along the model wire for H3. It works with ComfyUI's stock templates, custom workflows, **Sampling Preset**, **KSampler**, **Remake Chunked Sampler**, and **H3-Image**, and one node after `UNETLoader` covers both pass 1 and pass 2.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
@@ -61,7 +61,6 @@ Then install `requirements.txt` with ComfyUI's Python environment (`pip install 
 
 - **Recent ComfyUI.** This pack wraps ComfyUI's built-in MiniMax H3 nodes (such as **MiniMax H3 Image to Video**). If ComfyUI lists the pack as `IMPORT FAILED` on startup, update ComfyUI first.
 - **Prompt LLM (optional).** To write prompts automatically, provide a Claude API key (see [Credentials](#credentials)) or connect a local vision LLM instead.
-- **Viggle-Animate (optional).** Long-shot chunked Viggle sampling requires [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3).
 - **Companion packs (optional).** [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds FaceNet identity scoring to character references and supplies the keyframe QA Gate in Example 08. [FilmComp](https://github.com/bardisty/comfyui-filmcomp) supplies the 10-bit ProRes writer in Example 08.
 
 > [!NOTE]
@@ -77,14 +76,14 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 | Turbo LoRAs (for Turbo presets and the Turbo hi-res pass) | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
 | Latent upscaler (for the hi-res pass) | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
 | H3-Image and its VAE (for character references, Example 07's repaint, and Example 08) | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
-| Viggle-Animate model, LoRA, and text embedding (for Example 07) | `diffusion_models/`, `loras/`, `text_cond/` | [drbaph/Viggle-Animate-ComfyUI](https://huggingface.co/drbaph/Viggle-Animate-ComfyUI) |
+| Viggle Remake LoRAs, swap and edit (for Example 07 and **Remake Chunked Sampler**) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
 | Local vision LLM such as `qwen3vl_8b_fp8_scaled` (to write prompts without Claude) | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
 ## Examples
 
 All ten workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-07 before v0.5.0's `auto` acceleration, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-06 before v0.5.0's `auto` acceleration, Example 07 with `auto` (its first run, from cold), Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -94,7 +93,7 @@ If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is 
 | [04. Fill the gap between two frames](#04-fill-the-gap-between-two-frames) ([workflow](examples/04_fill_the_gap_between_frames.json)) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
 | [05. Make a photo speak a recording](#05-make-a-photo-speak-a-recording) ([workflow](examples/05_make_a_photo_speak.json)) | Image to Video with `drive_audio`, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
 | [06. Add a hi-res pass to a finished video](#06-add-a-hi-res-pass-to-a-finished-video) ([workflow](examples/06_hires_pass_on_a_video.json)) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
-| [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Viggle Chunked Sampler with raw latent hold | ComfyUI-Viggle-Animate-H3 pack and models, H3-Image | 17 min |
+| [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Remake Chunked Sampler with raw latent hold | Viggle Remake LoRA, H3-Image | 4 min |
 | [08. Make a film shot from text](#08-make-a-film-shot-from-text) ([workflow](examples/08_make_a_film_shot_from_text.json)) | Approved 16 MP H3-Image keyframe, non-Turbo 2K Euler Hi-Res Pass, ProRes master | H3-Image, Claude API key, latent upscaler, FilmComp, Photo Finish | 19 min |
 | [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | 768p Turbo speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Turbo LoRA | 6 min |
 | [10. Race a 2K hi-res pass](#10-race-a-2k-hi-res-pass) ([workflow](examples/10_race_a_hires_pass.json)) | 2K hi-res pass speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Latent upscaler, Turbo LoRA | 11 min |
@@ -196,13 +195,13 @@ To run it on your own video:
 
 ### 07. Animate a new character through a long shot
 
-Workflow: [`07_new_character_long_shot.json`](examples/07_new_character_long_shot.json) (17 min)
+Workflow: [`07_new_character_long_shot.json`](examples/07_new_character_long_shot.json) (4 min)
 
-A 12-second (294-frame) clip of a dancer from 1949 turns into a 1920s flapper. H3-Image repaints one frame with the flapper in the dancer's pose, and Viggle-Animate carries that character through the original shot's motion.
+A 12-second (294-frame) clip of a dancer from 1949 turns into a 1920s flapper. H3-Image repaints one frame with the flapper in the dancer's pose, and [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake) carries that character through the original shot's motion.
 
-Because 294 frames is longer than one H3 window, **Viggle Chunked Sampler, latent hold** splits the render across three overlapping windows. Each window starts from a 17-frame cycle of the previous window's raw latent, taken before its degraded tail, so frame-to-frame motion across both joins matches the original footage without jumps. This workflow needs the [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3) pack and its models.
+A 16 GB card renders about 124 frames at a time, so **Remake Chunked Sampler, latent hold** splits the shot into three overlapping windows. Each window starts from a 17-frame cycle of the previous window's raw latent, taken before its degraded tail, so frame-to-frame motion across both joins matches the original footage without jumps. Remake's prompt has one part per window, because its timestamps count from each window's start. Besides the Remake LoRA, the workflow needs only the stock H3 and H3-Image models; no other node pack.
 
-![The 1949 dancer next to the flapper that Viggle-Animate rendered in her place](docs/images/example_viggle.webp)
+![The 1949 dancer next to the flapper that Viggle Remake rendered in her place](docs/images/example_viggle.webp)
 
 [Watch with sound](docs/images/flapper.mp4). Faces this small in wide shots come out soft. [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s Example 05 shows how to refine a face and composite a replacement character back onto the original footage.
 
@@ -258,7 +257,7 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 ## Nodes
 
-[Canvas](#canvas-and-prompts) (3)&emsp;[Generation](#generation-and-character-references) (3)&emsp;[Sampling](#sampling-hi-res-and-refinement) (5)&emsp;[Long shots](#long-shots-viggle-animate) (1)&emsp;[Benchmarking](#benchmarking) (2)
+[Canvas](#canvas-and-prompts) (3)&emsp;[Generation](#generation-and-character-references) (3)&emsp;[Sampling](#sampling-hi-res-and-refinement) (5)&emsp;[Long shots](#long-shots-viggle-remake) (1)&emsp;[Benchmarking](#benchmarking) (2)
 
 Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execution, most nodes display a run summary right on the node itself (canvas size and real duration, prompt lint warnings, padding, sampler and acceleration settings, or window join positions).
 
@@ -326,13 +325,13 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 ### Sampling, hi-res, and refinement
 
-**Fast Sampling.** Patches a MiniMax H3 model (`MODEL -> MODEL`) so renders run roughly 2-5x faster and avoid the VRAM spikes that normally hit during hi-res passes. You can place it anywhere along the model wire, before or after LoRAs and **ModelSamplingMiniMaxH3**, and use it with ComfyUI's stock nodes, **Sampling Preset**, **KSampler**, **Viggle-Animate**, or **H3-Image**. Because it reads each run's sigma schedule when sampling starts, one **Fast Sampling** right after **UNETLoader** can feed both pass 1 and pass 2.
+**Fast Sampling.** Patches a MiniMax H3 model (`MODEL -> MODEL`) so renders run roughly 2-5x faster and avoid the VRAM spikes that normally hit during hi-res passes. You can place it anywhere along the model wire, before or after LoRAs and **ModelSamplingMiniMaxH3**, and use it with ComfyUI's stock nodes, **Sampling Preset**, **KSampler**, **Remake Chunked Sampler**, or **H3-Image**. Because it reads each run's sigma schedule when sampling starts, one **Fast Sampling** right after **UNETLoader** can feed both pass 1 and pass 2.
 
 - `auto` (default). The fastest option, and fine to leave on for almost everything. On H3 video models, early steps from noise run full INT8 attention so layout and motion lock in, then later steps and hi-res passes switch to sparse attention (Sol-Attn) while keeping your prompt, references, and audio full. On H3-Image, it uses dense INT8 attention and fast blocks.
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock without giving up most of the speedup.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched, or removes an earlier patch from **Fast Sampling**. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
-See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations. With Viggle-Animate, pair **Fast Sampling** with **Viggle Chunked Sampler, latent hold** to keep per-window caching working (the upstream **Viggle Chunked Sampler** disables chunk reuse when model patches are attached).
+See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations.
 
 <details>
 <summary>Screenshot</summary>
@@ -370,14 +369,14 @@ See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and 
 
 **Region Hi-Res Latent.** Second pass for masked regional edits. Places an upscaled low-res preview latent into the full-res footage latent inside the masked region while leaving everything outside untouched for a refine pass around denoise `0.4`. Used in [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s Example 06 (*Change a sign in a moving shot*).
 
-### Long shots (Viggle-Animate)
+### Long shots (Viggle Remake)
 
-**Viggle Chunked Sampler, latent hold.** Drop-in replacement for **Viggle Chunked Sampler** (requires [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3), with `continuation` set to `latent_overlap` and `overlap_frames` at `39` on **Viggle-Animate Conditioning (H3, Windowed)**). Each window holds a 17-frame cycle of the previous window's raw latent from before its degraded tail, so there are no jumps at window joins. Supports per-window caching (including when **Fast Sampling** is wired upstream of **BasicGuider**), single-window re-rolls (`rerender_window` / `rerender_seed`), hi-res refinement from an upscaled preview (`init`), and switching to a second reference still mid-shot (`cond_set_late` / `late_from_window`).
+**Remake Chunked Sampler, latent hold.** Re-renders a source shot of any length with [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake): the shot supplies motion, camera and framing, up to four pictures (usually a frame of the shot repainted in an image editor) supply the new look, and the shot's soundtrack is kept. Feed it H3 `fl2va` with Remake's swap or edit LoRA from **Load LoRA (Bypass, Model Only)**, plus the H3 text encoder and both VAEs; Viggle's own node pack isn't needed, because this node includes its conditioning (ported under Apache 2.0). It renders overlapping windows of `chunk_frames` (124 suits a 16 GB card at `short_edge` 480; one window covers up to 345 frames). Each window holds a 17-frame cycle of the previous window's raw latent from before its degraded tail, so there are no jumps at the joins. `pins` places each picture as a keyframe at a frame of the shot, in the window that contains it. Give the prompt one part per window, separated by lines holding only `---`, since Remake's timestamps count from each window's start; the report lists the windows. Supports per-window caching and single-window re-rolls (`rerender_window` / `rerender_seed`).
 
 <details>
 <summary>Screenshot</summary>
 
-<img src="docs/images/nodes/viggle_latent_hold.webp" width="443" alt="Viggle Chunked Sampler, latent hold node with its guider, conditioning and init inputs, and the hold_frames and re-render settings">
+<img src="docs/images/nodes/remake_latent_hold.webp" width="454" alt="Remake Chunked Sampler, latent hold node with its model, text encoder, VAE, source and picture inputs, the prompt, and the window and re-render settings">
 
 </details>
 

@@ -5,8 +5,6 @@
   "external_nodes": [
     "SetNode",
     "GetNode",
-    "ViggleTextCondLoader",
-    "ViggleAnimateConditioningWindowed",
     "RTXVideoSuperResolution"
   ],
   "external_prefixes": [

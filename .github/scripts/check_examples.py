@@ -8,8 +8,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKS = {"MiniMaxH3Pro": "minimax-h3-pro", "FilmComp": "filmcomp", "PhotoFinish": "photo-finish",
-         "RTX": "comfyui_nvidia_rtx_nodes", "ViggleTextCondLoader": "comfyui-viggle-animate-h3",
-         "ViggleAnimateConditioningWindowed": "comfyui-viggle-animate-h3"}
+         "RTX": "comfyui_nvidia_rtx_nodes"}
 
 problems = []
 examples = sorted((ROOT / "examples").glob("*.json"))
