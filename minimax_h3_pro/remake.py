@@ -188,6 +188,15 @@ def _encode_audio(audio_vae, audio, start, nf):
     return audio_vae.encode(wav[None].movedim(1, -1))[..., :round(nf / FPS * AUDIO_LATENT_FPS)]
 
 
+def fingerprint(t):
+    """A digest of a tensor's shape and values: the frames and pictures upstream nodes hand over are new objects on
+    every run even when nothing changed, so the cache keys on content."""
+    t = t.detach().cpu().float().contiguous()
+    h = hashlib.blake2b(repr(tuple(t.shape)).encode(), digest_size=16)
+    h.update(memoryview(t.numpy()).cast("B"))
+    return h.hexdigest()
+
+
 def _cache_get(key, owners):
     hit = _CACHE.get(key)
     if hit is None:
@@ -316,10 +325,11 @@ class RemakeHoldSampler(io.ComfyNode):
                                _release_keyframes(float(keyframe_until)))
 
         master_v = torch.zeros([1, 24, frames_to_latents(padded), h // 16, w // 16], device=dev)
-        owners = [model, clip, vae, audio_vae, sampler, source, *refs_in]
-        if audio is not None:
-            owners.append(audio["waveform"])
-        prev_key = hashlib.sha1(repr(("remake_hold_v1", [id(o) for o in owners], total, w, h, hold,
+        # loaded models keep their identity while their loaders are unchanged; frames and pictures key by content
+        owners = [model, clip, vae, audio_vae, sampler]
+        content = [fingerprint(source), [fingerprint(r) for r in refs_in],
+                   (fingerprint(audio["waveform"]), audio["sample_rate"]) if audio is not None else None]
+        prev_key = hashlib.sha1(repr(("remake_hold_v2", [id(o) for o in owners], content, total, w, h, hold,
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
         text_cache, used_pins = {}, set()
         lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (

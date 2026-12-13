@@ -163,6 +163,13 @@ def test_remake_prompts_pins_and_padding():
     assert remake.canvas(640, 480, 480) == (640, 480)
     assert remake.canvas(1920, 1080, 480) == (864, 480)
     assert remake.canvas(1080, 1920, 736) == (736, 1312)
+    # the cache keys frames by content: a fresh copy matches, one changed value doesn't
+    a = torch.rand(3, 8, 8, 3)
+    assert remake.fingerprint(a) == remake.fingerprint(a.clone())
+    b = a.clone()
+    b[1, 2, 3, 0] += 0.001
+    assert remake.fingerprint(a) != remake.fingerprint(b)
+    assert remake.fingerprint(a) != remake.fingerprint(a.reshape(3, 8, 24))
 
 
 def test_llm_claude_fit_and_client_cache(tmp_path, monkeypatch):
