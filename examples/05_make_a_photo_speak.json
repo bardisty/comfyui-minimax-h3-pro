@@ -1,8 +1,8 @@
 {
  "id": "d4c36b4a-599b-4e57-a1e5-28a7edb9bffe",
  "revision": 0,
- "last_node_id": 35,
- "last_link_id": 56,
+ "last_node_id": 34,
+ "last_link_id": 54,
  "nodes": [
   {
    "id": 1,
@@ -19,10 +19,10 @@
    "order": 0,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {},
    "inputs": [],
    "outputs": [],
    "title": "Read me",
-   "properties": {},
    "widgets_values": [
     "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** trims the track to the first line of the poem (starting at 13.55 s for 6.45 s), because H3 starts the audio at 0:00 and cuts it at the end of the clip.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording directly, without decoding it back through the audio VAE.\n\nTo use your own recording, load it, set the trim to the part you want, set **seconds** to the same length, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
@@ -36,7 +36,7 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    4275,
+    4125,
     105
    ],
    "size": [
@@ -47,10 +47,10 @@
    "order": 1,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {},
    "inputs": [],
    "outputs": [],
    "title": "Models",
-   "properties": {},
    "widgets_values": [
     "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B).\n"
    ],
@@ -75,82 +75,38 @@
    "order": 2,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "image",
-     "locked": null,
      "name": "image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "image"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "choose file to upload",
-     "locked": null,
-     "name": "upload",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGEUPLOAD",
-     "widget": {
-      "name": "upload"
      },
      "link": null
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "IMAGE",
-     "locked": null,
      "name": "IMAGE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
      "links": [
       1
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "MASK",
-     "locked": null,
      "name": "MASK",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MASK",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
    "title": "First frame (the portrait)",
-   "properties": {
-    "Node name for S&R": "LoadImage"
-   },
    "widgets_values": [
     "cabinet_card_woman_1890.jpg",
     "image"
@@ -167,58 +123,25 @@
    "type": "MiniMaxH3ProCanvas",
    "pos": [
     1300,
-    105
+    155
    ],
    "size": [
     350,
-    451
+    425
    ],
    "flags": {},
    "order": 13,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "first_frame",
-     "locked": null,
-     "name": "first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 1
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "last_frame",
-     "locked": null,
-     "name": "last_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "resolution",
-     "locked": null,
      "name": "resolution",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "resolution"
@@ -226,16 +149,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "seconds",
-     "locked": null,
      "name": "seconds",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "seconds"
@@ -243,16 +158,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "fit",
-     "locked": null,
      "name": "fit",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "fit"
@@ -260,16 +167,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "aspect_without_image",
-     "locked": null,
      "name": "aspect_without_image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "aspect_without_image"
@@ -277,38 +176,34 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "hires_scale",
-     "locked": null,
      "name": "hires_scale",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "hires_scale"
      },
      "link": null
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 1
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "first_frame",
-     "locked": null,
      "name": "first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
      "links": [
       2,
       3,
@@ -316,170 +211,75 @@
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "last_frame",
-     "locked": null,
      "name": "last_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "width",
-     "locked": null,
      "name": "width",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
-     "slot_index": null,
      "links": [
       4,
       12
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "height",
-     "locked": null,
      "name": "height",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
-     "slot_index": null,
      "links": [
       5,
       13
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "length",
-     "locked": null,
      "name": "length",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
-     "slot_index": null,
      "links": [
       6,
       14
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "seconds",
-     "locked": null,
      "name": "seconds",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
-     "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "hires_width",
-     "locked": null,
      "name": "hires_width",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      26
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "hires_height",
-     "locked": null,
-     "name": "hires_height",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "pos": null,
-     "slot_index": null,
      "links": [
       27
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "hires_first_frame",
-     "locked": null,
-     "name": "hires_first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
+     "localized_name": "hires_height",
+     "name": "hires_height",
+     "type": "INT",
      "links": [
-      31
+      28
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "hires_last_frame",
-     "locked": null,
-     "name": "hires_last_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
+     "localized_name": "hires_first_frame",
+     "name": "hires_first_frame",
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
+     "links": [
+      32
+     ]
+    },
+    {
+     "localized_name": "hires_last_frame",
+     "name": "hires_last_frame",
+     "type": "IMAGE",
      "links": null
     }
    ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas",
-    "h3pro_preview_height": 76,
-    "cnr_id": "minimax-h3-pro"
-   },
    "widgets_values": [
     "768p (native, best)",
     6.45,
@@ -502,83 +302,68 @@
    "type": "PreviewImage",
    "pos": [
     1775,
-    105
+    155
    ],
    "size": [
     350,
     300
    ],
    "flags": {},
-   "order": 17,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "images",
-     "locked": null,
      "name": "images",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
      "link": 2
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "images",
-     "locked": null,
      "name": "images",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
-   "title": "Fitted first frame",
-   "properties": {
-    "Node name for S&R": "PreviewImage"
-   }
+   "title": "Fitted first frame"
   },
   {
    "id": 6,
    "type": "CLIPLoader",
    "pos": [
     2325,
-    860
+    255
    ],
    "size": [
-    500,
+    350,
     125
    ],
    "flags": {},
    "order": 3,
    "mode": 4,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_8b_fp8_scaled.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "clip_name",
-     "locked": null,
      "name": "clip_name",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "clip_name"
@@ -586,16 +371,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "type",
-     "locked": null,
      "name": "type",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "type"
@@ -603,15 +380,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "device",
-     "locked": null,
      "name": "device",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -622,28 +392,15 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "CLIP",
-     "locked": null,
      "name": "CLIP",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CLIP",
-     "pos": null,
-     "slot_index": null,
      "links": [
       7
      ]
     }
    ],
    "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
-   "properties": {
-    "Node name for S&R": "CLIPLoader"
-   },
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
     "stable_diffusion",
@@ -659,7 +416,7 @@
    "id": 7,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    2950,
+    2800,
     105
    ],
    "size": [
@@ -667,126 +424,17 @@
     775
    ],
    "flags": {},
-   "order": 18,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "width",
-     "locked": null,
-     "name": "width",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "pos": null,
-     "link": 4
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "height",
-     "locked": null,
-     "name": "height",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "pos": null,
-     "link": 5
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "length",
-     "locked": null,
-     "name": "length",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "pos": null,
-     "link": 6
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "first_frame",
-     "locked": null,
-     "name": "first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 3
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "last_frame",
-     "locked": null,
-     "name": "last_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "picture_2",
-     "locked": null,
-     "name": "character_refs.picture_2",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "llm",
-     "locked": null,
-     "name": "llm",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "CLIP",
-     "pos": null,
-     "link": 7
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "idea",
-     "locked": null,
      "name": "idea",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
      "widget": {
       "name": "idea"
@@ -794,50 +442,26 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "reference_notes",
-     "locked": null,
-     "name": "reference_notes",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "widget": {
-      "name": "reference_notes"
-     },
-     "link": null
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "link": 4
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "prompt_format",
-     "locked": null,
-     "name": "prompt_format",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMBO",
-     "widget": {
-      "name": "prompt_format"
-     },
-     "link": null
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "link": 5
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
+     "localized_name": "length",
+     "name": "length",
+     "type": "INT",
+     "link": 6
+    },
+    {
      "localized_name": "provider",
-     "locked": null,
      "name": "provider",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "provider"
@@ -845,16 +469,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "claude_model",
-     "locked": null,
      "name": "claude_model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "claude_model"
@@ -862,16 +478,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "claude_effort",
-     "locked": null,
      "name": "claude_effort",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "claude_effort"
@@ -879,16 +487,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "sound",
-     "locked": null,
      "name": "sound",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "sound"
@@ -896,16 +496,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "music",
-     "locked": null,
      "name": "music",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
      "widget": {
       "name": "music"
@@ -913,16 +505,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "camera",
-     "locked": null,
      "name": "camera",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "camera"
@@ -930,16 +514,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "motion",
-     "locked": null,
      "name": "motion",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "motion"
@@ -947,16 +523,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "dialogue",
-     "locked": null,
      "name": "dialogue",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
      "widget": {
       "name": "dialogue"
@@ -964,16 +532,26 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
+     "localized_name": "reference_notes",
+     "name": "reference_notes",
+     "type": "STRING",
+     "widget": {
+      "name": "reference_notes"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "prompt_format",
+     "name": "prompt_format",
+     "type": "COMBO",
+     "widget": {
+      "name": "prompt_format"
+     },
+     "link": null
+    },
+    {
      "localized_name": "enhance",
-     "locked": null,
      "name": "enhance",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "BOOLEAN",
      "widget": {
       "name": "enhance"
@@ -981,16 +559,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "seed",
-     "locked": null,
      "name": "seed",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "seed"
@@ -998,16 +568,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "temperature",
-     "locked": null,
      "name": "temperature",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "temperature"
@@ -1015,64 +577,65 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "max_tokens",
-     "locked": null,
      "name": "max_tokens",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "max_tokens"
      },
      "link": null
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 3
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "name": "character_refs",
+     "type": "COMFY_AUTOGROW_V3",
+     "link": null
+    },
+    {
+     "localized_name": "picture_2",
+     "name": "character_refs.picture_2",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "llm",
+     "name": "llm",
+     "shape": 7,
+     "type": "CLIP",
+     "link": 7
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "prompt",
-     "locked": null,
      "name": "prompt",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      11,
-      8
+      8,
+      11
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "report",
-     "locked": null,
      "name": "report",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR",
-    "cnr_id": "minimax-h3-pro"
-   },
    "widgets_values": [
     "A studio portrait from about 1890. The woman recites a poem aloud in a calm, warm voice, looking just past the camera. Her lips form each word; she blinks and her head moves a little as she speaks, and her eyes brighten on the last words. The picture stays black and white, with the soft vignette and paper texture of the cabinet card.",
     "claude",
@@ -1116,8 +679,8 @@
    "id": 8,
    "type": "PreviewAny",
    "pos": [
-    3575,
-    130
+    3425,
+    105
    ],
    "size": [
     500,
@@ -1127,45 +690,27 @@
    "order": 20,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "source",
-     "locked": null,
      "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "*",
-     "pos": null,
      "link": 8
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "STRING",
-     "locked": null,
      "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
    "title": "Prompt",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
    "widgets_values": [],
    "widgets_values_named": {}
   },
@@ -1173,7 +718,7 @@
    "id": 9,
    "type": "UNETLoader",
    "pos": [
-    4975,
+    4825,
     105
    ],
    "size": [
@@ -1184,18 +729,21 @@
    "order": 4,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "unet_name",
-     "locked": null,
      "name": "unet_name",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "unet_name"
@@ -1203,16 +751,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "weight_dtype",
-     "locked": null,
      "name": "weight_dtype",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "weight_dtype"
@@ -1222,28 +762,15 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "MODEL",
-     "locked": null,
      "name": "MODEL",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      56
+      16
      ]
     }
    ],
    "title": "H3 model",
-   "properties": {
-    "Node name for S&R": "UNETLoader"
-   },
    "widgets_values": [
     "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "default"
@@ -1255,9 +782,64 @@
   },
   {
    "id": 10,
+   "type": "MiniMaxH3ProFastSampling",
+   "pos": [
+    5300,
+    105
+   ],
+   "size": [
+    325,
+    200
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProFastSampling",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 16
+    },
+    {
+     "localized_name": "speed",
+     "name": "speed",
+     "type": "COMBO",
+     "widget": {
+      "name": "speed"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      17,
+      33
+     ]
+    }
+   ],
+   "widgets_values": [
+    "auto"
+   ],
+   "widgets_values_named": {
+    "speed": "auto"
+   }
+  },
+  {
+   "id": 11,
    "type": "CLIPLoader",
    "pos": [
-    4975,
+    4825,
     305
    ],
    "size": [
@@ -1268,18 +850,21 @@
    "order": 5,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "clip_name",
-     "locked": null,
      "name": "clip_name",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "clip_name"
@@ -1287,16 +872,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "type",
-     "locked": null,
      "name": "type",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "type"
@@ -1304,15 +881,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "device",
-     "locked": null,
      "name": "device",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -1323,28 +893,15 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "CLIP",
-     "locked": null,
      "name": "CLIP",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CLIP",
-     "pos": null,
-     "slot_index": null,
      "links": [
       9
      ]
     }
    ],
    "title": "H3 text encoder (Qwen3-VL-32B)",
-   "properties": {
-    "Node name for S&R": "CLIPLoader"
-   },
    "widgets_values": [
     "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
     "minimax",
@@ -1357,10 +914,10 @@
    }
   },
   {
-   "id": 11,
+   "id": 12,
    "type": "VAELoader",
    "pos": [
-    4975,
+    4825,
     530
    ],
    "size": [
@@ -1371,18 +928,21 @@
    "order": 6,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "vae_name",
-     "locked": null,
      "name": "vae_name",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "vae_name"
@@ -1392,31 +952,18 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "VAE",
-     "locked": null,
      "name": "VAE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VAE",
-     "pos": null,
-     "slot_index": null,
      "links": [
       10,
-      29,
-      44,
-      48
+      30,
+      43,
+      47
      ]
     }
    ],
    "title": "H3 video VAE",
-   "properties": {
-    "Node name for S&R": "VAELoader"
-   },
    "widgets_values": [
     "minimax_h3_video_vae_int8_convrot.safetensors"
    ],
@@ -1425,10 +972,10 @@
    }
   },
   {
-   "id": 12,
+   "id": 13,
    "type": "VAELoader",
    "pos": [
-    4975,
+    4825,
     705
    ],
    "size": [
@@ -1439,18 +986,21 @@
    "order": 7,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "minimax_h3_audio_vae_fp32.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "vae_name",
-     "locked": null,
      "name": "vae_name",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "vae_name"
@@ -1460,28 +1010,15 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "VAE",
-     "locked": null,
      "name": "VAE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VAE",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      53
+      52
      ]
     }
    ],
    "title": "H3 audio VAE",
-   "properties": {
-    "Node name for S&R": "VAELoader"
-   },
    "widgets_values": [
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
@@ -1490,182 +1027,65 @@
    }
   },
   {
-   "id": 13,
+   "id": 14,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    5975,
+    5825,
     705
    ],
    "size": [
     350,
-    376
+    350
    ],
    "flags": {},
-   "order": 19,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "clip",
-     "locked": null,
      "name": "clip",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CLIP",
-     "pos": null,
      "link": 9
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "vae",
-     "locked": null,
      "name": "vae",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VAE",
-     "pos": null,
      "link": 10
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "prompt",
-     "locked": null,
      "name": "prompt",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
-     "pos": null,
      "link": 11
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "width",
-     "locked": null,
      "name": "width",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
      "link": 12
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "height",
-     "locked": null,
      "name": "height",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
      "link": 13
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "length",
-     "locked": null,
      "name": "length",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
-     "pos": null,
      "link": 14
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "first_frame",
-     "locked": null,
-     "name": "first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 15
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "last_frame",
-     "locked": null,
-     "name": "last_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "drive_audio",
-     "locked": null,
-     "name": "drive_audio",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "AUDIO",
-     "pos": null,
-     "link": 52
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "audio_vae",
-     "locked": null,
-     "name": "audio_vae",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "VAE",
-     "pos": null,
-     "link": 53
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "lock_first_frame",
-     "locked": null,
      "name": "lock_first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "BOOLEAN",
      "widget": {
       "name": "lock_first_frame"
@@ -1673,67 +1093,62 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "first_frame_strength",
-     "locked": null,
      "name": "first_frame_strength",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "first_frame_strength"
      },
      "link": null
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 15
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "drive_audio",
+     "name": "drive_audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 51
+    },
+    {
+     "localized_name": "audio_vae",
+     "name": "audio_vae",
+     "shape": 7,
+     "type": "VAE",
+     "link": 52
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "positive",
-     "locked": null,
      "name": "positive",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CONDITIONING",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      18,
-      28
+      19,
+      29
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "LATENT",
-     "locked": null,
      "name": "LATENT",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      23
+      24
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProImageToVideo",
-    "h3pro_preview_height": 76,
-    "cnr_id": "minimax-h3-pro"
-   },
    "widgets_values": [
     true,
     0.999
@@ -1744,47 +1159,35 @@
    }
   },
   {
-   "id": 14,
+   "id": 15,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    5975,
+    5825,
     280
    ],
    "size": [
-    500,
-    378
+    575,
+    325
    ],
    "flags": {},
-   "order": 14,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "model",
-     "locked": null,
      "name": "model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "link": 16
+     "link": 17
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "preset",
-     "locked": null,
      "name": "preset",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "preset"
@@ -1792,16 +1195,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "turbo_lora",
-     "locked": null,
      "name": "turbo_lora",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "turbo_lora"
@@ -1809,16 +1204,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "lora_strength",
-     "locked": null,
      "name": "lora_strength",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "lora_strength"
@@ -1826,16 +1213,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "steps",
-     "locked": null,
      "name": "steps",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "steps"
@@ -1843,16 +1222,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "denoise",
-     "locked": null,
      "name": "denoise",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "denoise"
@@ -1860,16 +1231,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "scheduler",
-     "locked": null,
      "name": "scheduler",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "scheduler"
@@ -1879,65 +1242,30 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "MODEL",
-     "locked": null,
      "name": "MODEL",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      17
+      18
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "SAMPLER",
-     "locked": null,
      "name": "SAMPLER",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "SAMPLER",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      21
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "SIGMAS",
-     "locked": null,
-     "name": "SIGMAS",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "SIGMAS",
-     "pos": null,
-     "slot_index": null,
      "links": [
       22
      ]
+    },
+    {
+     "localized_name": "SIGMAS",
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      23
+     ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
-    "h3pro_preview_height": 103,
-    "cnr_id": "minimax-h3-pro"
-   },
    "widgets_values": [
     "Quality: 30 steps",
     "none",
@@ -1956,10 +1284,10 @@
    }
   },
   {
-   "id": 15,
+   "id": 16,
    "type": "RandomNoise",
    "pos": [
-    6500,
+    6525,
     105
    ],
    "size": [
@@ -1970,18 +1298,14 @@
    "order": 8,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "RandomNoise",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "noise_seed",
-     "locked": null,
      "name": "noise_seed",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "noise_seed"
@@ -1991,27 +1315,14 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "NOISE",
-     "locked": null,
      "name": "NOISE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "NOISE",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      19
+      20
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "RandomNoise"
-   },
    "widgets_values": [
     31927039415,
     "fixed"
@@ -2024,10 +1335,10 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 16,
+   "id": 17,
    "type": "BasicGuider",
    "pos": [
-    6500,
+    6525,
     305
    ],
    "size": [
@@ -2035,71 +1346,44 @@
     75
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "BasicGuider",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "model",
-     "locked": null,
      "name": "model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "link": 17
+     "link": 18
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "conditioning",
-     "locked": null,
      "name": "conditioning",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CONDITIONING",
-     "pos": null,
-     "link": 18
+     "link": 19
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "GUIDER",
-     "locked": null,
      "name": "GUIDER",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "GUIDER",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      20
+      21
      ]
     }
    ],
-   "title": "BasicGuider (H3 is CFG-distilled)",
-   "properties": {
-    "Node name for S&R": "BasicGuider"
-   }
+   "title": "BasicGuider (H3 is CFG-distilled)"
   },
   {
-   "id": 17,
+   "id": 18,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    6975,
+    7000,
     380
    ],
    "size": [
@@ -2107,133 +1391,69 @@
     125
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "noise",
-     "locked": null,
      "name": "noise",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "NOISE",
-     "pos": null,
-     "link": 19
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "guider",
-     "locked": null,
-     "name": "guider",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "GUIDER",
-     "pos": null,
      "link": 20
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "sampler",
-     "locked": null,
-     "name": "sampler",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "SAMPLER",
-     "pos": null,
+     "localized_name": "guider",
+     "name": "guider",
+     "type": "GUIDER",
      "link": 21
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "sigmas",
-     "locked": null,
-     "name": "sigmas",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "SIGMAS",
-     "pos": null,
+     "localized_name": "sampler",
+     "name": "sampler",
+     "type": "SAMPLER",
      "link": 22
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "latent_image",
-     "locked": null,
-     "name": "latent_image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "LATENT",
-     "pos": null,
+     "localized_name": "sigmas",
+     "name": "sigmas",
+     "type": "SIGMAS",
      "link": 23
+    },
+    {
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 24
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "output",
-     "locked": null,
      "name": "output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      25,
-      47
+      26,
+      46
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "denoised_output",
-     "locked": null,
      "name": "denoised_output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
-   ],
-   "properties": {
-    "Node name for S&R": "SamplerCustomAdvanced"
-   }
+   ]
   },
   {
-   "id": 18,
+   "id": 19,
    "type": "PrimitiveBoolean",
    "pos": [
-    1775,
-    480
+    825,
+    580
    ],
    "size": [
     300,
@@ -2243,18 +1463,14 @@
    "order": 9,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "value",
-     "locked": null,
      "name": "value",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "BOOLEAN",
      "widget": {
       "name": "value"
@@ -2264,28 +1480,15 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "BOOLEAN",
-     "locked": null,
      "name": "BOOLEAN",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "BOOLEAN",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      40
+      41
      ]
     }
    ],
    "title": "Run hi-res pass",
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean"
-   },
    "widgets_values": [
     true
    ],
@@ -2296,11 +1499,11 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 19,
+   "id": 20,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    7525,
-    680
+    7550,
+    755
    ],
    "size": [
     350,
@@ -2310,18 +1513,21 @@
    "order": 10,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LatentUpscaleModelLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+      "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+      "directory": "latent_upscale_models"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "model_name",
-     "locked": null,
      "name": "model_name",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "model_name"
@@ -2331,27 +1537,14 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "LATENT_UPSCALE_MODEL",
-     "locked": null,
      "name": "LATENT_UPSCALE_MODEL",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT_UPSCALE_MODEL",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      24
+      25
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "LatentUpscaleModelLoader"
-   },
    "widgets_values": [
     "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
    ],
@@ -2360,109 +1553,66 @@
    }
   },
   {
-   "id": 20,
+   "id": 21,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    8000,
-    680
+    8025,
+    755
    ],
    "size": [
     375,
     125
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "model",
-     "locked": null,
      "name": "model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT_UPSCALE_MODEL",
-     "pos": null,
-     "link": 24
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "samples",
-     "locked": null,
-     "name": "samples",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "LATENT",
-     "pos": null,
      "link": 25
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 26
+    },
+    {
      "localized_name": "width",
-     "locked": null,
      "name": "width",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "width"
      },
-     "link": 26
+     "link": 27
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "height",
-     "locked": null,
      "name": "height",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "height"
      },
-     "link": 27
+     "link": 28
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "LATENT",
-     "locked": null,
      "name": "LATENT",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      30
+      31
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel"
-   },
    "widgets_values": [
     2560,
     1440
@@ -2473,107 +1623,47 @@
    }
   },
   {
-   "id": 21,
+   "id": 22,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    8500,
-    705
+    8525,
+    730
    ],
    "size": [
     350,
-    301
+    275
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "positive",
-     "locked": null,
      "name": "positive",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CONDITIONING",
-     "pos": null,
-     "link": 28
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "vae",
-     "locked": null,
-     "name": "vae",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "VAE",
-     "pos": null,
      "link": 29
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "samples",
-     "locked": null,
-     "name": "samples",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "LATENT",
-     "pos": null,
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
      "link": 30
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "first_frame",
-     "locked": null,
-     "name": "first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
      "link": 31
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "last_frame",
-     "locked": null,
-     "name": "last_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "lock_first_frame",
-     "locked": null,
      "name": "lock_first_frame",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "BOOLEAN",
      "widget": {
       "name": "lock_first_frame"
@@ -2581,16 +1671,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "freeze_audio",
-     "locked": null,
      "name": "freeze_audio",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "BOOLEAN",
      "widget": {
       "name": "freeze_audio"
@@ -2604,52 +1686,41 @@
      "widget": {
       "name": "enabled"
      },
-     "link": 40
+     "link": 41
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 32
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "positive",
-     "locked": null,
      "name": "positive",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CONDITIONING",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      34
+      35
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "LATENT",
-     "locked": null,
      "name": "LATENT",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      39
+      40
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass",
-    "h3pro_preview_height": 76,
-    "cnr_id": "minimax-h3-pro"
-   },
    "widgets_values": [
     true,
     true,
@@ -2662,47 +1733,42 @@
    }
   },
   {
-   "id": 22,
+   "id": 23,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    8500,
+    8525,
     280
    ],
    "size": [
-    500,
-    378
+    575,
+    350
    ],
    "flags": {},
-   "order": 15,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "h3pro_preview_height": 103,
+    "cnr_id": "minimax-h3-pro",
+    "models": [
+     {
+      "name": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "directory": "loras"
+     }
+    ]
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "model",
-     "locked": null,
      "name": "model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "link": 32
+     "link": 33
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "preset",
-     "locked": null,
      "name": "preset",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "preset"
@@ -2710,16 +1776,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "turbo_lora",
-     "locked": null,
      "name": "turbo_lora",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "turbo_lora"
@@ -2727,16 +1785,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "lora_strength",
-     "locked": null,
      "name": "lora_strength",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "lora_strength"
@@ -2744,16 +1794,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "steps",
-     "locked": null,
      "name": "steps",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "steps"
@@ -2761,16 +1803,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "denoise",
-     "locked": null,
      "name": "denoise",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "denoise"
@@ -2778,16 +1812,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "scheduler",
-     "locked": null,
      "name": "scheduler",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "scheduler"
@@ -2797,66 +1823,31 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "MODEL",
-     "locked": null,
      "name": "MODEL",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      33
+      34
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "SAMPLER",
-     "locked": null,
      "name": "SAMPLER",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "SAMPLER",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      37
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "SIGMAS",
-     "locked": null,
-     "name": "SIGMAS",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "SIGMAS",
-     "pos": null,
-     "slot_index": null,
      "links": [
       38
+     ]
+    },
+    {
+     "localized_name": "SIGMAS",
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      39
      ]
     }
    ],
    "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
-    "h3pro_preview_height": 103,
-    "cnr_id": "minimax-h3-pro"
-   },
    "widgets_values": [
     "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
@@ -2875,10 +1866,10 @@
    }
   },
   {
-   "id": 23,
+   "id": 24,
    "type": "RandomNoise",
    "pos": [
-    9050,
+    9225,
     105
    ],
    "size": [
@@ -2889,18 +1880,14 @@
    "order": 11,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "RandomNoise",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "noise_seed",
-     "locked": null,
      "name": "noise_seed",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "INT",
      "widget": {
       "name": "noise_seed"
@@ -2910,28 +1897,15 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "NOISE",
-     "locked": null,
      "name": "NOISE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "NOISE",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      35
+      36
      ]
     }
    ],
    "title": "Hi-res seed",
-   "properties": {
-    "Node name for S&R": "RandomNoise"
-   },
    "widgets_values": [
     31927039416,
     "fixed"
@@ -2944,10 +1918,10 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 24,
+   "id": 25,
    "type": "BasicGuider",
    "pos": [
-    9050,
+    9225,
     305
    ],
    "size": [
@@ -2955,70 +1929,43 @@
     75
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "BasicGuider",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "model",
-     "locked": null,
      "name": "model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "MODEL",
-     "pos": null,
-     "link": 33
+     "link": 34
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "conditioning",
-     "locked": null,
      "name": "conditioning",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "CONDITIONING",
-     "pos": null,
-     "link": 34
+     "link": 35
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "GUIDER",
-     "locked": null,
      "name": "GUIDER",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "GUIDER",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      36
+      37
      ]
     }
-   ],
-   "properties": {
-    "Node name for S&R": "BasicGuider"
-   }
+   ]
   },
   {
-   "id": 25,
+   "id": 26,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    9525,
+    9700,
     380
    ],
    "size": [
@@ -3026,133 +1973,69 @@
     125
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "noise",
-     "locked": null,
      "name": "noise",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "NOISE",
-     "pos": null,
-     "link": 35
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "guider",
-     "locked": null,
-     "name": "guider",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "GUIDER",
-     "pos": null,
      "link": 36
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "sampler",
-     "locked": null,
-     "name": "sampler",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "SAMPLER",
-     "pos": null,
+     "localized_name": "guider",
+     "name": "guider",
+     "type": "GUIDER",
      "link": 37
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "sigmas",
-     "locked": null,
-     "name": "sigmas",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "SIGMAS",
-     "pos": null,
+     "localized_name": "sampler",
+     "name": "sampler",
+     "type": "SAMPLER",
      "link": 38
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "latent_image",
-     "locked": null,
-     "name": "latent_image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "LATENT",
-     "pos": null,
+     "localized_name": "sigmas",
+     "name": "sigmas",
+     "type": "SIGMAS",
      "link": 39
+    },
+    {
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 40
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "output",
-     "locked": null,
      "name": "output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      43
+      42
      ]
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "denoised_output",
-     "locked": null,
      "name": "denoised_output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
-   "title": "Hi-res sampler",
-   "properties": {
-    "Node name for S&R": "SamplerCustomAdvanced"
-   }
+   "title": "Hi-res sampler"
   },
   {
    "id": 27,
    "type": "VAEDecode",
    "pos": [
-    10925,
-    980
+    10250,
+    305
    ],
    "size": [
     250,
@@ -3162,69 +2045,42 @@
    "order": 31,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "samples",
-     "locked": null,
      "name": "samples",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "link": 43
+     "link": 42
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "vae",
-     "locked": null,
      "name": "vae",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VAE",
-     "pos": null,
-     "link": 44
+     "link": 43
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "IMAGE",
-     "locked": null,
      "name": "IMAGE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      45
+      44
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "VAEDecode"
-   },
    "title": "Decode hi-res"
   },
   {
    "id": 28,
    "type": "CreateVideo",
    "pos": [
-    11475,
-    955
+    10650,
+    255
    ],
    "size": [
     300,
@@ -3234,48 +2090,20 @@
    "order": 32,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "images",
-     "locked": null,
      "name": "images",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "link": 45
+     "link": 44
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "audio",
-     "locked": null,
-     "name": "audio",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "AUDIO",
-     "pos": null,
-     "link": 54
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "fps",
-     "locked": null,
      "name": "fps",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "fps"
@@ -3283,15 +2111,15 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 53
+    },
+    {
      "localized_name": "bit_depth",
-     "locked": null,
      "name": "bit_depth",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3300,15 +2128,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "color_space",
-     "locked": null,
      "name": "color_space",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3317,15 +2138,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "chroma_subsampling",
-     "locked": null,
      "name": "chroma_subsampling",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3334,15 +2148,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "codec",
-     "locked": null,
      "name": "codec",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3353,27 +2160,14 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "VIDEO",
-     "locked": null,
      "name": "VIDEO",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VIDEO",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      46
+      45
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "CreateVideo"
-   },
    "widgets_values": [
     24,
     "auto",
@@ -3393,44 +2187,30 @@
    "id": 29,
    "type": "SaveVideo",
    "pos": [
-    11900,
-    955
+    11075,
+    105
    ],
    "size": [
     425,
-    425
+    150
    ],
    "flags": {},
    "order": 33,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "video",
-     "locked": null,
      "name": "video",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VIDEO",
-     "pos": null,
-     "link": 46
+     "link": 45
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "filename_prefix",
-     "locked": null,
      "name": "filename_prefix",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
      "widget": {
       "name": "filename_prefix"
@@ -3438,16 +2218,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "format",
-     "locked": null,
      "name": "format",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
       "name": "format"
@@ -3455,16 +2227,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "codec",
-     "locked": null,
      "name": "format.codec",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
       "name": "format.codec"
@@ -3472,15 +2236,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "codec",
-     "locked": null,
      "name": "codec",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
@@ -3491,24 +2248,13 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "video",
-     "locked": null,
      "name": "video",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VIDEO",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
    "title": "Save hi-res video",
-   "properties": {},
    "widgets_values": [
     "h3_pro_examples/hope",
     "auto",
@@ -3528,7 +2274,7 @@
    "id": 30,
    "type": "VAEDecode",
    "pos": [
-    10075,
+    10250,
     480
    ],
    "size": [
@@ -3536,123 +2282,68 @@
     75
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "samples",
-     "locked": null,
      "name": "samples",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "LATENT",
-     "pos": null,
-     "link": 47
+     "link": 46
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "vae",
-     "locked": null,
      "name": "vae",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VAE",
-     "pos": null,
-     "link": 48
+     "link": 47
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "IMAGE",
-     "locked": null,
      "name": "IMAGE",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      49
+      48
      ]
     }
    ],
-   "title": "Decode pass 1 (for comparison)",
-   "properties": {
-    "Node name for S&R": "VAEDecode"
-   }
+   "title": "Decode pass 1 (for comparison)"
   },
   {
    "id": 31,
    "type": "CreateVideo",
    "pos": [
-    10500,
-    405
+    10650,
+    555
    ],
    "size": [
     300,
     200
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "images",
-     "locked": null,
      "name": "images",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "IMAGE",
-     "pos": null,
-     "link": 49
+     "link": 48
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "audio",
-     "locked": null,
-     "name": "audio",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "AUDIO",
-     "pos": null,
-     "link": 55
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "fps",
-     "locked": null,
      "name": "fps",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "fps"
@@ -3660,15 +2351,15 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 54
+    },
+    {
      "localized_name": "bit_depth",
-     "locked": null,
      "name": "bit_depth",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3677,15 +2368,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "color_space",
-     "locked": null,
      "name": "color_space",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3694,15 +2378,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "chroma_subsampling",
-     "locked": null,
      "name": "chroma_subsampling",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3711,15 +2388,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "codec",
-     "locked": null,
      "name": "codec",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMBO",
      "widget": {
@@ -3730,27 +2400,14 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "VIDEO",
-     "locked": null,
      "name": "VIDEO",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VIDEO",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      50
+      49
      ]
     }
    ],
-   "properties": {
-    "Node name for S&R": "CreateVideo"
-   },
    "widgets_values": [
     24,
     "auto",
@@ -3770,44 +2427,30 @@
    "id": 32,
    "type": "SaveVideo",
    "pos": [
-    10925,
-    105
+    11075,
+    705
    ],
    "size": [
     425,
-    425
+    150
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "video",
-     "locked": null,
      "name": "video",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VIDEO",
-     "pos": null,
-     "link": 50
+     "link": 49
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "filename_prefix",
-     "locked": null,
      "name": "filename_prefix",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "STRING",
      "widget": {
       "name": "filename_prefix"
@@ -3815,16 +2458,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "format",
-     "locked": null,
      "name": "format",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
       "name": "format"
@@ -3832,16 +2467,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "codec",
-     "locked": null,
      "name": "format.codec",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
       "name": "format.codec"
@@ -3849,15 +2476,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "codec",
-     "locked": null,
      "name": "codec",
-     "nameLocked": null,
-     "removable": null,
      "shape": 7,
      "type": "COMFY_DYNAMICCOMBO_V3",
      "widget": {
@@ -3868,24 +2488,13 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "video",
-     "locked": null,
      "name": "video",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "VIDEO",
-     "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
    "title": "Save pass 1",
-   "properties": {},
    "widgets_values": [
     "h3_pro_examples/hope_pass1",
     "auto",
@@ -3906,7 +2515,7 @@
    "type": "LoadAudio",
    "pos": [
     825,
-    580
+    755
    ],
    "size": [
     350,
@@ -3916,18 +2525,14 @@
    "order": 12,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadAudio",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "audio",
-     "locked": null,
      "name": "audio",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "COMBO",
      "widget": {
       "name": "audio"
@@ -3935,64 +2540,26 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "audioUI",
-     "locked": null,
      "name": "audioUI",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "AUDIO_UI",
      "widget": {
       "name": "audioUI"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "choose file to upload",
-     "locked": null,
-     "name": "upload",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "AUDIOUPLOAD",
-     "widget": {
-      "name": "upload"
      },
      "link": null
     }
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "AUDIO",
-     "locked": null,
      "name": "AUDIO",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "AUDIO",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      51
+      50
      ]
     }
    ],
    "title": "The recording (LibriVox)",
-   "properties": {
-    "Node name for S&R": "LoadAudio"
-   },
    "widgets_values": [
     "hope_is_the_thing_librivox.mp3",
     ""
@@ -4009,43 +2576,30 @@
    "type": "TrimAudioDuration",
    "pos": [
     1300,
-    600
+    680
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "TrimAudioDuration",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "audio",
-     "locked": null,
      "name": "audio",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "AUDIO",
-     "pos": null,
-     "link": 51
+     "link": 50
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "start_index",
-     "locked": null,
      "name": "start_index",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "start_index"
@@ -4053,16 +2607,8 @@
      "link": null
     },
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "duration",
-     "locked": null,
      "name": "duration",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "FLOAT",
      "widget": {
       "name": "duration"
@@ -4072,30 +2618,17 @@
    ],
    "outputs": [
     {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "AUDIO",
-     "locked": null,
      "name": "AUDIO",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
      "type": "AUDIO",
-     "pos": null,
-     "slot_index": null,
      "links": [
-      52,
-      54,
-      55
+      51,
+      53,
+      54
      ]
     }
    ],
    "title": "Trim to seconds (first line)",
-   "properties": {
-    "Node name for S&R": "TrimAudioDuration"
-   },
    "widgets_values": [
     13.55,
     6.45
@@ -4106,88 +2639,6 @@
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
-  },
-  {
-   "id": 35,
-   "type": "MiniMaxH3ProFastSampling",
-   "pos": [
-    5425,
-    105
-   ],
-   "size": [
-    325,
-    160
-   ],
-   "flags": {},
-   "order": 34,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "model",
-     "locked": null,
-     "name": "model",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "MODEL",
-     "pos": null,
-     "link": 56
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "speed",
-     "locked": null,
-     "name": "speed",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMBO",
-     "widget": {
-      "name": "speed"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "MODEL",
-     "locked": null,
-     "name": "MODEL",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "MODEL",
-     "pos": null,
-     "slot_index": null,
-     "links": [
-      16,
-      32
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProFastSampling",
-    "h3pro_preview_height": 76,
-    "cnr_id": "minimax-h3-pro"
-   },
-   "widgets_values": [
-    "auto"
-   ],
-   "widgets_values_named": {
-    "speed": "auto"
-   }
   }
  ],
  "links": [
@@ -4196,7 +2647,7 @@
    3,
    0,
    4,
-   0,
+   5,
    "IMAGE"
   ],
   [
@@ -4206,46 +2657,6 @@
    5,
    0,
    "IMAGE"
-  ],
-  [
-   3,
-   4,
-   0,
-   7,
-   3,
-   "IMAGE"
-  ],
-  [
-   4,
-   4,
-   2,
-   7,
-   0,
-   "INT"
-  ],
-  [
-   5,
-   4,
-   3,
-   7,
-   1,
-   "INT"
-  ],
-  [
-   6,
-   4,
-   4,
-   7,
-   2,
-   "INT"
-  ],
-  [
-   7,
-   6,
-   0,
-   7,
-   6,
-   "CLIP"
   ],
   [
    8,
@@ -4257,17 +2668,17 @@
   ],
   [
    9,
-   10,
+   11,
    0,
-   13,
+   14,
    0,
    "CLIP"
   ],
   [
    10,
-   11,
+   12,
    0,
-   13,
+   14,
    1,
    "VAE"
   ],
@@ -4275,7 +2686,7 @@
    11,
    7,
    0,
-   13,
+   14,
    2,
    "STRING"
   ],
@@ -4283,7 +2694,7 @@
    12,
    4,
    2,
-   13,
+   14,
    3,
    "INT"
   ],
@@ -4291,7 +2702,7 @@
    13,
    4,
    3,
-   13,
+   14,
    4,
    "INT"
   ],
@@ -4299,7 +2710,7 @@
    14,
    4,
    4,
-   13,
+   14,
    5,
    "INT"
   ],
@@ -4307,228 +2718,236 @@
    15,
    4,
    0,
-   13,
-   6,
+   14,
+   8,
    "IMAGE"
   ],
   [
    16,
-   35,
+   9,
    0,
-   14,
+   10,
    0,
    "MODEL"
   ],
   [
    17,
-   14,
+   10,
    0,
-   16,
+   15,
    0,
    "MODEL"
   ],
   [
    18,
-   13,
-   0,
-   16,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   19,
    15,
    0,
    17,
    0,
-   "NOISE"
+   "MODEL"
+  ],
+  [
+   19,
+   14,
+   0,
+   17,
+   1,
+   "CONDITIONING"
   ],
   [
    20,
    16,
    0,
+   18,
+   0,
+   "NOISE"
+  ],
+  [
+   21,
    17,
+   0,
+   18,
    1,
    "GUIDER"
   ],
   [
-   21,
-   14,
+   22,
+   15,
    1,
-   17,
+   18,
    2,
    "SAMPLER"
   ],
   [
-   22,
-   14,
+   23,
+   15,
    2,
-   17,
+   18,
    3,
    "SIGMAS"
   ],
   [
-   23,
-   13,
+   24,
+   14,
    1,
-   17,
+   18,
    4,
    "LATENT"
   ],
   [
-   24,
-   19,
-   0,
+   25,
    20,
+   0,
+   21,
    0,
    "LATENT_UPSCALE_MODEL"
   ],
   [
-   25,
-   17,
+   26,
+   18,
    0,
-   20,
+   21,
    1,
    "LATENT"
-  ],
-  [
-   26,
-   4,
-   6,
-   20,
-   2,
-   "INT"
   ],
   [
    27,
    4,
-   7,
-   20,
-   3,
+   6,
+   21,
+   2,
    "INT"
   ],
   [
    28,
-   13,
-   0,
+   4,
+   7,
    21,
+   3,
+   "INT"
+  ],
+  [
+   29,
+   14,
+   0,
+   22,
    0,
    "CONDITIONING"
   ],
   [
-   29,
-   11,
+   30,
+   12,
    0,
-   21,
+   22,
    1,
    "VAE"
   ],
   [
-   30,
-   20,
-   0,
+   31,
    21,
+   0,
+   22,
    2,
    "LATENT"
   ],
   [
-   31,
+   32,
    4,
    8,
-   21,
-   3,
+   22,
+   6,
    "IMAGE"
   ],
   [
-   32,
-   35,
-   0,
-   22,
-   0,
-   "MODEL"
-  ],
-  [
    33,
-   22,
+   10,
    0,
-   24,
+   23,
    0,
    "MODEL"
   ],
   [
    34,
-   21,
-   0,
-   24,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   35,
    23,
    0,
    25,
    0,
-   "NOISE"
+   "MODEL"
+  ],
+  [
+   35,
+   22,
+   0,
+   25,
+   1,
+   "CONDITIONING"
   ],
   [
    36,
    24,
    0,
+   26,
+   0,
+   "NOISE"
+  ],
+  [
+   37,
    25,
+   0,
+   26,
    1,
    "GUIDER"
   ],
   [
-   37,
-   22,
+   38,
+   23,
    1,
-   25,
+   26,
    2,
    "SAMPLER"
   ],
   [
-   38,
-   22,
+   39,
+   23,
    2,
-   25,
+   26,
    3,
    "SIGMAS"
   ],
   [
-   39,
-   21,
+   40,
+   22,
    1,
-   25,
+   26,
    4,
    "LATENT"
   ],
   [
-   40,
-   18,
+   41,
+   19,
    0,
-   21,
-   7,
+   22,
+   5,
    "BOOLEAN"
   ],
   [
-   43,
-   25,
+   42,
+   26,
    0,
    27,
    0,
    "LATENT"
   ],
   [
-   44,
-   11,
+   43,
+   12,
    0,
    27,
    1,
    "VAE"
   ],
   [
-   45,
+   44,
    27,
    0,
    28,
@@ -4536,23 +2955,23 @@
    "IMAGE"
   ],
   [
-   47,
-   17,
+   46,
+   18,
    0,
    30,
    0,
    "LATENT"
   ],
   [
-   48,
-   11,
+   47,
+   12,
    0,
    30,
    1,
    "VAE"
   ],
   [
-   49,
+   48,
    30,
    0,
    31,
@@ -4560,7 +2979,7 @@
    "IMAGE"
   ],
   [
-   51,
+   50,
    33,
    0,
    34,
@@ -4568,39 +2987,79 @@
    "AUDIO"
   ],
   [
-   52,
+   51,
    34,
    0,
-   13,
-   8,
+   14,
+   10,
    "AUDIO"
   ],
   [
-   53,
-   12,
-   0,
+   52,
    13,
-   9,
+   0,
+   14,
+   11,
    "VAE"
+  ],
+  [
+   53,
+   34,
+   0,
+   28,
+   2,
+   "AUDIO"
   ],
   [
    54,
    34,
    0,
-   28,
-   1,
-   "AUDIO"
-  ],
-  [
-   55,
-   34,
-   0,
    31,
-   1,
+   2,
    "AUDIO"
   ],
   [
-   46,
+   4,
+   4,
+   2,
+   7,
+   1,
+   "INT"
+  ],
+  [
+   5,
+   4,
+   3,
+   7,
+   2,
+   "INT"
+  ],
+  [
+   6,
+   4,
+   4,
+   7,
+   3,
+   "INT"
+  ],
+  [
+   3,
+   4,
+   0,
+   7,
+   18,
+   "IMAGE"
+  ],
+  [
+   7,
+   6,
+   0,
+   7,
+   22,
+   "CLIP"
+  ],
+  [
+   45,
    28,
    0,
    29,
@@ -4608,23 +3067,14 @@
    "VIDEO"
   ],
   [
-   50,
+   49,
    31,
    0,
    32,
    0,
    "VIDEO"
-  ],
-  [
-   56,
-   9,
-   0,
-   35,
-   0,
-   "MODEL"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -4645,7 +3095,7 @@
     775,
     0,
     1400,
-    825
+    1000
    ],
    "color": "#3f789e",
    "flags": {}
@@ -4656,8 +3106,8 @@
    "bounding": [
     2275,
     0,
-    1850,
-    1130
+    1700,
+    975
    ],
    "color": "#a1309b",
    "flags": {}
@@ -4666,7 +3116,7 @@
    "id": 4,
    "title": "Models",
    "bounding": [
-    4225,
+    4075,
     0,
     1600,
     875
@@ -4678,10 +3128,10 @@
    "id": 5,
    "title": "3. Pass 1: 768p",
    "bounding": [
-    5925,
+    5775,
     0,
-    1450,
-    1133
+    1625,
+    1150
    ],
    "color": "#8A8",
    "flags": {}
@@ -4690,10 +3140,10 @@
    "id": 6,
    "title": "4. Pass 2: hi-res refine",
    "bounding": [
-    7475,
+    7500,
     0,
-    2450,
-    1050
+    2600,
+    1100
    ],
    "color": "#567d62",
    "flags": {}
@@ -4702,16 +3152,15 @@
    "id": 7,
    "title": "5. Decode & save",
    "bounding": [
-    10025,
+    10200,
     0,
-    2350,
-    1825
+    1350,
+    1300
    ],
    "color": "#b06634",
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -4720,8 +3169,7 @@
     60,
     60
    ]
-  },
-  "reroutes": null
+  }
  },
  "version": 0.4
 }
