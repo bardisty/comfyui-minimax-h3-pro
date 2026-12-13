@@ -13,6 +13,7 @@ licenses/Apache-2.0.txt).
 """
 
 import re
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import torch
@@ -289,7 +290,7 @@ class RemakePrompt(io.ComfyNode):
                                         "picture, or empty. Goes to the sampler's pins."),
                 io.Int.Input("chunk_frames", default=124, min=remake.MIN_FRAMES, max=remake.MAX_FRAMES, step=17,
                              tooltip="Frames per window, 17n+5; goes to the sampler. 124 suits a 16 GB card at 480p."),
-                io.Int.Input("overlap_frames", default=39, min=22, max=323, step=17,
+                io.Int.Input("overlap_frames", default=39, min=22, max=328, step=17,
                              tooltip="Frames each window shares with the previous one; goes to the sampler."),
                 io.Int.Input("hold_frames", default=17, min=17, max=68, step=17,
                              tooltip="Frames held at the head of each window; goes to the sampler."),
@@ -312,9 +313,10 @@ class RemakePrompt(io.ComfyNode):
                                         "described."),
                 io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff,
                              control_after_generate=io.ControlAfterGenerate.fixed,
-                             tooltip="Change it for new prompts. With the same seed and inputs, each window reuses the "
-                                     "prompt already written (kept in ComfyUI/user/minimax_h3_pro/prompts/), also after "
-                                     "a restart, so only windows whose frames or pictures changed are written again."),
+                             tooltip="Change it for new prompts. With Claude and the same seed and inputs, each window "
+                                     "reuses the prompt already written (kept in ComfyUI/user/minimax_h3_pro/prompts/), "
+                                     "also after a restart, so only windows whose frames or pictures changed are written "
+                                     "again. A local LLM writes every window each run."),
                 io.Image.Input("ref_2", optional=True, tooltip="<Picture 2>, as on the sampler."),
                 io.Image.Input("ref_3", optional=True, tooltip="<Picture 3>, as on the sampler."),
                 io.Image.Input("ref_4", optional=True, tooltip="<Picture 4>, as on the sampler."),
@@ -396,9 +398,11 @@ class RemakePrompt(io.ComfyNode):
         if provider == PROVIDERS[0]:
             from . import llm_claude
             system = system_prompt(task, True)
+            lock = threading.Lock()  # the prompt cache is a plain dict shared by the window threads
 
             def one(job):
-                hit = recall(job["key"])
+                with lock:
+                    hit = recall(job["key"])
                 if hit is not None:
                     return hit[0], hit[1] + " (reused: same seed and inputs as an earlier run)"
                 try:
@@ -406,7 +410,8 @@ class RemakePrompt(io.ComfyNode):
                                                         schema=ref_ir.SCHEMA)
                 except llm_claude.ClaudeError as e:
                     raise RuntimeError("Remake Prompt, window %d: %s" % (job["i"] + 1, e)) from e
-                remember(job["key"], fields, usage)
+                with lock:
+                    remember(job["key"], fields, usage)
                 return fields, usage
             # the first window alone, so the others read the system prompt (MiniMax's guide) from Claude's cache
             first = [one(jobs[0])]
