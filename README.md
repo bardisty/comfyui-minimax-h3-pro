@@ -198,15 +198,15 @@ To run it on your own video:
 
 Workflow: [`07_new_character_long_shot.json`](examples/07_new_character_long_shot.json) (5 min)
 
-This workflow turns a dancer in a 12-second (294-frame) clip from 1949 into a 1920s flapper. H3-Image repaints frame 72 with the flapper in the dancer's pose, and [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake) carries that character through the original shot's motion.
+This workflow turns a dancer in a 12-second (294-frame) clip from 1949 into a man dressed as Santa Claus. H3-Image repaints frame 72 with Santa in the dancer's pose, and [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake) carries that character through the original shot's motion.
 
 A 16 GB card renders about 124 frames at a time, so **Remake Chunked Sampler, latent hold** splits the shot into three overlapping 124-frame windows (with 39 frames of overlap). Each window starts from a 17-frame cycle of the previous window's raw latent, taken before its degraded tail, so frame-to-frame motion across both joins matches the original footage without jumps.
 
 Because Remake's timestamps count from each window's start, the prompt needs one part per window, separated by lines holding only `---`. Instead of writing those parts by hand, you give **Remake Prompt** a one-line description of what changes. It sends Claude (or a local vision LLM) the repaint and a contact sheet of each window, and writes all three prompts for about 25 cents with Claude. Besides the Remake swap LoRA, the workflow uses only the stock H3 and H3-Image models and needs no other node pack.
 
-![The 1949 dancer next to the flapper that Viggle Remake rendered in her place](docs/images/example_viggle.webp)
+![The 1949 dancer next to the Santa Claus that Viggle Remake rendered in her place](docs/images/example_viggle.webp)
 
-[Watch with sound](docs/images/flapper.mp4). Faces this small in wide shots come out soft. [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s Example 05 shows how to refine a face and composite a replacement character back onto the original footage.
+[Watch with sound](docs/images/santa.mp4). Faces this small in wide shots come out soft. [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s Example 05 shows how to refine a face and composite a replacement character back onto the original footage.
 
 ### 08. Make a film shot from text
 
@@ -262,17 +262,17 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 Workflow: [`11_change_the_world_around_a_shot.json`](examples/11_change_the_world_around_a_shot.json) (5 min)
 
-Example 07 swaps the dancer and keeps the world. This workflow keeps the dancer and swaps the world, using Viggle Remake's edit LoRA to change the setting, weather, light, or objects while leaving the people and their motion intact. The same 1949 shot turns into a snowy winter evening just after a snowfall, with snow on the lawn, hedges, and roof, a grey evening sky, and light glowing in every window.
+Example 07 swaps the dancer and keeps the world. This workflow takes Example 07's Santa and swaps the world, using Viggle Remake's edit LoRA to change the setting, weather, light, or objects while leaving the people and their motion intact. His summer lawn turns into a snowy winter evening just after a snowfall, with snow on the lawn, hedges, and roof, a grey evening sky, and light glowing in every window. The workflow starts from Example 07's render, which ships in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media) as `santa_1949.mp4`, so you don't have to run 07 first.
 
 It follows the same stages as Example 07:
 
-1. H3-Image repaints frame 86 as the snowy evening. Frame 86 is used because she stands clearly with her arms spread wide; repaints on a blurred mid-swing frame drew her arms wrong.
+1. H3-Image repaints frame 84 as the snowy evening. Frame 84 is used because Santa faces the camera with his arms spread wide; repaints of a blurred mid-swing frame draw arms wrong.
 2. **Remake Prompt** writes each window's prompt from a one-line idea using Claude or a local vision LLM (about 25 cents with Claude). With `task` set to edit, the old setting is marked replaced and the new one is defined from the repaint.
 3. **Remake Chunked Sampler** renders the three overlapping windows with the edit LoRA and its own 6-step schedule.
 
 Because Remake copies the motion from the source shot, it changes static elements best. Things that move on their own, like falling snow, come out faint.
 
-![The 1949 dancer on her summer lawn next to the same shot as a snowy winter evening](docs/images/example_snow.webp)
+![Example 07's Santa on the summer lawn next to the same shot as a snowy winter evening](docs/images/example_snow.webp)
 
 [Watch with sound](docs/images/snow.mp4).
 
@@ -405,7 +405,7 @@ Use `pins` to place each picture as a keyframe on a specific frame of the shot (
 
 </details>
 
-**Remake Prompt.** Writes Remake's six-section prompt for every window from a single description of what changes, such as "the dancer becomes a 1920s flapper". For each window, the node sends Claude or a local vision LLM the painted pictures, a contact sheet of the window's frames (sampled every half second and labeled with timestamps), and any cuts the node detects. It also tells the model which pictures are pinned in that window and which only set the look.
+**Remake Prompt.** Writes Remake's six-section prompt for every window from a single description of what changes, such as "the dancer becomes a man dressed as Santa Claus". For each window, the node sends Claude or a local vision LLM the painted pictures, a contact sheet of the window's frames (sampled every half second and labeled with timestamps), and any cuts the node detects. It also tells the model which pictures are pinned in that window and which only set the look.
 
 The `task` setting chooses Remake's swap or edit format. The node checks every generated part and reports missing sections or pictures, timestamps past the window's end, and the word "dim", which darkens renders. Because **Remake Prompt** also owns `chunk_frames`, `overlap_frames`, `hold_frames`, and `pins`, wire all of its outputs into **Remake Chunked Sampler** so the rendered windows match the prompts.
 
@@ -451,7 +451,7 @@ The sample media in `examples/media/` comes from public-domain archives:
 - The two Paris frames are from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window) (Kenneth Richter for Linjebuss, 1950), a 16 mm film in the Prelinger Archives.
 - The cabinet card portrait (c. 1890) is by James N. Walton of Aurora, Indiana, [scanned by William Alden](https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg) and placed in the public domain.
 - The Emily Dickinson reading is from [Selected Poems of Emily Dickinson](https://archive.org/details/dickinson_poems_bm_librivox), read by Becky Miller for LibriVox.
-- The 1949 dancer clip is from [*Exercise and Health*](https://archive.org/details/Exercise1949) (Coronet Instructional Films), in the Prelinger Archives.
+- The 1949 dancer clip is from [*Exercise and Health*](https://archive.org/details/Exercise1949) (Coronet Instructional Films), in the Prelinger Archives. The Santa clip in `examples/media` is Example 07's render of it.
 
 ## License
 
