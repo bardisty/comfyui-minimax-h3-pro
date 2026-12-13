@@ -4,7 +4,7 @@ import types
 
 import torch
 
-from minimax_h3_pro import accelerate, encode, guides, llm_claude, nodes, refgen, viggle_hold
+from minimax_h3_pro import accelerate, encode, guides, llm_claude, nodes, refgen, remake
 
 
 def test_h3_canvas_native_and_capped():
@@ -103,11 +103,66 @@ def test_color_score_and_retone():
     assert refgen._color_score(retoned) < refgen.MAX_TONED_SCORE
 
 
-def test_viggle_frame_latent_mapping():
-    assert viggle_hold._frames_to_latents(5) == 2
-    assert viggle_hold._frames_to_latents(22) == 7
-    assert viggle_hold._frames_to_latents(124) == 37
-    assert [viggle_hold._frame_at_latent(k) for k in range(7)] == [0, 1, 5, 9, 13, 17, 18]
+def test_remake_frame_latent_mapping():
+    assert remake.frames_to_latents(5) == 2
+    assert remake.frames_to_latents(22) == 7
+    assert remake.frames_to_latents(124) == 37
+    assert [remake.frame_at_latent(k) for k in range(7)] == [0, 1, 5, 9, 13, 17, 18]
+
+
+def test_remake_plan_windows():
+    # Example 07: 294 frames in three 124-frame windows stepping 85 frames, no padding
+    assert remake.plan_windows(294, 124, 39, 17) == ([(0, 124), (85, 124), (170, 124)], 294)
+    # a last window that would overrun starts as late as the grid allows (overlapping more), padding at most 16 frames
+    wins, padded = remake.plan_windows(300, 124, 39, 17)
+    assert wins == [(0, 124), (85, 124), (170, 124), (187, 124)] and padded == 311
+    assert all(a % 17 == 0 for a, _ in wins) and padded - 300 < 17
+    # every window keeps at least the hold inside its overlap with the previous one
+    for total in range(125, 700, 7):
+        wins, padded = remake.plan_windows(total, 124, 39, 17)
+        assert padded >= total and padded - total < 17
+        for (a0, n0), (a1, _) in zip(wins, wins[1:]):
+            assert a1 % 17 == 0 and (a0 + n0) - a1 >= 22
+    # a short shot is one window of at least 90 frames, 17n+5
+    assert remake.plan_windows(40, 124, 39, 17) == ([(0, 90)], 90)
+    assert remake.plan_windows(100, 124, 39, 17) == ([(0, 107)], 107)
+    for bad in [(294, 120, 39, 17), (294, 124, 40, 17), (294, 124, 22, 34), (294, 124, 39, 10)]:
+        try:
+            remake.plan_windows(*bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % (bad,))
+
+
+def test_remake_prompts_pins_and_padding():
+    assert remake.split_prompts("one", 3) == ["one"] * 3
+    assert remake.split_prompts("a\n---\nb\n  ---  \nc", 3) == ["a", "b", "c"]
+    assert remake.split_prompts("a --- not a separator", 2) == ["a --- not a separator"] * 2
+    for bad in [("a\n---\nb", 3), ("  \n---\n", 1)]:
+        try:
+            remake.split_prompts(*bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % (bad,))
+    assert remake.parse_pins("72", 1, 294) == [72]
+    assert remake.parse_pins("12, 190", 2, 294) == [12, 190]
+    assert remake.parse_pins("", 2, 294) == []
+    for bad in [("72", 2, 294), ("300", 1, 294)]:
+        try:
+            remake.parse_pins(*bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % (bad,))
+    # a pin conditions the window whose redrawn part holds it, relative to the window
+    assert remake.window_pins([72, 230], 0, 124, 0) == [(0, 72)]
+    assert remake.window_pins([72, 230], 170, 124, 17) == [(1, 60)]
+    assert remake.window_pins([90], 85, 124, 17) == []  # inside the hold
+    assert remake.bounce_index(4, 9) == [0, 1, 2, 3, 2, 1, 0, 1, 2]
+    assert remake.bounce_index(1, 3) == [0, 0, 0]
+    assert remake.stamps(124)[:2] == [0.25, 1.25]
+    assert remake.canvas(640, 480, 480) == (640, 480)
+    assert remake.canvas(1920, 1080, 480) == (864, 480)
+    assert remake.canvas(1080, 1920, 736) == (736, 1312)
 
 
 def test_llm_claude_fit_and_client_cache(tmp_path, monkeypatch):
@@ -416,7 +471,7 @@ def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
     assert "optimized_attention_override" not in off.model_options["transformer_options"]
     assert off.model_options["transformer_options"]["patches_replace"]["dit"] == {("double_block", 0): upstream_patch}
 
-    # Stripping a model with no upstream dit patches prunes patches_replace completely (for Viggle cache keying)
+    # Stripping a model with no upstream dit patches prunes patches_replace completely
     clean_base = _FakeModelPatcher(FakeH3Video())
     fast2 = accelerate.apply_h3_acceleration(clean_base, mode="auto")
     stripped, info = accelerate.strip_h3_acceleration(fast2)
@@ -504,80 +559,6 @@ def test_external_attention_override_distinguished_from_our_int8(monkeypatch):
     assert accelerate.describe_acceleration(downstream, "auto") == ", fast blocks (upstream attention kept)"
 
 
-def test_viggle_hold_keys_cleanly_with_upstream_fast_sampling(monkeypatch):
-    FakeH3Video, _ = _install_fake_minimax_models(monkeypatch)
-    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
-                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
-    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
-                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
-    monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
-    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
-    monkeypatch.setattr(viggle_hold.comfy.model_management, "intermediate_device", lambda: torch.device("cpu"))
-    monkeypatch.setattr(viggle_hold.io, "NodeOutput", lambda *args, **kw: (args, kw))
-    monkeypatch.setattr(viggle_hold.ui, "PreviewText", lambda txt: ("preview", txt))
-
-    seen = []
-
-    class FakeUpstreamViggle:
-        def _sampling_key(self, _noise, guider, _sampler):
-            m = guider.model_patcher
-            # Mirrors ViggleChunkedSampler._sampling_key: rejects any opaque closures in options/callbacks/wrappers
-            if m.callbacks or m.wrappers:
-                return None
-            if m.model_options != {"transformer_options": {}}:
-                return None
-            if guider.model_options != {"transformer_options": {}}:
-                return None
-            return b"stock-sampling-key"
-
-        def _chunk_key(self, prev_key, sampling_key, *_args):
-            assert sampling_key == b"stock-sampling-key"
-            seen.append(("prev_key", prev_key))
-            return prev_key + b":" + sampling_key
-
-        def _sample_window(self, _noise, run_guider, *_args):
-            seen.append(("run_guider_accel", accelerate.get_acceleration_info(run_guider.model_patcher)))
-            return torch.zeros((1, 24, 2, 1, 1)), torch.zeros((1, 32, 2, 8))
-
-    fake_vm = types.SimpleNamespace(
-        core_sampler=types.SimpleNamespace(Noise_RandomNoise=lambda s: types.SimpleNamespace(seed=s)),
-        _validate_sigmas=lambda _s: None,
-        _chunk_cache_get=lambda _k, _o: None,
-        _chunk_cache_put=lambda *_a: None,
-    )
-    monkeypatch.setattr(viggle_hold, "_viggle", lambda: (fake_vm, FakeUpstreamViggle))
-
-    class FakeVAE:
-        def decode(self, v):
-            return torch.zeros((1, 5, 16, 16, 3))
-
-    cond_set = {
-        "spans": [(0, 4, 0, 2)],
-        "conds": ["c0"],
-        "continuation": "latent_overlap",
-        "total_frames": 5,
-        "source_frames": 5,
-        "canvas": (16, 16),
-    }
-    sigmas = torch.tensor([1.0, 0.0])
-
-    prev_keys = {}
-    for mode in ("off (stock)", "dense int8", "auto"):
-        seen.clear()
-        base = _FakeModelPatcher(FakeH3Video())
-        patched = accelerate.apply_h3_acceleration(base, mode=mode)
-        guider = types.SimpleNamespace(model_patcher=patched, model_options=patched.model_options)
-        viggle_hold.ViggleHoldSampler.execute(guider, object(), sigmas, cond_set, FakeVAE(), 42, 17, 0, 0)
-        prev_keys[mode] = dict(seen)["prev_key"]
-        run_info = dict(seen)["run_guider_accel"]
-        if mode == "off (stock)":
-            assert run_info is None
-        else:
-            assert run_info["mode"] == mode
-
-    assert len(set(prev_keys.values())) == 3
-
-
 def test_refgen_batched_strips_upstream_fast_sampling(monkeypatch):
     _, FakeH3Image = _install_fake_minimax_models(monkeypatch)
     monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
@@ -632,7 +613,7 @@ def test_refgen_batched_strips_upstream_fast_sampling(monkeypatch):
     assert reached_memory == [True]
 
 
-def test_sampling_preset_and_viggle_no_longer_take_speed():
+def test_sampling_preset_and_remake_take_no_speed():
     import inspect
     assert "speed" not in inspect.signature(nodes.H3ProSamplingPreset.execute).parameters
-    assert "speed" not in inspect.signature(viggle_hold.ViggleHoldSampler.execute).parameters
+    assert "speed" not in inspect.signature(remake.RemakeHoldSampler.execute).parameters

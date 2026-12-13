@@ -1,8 +1,8 @@
 {
  "id": "e36b9a98-63ed-4386-89e3-703dc75e8557",
  "revision": 0,
- "last_node_id": 27,
- "last_link_id": 33,
+ "last_node_id": 24,
+ "last_link_id": 28,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    875
+    900
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at the repaint's size (1024×768, set on **Upscale Image**), which **Get Image Size** reads, so the two always match. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, teal for the models, green for rendering, and orange to check and save."
+    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle Remake rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Remake Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders the shot at 640×480 in 124-frame windows with 39 frames of overlap, 6 steps each. Each window starts from the previous window's raw latent, so the picture doesn't jump at the joins. The repaint is pinned at frame 72, so the first window starts from it; the others use it as a reference. Its report lists the windows and where they join.\n4. The video is saved with the shot's own sound.\n\nRemake copies the motion, the camera and the background from the shot and the look from the repaint. Its prompt has one part per window, separated by lines holding only ---, because each part's timestamps count from its window's start. If you change who she becomes, change the descriptions of her in all three parts too.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, teal for the models, green for rendering, and orange to check and save."
    ],
    "widgets_values_named": {
-    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at the repaint's size (1024×768, set on **Upscale Image**), which **Get Image Size** reads, so the two always match. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, teal for the models, green for rendering, and orange to check and save."
+    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle Remake rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Remake Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders the shot at 640×480 in 124-frame windows with 39 frames of overlap, 6 steps each. Each window starts from the previous window's raw latent, so the picture doesn't jump at the joins. The repaint is pinned at frame 72, so the first window starts from it; the others use it as a reference. Its report lists the windows and where they join.\n4. The video is saved with the shot's own sound.\n\nRemake copies the motion, the camera and the background from the shot and the look from the repaint. Its prompt has one part per window, separated by lines holding only ---, because each part's timestamps count from its window's start. If you change who she becomes, change the descriptions of her in all three parts too.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, teal for the models, green for rendering, and orange to check and save."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -36,12 +36,12 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    5375,
+    5275,
     105
    ],
    "size": [
     575,
-    450
+    500
    ],
    "flags": {},
    "order": 1,
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nThis example needs the [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3) pack and its models from [drbaph/Viggle-Animate-ComfyUI](https://huggingface.co/drbaph/Viggle-Animate-ComfyUI): minimax_h3_ref2va_viggle_pruned_int8_convrot in `diffusion_models/`, viggle_animate_dmd_lora in `loras/` and fixed_embed_fwd_anyframe in `text_cond/`.\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image), and qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/` and minimax_h3_video_vae_int8_convrot in `vae/`, from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nNo API key is needed.\n"
+    "## Models\n\nRemake needs viggle_remake_swap_comfyui in `loras/`, from [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake). It runs on H3's minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The LoRA loads with **Load LoRA (Bypass)**, as Viggle recommends: the stock loader merges it into the weights, where rounding drops part of it.\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\nNo other node pack and no API key is needed.\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nThis example needs the [ComfyUI-Viggle-Animate-H3](https://github.com/Saganaki22/ComfyUI-Viggle-Animate-H3) pack and its models from [drbaph/Viggle-Animate-ComfyUI](https://huggingface.co/drbaph/Viggle-Animate-ComfyUI): minimax_h3_ref2va_viggle_pruned_int8_convrot in `diffusion_models/`, viggle_animate_dmd_lora in `loras/` and fixed_embed_fwd_anyframe in `text_cond/`.\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image), and qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/` and minimax_h3_video_vae_int8_convrot in `vae/`, from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nNo API key is needed.\n"
+    "text": "## Models\n\nRemake needs viggle_remake_swap_comfyui in `loras/`, from [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake). It runs on H3's minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The LoRA loads with **Load LoRA (Bypass)**, as Viggle recommends: the stock loader merges it into the weights, where rounding drops part of it.\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\nNo other node pack and no API key is needed.\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -146,7 +146,7 @@
      "type": "IMAGE",
      "links": [
       2,
-      17
+      21
      ]
     },
     {
@@ -154,7 +154,7 @@
      "name": "audio",
      "type": "AUDIO",
      "links": [
-      32
+      22
      ]
     },
     {
@@ -182,7 +182,7 @@
    "type": "ImageFromBatch",
    "pos": [
     1800,
-    155
+    455
    ],
    "size": [
     300,
@@ -249,10 +249,10 @@
    "type": "ImageScale",
    "pos": [
     2225,
-    155
+    480
    ],
    "size": [
-    525,
+    425,
     150
    ],
    "flags": {},
@@ -313,12 +313,11 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      6,
-      28
+      6
      ]
     }
    ],
-   "title": "Change: Upscale Image (the size of the repaint and the video)",
+   "title": "Change: Upscale Image (the size of the repaint)",
    "widgets_values": [
     "lanczos",
     1024,
@@ -338,7 +337,7 @@
    "id": 7,
    "type": "UNETLoader",
    "pos": [
-    3425,
+    3325,
     105
    ],
    "size": [
@@ -405,7 +404,7 @@
    "type": "CLIPLoader",
    "pos": [
     2225,
-    405
+    255
    ],
    "size": [
     350,
@@ -462,7 +461,8 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      4
+      4,
+      18
      ]
     }
    ],
@@ -483,7 +483,7 @@
    "type": "VAELoader",
    "pos": [
     2225,
-    630
+    730
    ],
    "size": [
     350,
@@ -538,8 +538,8 @@
    "id": 10,
    "type": "MiniMaxH3ImageConditioning",
    "pos": [
-    2875,
-    355
+    2775,
+    330
    ],
    "size": [
     425,
@@ -651,7 +651,7 @@
    "id": 11,
    "type": "ConditioningZeroOut",
    "pos": [
-    3425,
+    3325,
     380
    ],
    "size": [
@@ -659,7 +659,7 @@
     50
    ],
    "flags": {},
-   "order": 18,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -689,7 +689,7 @@
    "id": 12,
    "type": "KSampler",
    "pos": [
-    3900,
+    3800,
     255
    ],
    "size": [
@@ -697,7 +697,7 @@
     275
    ],
    "flags": {},
-   "order": 19,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -820,7 +820,7 @@
    "id": 13,
    "type": "VAEDecode",
    "pos": [
-    4375,
+    4275,
     630
    ],
    "size": [
@@ -828,7 +828,7 @@
     75
    ],
    "flags": {},
-   "order": 20,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -856,7 +856,7 @@
      "type": "IMAGE",
      "links": [
       14,
-      18
+      23
      ]
     }
    ]
@@ -865,7 +865,7 @@
    "id": 14,
    "type": "PreviewImage",
    "pos": [
-    4750,
+    4650,
     630
    ],
    "size": [
@@ -873,7 +873,7 @@
     375
    ],
    "flags": {},
-   "order": 21,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -904,7 +904,7 @@
    "id": 15,
    "type": "UNETLoader",
    "pos": [
-    6075,
+    5975,
     105
    ],
    "size": [
@@ -920,8 +920,8 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "minimax_h3_ref2va_viggle_pruned_int8_convrot.safetensors",
-      "url": "https://huggingface.co/drbaph/Viggle-Animate-ComfyUI/resolve/main/diffusion_models/minimax_h3_ref2va_viggle_pruned_int8_convrot.safetensors",
+      "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
       "directory": "diffusion_models"
      }
     ]
@@ -956,25 +956,25 @@
      ]
     }
    ],
-   "title": "Viggle-Animate model (H3 ref2va viggle)",
+   "title": "H3 model (fl2va)",
    "widgets_values": [
-    "minimax_h3_ref2va_viggle_pruned_int8_convrot.safetensors",
+    "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "default"
    ],
    "widgets_values_named": {
-    "unet_name": "minimax_h3_ref2va_viggle_pruned_int8_convrot.safetensors",
+    "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "weight_dtype": "default"
    }
   },
   {
    "id": 16,
-   "type": "LoraLoaderModelOnly",
+   "type": "LoraLoaderBypassModelOnly",
    "pos": [
-    6550,
+    6450,
     105
    ],
    "size": [
-    350,
+    450,
     100
    ],
    "flags": {},
@@ -982,12 +982,12 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "LoraLoaderModelOnly",
+    "Node name for S&R": "LoraLoaderBypassModelOnly",
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "viggle_animate_dmd_lora.safetensors",
-      "url": "https://huggingface.co/drbaph/Viggle-Animate-ComfyUI/resolve/main/loras/viggle_animate_dmd_lora.safetensors",
+      "name": "viggle_remake_swap_comfyui.safetensors",
+      "url": "https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/viggle_remake_swap_comfyui.safetensors",
       "directory": "loras"
      }
     ]
@@ -1028,13 +1028,13 @@
      ]
     }
    ],
-   "title": "DMD LoRA (few steps)",
+   "title": "Viggle Remake LoRA (swap)",
    "widgets_values": [
-    "viggle_animate_dmd_lora.safetensors",
+    "viggle_remake_swap_comfyui.safetensors",
     1
    ],
    "widgets_values_named": {
-    "lora_name": "viggle_animate_dmd_lora.safetensors",
+    "lora_name": "viggle_remake_swap_comfyui.safetensors",
     "strength_model": 1
    }
   },
@@ -1081,7 +1081,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      21
+      17
      ]
     }
    ],
@@ -1096,7 +1096,7 @@
    "id": 18,
    "type": "VAELoader",
    "pos": [
-    6075,
+    5975,
     305
    ],
    "size": [
@@ -1135,8 +1135,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      20,
-      27
+      19
      ]
     }
    ],
@@ -1150,9 +1149,9 @@
   },
   {
    "id": 19,
-   "type": "ViggleTextCondLoader",
+   "type": "VAELoader",
    "pos": [
-    6075,
+    5975,
     480
    ],
    "size": [
@@ -1164,220 +1163,51 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "ViggleTextCondLoader",
-    "cnr_id": "comfyui-viggle-animate-h3",
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "fixed_embed_fwd_anyframe.safetensors",
-      "url": "https://huggingface.co/drbaph/Viggle-Animate-ComfyUI/resolve/main/text_cond/fixed_embed_fwd_anyframe.safetensors",
-      "directory": "text_cond"
+      "name": "minimax_h3_audio_vae_fp32.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "vae"
      }
     ]
    },
    "inputs": [
     {
-     "localized_name": "text_cond",
-     "name": "text_cond",
+     "localized_name": "vae_name",
+     "name": "vae_name",
      "type": "COMBO",
      "widget": {
-      "name": "text_cond"
+      "name": "vae_name"
      },
      "link": null
     }
    ],
    "outputs": [
     {
-     "localized_name": "text_cond",
-     "name": "text_cond",
-     "type": "TEXT_COND",
+     "localized_name": "VAE",
+     "name": "VAE",
+     "type": "VAE",
      "links": [
-      19
+      20
      ]
     }
    ],
-   "title": "Viggle text embedding",
+   "title": "H3 audio VAE",
    "widgets_values": [
-    "fixed_embed_fwd_anyframe.safetensors"
+    "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "widgets_values_named": {
-    "text_cond": "fixed_embed_fwd_anyframe.safetensors"
+    "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
    }
   },
   {
    "id": 20,
-   "type": "ViggleAnimateConditioningWindowed",
-   "pos": [
-    7550,
-    355
-   ],
-   "size": [
-    425,
-    250
-   ],
-   "flags": {},
-   "order": 22,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "ViggleAnimateConditioningWindowed",
-    "cnr_id": "comfyui-viggle-animate-h3"
-   },
-   "inputs": [
-    {
-     "localized_name": "cond_video",
-     "name": "cond_video",
-     "type": "IMAGE",
-     "link": 17
-    },
-    {
-     "localized_name": "ref_image",
-     "name": "ref_image",
-     "type": "IMAGE",
-     "link": 18
-    },
-    {
-     "localized_name": "text_cond",
-     "name": "text_cond",
-     "type": "TEXT_COND",
-     "link": 19
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 20
-    },
-    {
-     "localized_name": "width",
-     "name": "width",
-     "type": "INT",
-     "widget": {
-      "name": "width"
-     },
-     "link": 29
-    },
-    {
-     "localized_name": "height",
-     "name": "height",
-     "type": "INT",
-     "widget": {
-      "name": "height"
-     },
-     "link": 30
-    },
-    {
-     "localized_name": "chunk_frames",
-     "name": "chunk_frames",
-     "type": "INT",
-     "widget": {
-      "name": "chunk_frames"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "overlap_frames",
-     "name": "overlap_frames",
-     "type": "INT",
-     "widget": {
-      "name": "overlap_frames"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "continuation",
-     "name": "continuation",
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "continuation"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "cond_set",
-     "name": "cond_set",
-     "type": "VIGGLE_COND_SET",
-     "links": [
-      26
-     ]
-    },
-    {
-     "localized_name": "guider_positive",
-     "name": "guider_positive",
-     "type": "CONDITIONING",
-     "links": [
-      22
-     ]
-    }
-   ],
-   "title": "Viggle-Animate conditioning",
-   "widgets_values": [
-    1024,
-    768,
-    124,
-    39,
-    "latent_overlap"
-   ],
-   "widgets_values_named": {
-    "width": 1024,
-    "height": 768,
-    "chunk_frames": 124,
-    "overlap_frames": 39,
-    "continuation": "latent_overlap"
-   }
-  },
-  {
-   "id": 21,
-   "type": "BasicGuider",
-   "pos": [
-    8100,
-    105
-   ],
-   "size": [
-    250,
-    75
-   ],
-   "flags": {},
-   "order": 23,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "BasicGuider",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "model",
-     "name": "model",
-     "type": "MODEL",
-     "link": 21
-    },
-    {
-     "localized_name": "conditioning",
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 22
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "GUIDER",
-     "name": "GUIDER",
-     "type": "GUIDER",
-     "links": [
-      23
-     ]
-    }
-   ]
-  },
-  {
-   "id": 22,
    "type": "KSamplerSelect",
    "pos": [
-    8100,
-    280
+    7550,
+    155
    ],
    "size": [
     300,
@@ -1420,11 +1250,11 @@
    }
   },
   {
-   "id": 23,
+   "id": 21,
    "type": "ManualSigmas",
    "pos": [
-    8100,
-    455
+    7550,
+    330
    ],
    "size": [
     350,
@@ -1459,40 +1289,133 @@
      ]
     }
    ],
-   "title": "Sigmas: 5 steps",
+   "title": "Sigmas: 6 steps (swap)",
    "widgets_values": [
-    "1.0, 0.9230769230769231, 0.8181818181818182, 0.6666666666666666, 0.42857142857142855, 0.0"
+    "1.0, 0.990476, 0.965243, 0.923077, 0.8, 0.631579, 0.0"
    ],
    "widgets_values_named": {
-    "sigmas": "1.0, 0.9230769230769231, 0.8181818181818182, 0.6666666666666666, 0.42857142857142855, 0.0"
+    "sigmas": "1.0, 0.990476, 0.965243, 0.923077, 0.8, 0.631579, 0.0"
    }
   },
   {
-   "id": 24,
-   "type": "MiniMaxH3ProViggleHoldSampler",
+   "id": 22,
+   "type": "MiniMaxH3ProRemakeHoldSampler",
    "pos": [
-    8575,
-    305
+    8025,
+    105
    ],
    "size": [
-    450,
-    400
+    525,
+    875
    ],
    "flags": {},
-   "order": 24,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProViggleHoldSampler",
-    "h3pro_preview_height": 88,
+    "Node name for S&R": "MiniMaxH3ProRemakeHoldSampler",
+    "h3pro_preview_height": 103,
     "cnr_id": "minimax-h3-pro"
    },
    "inputs": [
     {
-     "localized_name": "guider",
-     "name": "guider",
-     "type": "GUIDER",
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 17
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 18
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 19
+    },
+    {
+     "localized_name": "audio_vae",
+     "name": "audio_vae",
+     "type": "VAE",
+     "link": 20
+    },
+    {
+     "localized_name": "source",
+     "name": "source",
+     "type": "IMAGE",
+     "link": 21
+    },
+    {
+     "localized_name": "prompt",
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "ref_1",
+     "name": "ref_1",
+     "type": "IMAGE",
      "link": 23
+    },
+    {
+     "localized_name": "pins",
+     "name": "pins",
+     "type": "STRING",
+     "widget": {
+      "name": "pins"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "short_edge",
+     "name": "short_edge",
+     "type": "INT",
+     "widget": {
+      "name": "short_edge"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "chunk_frames",
+     "name": "chunk_frames",
+     "type": "INT",
+     "widget": {
+      "name": "chunk_frames"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "overlap_frames",
+     "name": "overlap_frames",
+     "type": "INT",
+     "widget": {
+      "name": "overlap_frames"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "hold_frames",
+     "name": "hold_frames",
+     "type": "INT",
+     "widget": {
+      "name": "hold_frames"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "keyframe_until",
+     "name": "keyframe_until",
+     "type": "FLOAT",
+     "widget": {
+      "name": "keyframe_until"
+     },
+     "link": null
     },
     {
      "localized_name": "sampler",
@@ -1507,32 +1430,11 @@
      "link": 25
     },
     {
-     "localized_name": "cond_set",
-     "name": "cond_set",
-     "type": "VIGGLE_COND_SET",
-     "link": 26
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 27
-    },
-    {
      "localized_name": "seed",
      "name": "seed",
      "type": "INT",
      "widget": {
       "name": "seed"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "hold_frames",
-     "name": "hold_frames",
-     "type": "INT",
-     "widget": {
-      "name": "hold_frames"
      },
      "link": null
     },
@@ -1555,27 +1457,31 @@
      "link": null
     },
     {
-     "localized_name": "init",
-     "name": "init",
+     "localized_name": "audio",
+     "name": "audio",
      "shape": 7,
-     "type": "LATENT",
+     "type": "AUDIO",
+     "link": 22
+    },
+    {
+     "localized_name": "ref_2",
+     "name": "ref_2",
+     "shape": 7,
+     "type": "IMAGE",
      "link": null
     },
     {
-     "localized_name": "cond_set_late",
-     "name": "cond_set_late",
+     "localized_name": "ref_3",
+     "name": "ref_3",
      "shape": 7,
-     "type": "VIGGLE_COND_SET",
+     "type": "IMAGE",
      "link": null
     },
     {
-     "localized_name": "late_from_window",
-     "name": "late_from_window",
+     "localized_name": "ref_4",
+     "name": "ref_4",
      "shape": 7,
-     "type": "INT",
-     "widget": {
-      "name": "late_from_window"
-     },
+     "type": "IMAGE",
      "link": null
     }
    ],
@@ -1585,7 +1491,15 @@
      "name": "frames",
      "type": "IMAGE",
      "links": [
-      31
+      26
+     ]
+    },
+    {
+     "localized_name": "audio",
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      27
      ]
     },
     {
@@ -1593,91 +1507,43 @@
      "name": "window_map",
      "type": "STRING",
      "links": null
-    },
-    {
-     "localized_name": "LATENT",
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": null
     }
    ],
-   "title": "Change: Viggle Chunked Sampler, latent hold (H3 Pro)",
+   "title": "Change: Remake Chunked Sampler, latent hold (H3 Pro)",
    "widgets_values": [
-    1949,
-    "fixed",
+    "subject_definitions:\n<Video 1> is the source video for the editing task: one continuous 5.2 s locked-off black-and-white 1949 16 mm film shot of a young woman dancing barefoot on a sunny lawn in front of a hedge and a white house with shuttered windows.\n<Picture 1> is a frame of the target video, from [Shot 1].\n<Subject 1> is the flapper in <Picture 1>: a slim young woman in a knee-length dark beaded flapper dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She replaces the young woman in the light blouse and dark shorts in <Video 1>.\n\nsummary:\n[video editing + character replacement] The target video is an edited version of <Video 1> in which the dancing young woman becomes <Subject 1>, the 1920s flapper, looking exactly as she does in <Picture 1>, dancing the same steps on the same lawn. The lawn, the hedges and the white house are unchanged. The single continuous shot, the still camera, the motion, the timing and the dance of <Video 1> are kept.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the locked-off camera framing, the location, the bright sunlight and hard shadows, the black-and-white tones, the soft focus and fine grain of the 16 mm film, and the motion and timing of every kick, step, turn and arm movement are copied frame for frame.\n<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. The flapper's whole figure facing the camera with her arms spread, her beaded dress, fringed hem, pearls, bob, headband and T-strap shoes, and the lawn, hedges and house are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the knee-length dark beaded dress with the fringed hem, the long string of pearls, the short black finger-waved bob, the feathered headband and the dark T-strap shoes stay identical in every frame, also during the high kicks and when she turns her back to the camera.\n\ndetailed_description:\nThe target video is a black-and-white 1949 16 mm film shot of a sunny lawn in front of a hedge and a white house, with bright sunlight, hard shadows, soft focus and fine film grain.\n[Shot 1] At 00:00.000 <Subject 1>, the flapper, stands on her left leg on the lawn with her right leg kicked high to the side and both arms raised. At about 00:00.500 she lands and steps forward with her arms spread wide, and from 00:01.000 to 00:01.500 she sways from side to side with her arms out. At about 00:02.000 she turns her back to the camera and kicks one leg out behind her, and at about 00:02.500 she turns back and kicks her leg forward low. At 00:03.000 she stands facing the camera with her feet apart and her arms spread, matching <Picture 1>, and holds the pose until about 00:03.500. At about 00:04.000 she turns away again and kicks one leg out to the side, at about 00:04.500 she faces the camera and kicks her right leg high to the side with her arms raised, and at the end she stands facing the camera with her arms out. The camera does not move.\nIn every frame, from the first to the last, the dancer is this same flapper exactly as in <Picture 1>: no light blouse, no dark shorts and no bare feet at any moment. Only this one figure changes, and everything else stays as in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout.\n\nnon_diegetic_music:\nN/A\n---\nsubject_definitions:\n<Video 1> is the source video for the editing task: one continuous 5.2 s locked-off black-and-white 1949 16 mm film shot of a young woman dancing barefoot on a sunny lawn in front of a hedge and a white house with shuttered windows.\n<Picture 1> is an earlier frame of the same continuous shot, showing <Subject 1>.\n<Subject 1> is the flapper in <Picture 1>: a slim young woman in a knee-length dark beaded flapper dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She replaces the young woman in the light blouse and dark shorts in <Video 1>.\n\nsummary:\n[video editing + character replacement] The target video is an edited version of <Video 1> in which the dancing young woman becomes <Subject 1>, the 1920s flapper, looking exactly as she does in <Picture 1>, dancing the same steps on the same lawn. The lawn, the hedges and the white house are unchanged. The single continuous shot, the still camera, the motion, the timing and the dance of <Video 1> are kept.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the locked-off camera framing, the location, the bright sunlight and hard shadows, the black-and-white tones, the soft focus and fine grain of the 16 mm film, and the motion and timing of every kick, step, leap, turn and arm movement are copied frame for frame.\n<Picture 1> (reference only): reference - the flapper's look. Her beaded dress, fringed hem, pearls, bob, headband and T-strap shoes are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the knee-length dark beaded dress with the fringed hem, the long string of pearls, the short black finger-waved bob, the feathered headband and the dark T-strap shoes stay identical in every frame, also during the high kicks, the leap and when she turns her back to the camera.\n\ndetailed_description:\nThe target video is a black-and-white 1949 16 mm film shot of a sunny lawn in front of a hedge and a white house, with bright sunlight, hard shadows, soft focus and fine film grain.\n[Shot 1] At 00:00.000 <Subject 1>, the flapper, stands facing the camera with her feet apart and her arms spread. At about 00:00.500 she turns her back to the camera and kicks her leg out to the side, and at about 00:01.000 she faces the camera again and kicks her right leg high to the side with both arms raised. From 00:01.500 to 00:02.500 she steps and sways with her arms out. At about 00:03.000 she leaps off the lawn with one leg kicked forward and both arms raised, at about 00:03.500 she lands with her arms spread wide, and from 00:04.000 to 00:04.500 she sways from side to side with her arms out. At the end she turns away and kicks one leg out behind her. The camera does not move.\nIn every frame, from the first to the last, the dancer is this same flapper exactly as in <Picture 1>: no light blouse, no dark shorts and no bare feet at any moment. Only this one figure changes, and everything else stays as in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout.\n\nnon_diegetic_music:\nN/A\n---\nsubject_definitions:\n<Video 1> is the source video for the editing task: one continuous 5.2 s locked-off black-and-white 1949 16 mm film shot of a young woman dancing barefoot on a sunny lawn in front of a hedge and a white house with shuttered windows.\n<Picture 1> is an earlier frame of the same continuous shot, showing <Subject 1>.\n<Subject 1> is the flapper in <Picture 1>: a slim young woman in a knee-length dark beaded flapper dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She replaces the young woman in the light blouse and dark shorts in <Video 1>.\n\nsummary:\n[video editing + character replacement] The target video is an edited version of <Video 1> in which the dancing young woman becomes <Subject 1>, the 1920s flapper, looking exactly as she does in <Picture 1>, dancing the same steps on the same lawn. The lawn, the hedges and the white house are unchanged. The single continuous shot, the still camera, the motion, the timing and the dance of <Video 1> are kept.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the locked-off camera framing, the location, the bright sunlight and hard shadows, the black-and-white tones, the soft focus and fine grain of the 16 mm film, and the motion and timing of every kick, step, leap, turn and arm movement are copied frame for frame.\n<Picture 1> (reference only): reference - the flapper's look. Her beaded dress, fringed hem, pearls, bob, headband and T-strap shoes are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the knee-length dark beaded dress with the fringed hem, the long string of pearls, the short black finger-waved bob, the feathered headband and the dark T-strap shoes stay identical in every frame, also during the high kicks, the leap and when she turns away from the camera.\n\ndetailed_description:\nThe target video is a black-and-white 1949 16 mm film shot of a sunny lawn in front of a hedge and a white house, with bright sunlight, hard shadows, soft focus and fine film grain.\n[Shot 1] At 00:00.000 <Subject 1>, the flapper, stands facing the camera with her feet apart and her arms spread. From 00:00.500 to 00:01.000 she sways from side to side with her arms out. At about 00:01.500 she leaps high off the lawn with both arms raised and one leg kicked back, and at about 00:02.000 she lands facing the camera with her arms spread wide. From 00:02.500 to 00:03.000 she sways with her arms out. At about 00:03.500 she turns aside and kicks one leg out, at about 00:04.000 she kicks the same leg high to the side, and from 00:04.500 to the end she stands facing the camera, stepping with her arms spread. The camera does not move.\nIn every frame, from the first to the last, the dancer is this same flapper exactly as in <Picture 1>: no light blouse, no dark shorts and no bare feet at any moment. Only this one figure changes, and everything else stays as in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout.\n\nnon_diegetic_music:\nN/A",
+    "72",
+    480,
+    124,
+    39,
     17,
+    0.9,
     0,
+    "fixed",
     0,
     0
    ],
    "widgets_values_named": {
-    "seed": 1949,
-    "control_after_generate": "fixed",
+    "prompt": "subject_definitions:\n<Video 1> is the source video for the editing task: one continuous 5.2 s locked-off black-and-white 1949 16 mm film shot of a young woman dancing barefoot on a sunny lawn in front of a hedge and a white house with shuttered windows.\n<Picture 1> is a frame of the target video, from [Shot 1].\n<Subject 1> is the flapper in <Picture 1>: a slim young woman in a knee-length dark beaded flapper dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She replaces the young woman in the light blouse and dark shorts in <Video 1>.\n\nsummary:\n[video editing + character replacement] The target video is an edited version of <Video 1> in which the dancing young woman becomes <Subject 1>, the 1920s flapper, looking exactly as she does in <Picture 1>, dancing the same steps on the same lawn. The lawn, the hedges and the white house are unchanged. The single continuous shot, the still camera, the motion, the timing and the dance of <Video 1> are kept.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the locked-off camera framing, the location, the bright sunlight and hard shadows, the black-and-white tones, the soft focus and fine grain of the 16 mm film, and the motion and timing of every kick, step, turn and arm movement are copied frame for frame.\n<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. The flapper's whole figure facing the camera with her arms spread, her beaded dress, fringed hem, pearls, bob, headband and T-strap shoes, and the lawn, hedges and house are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the knee-length dark beaded dress with the fringed hem, the long string of pearls, the short black finger-waved bob, the feathered headband and the dark T-strap shoes stay identical in every frame, also during the high kicks and when she turns her back to the camera.\n\ndetailed_description:\nThe target video is a black-and-white 1949 16 mm film shot of a sunny lawn in front of a hedge and a white house, with bright sunlight, hard shadows, soft focus and fine film grain.\n[Shot 1] At 00:00.000 <Subject 1>, the flapper, stands on her left leg on the lawn with her right leg kicked high to the side and both arms raised. At about 00:00.500 she lands and steps forward with her arms spread wide, and from 00:01.000 to 00:01.500 she sways from side to side with her arms out. At about 00:02.000 she turns her back to the camera and kicks one leg out behind her, and at about 00:02.500 she turns back and kicks her leg forward low. At 00:03.000 she stands facing the camera with her feet apart and her arms spread, matching <Picture 1>, and holds the pose until about 00:03.500. At about 00:04.000 she turns away again and kicks one leg out to the side, at about 00:04.500 she faces the camera and kicks her right leg high to the side with her arms raised, and at the end she stands facing the camera with her arms out. The camera does not move.\nIn every frame, from the first to the last, the dancer is this same flapper exactly as in <Picture 1>: no light blouse, no dark shorts and no bare feet at any moment. Only this one figure changes, and everything else stays as in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout.\n\nnon_diegetic_music:\nN/A\n---\nsubject_definitions:\n<Video 1> is the source video for the editing task: one continuous 5.2 s locked-off black-and-white 1949 16 mm film shot of a young woman dancing barefoot on a sunny lawn in front of a hedge and a white house with shuttered windows.\n<Picture 1> is an earlier frame of the same continuous shot, showing <Subject 1>.\n<Subject 1> is the flapper in <Picture 1>: a slim young woman in a knee-length dark beaded flapper dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She replaces the young woman in the light blouse and dark shorts in <Video 1>.\n\nsummary:\n[video editing + character replacement] The target video is an edited version of <Video 1> in which the dancing young woman becomes <Subject 1>, the 1920s flapper, looking exactly as she does in <Picture 1>, dancing the same steps on the same lawn. The lawn, the hedges and the white house are unchanged. The single continuous shot, the still camera, the motion, the timing and the dance of <Video 1> are kept.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the locked-off camera framing, the location, the bright sunlight and hard shadows, the black-and-white tones, the soft focus and fine grain of the 16 mm film, and the motion and timing of every kick, step, leap, turn and arm movement are copied frame for frame.\n<Picture 1> (reference only): reference - the flapper's look. Her beaded dress, fringed hem, pearls, bob, headband and T-strap shoes are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the knee-length dark beaded dress with the fringed hem, the long string of pearls, the short black finger-waved bob, the feathered headband and the dark T-strap shoes stay identical in every frame, also during the high kicks, the leap and when she turns her back to the camera.\n\ndetailed_description:\nThe target video is a black-and-white 1949 16 mm film shot of a sunny lawn in front of a hedge and a white house, with bright sunlight, hard shadows, soft focus and fine film grain.\n[Shot 1] At 00:00.000 <Subject 1>, the flapper, stands facing the camera with her feet apart and her arms spread. At about 00:00.500 she turns her back to the camera and kicks her leg out to the side, and at about 00:01.000 she faces the camera again and kicks her right leg high to the side with both arms raised. From 00:01.500 to 00:02.500 she steps and sways with her arms out. At about 00:03.000 she leaps off the lawn with one leg kicked forward and both arms raised, at about 00:03.500 she lands with her arms spread wide, and from 00:04.000 to 00:04.500 she sways from side to side with her arms out. At the end she turns away and kicks one leg out behind her. The camera does not move.\nIn every frame, from the first to the last, the dancer is this same flapper exactly as in <Picture 1>: no light blouse, no dark shorts and no bare feet at any moment. Only this one figure changes, and everything else stays as in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout.\n\nnon_diegetic_music:\nN/A\n---\nsubject_definitions:\n<Video 1> is the source video for the editing task: one continuous 5.2 s locked-off black-and-white 1949 16 mm film shot of a young woman dancing barefoot on a sunny lawn in front of a hedge and a white house with shuttered windows.\n<Picture 1> is an earlier frame of the same continuous shot, showing <Subject 1>.\n<Subject 1> is the flapper in <Picture 1>: a slim young woman in a knee-length dark beaded flapper dress with a fringed hem, a long string of pearls, a short black bob with finger waves under a feathered headband, and dark T-strap shoes. She replaces the young woman in the light blouse and dark shorts in <Video 1>.\n\nsummary:\n[video editing + character replacement] The target video is an edited version of <Video 1> in which the dancing young woman becomes <Subject 1>, the 1920s flapper, looking exactly as she does in <Picture 1>, dancing the same steps on the same lawn. The lawn, the hedges and the white house are unchanged. The single continuous shot, the still camera, the motion, the timing and the dance of <Video 1> are kept.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the locked-off camera framing, the location, the bright sunlight and hard shadows, the black-and-white tones, the soft focus and fine grain of the 16 mm film, and the motion and timing of every kick, step, leap, turn and arm movement are copied frame for frame.\n<Picture 1> (reference only): reference - the flapper's look. Her beaded dress, fringed hem, pearls, bob, headband and T-strap shoes are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the knee-length dark beaded dress with the fringed hem, the long string of pearls, the short black finger-waved bob, the feathered headband and the dark T-strap shoes stay identical in every frame, also during the high kicks, the leap and when she turns away from the camera.\n\ndetailed_description:\nThe target video is a black-and-white 1949 16 mm film shot of a sunny lawn in front of a hedge and a white house, with bright sunlight, hard shadows, soft focus and fine film grain.\n[Shot 1] At 00:00.000 <Subject 1>, the flapper, stands facing the camera with her feet apart and her arms spread. From 00:00.500 to 00:01.000 she sways from side to side with her arms out. At about 00:01.500 she leaps high off the lawn with both arms raised and one leg kicked back, and at about 00:02.000 she lands facing the camera with her arms spread wide. From 00:02.500 to 00:03.000 she sways with her arms out. At about 00:03.500 she turns aside and kicks one leg out, at about 00:04.000 she kicks the same leg high to the side, and from 00:04.500 to the end she stands facing the camera, stepping with her arms spread. The camera does not move.\nIn every frame, from the first to the last, the dancer is this same flapper exactly as in <Picture 1>: no light blouse, no dark shorts and no bare feet at any moment. Only this one figure changes, and everything else stays as in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout.\n\nnon_diegetic_music:\nN/A",
+    "pins": "72",
+    "short_edge": 480,
+    "chunk_frames": 124,
+    "overlap_frames": 39,
     "hold_frames": 17,
+    "keyframe_until": 0.9,
+    "seed": 0,
+    "control_after_generate": "fixed",
     "rerender_window": 0,
-    "rerender_seed": 0,
-    "late_from_window": 0
+    "rerender_seed": 0
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
   },
   {
-   "id": 25,
-   "type": "GetImageSize",
-   "pos": [
-    2875,
-    155
-   ],
-   "size": [
-    250,
-    100
-   ],
-   "flags": {},
-   "order": 17,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "GetImageSize",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "image",
-     "name": "image",
-     "type": "IMAGE",
-     "link": 28
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "width",
-     "name": "width",
-     "type": "INT",
-     "links": [
-      29
-     ]
-    },
-    {
-     "localized_name": "height",
-     "name": "height",
-     "type": "INT",
-     "links": [
-      30
-     ]
-    },
-    {
-     "localized_name": "batch_size",
-     "name": "batch_size",
-     "type": "INT",
-     "links": null
-    }
-   ]
-  },
-  {
-   "id": 26,
+   "id": 23,
    "type": "CreateVideo",
    "pos": [
-    9225,
+    8750,
     105
    ],
    "size": [
@@ -1685,7 +1551,7 @@
     200
    ],
    "flags": {},
-   "order": 25,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1697,7 +1563,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 31
+     "link": 26
     },
     {
      "localized_name": "fps",
@@ -1713,7 +1579,7 @@
      "name": "audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 32
+     "link": 27
     },
     {
      "localized_name": "bit_depth",
@@ -1762,7 +1628,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      33
+      28
      ]
     }
    ],
@@ -1782,10 +1648,10 @@
    }
   },
   {
-   "id": 27,
+   "id": 24,
    "type": "SaveVideo",
    "pos": [
-    9650,
+    9175,
     105
    ],
    "size": [
@@ -1793,7 +1659,7 @@
     150
    ],
    "flags": {},
-   "order": 26,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1804,7 +1670,7 @@
      "localized_name": "video",
      "name": "video",
      "type": "VIDEO",
-     "link": 33
+     "link": 28
     },
     {
      "localized_name": "filename_prefix",
@@ -1976,129 +1842,89 @@
   ],
   [
    17,
-   4,
-   0,
-   20,
-   0,
-   "IMAGE"
-  ],
-  [
-   18,
-   13,
-   0,
-   20,
-   1,
-   "IMAGE"
-  ],
-  [
-   19,
-   19,
-   0,
-   20,
-   2,
-   "TEXT_COND"
-  ],
-  [
-   20,
-   18,
-   0,
-   20,
-   3,
-   "VAE"
-  ],
-  [
-   21,
    17,
    0,
-   21,
+   22,
    0,
    "MODEL"
   ],
   [
+   18,
+   8,
+   0,
    22,
+   1,
+   "CLIP"
+  ],
+  [
+   19,
+   18,
+   0,
+   22,
+   2,
+   "VAE"
+  ],
+  [
    20,
-   1,
+   19,
+   0,
+   22,
+   3,
+   "VAE"
+  ],
+  [
    21,
+   4,
+   0,
+   22,
+   4,
+   "IMAGE"
+  ],
+  [
+   22,
+   4,
    1,
-   "CONDITIONING"
+   22,
+   18,
+   "AUDIO"
   ],
   [
    23,
-   21,
+   13,
    0,
-   24,
-   0,
-   "GUIDER"
+   22,
+   6,
+   "IMAGE"
   ],
   [
    24,
-   22,
+   20,
    0,
-   24,
-   1,
+   22,
+   13,
    "SAMPLER"
   ],
   [
    25,
-   23,
+   21,
    0,
-   24,
-   2,
+   22,
+   14,
    "SIGMAS"
   ],
   [
    26,
-   20,
+   22,
    0,
-   24,
-   3,
-   "VIGGLE_COND_SET"
+   23,
+   0,
+   "IMAGE"
   ],
   [
    27,
-   18,
-   0,
-   24,
-   4,
-   "VAE"
-  ],
-  [
-   28,
-   6,
-   0,
-   25,
-   0,
-   "IMAGE"
-  ],
-  [
-   29,
-   25,
-   0,
-   20,
-   4,
-   "INT"
-  ],
-  [
-   30,
-   25,
+   22,
    1,
-   20,
-   5,
-   "INT"
-  ],
-  [
-   31,
-   24,
-   0,
-   26,
-   0,
-   "IMAGE"
-  ],
-  [
-   32,
-   4,
-   1,
-   26,
+   23,
    2,
    "AUDIO"
   ],
@@ -2127,10 +1953,10 @@
    "IMAGE"
   ],
   [
-   33,
-   26,
+   28,
+   23,
    0,
-   27,
+   24,
    0,
    "VIDEO"
   ]
@@ -2143,7 +1969,7 @@
     0,
     0,
     675,
-    1075
+    1100
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -2166,7 +1992,7 @@
    "bounding": [
     1750,
     0,
-    3475,
+    3375,
     1100
    ],
    "color": "#8A8",
@@ -2174,12 +2000,12 @@
   },
   {
    "id": 4,
-   "title": "Viggle-Animate models",
+   "title": "Viggle Remake models",
    "bounding": [
-    5325,
+    5225,
     0,
-    2075,
-    650
+    2175,
+    700
    ],
    "color": "#3f9e8c",
    "flags": {}
@@ -2190,8 +2016,8 @@
    "bounding": [
     7500,
     0,
-    1575,
-    1250
+    1100,
+    1525
    ],
    "color": "#8A8",
    "flags": {}
@@ -2200,7 +2026,7 @@
    "id": 6,
    "title": "4. Save",
    "bounding": [
-    9175,
+    8700,
     0,
     950,
     700
