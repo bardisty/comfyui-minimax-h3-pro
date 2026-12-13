@@ -255,7 +255,7 @@ class RemakeHoldSampler(io.ComfyNode):
                                      "suits 16 GB cards."),
                 io.Int.Input("chunk_frames", default=124, min=MIN_FRAMES, max=MAX_FRAMES, step=17,
                              tooltip="Frames per window, 17n+5. A shorter shot renders in one window."),
-                io.Int.Input("overlap_frames", default=39, min=22, max=323, step=17,
+                io.Int.Input("overlap_frames", default=39, min=22, max=328, step=17,
                              tooltip="Frames each window shares with the previous one: the hold plus the previous "
                                      "window's tail, which is replaced. 39 suits hold_frames 17."),
                 io.Int.Input("hold_frames", default=17, min=17, max=68, step=17,
@@ -331,7 +331,7 @@ class RemakeHoldSampler(io.ComfyNode):
                    (fingerprint(audio["waveform"]), audio["sample_rate"]) if audio is not None else None]
         prev_key = hashlib.sha1(repr(("remake_hold_v2", [id(o) for o in owners], content, total, w, h, hold,
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
-        text_cache, used_pins = {}, set()
+        text_cache = {}
         lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (
             len(windows), "" if len(windows) == 1 else "s", total, total / FPS, w, h, int(hold_frames))]
         pbar = comfy.utils.ProgressBar(len(windows))
@@ -340,7 +340,6 @@ class RemakeHoldSampler(io.ComfyNode):
             carry = 0 if i == 0 else hold
             lat0, latn = a // 17 * 5, frames_to_latents(nf)
             kf = window_pins(pin_list, a, nf, frame_at_latent(carry) if carry else 0)
-            used_pins.update(j for j, _ in kf)
             key = hashlib.sha1(prev_key + repr((i, a, nf, seed_i, prompts[i], kf)).encode()).digest()
             out_v = _cache_get(key, owners)
             state = "cached"
@@ -388,10 +387,6 @@ class RemakeHoldSampler(io.ComfyNode):
             lines.append("#%d: frames %d-%d, seed %d, %s, new from frame %d%s [%s]" % (
                 i + 1, a, b, seed_i, held, a + frame_at_latent(carry), pinned, state))
             pbar.update(1)
-        missed = [p for j, p in enumerate(pin_list) if j not in used_pins]
-        if missed:
-            lines.append("pins %s fall in a held part, so they aren't keyframes; move them a few frames later"
-                         % ", ".join(map(str, missed)))
 
         frames = vae.decode(master_v)
         if frames.dim() == 5:
