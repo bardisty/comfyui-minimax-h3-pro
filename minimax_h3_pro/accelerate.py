@@ -524,8 +524,8 @@ class H3ProFastSampling(io.ComfyNode):
             search_aliases=["minimax h3 pro", "accelerate", "speed", "fast", "int8", "sparse", "sol-attn", "vram", "optimize"],
             description="Speeds up MiniMax H3 sampling roughly 2-5x and cuts peak VRAM spikes on hi-res passes. "
                         "Place it anywhere along a MiniMax H3 model wire. Works with ComfyUI's stock nodes, Sampling "
-                        "Preset, KSampler, Viggle-Animate, and H3-Image, and one node right after UNETLoader covers "
-                        "both pass 1 and pass 2.",
+                        "Preset, KSampler, Remake Chunked Sampler, and H3-Image, and one node right after UNETLoader "
+                        "covers both pass 1 and pass 2.",
             inputs=[
                 io.Model.Input("model", tooltip="A MiniMax H3 video or H3-Image model (from UNETLoader, a LoRA loader, "
                                                 "or ModelSamplingMiniMaxH3)."),
