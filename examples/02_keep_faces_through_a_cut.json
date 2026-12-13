@@ -1,8 +1,8 @@
 {
  "id": "e1496938-0b6b-4a95-b252-36aeca589f74",
  "revision": 0,
- "last_node_id": 41,
- "last_link_id": 73,
+ "last_node_id": 39,
+ "last_link_id": 71,
  "nodes": [
   {
    "id": 1,
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     5725,
-    1880
+    1705
    ],
    "size": [
     575,
@@ -98,7 +98,7 @@
      "links": [
       1,
       54,
-      60
+      59
      ]
     },
     {
@@ -426,7 +426,7 @@
     775
    ],
    "flags": {},
-   "order": 23,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -611,28 +611,28 @@
      "name": "character_refs.picture_2",
      "shape": 7,
      "type": "IMAGE",
-     "link": 66
+     "link": 64
     },
     {
      "localized_name": "picture_3",
      "name": "character_refs.picture_3",
      "shape": 7,
      "type": "IMAGE",
-     "link": 68
+     "link": 66
     },
     {
      "localized_name": "picture_4",
      "name": "character_refs.picture_4",
      "shape": 7,
      "type": "IMAGE",
-     "link": 70
+     "link": 68
     },
     {
      "localized_name": "picture_5",
      "name": "character_refs.picture_5",
      "shape": 7,
      "type": "IMAGE",
-     "link": 72
+     "link": 70
     },
     {
      "localized_name": "picture_6",
@@ -717,7 +717,7 @@
     400
    ],
    "flags": {},
-   "order": 26,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -749,7 +749,7 @@
    "type": "UNETLoader",
    "pos": [
     6425,
-    1880
+    1705
    ],
    "size": [
     350,
@@ -815,7 +815,7 @@
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     6900,
-    1880
+    1705
    ],
    "size": [
     325,
@@ -870,7 +870,7 @@
    "type": "CLIPLoader",
    "pos": [
     6425,
-    2080
+    1905
    ],
    "size": [
     350,
@@ -929,7 +929,7 @@
      "links": [
       9,
       56,
-      62
+      61
      ]
     }
    ],
@@ -950,7 +950,7 @@
    "type": "VAELoader",
    "pos": [
     6425,
-    2305
+    2130
    ],
    "size": [
     350,
@@ -1008,7 +1008,7 @@
    "type": "VAELoader",
    "pos": [
     6425,
-    2480
+    2305
    ],
    "size": [
     350,
@@ -1070,7 +1070,7 @@
     425
    ],
    "flags": {},
-   "order": 27,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1158,28 +1158,28 @@
      "name": "character_refs.picture_2",
      "shape": 7,
      "type": "IMAGE",
-     "link": 67
+     "link": 65
     },
     {
      "localized_name": "picture_3",
      "name": "character_refs.picture_3",
      "shape": 7,
      "type": "IMAGE",
-     "link": 69
+     "link": 67
     },
     {
      "localized_name": "picture_4",
      "name": "character_refs.picture_4",
      "shape": 7,
      "type": "IMAGE",
-     "link": 71
+     "link": 69
     },
     {
      "localized_name": "picture_5",
      "name": "character_refs.picture_5",
      "shape": 7,
      "type": "IMAGE",
-     "link": 73
+     "link": 71
     },
     {
      "localized_name": "picture_6",
@@ -1407,7 +1407,7 @@
     75
    ],
    "flags": {},
-   "order": 28,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1452,7 +1452,7 @@
     125
    ],
    "flags": {},
-   "order": 29,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1626,7 +1626,7 @@
     125
    ],
    "flags": {},
-   "order": 30,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1696,7 +1696,7 @@
     275
    ],
    "flags": {},
-   "order": 33,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1991,7 +1991,7 @@
     75
    ],
    "flags": {},
-   "order": 35,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2035,7 +2035,7 @@
     125
    ],
    "flags": {},
-   "order": 37,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2104,7 +2104,7 @@
     75
    ],
    "flags": {},
-   "order": 38,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2149,7 +2149,7 @@
     75
    ],
    "flags": {},
-   "order": 31,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2194,7 +2194,7 @@
     200
    ],
    "flags": {},
-   "order": 39,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2302,7 +2302,7 @@
     150
    ],
    "flags": {},
-   "order": 40,
+   "order": 38,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2389,7 +2389,7 @@
     75
    ],
    "flags": {},
-   "order": 32,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2434,7 +2434,7 @@
     200
    ],
    "flags": {},
-   "order": 34,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2542,7 +2542,7 @@
     150
    ],
    "flags": {},
-   "order": 36,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2622,7 +2622,7 @@
    "type": "UNETLoader",
    "pos": [
     2325,
-    580
+    405
    ],
    "size": [
     350,
@@ -2670,7 +2670,7 @@
      "type": "MODEL",
      "links": [
       55,
-      61
+      60
      ]
     }
    ],
@@ -2689,7 +2689,7 @@
    "type": "VAELoader",
    "pos": [
     2325,
-    780
+    605
    ],
    "size": [
     350,
@@ -2728,7 +2728,7 @@
      "type": "VAE",
      "links": [
       57,
-      63
+      62
      ]
     }
    ],
@@ -2745,7 +2745,7 @@
    "type": "MiniMaxH3ProGenerateReferences",
    "pos": [
     2800,
-    280
+    105
    ],
    "size": [
     400,
@@ -2873,8 +2873,8 @@
      "name": "view_1",
      "type": "IMAGE",
      "links": [
-      66,
-      67
+      64,
+      65
      ]
     },
     {
@@ -2882,8 +2882,8 @@
      "name": "view_2",
      "type": "IMAGE",
      "links": [
-      68,
-      69
+      66,
+      67
      ]
     },
     {
@@ -2904,9 +2904,7 @@
      "localized_name": "report",
      "name": "report",
      "type": "STRING",
-     "links": [
-      59
-     ]
+     "links": null
     }
    ],
    "title": "Generate references: the man",
@@ -2942,7 +2940,7 @@
    "type": "PreviewImage",
    "pos": [
     3325,
-    105
+    280
    ],
    "size": [
     400,
@@ -2978,49 +2976,10 @@
   },
   {
    "id": 38,
-   "type": "PreviewAny",
-   "pos": [
-    3325,
-    580
-   ],
-   "size": [
-    400,
-    200
-   ],
-   "flags": {},
-   "order": 22,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "source",
-     "name": "source",
-     "type": "*",
-     "link": 59
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "STRING",
-     "name": "STRING",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "title": "Identity scores: the man",
-   "widgets_values": [],
-   "widgets_values_named": {}
-  },
-  {
-   "id": 39,
    "type": "MiniMaxH3ProGenerateReferences",
    "pos": [
     2800,
-    980
+    805
    ],
    "size": [
     400,
@@ -3040,25 +2999,25 @@
      "localized_name": "image",
      "name": "image",
      "type": "IMAGE",
-     "link": 60
+     "link": 59
     },
     {
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 61
+     "link": 60
     },
     {
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 62
+     "link": 61
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 63
+     "link": 62
     },
     {
      "localized_name": "enabled",
@@ -3148,8 +3107,8 @@
      "name": "view_1",
      "type": "IMAGE",
      "links": [
-      70,
-      71
+      68,
+      69
      ]
     },
     {
@@ -3157,8 +3116,8 @@
      "name": "view_2",
      "type": "IMAGE",
      "links": [
-      72,
-      73
+      70,
+      71
      ]
     },
     {
@@ -3172,16 +3131,14 @@
      "name": "contact_sheet",
      "type": "IMAGE",
      "links": [
-      64
+      63
      ]
     },
     {
      "localized_name": "report",
      "name": "report",
      "type": "STRING",
-     "links": [
-      65
-     ]
+     "links": null
     }
    ],
    "title": "Generate references: the woman",
@@ -3213,18 +3170,18 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 40,
+   "id": 39,
    "type": "PreviewImage",
    "pos": [
     3325,
-    880
+    755
    ],
    "size": [
     400,
     375
    ],
    "flags": {},
-   "order": 24,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3236,7 +3193,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 64
+     "link": 63
     }
    ],
    "outputs": [
@@ -3250,45 +3207,6 @@
    "title": "The woman's views",
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
-  },
-  {
-   "id": 41,
-   "type": "PreviewAny",
-   "pos": [
-    3325,
-    1355
-   ],
-   "size": [
-    400,
-    200
-   ],
-   "flags": {},
-   "order": 25,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "source",
-     "name": "source",
-     "type": "*",
-     "link": 65
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "STRING",
-     "name": "STRING",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "title": "Identity scores: the woman",
-   "widgets_values": [],
-   "widgets_values_named": {}
   }
  ],
  "links": [
@@ -3646,59 +3564,43 @@
   ],
   [
    59,
-   36,
-   4,
-   38,
-   0,
-   "STRING"
-  ],
-  [
-   60,
    3,
    0,
-   39,
+   38,
    0,
    "IMAGE"
   ],
   [
-   61,
+   60,
    34,
    0,
-   39,
+   38,
    1,
    "MODEL"
   ],
   [
-   62,
+   61,
    11,
    0,
-   39,
+   38,
    2,
    "CLIP"
   ],
   [
-   63,
+   62,
    35,
    0,
-   39,
+   38,
    3,
    "VAE"
   ],
   [
-   64,
-   39,
+   63,
+   38,
    3,
-   40,
+   39,
    0,
    "IMAGE"
-  ],
-  [
-   65,
-   39,
-   4,
-   41,
-   0,
-   "STRING"
   ],
   [
    4,
@@ -3733,7 +3635,7 @@
    "IMAGE"
   ],
   [
-   66,
+   64,
    36,
    0,
    7,
@@ -3749,7 +3651,7 @@
    "CLIP"
   ],
   [
-   68,
+   66,
    36,
    1,
    7,
@@ -3757,16 +3659,16 @@
    "IMAGE"
   ],
   [
-   70,
-   39,
+   68,
+   38,
    0,
    7,
    23,
    "IMAGE"
   ],
   [
-   72,
-   39,
+   70,
+   38,
    1,
    7,
    24,
@@ -3829,7 +3731,7 @@
    "IMAGE"
   ],
   [
-   67,
+   65,
    36,
    0,
    14,
@@ -3837,7 +3739,7 @@
    "IMAGE"
   ],
   [
-   69,
+   67,
    36,
    1,
    14,
@@ -3845,16 +3747,16 @@
    "IMAGE"
   ],
   [
-   71,
-   39,
+   69,
+   38,
    0,
    14,
    13,
    "IMAGE"
   ],
   [
-   73,
-   39,
+   71,
+   38,
    1,
    14,
    14,
@@ -3909,7 +3811,7 @@
     2275,
     0,
     1500,
-    1675
+    1500
    ],
    "color": "#3f789e",
    "flags": {}
@@ -3943,7 +3845,7 @@
    "title": "Models",
    "bounding": [
     5675,
-    1775,
+    1600,
     1600,
     875
    ],
