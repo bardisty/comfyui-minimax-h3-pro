@@ -2,7 +2,7 @@
  "id": "dc657718-efa3-48fb-bc60-3c97bb61dfba",
  "revision": 0,
  "last_node_id": 39,
- "last_link_id": 65,
+ "last_link_id": 66,
  "nodes": [
   {
    "id": 1,
@@ -2857,7 +2857,8 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      65
+      65,
+      66
      ]
     }
    ],
@@ -2902,7 +2903,7 @@
      "widget": {
       "name": "fps"
      },
-     "link": null
+     "link": 66
     },
     {
      "localized_name": "audio",
@@ -3592,6 +3593,14 @@
    36,
    0,
    39,
+   1,
+   "FLOAT"
+  ],
+  [
+   66,
+   36,
+   0,
+   37,
    1,
    "FLOAT"
   ],

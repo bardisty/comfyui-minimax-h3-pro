@@ -2,7 +2,7 @@
  "id": "e36b9a98-63ed-4386-89e3-703dc75e8557",
  "revision": 0,
  "last_node_id": 27,
- "last_link_id": 31,
+ "last_link_id": 33,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at 1024×768. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at the repaint's size (1024×768, set on **Upscale Image**), which **Get Image Size** reads, so the two always match. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    ],
    "widgets_values_named": {
-    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at 1024×768. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a 1920s flapper, with Viggle-Animate rendering the shot in three overlapping windows that join without a visible seam.**\n\n1. **Load Video** loads the shot (294 frames at 24 fps, which Viggle-Animate needs).\n2. **H3-Image** repaints frame 72 with the flapper in the dancer's place, in the same pose. The repaint is the reference for everything after it, so check it before the rest runs. Change the prompt to change who she becomes.\n3. **Viggle-Animate Conditioning (H3, Windowed)** splits the shot into 124-frame windows with 39 frames of overlap, at the repaint's size (1024×768, set on **Upscale Image**), which **Get Image Size** reads, so the two always match. Its continuation is set to latent_overlap, which this sampler needs.\n4. **Viggle Chunked Sampler, latent hold (H3 Pro)**, from this pack, renders each window in 5 steps. Each window starts from the previous window's raw latent instead of its last decoded frames, so the picture doesn't jump at the joins. Its report lists the windows and where they join.\n5. The video is saved with the shot's own sound.\n\nViggle-Animate copies the motion, the camera and the background from the shot and the look from the repaint. A face this small comes out soft. FilmComp's example 05 shows how to refine one.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second. Download [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -36,7 +36,7 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    5200,
+    5250,
     105
    ],
    "size": [
@@ -154,7 +154,7 @@
      "name": "audio",
      "type": "AUDIO",
      "links": [
-      30
+      32
      ]
     },
     {
@@ -182,7 +182,7 @@
    "type": "ImageFromBatch",
    "pos": [
     1800,
-    455
+    155
    ],
    "size": [
     300,
@@ -249,10 +249,10 @@
    "type": "ImageScale",
    "pos": [
     2225,
-    480
+    155
    ],
    "size": [
-    350,
+    400,
     150
    ],
    "flags": {},
@@ -313,11 +313,12 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      6
+      6,
+      28
      ]
     }
    ],
-   "title": "Upscale Image (to 1024x768 for H3-Image)",
+   "title": "Upscale Image (the size of the repaint and the video)",
    "widgets_values": [
     "lanczos",
     1024,
@@ -335,7 +336,7 @@
    "id": 7,
    "type": "UNETLoader",
    "pos": [
-    3250,
+    3300,
     105
    ],
    "size": [
@@ -402,7 +403,7 @@
    "type": "CLIPLoader",
    "pos": [
     2225,
-    255
+    405
    ],
    "size": [
     350,
@@ -480,7 +481,7 @@
    "type": "VAELoader",
    "pos": [
     2225,
-    730
+    630
    ],
    "size": [
     350,
@@ -535,8 +536,8 @@
    "id": 10,
    "type": "MiniMaxH3ImageConditioning",
    "pos": [
-    2700,
-    330
+    2750,
+    355
    ],
    "size": [
     425,
@@ -648,7 +649,7 @@
    "id": 11,
    "type": "ConditioningZeroOut",
    "pos": [
-    3250,
+    3300,
     380
    ],
    "size": [
@@ -656,7 +657,7 @@
     50
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -686,7 +687,7 @@
    "id": 12,
    "type": "KSampler",
    "pos": [
-    3725,
+    3775,
     255
    ],
    "size": [
@@ -694,7 +695,7 @@
     275
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -815,7 +816,7 @@
    "id": 13,
    "type": "VAEDecode",
    "pos": [
-    4200,
+    4250,
     630
    ],
    "size": [
@@ -823,7 +824,7 @@
     75
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -860,7 +861,7 @@
    "id": 14,
    "type": "PreviewImage",
    "pos": [
-    4575,
+    4625,
     630
    ],
    "size": [
@@ -868,7 +869,7 @@
     375
    ],
    "flags": {},
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -899,7 +900,7 @@
    "id": 15,
    "type": "UNETLoader",
    "pos": [
-    5900,
+    5950,
     105
    ],
    "size": [
@@ -965,7 +966,7 @@
    "id": 16,
    "type": "LoraLoaderModelOnly",
    "pos": [
-    6375,
+    6425,
     105
    ],
    "size": [
@@ -1037,7 +1038,7 @@
    "id": 17,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    6850,
+    6900,
     105
    ],
    "size": [
@@ -1091,7 +1092,7 @@
    "id": 18,
    "type": "VAELoader",
    "pos": [
-    5900,
+    5950,
     305
    ],
    "size": [
@@ -1147,7 +1148,7 @@
    "id": 19,
    "type": "ViggleTextCondLoader",
    "pos": [
-    5900,
+    5950,
     480
    ],
    "size": [
@@ -1202,7 +1203,7 @@
    "id": 20,
    "type": "ViggleAnimateConditioningWindowed",
    "pos": [
-    7375,
+    7425,
     355
    ],
    "size": [
@@ -1210,7 +1211,7 @@
     250
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1249,7 +1250,7 @@
      "widget": {
       "name": "width"
      },
-     "link": null
+     "link": 29
     },
     {
      "localized_name": "height",
@@ -1258,7 +1259,7 @@
      "widget": {
       "name": "height"
      },
-     "link": null
+     "link": 30
     },
     {
      "localized_name": "chunk_frames",
@@ -1327,7 +1328,7 @@
    "id": 21,
    "type": "BasicGuider",
    "pos": [
-    7925,
+    7975,
     105
    ],
    "size": [
@@ -1335,7 +1336,7 @@
     75
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1371,7 +1372,7 @@
    "id": 22,
    "type": "KSamplerSelect",
    "pos": [
-    7925,
+    7975,
     280
    ],
    "size": [
@@ -1418,7 +1419,7 @@
    "id": 23,
    "type": "ManualSigmas",
    "pos": [
-    7925,
+    7975,
     455
    ],
    "size": [
@@ -1466,7 +1467,7 @@
    "id": 24,
    "type": "MiniMaxH3ProViggleHoldSampler",
    "pos": [
-    8400,
+    8450,
     305
    ],
    "size": [
@@ -1474,7 +1475,7 @@
     400
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1580,16 +1581,14 @@
      "name": "frames",
      "type": "IMAGE",
      "links": [
-      29
+      31
      ]
     },
     {
      "localized_name": "window_map",
      "name": "window_map",
      "type": "STRING",
-     "links": [
-      28
-     ]
+     "links": null
     },
     {
      "localized_name": "LATENT",
@@ -1619,48 +1618,61 @@
   },
   {
    "id": 25,
-   "type": "PreviewAny",
+   "type": "GetImageSize",
    "pos": [
-    8925,
-    330
+    2750,
+    155
    ],
    "size": [
-    400,
-    200
+    250,
+    100
    ],
    "flags": {},
-   "order": 25,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "PreviewAny",
+    "Node name for S&R": "GetImageSize",
     "cnr_id": "comfy-core"
    },
    "inputs": [
     {
-     "localized_name": "source",
-     "name": "source",
-     "type": "*",
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
      "link": 28
     }
    ],
    "outputs": [
     {
-     "localized_name": "STRING",
-     "name": "STRING",
-     "type": "STRING",
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "links": [
+      29
+     ]
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "links": [
+      30
+     ]
+    },
+    {
+     "localized_name": "batch_size",
+     "name": "batch_size",
+     "type": "INT",
      "links": null
     }
-   ],
-   "title": "Windows and joins",
-   "widgets_values": [],
-   "widgets_values_named": {}
+   ]
   },
   {
    "id": 26,
    "type": "CreateVideo",
    "pos": [
-    9525,
+    9050,
     105
    ],
    "size": [
@@ -1668,7 +1680,7 @@
     200
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1680,7 +1692,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 29
+     "link": 31
     },
     {
      "localized_name": "fps",
@@ -1696,7 +1708,7 @@
      "name": "audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 30
+     "link": 32
     },
     {
      "localized_name": "bit_depth",
@@ -1745,7 +1757,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      31
+      33
      ]
     }
    ],
@@ -1768,7 +1780,7 @@
    "id": 27,
    "type": "SaveVideo",
    "pos": [
-    9950,
+    9475,
     105
    ],
    "size": [
@@ -1787,7 +1799,7 @@
      "localized_name": "video",
      "name": "video",
      "type": "VIDEO",
-     "link": 31
+     "link": 33
     },
     {
      "localized_name": "filename_prefix",
@@ -2047,14 +2059,30 @@
   ],
   [
    28,
-   24,
-   1,
+   6,
+   0,
    25,
    0,
-   "STRING"
+   "IMAGE"
   ],
   [
    29,
+   25,
+   0,
+   20,
+   4,
+   "INT"
+  ],
+  [
+   30,
+   25,
+   1,
+   20,
+   5,
+   "INT"
+  ],
+  [
+   31,
    24,
    0,
    26,
@@ -2062,7 +2090,7 @@
    "IMAGE"
   ],
   [
-   30,
+   32,
    4,
    1,
    26,
@@ -2094,7 +2122,7 @@
    "IMAGE"
   ],
   [
-   31,
+   33,
    26,
    0,
    27,
@@ -2133,7 +2161,7 @@
    "bounding": [
     1750,
     0,
-    3300,
+    3350,
     1100
    ],
    "color": "#a1309b",
@@ -2143,7 +2171,7 @@
    "id": 4,
    "title": "Viggle-Animate models",
    "bounding": [
-    5150,
+    5200,
     0,
     2075,
     650
@@ -2155,9 +2183,9 @@
    "id": 5,
    "title": "3. Render in windows",
    "bounding": [
-    7325,
+    7375,
     0,
-    2050,
+    1525,
     1250
    ],
    "color": "#8A8",
@@ -2167,7 +2195,7 @@
    "id": 6,
    "title": "4. Save",
    "bounding": [
-    9475,
+    9000,
     0,
     950,
     700
