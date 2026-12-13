@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: purple for the prompt, teal for the models, green for rendering, dark green for the hi-res pass, and orange to check and save."
    ],
    "widgets_values_named": {
-    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: purple for the prompt, teal for the models, green for rendering, dark green for the hi-res pass, and orange to check and save."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -313,7 +313,7 @@
      "links": null
     }
    ],
-   "title": "H3-Image Prompt (H3 Pro): the keyframe",
+   "title": "Change: the keyframe (H3-Image Prompt)",
    "widgets_values": [
     "A street-food cook in her fifties, sleeves rolled up and a cloth tied over her hair, works a blackened wok at her stall in a crowded night market. Flames lick up the side of the wok and steam rises through the warm light of paper lanterns; out-of-focus customers and stalls glow behind her. Medium shot from the waist up, she glances up at the camera mid-toss. A still from a modern feature film, shot on a digital cinema camera with vintage cinema glass, with a muted, natural grade, gentle contrast, natural skin texture, and open shadows. The image is clean and noise-free.",
     "16:9",
@@ -1231,6 +1231,7 @@
      "links": null
     }
    ],
+   "title": "Change: Canvas & Timing (H3 Pro)",
    "widgets_values": [
     "768p (native, best)",
     5,
@@ -1472,6 +1473,7 @@
      "links": null
     }
    ],
+   "title": "Change: Context-IR Prompt (H3 Pro)",
    "widgets_values": [
     "She tosses the noodles high in the wok and flames flare up around the pan, then she looks up at the camera with a sly smile and speaks. Steam drifts through the lantern light, and out-of-focus customers move past the stalls behind her. The camera holds still.",
     "claude",
@@ -2134,6 +2136,7 @@
      ]
     }
    ],
+   "title": "Change: seed",
    "widgets_values": [
     31930903,
     "fixed"
@@ -2605,7 +2608,7 @@
      ]
     }
    ],
-   "title": "Hi-res seed",
+   "title": "Change: Hi-res seed",
    "widgets_values": [
     31930904,
     "fixed"
@@ -3731,7 +3734,7 @@
     1100,
     800
    ],
-   "color": "#3f789e",
+   "color": "#b06634",
    "flags": {}
   },
   {

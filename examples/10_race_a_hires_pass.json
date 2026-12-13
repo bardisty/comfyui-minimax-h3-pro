@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `bakery_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change the seed on **RandomNoise**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `bakery_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change **Shared seed**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, purple for the prompt, teal for the models, green for rendering, and orange to check and save."
    ],
    "widgets_values_named": {
-    "text": "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `bakery_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change the seed on **RandomNoise**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "text": "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `bakery_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change **Shared seed**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, purple for the prompt, teal for the models, green for rendering, and orange to check and save."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -36,7 +36,7 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    2775,
+    2850,
     105
    ],
    "size": [
@@ -68,7 +68,7 @@
     105
    ],
    "size": [
-    400,
+    475,
     500
    ],
    "flags": {},
@@ -100,7 +100,7 @@
      ]
     }
    ],
-   "title": "The finished video (example 03's Turbo render)",
+   "title": "Change: the finished video (example 03's Turbo render)",
    "widgets_values": [
     "bakery_turbo.mp4",
     "image"
@@ -116,7 +116,7 @@
    "id": 4,
    "type": "GetVideoComponents",
    "pos": [
-    1375,
+    1450,
     105
    ],
    "size": [
@@ -186,7 +186,7 @@
    "id": 5,
    "type": "MiniMaxH3ProCanvas",
    "pos": [
-    1800,
+    1875,
     155
    ],
    "size": [
@@ -337,6 +337,7 @@
      "links": null
     }
    ],
+   "title": "Change: Canvas & Timing (H3 Pro)",
    "widgets_values": [
     "768p (native, best)",
     5,
@@ -358,7 +359,7 @@
    "id": 6,
    "type": "ImageScale",
    "pos": [
-    2275,
+    2350,
     155
    ],
    "size": [
@@ -445,7 +446,7 @@
    "id": 7,
    "type": "UNETLoader",
    "pos": [
-    3400,
+    3475,
     105
    ],
    "size": [
@@ -511,7 +512,7 @@
    "id": 8,
    "type": "CLIPLoader",
    "pos": [
-    3400,
+    3475,
     305
    ],
    "size": [
@@ -589,7 +590,7 @@
    "id": 9,
    "type": "VAELoader",
    "pos": [
-    3400,
+    3475,
     530
    ],
    "size": [
@@ -648,7 +649,7 @@
    "id": 10,
    "type": "VAELoader",
    "pos": [
-    3400,
+    3475,
     705
    ],
    "size": [
@@ -703,7 +704,7 @@
    "id": 11,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    3400,
+    3475,
     880
    ],
    "size": [
@@ -757,7 +758,7 @@
    "id": 12,
    "type": "MiniMaxH3ProEncodeFrames",
    "pos": [
-    3950,
+    4025,
     1080
    ],
    "size": [
@@ -839,7 +840,7 @@
    "id": 13,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    4425,
+    4500,
     1055
    ],
    "size": [
@@ -909,7 +910,7 @@
    "id": 14,
    "type": "MiniMaxH3ImageToVideo",
    "pos": [
-    4425,
+    4500,
     105
    ],
    "size": [
@@ -1004,7 +1005,7 @@
      "links": null
     }
    ],
-   "title": "Shared prompt (stock encode, conditioning only)",
+   "title": "Change: Shared prompt (stock encode, conditioning only)",
    "widgets_values": [
     "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
     1344,
@@ -1016,13 +1017,15 @@
     "width": 1344,
     "height": 768,
     "length": 124
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 15,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    5200,
+    5275,
     555
    ],
    "size": [
@@ -1134,7 +1137,7 @@
    "id": 16,
    "type": "RandomNoise",
    "pos": [
-    3950,
+    4025,
     880
    ],
    "size": [
@@ -1171,7 +1174,7 @@
      ]
     }
    ],
-   "title": "Shared seed",
+   "title": "Change: Shared seed",
    "widgets_values": [
     20261209,
     "fixed"
@@ -1187,7 +1190,7 @@
    "id": 17,
    "type": "LoraLoaderModelOnly",
    "pos": [
-    5750,
+    5825,
     255
    ],
    "size": [
@@ -1259,7 +1262,7 @@
    "id": 18,
    "type": "MiniMaxH3SigmaShift",
    "pos": [
-    6375,
+    6450,
     255
    ],
    "size": [
@@ -1326,7 +1329,7 @@
    "id": 19,
    "type": "BasicScheduler",
    "pos": [
-    6850,
+    6925,
     355
    ],
    "size": [
@@ -1402,7 +1405,7 @@
    "id": 20,
    "type": "KSamplerSelect",
    "pos": [
-    7325,
+    7400,
     280
    ],
    "size": [
@@ -1450,7 +1453,7 @@
    "id": 21,
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
-    6850,
+    6925,
     155
    ],
    "size": [
@@ -1512,7 +1515,7 @@
    "id": 22,
    "type": "BasicGuider",
    "pos": [
-    7325,
+    7400,
     105
    ],
    "size": [
@@ -1556,7 +1559,7 @@
    "id": 23,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    7800,
+    7875,
     230
    ],
    "size": [
@@ -1625,7 +1628,7 @@
    "id": 24,
    "type": "VAEDecode",
    "pos": [
-    8275,
+    8350,
     230
    ],
    "size": [
@@ -1669,7 +1672,7 @@
    "id": 25,
    "type": "CreateVideo",
    "pos": [
-    9075,
+    9150,
     230
    ],
    "size": [
@@ -1777,7 +1780,7 @@
    "id": 26,
    "type": "SaveVideo",
    "pos": [
-    9500,
+    9575,
     230
    ],
    "size": [
@@ -1864,7 +1867,7 @@
    "id": 27,
    "type": "ImageFromBatch",
    "pos": [
-    8650,
+    8725,
     230
    ],
    "size": [
@@ -1930,7 +1933,7 @@
    "id": 28,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    5750,
+    5825,
     1680
    ],
    "size": [
@@ -1973,6 +1976,7 @@
      ]
     }
    ],
+   "title": "Change: Fast Sampling (H3 Pro)",
    "widgets_values": [
     "auto"
    ],
@@ -1986,7 +1990,7 @@
    "id": 29,
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
-    6225,
+    6300,
     1680
    ],
    "size": [
@@ -2048,7 +2052,7 @@
    "id": 30,
    "type": "BasicGuider",
    "pos": [
-    6700,
+    6775,
     1680
    ],
    "size": [
@@ -2092,7 +2096,7 @@
    "id": 31,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    7175,
+    7250,
     1655
    ],
    "size": [
@@ -2161,7 +2165,7 @@
    "id": 32,
    "type": "VAEDecode",
    "pos": [
-    7650,
+    7725,
     1655
    ],
    "size": [
@@ -2205,7 +2209,7 @@
    "id": 33,
    "type": "CreateVideo",
    "pos": [
-    8450,
+    8525,
     1655
    ],
    "size": [
@@ -2313,7 +2317,7 @@
    "id": 34,
    "type": "SaveVideo",
    "pos": [
-    8875,
+    8950,
     1655
    ],
    "size": [
@@ -2400,7 +2404,7 @@
    "id": 35,
    "type": "ImageFromBatch",
    "pos": [
-    8025,
+    8100,
     1655
    ],
    "size": [
@@ -2466,7 +2470,7 @@
    "id": 36,
    "type": "MiniMaxH3ProRaceResults",
    "pos": [
-    10150,
+    10225,
     105
    ],
    "size": [
@@ -2530,7 +2534,7 @@
    "id": 37,
    "type": "CreateVideo",
    "pos": [
-    10825,
+    10900,
     105
    ],
    "size": [
@@ -2639,7 +2643,7 @@
    "id": 38,
    "type": "SaveVideo",
    "pos": [
-    11250,
+    11325,
     105
    ],
    "size": [
@@ -3248,7 +3252,7 @@
    "bounding": [
     800,
     0,
-    1825,
+    1900,
     700
    ],
    "color": "#3f789e",
@@ -3258,7 +3262,7 @@
    "id": 3,
    "title": "Models",
    "bounding": [
-    2725,
+    2800,
     0,
     1075,
     1050
@@ -3270,7 +3274,7 @@
    "id": 4,
    "title": "2. Same hi-res latent, prompt and seed for both",
    "bounding": [
-    3900,
+    3975,
     0,
     1700,
     1425
@@ -3282,19 +3286,19 @@
    "id": 5,
    "title": "3. Stock H3 nodes",
    "bounding": [
-    5700,
+    5775,
     0,
     4300,
     900
    ],
-   "color": "#3f789e",
+   "color": "#8A8",
    "flags": {}
   },
   {
    "id": 7,
    "title": "4. Stock + Fast Sampling (H3 Pro)",
    "bounding": [
-    5700,
+    5775,
     1550,
     3675,
     775
@@ -3306,7 +3310,7 @@
    "id": 6,
    "title": "5. Race results",
    "bounding": [
-    10100,
+    10175,
     0,
     2000,
     1000

@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, purple for the prompt, teal for the models, green for rendering, dark green for the hi-res pass, and orange to check and save."
    ],
    "widgets_values_named": {
-    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\nBlue nodes hold your inputs and settings; green nodes are where you check or save results."
+    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, purple for the prompt, teal for the models, green for rendering, dark green for the hi-res pass, and orange to check and save."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -106,7 +106,7 @@
      "links": null
     }
    ],
-   "title": "First frame (the photo)",
+   "title": "Change: First frame (the photo)",
    "widgets_values": [
     "ship_deck_couple_1930s.jpg",
     "image"
@@ -280,6 +280,7 @@
      "links": null
     }
    ],
+   "title": "Change: Canvas & Timing (H3 Pro)",
    "widgets_values": [
     "768p (native, best)",
     5,
@@ -636,6 +637,7 @@
      "links": null
     }
    ],
+   "title": "Change: Context-IR Prompt (H3 Pro)",
    "widgets_values": [
     "On the deck of an ocean liner. The man turns his head toward the woman and speaks to her quietly; she lifts her eyes from her hands, looks at him and smiles a little. A sea breeze stirs the hem of her dress, and the passengers behind them walk slowly along the rail. The picture stays black and white, like the photo.",
     "claude",
@@ -1323,6 +1325,7 @@
      ]
     }
    ],
+   "title": "Change: seed",
    "widgets_values": [
     31927039415,
     "fixed"
@@ -1489,7 +1492,7 @@
      ]
     }
    ],
-   "title": "Run hi-res pass",
+   "title": "Change: Run hi-res pass",
    "widgets_values": [
     true
    ],
@@ -1906,7 +1909,7 @@
      ]
     }
    ],
-   "title": "Hi-res seed",
+   "title": "Change: Hi-res seed",
    "widgets_values": [
     31927039416,
     "fixed"
