@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     5475,
-    105
+    1355
    ],
    "size": [
     575,
@@ -829,7 +829,7 @@
    "type": "UNETLoader",
    "pos": [
     6175,
-    105
+    1355
    ],
    "size": [
     350,
@@ -895,7 +895,7 @@
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     6650,
-    105
+    1355
    ],
    "size": [
     325,
@@ -949,7 +949,7 @@
    "type": "CLIPLoader",
    "pos": [
     6175,
-    305
+    1555
    ],
    "size": [
     350,
@@ -1027,7 +1027,7 @@
    "type": "VAELoader",
    "pos": [
     6175,
-    530
+    1780
    ],
    "size": [
     350,
@@ -1085,7 +1085,7 @@
    "type": "VAELoader",
    "pos": [
     6175,
-    705
+    1955
    ],
    "size": [
     350,
@@ -1139,7 +1139,7 @@
    "id": 15,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    7175,
+    5475,
     705
    ],
    "size": [
@@ -1474,7 +1474,7 @@
    "id": 19,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    7650,
+    5950,
     730
    ],
    "size": [
@@ -1584,7 +1584,7 @@
    "id": 20,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    7650,
+    5950,
     280
    ],
    "size": [
@@ -1717,7 +1717,7 @@
    "id": 21,
    "type": "RandomNoise",
    "pos": [
-    8350,
+    6650,
     105
    ],
    "size": [
@@ -1769,7 +1769,7 @@
    "id": 22,
    "type": "BasicGuider",
    "pos": [
-    8350,
+    6650,
     305
    ],
    "size": [
@@ -1814,7 +1814,7 @@
    "id": 23,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    8825,
+    7125,
     380
    ],
    "size": [
@@ -1883,7 +1883,7 @@
    "id": 24,
    "type": "VAEDecode",
    "pos": [
-    9375,
+    7675,
     105
    ],
    "size": [
@@ -1927,7 +1927,7 @@
    "id": 25,
    "type": "ImageFromBatch",
    "pos": [
-    9750,
+    8050,
     105
    ],
    "size": [
@@ -1992,7 +1992,7 @@
    "id": 26,
    "type": "CreateVideo",
    "pos": [
-    10175,
+    8475,
     105
    ],
    "size": [
@@ -2100,7 +2100,7 @@
    "id": 27,
    "type": "SaveVideo",
    "pos": [
-    10600,
+    8900,
     105
    ],
    "size": [
@@ -2576,22 +2576,10 @@
    "flags": {}
   },
   {
-   "id": 4,
-   "title": "Models",
-   "bounding": [
-    5425,
-    0,
-    1600,
-    875
-   ],
-   "color": "#3f9e8c",
-   "flags": {}
-  },
-  {
    "id": 5,
    "title": "3. Hi-res refine",
    "bounding": [
-    7125,
+    5425,
     0,
     2100,
     1150
@@ -2600,10 +2588,22 @@
    "flags": {}
   },
   {
+   "id": 4,
+   "title": "Models",
+   "bounding": [
+    5425,
+    1250,
+    1600,
+    875
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
    "id": 6,
    "title": "4. Decode, trim & save",
    "bounding": [
-    9325,
+    7625,
     0,
     1750,
     700

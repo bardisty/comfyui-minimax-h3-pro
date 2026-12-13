@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     3175,
-    105
+    1380
    ],
    "size": [
     575,
@@ -615,7 +615,7 @@
    "type": "UNETLoader",
    "pos": [
     3875,
-    105
+    1380
    ],
    "size": [
     350,
@@ -681,7 +681,7 @@
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     4350,
-    105
+    1380
    ],
    "size": [
     325,
@@ -735,7 +735,7 @@
    "type": "CLIPLoader",
    "pos": [
     3875,
-    305
+    1580
    ],
    "size": [
     350,
@@ -813,7 +813,7 @@
    "type": "VAELoader",
    "pos": [
     3875,
-    530
+    1805
    ],
    "size": [
     350,
@@ -869,7 +869,7 @@
    "type": "VAELoader",
    "pos": [
     3875,
-    705
+    1980
    ],
    "size": [
     350,
@@ -923,7 +923,7 @@
    "id": 12,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    4875,
+    3175,
     730
    ],
    "size": [
@@ -1055,7 +1055,7 @@
    "id": 13,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    4875,
+    3175,
     280
    ],
    "size": [
@@ -1189,7 +1189,7 @@
    "id": 14,
    "type": "RandomNoise",
    "pos": [
-    5575,
+    3875,
     105
    ],
    "size": [
@@ -1240,7 +1240,7 @@
    "id": 15,
    "type": "BasicGuider",
    "pos": [
-    5575,
+    3875,
     305
    ],
    "size": [
@@ -1285,7 +1285,7 @@
    "id": 16,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    6050,
+    4350,
     380
    ],
    "size": [
@@ -1354,7 +1354,7 @@
    "id": 17,
    "type": "VAEDecode",
    "pos": [
-    6600,
+    4900,
     105
    ],
    "size": [
@@ -1398,7 +1398,7 @@
    "id": 18,
    "type": "VAEDecodeAudio",
    "pos": [
-    6600,
+    4900,
     280
    ],
    "size": [
@@ -1442,7 +1442,7 @@
    "id": 19,
    "type": "CreateVideo",
    "pos": [
-    6975,
+    5275,
     180
    ],
    "size": [
@@ -1550,7 +1550,7 @@
    "id": 20,
    "type": "SaveVideo",
    "pos": [
-    7400,
+    5700,
     180
    ],
    "size": [
@@ -1890,22 +1890,10 @@
    "flags": {}
   },
   {
-   "id": 4,
-   "title": "Models",
-   "bounding": [
-    3125,
-    0,
-    1600,
-    875
-   ],
-   "color": "#3f9e8c",
-   "flags": {}
-  },
-  {
    "id": 5,
    "title": "3. Render (Turbo, 8 steps)",
    "bounding": [
-    4825,
+    3125,
     0,
     1625,
     1175
@@ -1914,10 +1902,22 @@
    "flags": {}
   },
   {
+   "id": 4,
+   "title": "Models",
+   "bounding": [
+    3125,
+    1275,
+    1600,
+    875
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
    "id": 6,
    "title": "4. Decode & save",
    "bounding": [
-    6550,
+    4850,
     0,
     1325,
     775
