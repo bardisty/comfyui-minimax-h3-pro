@@ -76,14 +76,14 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 | Turbo LoRAs (for Turbo presets and the Turbo hi-res pass) | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
 | Latent upscaler (for the hi-res pass) | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
 | H3-Image and its VAE (for character references, Example 07's repaint, and Example 08) | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
-| Viggle Remake LoRAs, swap and edit (for Example 07 and **Remake Chunked Sampler**) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
+| Viggle Remake LoRAs, swap and edit (for Examples 07 and 11 and **Remake Chunked Sampler**) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
 | Local vision LLM such as `qwen3vl_8b_fp8_scaled` (to write prompts without Claude) | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
 ## Examples
 
 All ten workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
-If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-06 before v0.5.0's `auto` acceleration, Example 07 with `auto`, from cold, about a minute of it Claude writing the prompts, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
+If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM (Examples 01-06 before v0.5.0's `auto` acceleration, Examples 07 and 11 with `auto`, from cold, about a minute of it Claude writing the prompts, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`).
 
 | Example | What it shows | Extra requirements (besides base H3 models) | Time |
 | --- | --- | --- | --- |
@@ -97,6 +97,7 @@ If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is 
 | [08. Make a film shot from text](#08-make-a-film-shot-from-text) ([workflow](examples/08_make_a_film_shot_from_text.json)) | Approved 16 MP H3-Image keyframe, non-Turbo 2K Euler Hi-Res Pass, ProRes master | H3-Image, Claude API key, latent upscaler, FilmComp, Photo Finish | 19 min |
 | [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | 768p Turbo speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Turbo LoRA | 6 min |
 | [10. Race a 2K hi-res pass](#10-race-a-2k-hi-res-pass) ([workflow](examples/10_race_a_hires_pass.json)) | 2K hi-res pass speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Latent upscaler, Turbo LoRA | 11 min |
+| [11. Change the world around a long shot](#11-change-the-world-around-a-long-shot) ([workflow](examples/11_change_the_world_around_a_shot.json)) | Remake's edit mode: a new setting, weather and light around unchanged people | Claude API key, Viggle Remake edit LoRA, H3-Image | 5 min |
 
 ### 01. Animate an old photo
 
@@ -254,6 +255,19 @@ H3 Pro sampled 4.4x faster than stock per step after the first (4.1x in total)
 ![Side-by-side 2K hi-res pass: stock nodes in 7:28 on the left, H3 Pro in 1:49 on the right](docs/images/race_hires.webp)
 
 Because the pass starts from an existing latent at denoise `0.3`, both renders keep the same framing and motion and differ only in fine surface detail. As in Example 09, switching `speed` on **Fast Sampling** lets you compare `dense int8` without re-running the stock branch.
+
+
+### 11. Change the world around a long shot
+
+Workflow: [`11_change_the_world_around_a_shot.json`](examples/11_change_the_world_around_a_shot.json) (5 min)
+
+Example 07 swaps the dancer and keeps the world; this keeps the dancer and swaps the world. The same 1949 shot becomes a snowy winter evening: snow on the lawn, heaped on the hedges and along the roof, a grey evening sky and light glowing in every window, while she dances exactly as she did. It uses Viggle Remake's edit LoRA, which changes the setting, the weather, the light or the objects in a shot and keeps the people and their motion.
+
+The steps are 07's: H3-Image repaints frame 72 as the new scene, **Remake Prompt** writes each window's prompt from one line (with `task` set to edit, so the old setting is marked replaced and the new one defined from the repaint), and **Remake Chunked Sampler** renders the three windows with the edit LoRA and its own 6-step schedule. Remake copies the motion from the shot, so it changes still things best; things that would move on their own, like the falling snow the prompt asks for, come out faint.
+
+![The 1949 dancer on her summer lawn next to the same shot as a snowy winter evening](docs/images/example_snow.webp)
+
+[Watch with sound](docs/images/snow.mp4).
 
 ## Nodes
 
