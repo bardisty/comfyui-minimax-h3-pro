@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     850,
-    105
+    1555
    ],
    "size": [
     500,
@@ -65,7 +65,7 @@
    "type": "UNETLoader",
    "pos": [
     1475,
-    105
+    1555
    ],
    "size": [
     350,
@@ -131,7 +131,7 @@
    "type": "CLIPLoader",
    "pos": [
     1475,
-    305
+    1755
    ],
    "size": [
     350,
@@ -209,7 +209,7 @@
    "type": "VAELoader",
    "pos": [
     1475,
-    530
+    1980
    ],
    "size": [
     350,
@@ -266,7 +266,7 @@
    "type": "VAELoader",
    "pos": [
     1475,
-    705
+    2155
    ],
    "size": [
     350,
@@ -321,7 +321,7 @@
    "id": 7,
    "type": "MiniMaxH3ImageToVideo",
    "pos": [
-    2025,
+    850,
     105
    ],
    "size": [
@@ -440,7 +440,7 @@
    "id": 8,
    "type": "RandomNoise",
    "pos": [
-    2025,
+    850,
     1055
    ],
    "size": [
@@ -493,7 +493,7 @@
    "id": 9,
    "type": "LoraLoaderModelOnly",
    "pos": [
-    2875,
+    1700,
     255
    ],
    "size": [
@@ -565,7 +565,7 @@
    "id": 10,
    "type": "MiniMaxH3SigmaShift",
    "pos": [
-    3500,
+    2325,
     255
    ],
    "size": [
@@ -632,7 +632,7 @@
    "id": 11,
    "type": "BasicScheduler",
    "pos": [
-    3975,
+    2800,
     355
    ],
    "size": [
@@ -708,7 +708,7 @@
    "id": 12,
    "type": "KSamplerSelect",
    "pos": [
-    4450,
+    3275,
     280
    ],
    "size": [
@@ -756,7 +756,7 @@
    "id": 13,
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
-    3975,
+    2800,
     155
    ],
    "size": [
@@ -818,7 +818,7 @@
    "id": 14,
    "type": "BasicGuider",
    "pos": [
-    4450,
+    3275,
     105
    ],
    "size": [
@@ -862,7 +862,7 @@
    "id": 15,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    4925,
+    3750,
     230
    ],
    "size": [
@@ -932,7 +932,7 @@
    "id": 16,
    "type": "VAEDecode",
    "pos": [
-    5400,
+    4225,
     155
    ],
    "size": [
@@ -977,7 +977,7 @@
    "id": 17,
    "type": "CreateVideo",
    "pos": [
-    5775,
+    4600,
     205
    ],
    "size": [
@@ -1085,7 +1085,7 @@
    "id": 18,
    "type": "SaveVideo",
    "pos": [
-    6200,
+    5025,
     205
    ],
    "size": [
@@ -1172,7 +1172,7 @@
    "id": 19,
    "type": "VAEDecodeAudio",
    "pos": [
-    5400,
+    4225,
     330
    ],
    "size": [
@@ -1216,7 +1216,7 @@
    "id": 20,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    2875,
+    2025,
     1655
    ],
    "size": [
@@ -1272,7 +1272,7 @@
    "id": 21,
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
-    3350,
+    2500,
     1655
    ],
    "size": [
@@ -1334,7 +1334,7 @@
    "id": 22,
    "type": "BasicGuider",
    "pos": [
-    3825,
+    2975,
     1655
    ],
    "size": [
@@ -1378,7 +1378,7 @@
    "id": 23,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    4300,
+    3450,
     1630
    ],
    "size": [
@@ -1448,7 +1448,7 @@
    "id": 24,
    "type": "VAEDecode",
    "pos": [
-    4775,
+    3925,
     1555
    ],
    "size": [
@@ -1493,7 +1493,7 @@
    "id": 25,
    "type": "CreateVideo",
    "pos": [
-    5150,
+    4300,
     1630
    ],
    "size": [
@@ -1601,7 +1601,7 @@
    "id": 26,
    "type": "SaveVideo",
    "pos": [
-    5575,
+    4725,
     1630
    ],
    "size": [
@@ -1688,7 +1688,7 @@
    "id": 27,
    "type": "VAEDecodeAudio",
    "pos": [
-    4775,
+    3925,
     1730
    ],
    "size": [
@@ -1733,7 +1733,7 @@
    "id": 28,
    "type": "MiniMaxH3ProRaceResults",
    "pos": [
-    6850,
+    5675,
     105
    ],
    "size": [
@@ -1797,7 +1797,7 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    7525,
+    6350,
     105
    ],
    "size": [
@@ -1906,7 +1906,7 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    7950,
+    6775,
     105
    ],
    "size": [
@@ -2350,22 +2350,10 @@
    "flags": {}
   },
   {
-   "id": 2,
-   "title": "Models",
-   "bounding": [
-    800,
-    0,
-    1075,
-    875
-   ],
-   "color": "#3f9e8c",
-   "flags": {}
-  },
-  {
    "id": 3,
    "title": "1. Same prompt, canvas and seed for both",
    "bounding": [
-    1975,
+    800,
     0,
     750,
     1250
@@ -2374,10 +2362,22 @@
    "flags": {}
   },
   {
+   "id": 2,
+   "title": "Models",
+   "bounding": [
+    800,
+    1450,
+    1075,
+    875
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
    "id": 4,
    "title": "2. Stock H3 nodes",
    "bounding": [
-    2825,
+    1650,
     0,
     3875,
     900
@@ -2389,7 +2389,7 @@
    "id": 6,
    "title": "3. Stock + Fast Sampling (H3 Pro)",
    "bounding": [
-    2825,
+    1975,
     1450,
     3250,
     850
@@ -2401,7 +2401,7 @@
    "id": 5,
    "title": "4. Race results",
    "bounding": [
-    6800,
+    5625,
     0,
     2000,
     1000

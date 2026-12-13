@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     7950,
-    105
+    1505
    ],
    "size": [
     525,
@@ -1555,7 +1555,7 @@
    "type": "UNETLoader",
    "pos": [
     8600,
-    105
+    1505
    ],
    "size": [
     350,
@@ -1621,7 +1621,7 @@
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     9075,
-    105
+    1505
    ],
    "size": [
     325,
@@ -1676,7 +1676,7 @@
    "type": "VAELoader",
    "pos": [
     8600,
-    305
+    1705
    ],
    "size": [
     350,
@@ -1733,7 +1733,7 @@
    "type": "VAELoader",
    "pos": [
     8600,
-    480
+    1880
    ],
    "size": [
     350,
@@ -1788,7 +1788,7 @@
    "type": "LatentUpscaleModelLoader",
    "pos": [
     8600,
-    655
+    2055
    ],
    "size": [
     350,
@@ -1841,7 +1841,7 @@
    "id": 23,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    9600,
+    7950,
     705
    ],
    "size": [
@@ -1973,7 +1973,7 @@
    "id": 24,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    9600,
+    7950,
     280
    ],
    "size": [
@@ -2098,7 +2098,7 @@
    "id": 25,
    "type": "RandomNoise",
    "pos": [
-    10300,
+    8650,
     105
    ],
    "size": [
@@ -2149,7 +2149,7 @@
    "id": 26,
    "type": "BasicGuider",
    "pos": [
-    10300,
+    8650,
     305
    ],
    "size": [
@@ -2194,7 +2194,7 @@
    "id": 27,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    10775,
+    9125,
     380
    ],
    "size": [
@@ -2263,7 +2263,7 @@
    "id": 28,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    11325,
+    9675,
     755
    ],
    "size": [
@@ -2333,7 +2333,7 @@
    "id": 29,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    11825,
+    10175,
     730
    ],
    "size": [
@@ -2443,7 +2443,7 @@
    "id": 30,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    11825,
+    10175,
     280
    ],
    "size": [
@@ -2569,7 +2569,7 @@
    "id": 31,
    "type": "RandomNoise",
    "pos": [
-    12525,
+    10875,
     105
    ],
    "size": [
@@ -2621,7 +2621,7 @@
    "id": 32,
    "type": "BasicGuider",
    "pos": [
-    12525,
+    10875,
     305
    ],
    "size": [
@@ -2665,7 +2665,7 @@
    "id": 33,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    13000,
+    11350,
     380
    ],
    "size": [
@@ -2735,7 +2735,7 @@
    "id": 34,
    "type": "VAEDecode",
    "pos": [
-    13550,
+    11900,
     105
    ],
    "size": [
@@ -2780,7 +2780,7 @@
    "id": 35,
    "type": "VAEDecodeAudio",
    "pos": [
-    13550,
+    11900,
     280
    ],
    "size": [
@@ -2825,7 +2825,7 @@
    "id": 36,
    "type": "PrimitiveFloat",
    "pos": [
-    13550,
+    11900,
     455
    ],
    "size": [
@@ -2873,7 +2873,7 @@
    "id": 37,
    "type": "CreateVideo",
    "pos": [
-    13975,
+    12325,
     105
    ],
    "size": [
@@ -2981,7 +2981,7 @@
    "id": 38,
    "type": "SaveVideo",
    "pos": [
-    14500,
+    12850,
     105
    ],
    "size": [
@@ -3068,7 +3068,7 @@
    "id": 39,
    "type": "FilmCompWriteVideo",
    "pos": [
-    13975,
+    12325,
     405
    ],
    "size": [
@@ -3738,22 +3738,10 @@
    "flags": {}
   },
   {
-   "id": 6,
-   "title": "Video models",
-   "bounding": [
-    7900,
-    0,
-    1550,
-    825
-   ],
-   "color": "#3f9e8c",
-   "flags": {}
-  },
-  {
    "id": 7,
    "title": "5. Pass 1: 768p",
    "bounding": [
-    9550,
+    7900,
     0,
     1625,
     1150
@@ -3762,10 +3750,22 @@
    "flags": {}
   },
   {
+   "id": 6,
+   "title": "Video models",
+   "bounding": [
+    7900,
+    1400,
+    1550,
+    825
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
    "id": 8,
    "title": "6. Pass 2: 2K hi-res refine",
    "bounding": [
-    11275,
+    9625,
     0,
     2125,
     1100
@@ -3777,7 +3777,7 @@
    "id": 9,
    "title": "7. Decode & save (MP4 + ProRes)",
    "bounding": [
-    13500,
+    11850,
     0,
     1525,
     1000
