@@ -274,7 +274,7 @@ class RemakePrompt(io.ComfyNode):
                         "its outputs to Remake Chunked Sampler, so the windows, pins and prompt always agree.",
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
-                                placeholder="What changes, in your own words, e.g. 'the dancer becomes a 1920s flapper'. "
+                                placeholder="What changes, in your own words, e.g. 'the dancer becomes a man dressed as Santa Claus'. "
                                             "A finished prompt passes through unchanged.",
                                 tooltip="What changes, in your own words. The pictures show the look, so this can be "
                                         "short. A finished prompt (with subject_definitions:, one part per window "
