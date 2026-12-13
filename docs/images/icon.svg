@@ -1,45 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-  <defs>
-    <clipPath id="tile"><rect width="400" height="400" rx="84"/></clipPath>
-    <clipPath id="front"><rect x="96" y="132" width="224" height="148" rx="10"/></clipPath>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3B5C7A"/>
-      <stop offset="1" stop-color="#E7A587"/>
-    </linearGradient>
-  </defs>
-
-  <g clip-path="url(#tile)">
-    <rect width="400" height="400" fill="#16202E"/>
-    <g transform="translate(12 -18)">
-
-    <!-- earlier frames, stepping back in time -->
-    <rect x="56" y="92" width="224" height="148" rx="10" fill="#2A3A50"/>
-    <rect x="76" y="112" width="224" height="148" rx="10" fill="#3A5170"/>
-
-    <!-- the current frame -->
-    <g clip-path="url(#front)">
-      <rect x="96" y="132" width="224" height="148" fill="url(#sky)"/>
-      <circle cx="284" cy="176" r="20" fill="#FFE2C4"/>
-      <path fill="#1D2A3B" d="M96 280 V236 C140 218 178 220 214 236 C248 251 286 252 320 240 V280 Z"/>
-    </g>
-
-    <!-- play -->
-    <circle cx="208" cy="206" r="40" fill="#F26B4F"/>
-    <path fill="#FFF3EA" d="M196 186 L228 206 L196 226 Z"/>
-
-    <!-- sound -->
-    <g fill="#F26B4F">
-      <rect x="96" y="306" width="12" height="24" rx="6"/>
-      <rect x="118" y="296" width="12" height="44" rx="6"/>
-      <rect x="140" y="310" width="12" height="16" rx="6"/>
-      <rect x="162" y="290" width="12" height="56" rx="6"/>
-      <rect x="184" y="302" width="12" height="32" rx="6"/>
-      <rect x="206" y="294" width="12" height="48" rx="6"/>
-      <rect x="228" y="308" width="12" height="20" rx="6"/>
-      <rect x="250" y="298" width="12" height="40" rx="6"/>
-      <rect x="272" y="306" width="12" height="24" rx="6"/>
-      <rect x="294" y="312" width="12" height="12" rx="6"/>
-    </g>
-    </g>
-  </g>
+<title>MiniMax H3 Pro — ComfyUI nodes for video and image generation</title>
+<defs>
+<linearGradient id="back" x2="1" y2="1"><stop offset="0.000" stop-color="#0955ff"/><stop offset="0.500" stop-color="#4321b4"/><stop offset="1.000" stop-color="#171556"/></linearGradient>
+<linearGradient id="mid" x2="1" y2="1"><stop offset="0.000" stop-color="#43faff"/><stop offset="0.500" stop-color="#008afa"/><stop offset="1.000" stop-color="#3428dd"/></linearGradient>
+<linearGradient id="face" x2="1" y2="1"><stop offset="0.000" stop-color="#c2ffed"/><stop offset="0.333" stop-color="#37ffd2"/><stop offset="0.667" stop-color="#00cbe6"/><stop offset="1.000" stop-color="#1465ff"/></linearGradient>
+<linearGradient id="wave" x2="1" y2="1"><stop offset="0.000" stop-color="#00d2bb"/><stop offset="0.500" stop-color="#0084e8"/><stop offset="1.000" stop-color="#3b18cf"/></linearGradient>
+<linearGradient id="deep" x2="1" y2="1"><stop offset="0.000" stop-color="#1467ee"/><stop offset="0.500" stop-color="#2913ab"/><stop offset="1.000" stop-color="#0a154c"/></linearGradient>
+<radialGradient id="light" cx=".76" cy=".44" r=".58"><stop stop-color="#11356a"/><stop offset="1" stop-color="#070c1c"/></radialGradient>
+<clipPath id="screen"><rect x="94" y="123" width="260" height="208" rx="39"/></clipPath>
+</defs>
+<rect width="400" height="400" rx="84" fill="url(#light)"/>
+<g transform="translate(0 0) scale(1)">
+ <rect x="46" y="69" width="260" height="208" rx="39" fill="url(#back)" stroke="#6962ff" stroke-width="2" transform="rotate(-13 176 173)"/>
+ <rect x="70" y="96" width="260" height="208" rx="39" fill="url(#mid)" stroke="#62deff" stroke-width="2" transform="rotate(-7 200 200)"/>
+ <g clip-path="url(#screen)">
+  <rect x="94" y="123" width="260" height="208" fill="url(#face)"/>
+  <path d="M94 272C195 271 210 152 360 171V340H94Z" fill="url(#wave)"/>
+  <path d="M94 283C193 224 273 324 354 202V336H94Z" fill="url(#deep)"/>
+ </g>
+ <rect x="94" y="123" width="260" height="208" rx="39" fill="none" stroke="#daffff" stroke-opacity=".48" stroke-width="2"/>
+ <path fill="white" d="M188 181Q188 164 203 172L284 218Q299 227 284 236L203 282Q188 290 188 273Z"/>
+</g>
 </svg>
