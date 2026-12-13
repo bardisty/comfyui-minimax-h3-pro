@@ -261,9 +261,9 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 Workflow: [`11_change_the_world_around_a_shot.json`](examples/11_change_the_world_around_a_shot.json) (5 min)
 
-Example 07 swaps the dancer and keeps the world; this keeps the dancer and swaps the world. The same 1949 shot becomes a snowy winter evening: snow on the lawn, heaped on the hedges and along the roof, a grey evening sky and light glowing in every window, while she dances exactly as she did. It uses Viggle Remake's edit LoRA, which changes the setting, the weather, the light or the objects in a shot and keeps the people and their motion.
+Example 07 swaps the dancer and keeps the world; this keeps the dancer and swaps the world. The same 1949 shot becomes a snowy winter evening just after a snowfall: snow on the lawn, heaped on the hedges and along the roof, a grey evening sky and light glowing in every window, while she dances exactly as she did. It uses Viggle Remake's edit LoRA, which changes the setting, the weather, the light or the objects in a shot and keeps the people and their motion.
 
-The steps are 07's: H3-Image repaints frame 72 as the new scene, **Remake Prompt** writes each window's prompt from one line (with `task` set to edit, so the old setting is marked replaced and the new one defined from the repaint), and **Remake Chunked Sampler** renders the three windows with the edit LoRA and its own 6-step schedule. Remake copies the motion from the shot, so it changes still things best; things that would move on their own, like the falling snow the prompt asks for, come out faint.
+The steps are 07's: H3-Image repaints a frame as the new scene (frame 86, where she stands with her arms spread wide, because a blurred mid-swing frame came out with her arms drawn wrong), **Remake Prompt** writes each window's prompt from one line (with `task` set to edit, so the old setting is marked replaced and the new one defined from the repaint), and **Remake Chunked Sampler** renders the three windows with the edit LoRA and its own 6-step schedule. Remake copies the motion from the shot, so it changes still things best; things that would move on their own, like falling snow, come out faint.
 
 ![The 1949 dancer on her summer lawn next to the same shot as a snowy winter evening](docs/images/example_snow.webp)
 
