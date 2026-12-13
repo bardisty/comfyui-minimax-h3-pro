@@ -1,5 +1,6 @@
-"""Checks the example workflows: each one parses, has a template thumbnail next to it, and names the pack of every
-node that comes from a custom node pack, so ComfyUI's missing-node dialog can offer to install it."""
+"""Checks the example workflows: each one parses, has a template thumbnail next to it, names the pack of every node
+that comes from a custom node pack, so ComfyUI's missing-node dialog can offer to install it, and gives a download
+link for every model a node loads, so the missing-model dialog can offer to download it."""
 
 import json
 import pathlib
@@ -29,6 +30,13 @@ for path in examples:
         got = node.get("properties", {}).get("cnr_id")
         if pack and got != pack:
             problems.append("%s: node %s (%s) has cnr_id %r, expected %r" % (path.name, node["id"], node["type"], got, pack))
+        files = [v for v in node.get("widgets_values") or [] if isinstance(v, str) and v.endswith(".safetensors")]
+        listed = {m.get("name"): m for m in node.get("properties", {}).get("models") or []}
+        for f in files:
+            m = listed.get(f)
+            if not m or not str(m.get("url", "")).startswith("https://") or not m.get("directory"):
+                problems.append("%s: node %s (%s) loads %s without a download link in properties.models"
+                                % (path.name, node["id"], node["type"], f))
 
 print("\n".join(problems) or "%d example workflows OK" % len(examples))
 sys.exit(1 if problems else 0)
