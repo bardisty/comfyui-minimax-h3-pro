@@ -609,7 +609,9 @@
    ],
    "title": "Prompt",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 7,

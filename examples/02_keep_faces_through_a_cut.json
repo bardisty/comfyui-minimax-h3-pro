@@ -335,7 +335,9 @@
      "links": null
     }
    ],
-   "title": "Fitted first frame"
+   "title": "Fitted first frame",
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 6,
@@ -744,7 +746,9 @@
    ],
    "title": "Prompt",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 9,

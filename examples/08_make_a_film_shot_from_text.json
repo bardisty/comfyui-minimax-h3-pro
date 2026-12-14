@@ -1,8 +1,8 @@
 {
  "id": "dc657718-efa3-48fb-bc60-3c97bb61dfba",
  "revision": 0,
- "last_node_id": 39,
- "last_link_id": 66,
+ "last_node_id": 41,
+ "last_link_id": 70,
  "nodes": [
   {
    "id": 1,
@@ -382,7 +382,9 @@
    ],
    "title": "Keyframe caption",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 6,
@@ -1550,7 +1552,9 @@
    ],
    "title": "Video prompt",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 18,
@@ -1718,7 +1722,8 @@
      "links": [
       25,
       45,
-      57
+      57,
+      68
      ]
     }
    ],
@@ -2250,7 +2255,8 @@
      "name": "output",
      "type": "LATENT",
      "links": [
-      41
+      41,
+      67
      ]
     },
     {
@@ -2861,7 +2867,8 @@
      "type": "FLOAT",
      "links": [
       65,
-      66
+      66,
+      70
      ]
     }
    ],
@@ -3153,6 +3160,116 @@
     "filename_prefix": "h3_pro_examples/wok",
     "format": "ProRes 422 HQ, 10-bit (.mov, master)",
     "review_copy": false
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 40,
+   "type": "VAEDecode",
+   "pos": [
+    9700,
+    1330
+   ],
+   "size": [
+    250,
+    75
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 67
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 68
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      69
+     ]
+    }
+   ],
+   "title": "Decode first pass"
+  },
+  {
+   "id": 41,
+   "type": "FilmCompPreviewVideo",
+   "pos": [
+    10150,
+    1325
+   ],
+   "size": [
+    675,
+    500
+   ],
+   "flags": {},
+   "order": 40,
+   "mode": 2,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "FilmCompPreviewVideo",
+    "cnr_id": "filmcomp"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 69
+    },
+    {
+     "localized_name": "fps",
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 70
+    },
+    {
+     "localized_name": "max_width",
+     "name": "max_width",
+     "type": "INT",
+     "widget": {
+      "name": "max_width"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "title": "Before the 2K pass",
+   "widgets_values": [
+    24,
+    832
+   ],
+   "widgets_values_named": {
+    "fps": 24,
+    "max_width": 832
    },
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
@@ -3686,6 +3803,38 @@
    38,
    0,
    "VIDEO"
+  ],
+  [
+   67,
+   27,
+   0,
+   40,
+   0,
+   "LATENT"
+  ],
+  [
+   68,
+   20,
+   0,
+   40,
+   1,
+   "VAE"
+  ],
+  [
+   69,
+   40,
+   0,
+   41,
+   0,
+   "IMAGE"
+  ],
+  [
+   70,
+   36,
+   0,
+   41,
+   1,
+   "FLOAT"
   ]
  ],
  "groups": [
@@ -3795,6 +3944,18 @@
     1000
    ],
    "color": "#b06634",
+   "flags": {}
+  },
+  {
+   "id": 10,
+   "title": "Check the first pass before upscaling / Ctrl+M to enable",
+   "bounding": [
+    9625,
+    1200,
+    1450,
+    850
+   ],
+   "color": "#396759",
    "flags": {}
   }
  ],

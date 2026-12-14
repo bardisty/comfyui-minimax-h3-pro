@@ -8,7 +8,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKS = {"MiniMaxH3Pro": "minimax-h3-pro", "FilmComp": "filmcomp", "PhotoFinish": "photo-finish",
-         "RTX": "comfyui_nvidia_rtx_nodes"}
+         "RTX": "comfyui_nvidia_rtx_nodes", "SetNode": "comfyui-kjnodes", "GetNode": "comfyui-kjnodes"}
 
 problems = []
 examples = sorted((ROOT / "examples").glob("*.json"))
@@ -24,7 +24,10 @@ for path in examples:
         problems.append("%s: no nodes" % path.name)
     if not path.with_suffix(".jpg").exists():
         problems.append("%s: no template thumbnail %s" % (path.name, path.with_suffix(".jpg").name))
-    for node in wf.get("nodes", []):
+    nodes = list(wf.get("nodes", []))
+    for subgraph in (wf.get("definitions") or {}).get("subgraphs", []):
+        nodes.extend(subgraph.get("nodes", []))
+    for node in nodes:
         pack = next((v for k, v in PACKS.items() if node["type"].startswith(k)), None)
         got = node.get("properties", {}).get("cnr_id")
         if pack and got != pack:

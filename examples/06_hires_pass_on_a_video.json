@@ -1,8 +1,8 @@
 {
  "id": "ea854cc0-0515-4af4-9979-bd8cf53eb7b0",
  "revision": 0,
- "last_node_id": 27,
- "last_link_id": 44,
+ "last_node_id": 30,
+ "last_link_id": 48,
  "nodes": [
   {
    "id": 1,
@@ -329,7 +329,9 @@
      "localized_name": "hires_first_frame",
      "name": "hires_first_frame",
      "type": "IMAGE",
-     "links": null
+     "links": [
+      45
+     ]
     },
     {
      "localized_name": "hires_last_frame",
@@ -822,7 +824,9 @@
    ],
    "title": "Prompt",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 10,
@@ -1974,7 +1978,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      42
+      42,
+      46
      ]
     }
    ],
@@ -2180,6 +2185,187 @@
     "format.codec": "auto",
     "codec": "auto"
    },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 28,
+   "type": "ImageFromBatch",
+   "pos": [
+    7690,
+    975
+   ],
+   "size": [
+    325,
+    125
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 45
+    },
+    {
+     "localized_name": "batch_index",
+     "name": "batch_index",
+     "type": "INT",
+     "widget": {
+      "name": "batch_index"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "length",
+     "name": "length",
+     "type": "INT",
+     "widget": {
+      "name": "length"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "title": "Original / first frame",
+   "widgets_values": [
+    0,
+    1
+   ],
+   "widgets_values_named": {
+    "batch_index": 0,
+    "length": 1
+   }
+  },
+  {
+   "id": 29,
+   "type": "ImageFromBatch",
+   "pos": [
+    7690,
+    1210
+   ],
+   "size": [
+    325,
+    125
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 46
+    },
+    {
+     "localized_name": "batch_index",
+     "name": "batch_index",
+     "type": "INT",
+     "widget": {
+      "name": "batch_index"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "length",
+     "name": "length",
+     "type": "INT",
+     "widget": {
+      "name": "length"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "title": "Hi-res / first frame",
+   "widgets_values": [
+    0,
+    1
+   ],
+   "widgets_values_named": {
+    "batch_index": 0,
+    "length": 1
+   }
+  },
+  {
+   "id": 30,
+   "type": "ImageCompare",
+   "pos": [
+    8180,
+    930
+   ],
+   "size": [
+    750,
+    575
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "compare_view",
+     "name": "compare_view",
+     "type": "IMAGECOMPARE",
+     "widget": {
+      "name": "compare_view"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "image_a",
+     "name": "image_a",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 47
+    },
+    {
+     "localized_name": "image_b",
+     "name": "image_b",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 48
+    }
+   ],
+   "outputs": [],
+   "title": "A / original     B / hi-res",
+   "widgets_values": [],
+   "widgets_values_named": {},
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
   }
@@ -2536,6 +2722,38 @@
    27,
    0,
    "VIDEO"
+  ],
+  [
+   45,
+   5,
+   8,
+   28,
+   0,
+   "IMAGE"
+  ],
+  [
+   46,
+   25,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   47,
+   28,
+   0,
+   30,
+   1,
+   "IMAGE"
+  ],
+  [
+   48,
+   29,
+   0,
+   30,
+   2,
+   "IMAGE"
   ]
  ],
  "groups": [
@@ -2609,6 +2827,18 @@
     700
    ],
    "color": "#b06634",
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "Compare the first frame at delivery size",
+   "bounding": [
+    7625,
+    800,
+    1750,
+    800
+   ],
+   "color": "#396759",
    "flags": {}
   }
  ],
