@@ -82,6 +82,8 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 ## Examples
 
+**Node colors**  Blue marks settings. Green nodes show temporary previews or comparisons. Select one and press Ctrl+M to toggle it. **Red nodes save files**, including review copies and masters. Orange nodes run generation, black nodes load models, brown nodes contain notes and gray nodes handle other processing.
+
 All twelve workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
 If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM: Examples 01-06 before v0.5.0's `auto` acceleration, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`. Examples 07 and 11 were timed from a cold start with `auto`, including about a minute for Claude to write the prompts.

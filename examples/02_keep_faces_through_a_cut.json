@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. From the photo, **Generate Character References** uses H3-Image to make front and three-quarter views of each person on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up.\n\n**Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change the node's seed for new views, or set a view to off. Each view keeps its own output, but the pictures after it move up a number, so update reference_notes on Context-IR Prompt to match.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, purple for the prompt, teal for the models, green for rendering, dark green for the hi-res pass, and orange to check and save."
+    "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. From the photo, **Generate Character References** uses H3-Image to make front and three-quarter views of each person on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up.\n\n**Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change the node's seed for new views, or set a view to off. Each view keeps its own output, but the pictures after it move up a number, so update reference_notes on Context-IR Prompt to match.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Node colors**  Blue for settings, green for temporary previews and comparisons, red for files saved to disk. Orange runs generation, black loads models, brown marks notes and gray handles other processing."
    ],
    "widgets_values_named": {
-    "text": "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. From the photo, **Generate Character References** uses H3-Image to make front and three-quarter views of each person on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up.\n\n**Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change the node's seed for new views, or set a view to off. Each view keeps its own output, but the pictures after it move up a number, so update reference_notes on Context-IR Prompt to match.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Colors.** Nodes titled Change: (blue) are yours to set; green nodes show or save results. Groups: blue for your inputs, purple for the prompt, teal for the models, green for rendering, dark green for the hi-res pass, and orange to check and save."
+    "text": "## Keep faces through a cut\n\n**This makes character references from one photo, then renders a shot that cuts to a close-up.**\n\nWhen a shot cuts to a new angle, H3 has to draw faces that it never saw from that side. From the photo, **Generate Character References** uses H3-Image to make front and three-quarter views of each person on a plain backdrop, and scores each view against the photo with FaceNet when Photo Finish is installed. This photo is black and white, so the views are made black and white too. H3-Image tends to color them in, and ref2va would copy that color into the close-up.\n\n**Image + References to Video** gives the ref2va model the photo as the first frame and the four views as `<Picture 2>` to `<Picture 5>`, and **Context-IR Prompt** writes the prompt in ref2va's format so it names them.\n\nCheck the reference views before the video renders. If a view doesn't look like the person, the video won't either. Change the node's seed for new views, or set a view to off. Each view keeps its own output, but the pictures after it move up a number, so update reference_notes on Context-IR Prompt to match.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Node colors**  Blue for settings, green for temporary previews and comparisons, red for files saved to disk. Orange runs generation, black loads models, brown marks notes and gray handles other processing."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -415,7 +415,9 @@
     "clip_name": "qwen3vl_8b_fp8_scaled.safetensors",
     "type": "stable_diffusion",
     "device": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 7,
@@ -814,7 +816,9 @@
    "widgets_values_named": {
     "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "weight_dtype": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 10,
@@ -949,7 +953,9 @@
     "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
     "type": "minimax",
     "device": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 12,
@@ -1007,7 +1013,9 @@
    ],
    "widgets_values_named": {
     "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 13,
@@ -1062,7 +1070,9 @@
    ],
    "widgets_values_named": {
     "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 14,
@@ -1515,7 +1525,9 @@
      "type": "LATENT",
      "links": null
     }
-   ]
+   ],
+   "color": "#50321f",
+   "bgcolor": "#764723"
   },
   {
    "id": 19,
@@ -1619,7 +1631,9 @@
    ],
    "widgets_values_named": {
     "model_name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 21,
@@ -2097,7 +2111,9 @@
      "links": null
     }
    ],
-   "title": "Hi-res sampler"
+   "title": "Hi-res sampler",
+   "color": "#50321f",
+   "bgcolor": "#764723"
   },
   {
    "id": 27,
@@ -2381,8 +2397,8 @@
     "format.codec": "auto",
     "codec": "auto"
    },
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 31,
@@ -2621,8 +2637,8 @@
     "format.codec": "auto",
     "codec": "auto"
    },
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 34,
@@ -2689,7 +2705,9 @@
    "widgets_values_named": {
     "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
     "weight_dtype": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 35,
@@ -2745,7 +2763,9 @@
    ],
    "widgets_values_named": {
     "vae_name": "minimax_h3_image_vae_fp16.safetensors"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 36,
@@ -2939,8 +2959,8 @@
     "steps": 6,
     "tone": "auto"
    },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
+   "color": "#50321f",
+   "bgcolor": "#764723"
   },
   {
    "id": 37,
@@ -3173,8 +3193,8 @@
     "steps": 6,
     "tone": "auto"
    },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
+   "color": "#50321f",
+   "bgcolor": "#764723"
   },
   {
    "id": 39,
