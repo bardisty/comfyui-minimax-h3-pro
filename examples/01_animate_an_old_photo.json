@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    775
+    600
    ],
    "flags": {},
    "order": 0,
@@ -24,13 +24,13 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Node colors**  Blue for settings, green for temporary previews and comparisons, red for files saved to disk. Orange runs generation, black loads models, brown marks notes and gray handles other processing."
+    "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n**Node colors**  Blue for settings, green for temporary previews and comparisons, red for files saved to disk. Orange runs generation, black loads models, brown marks notes and gray handles other processing."
+    "text": "## Animate an old photo\n\n**This turns a 1930s photo into video, with a prompt written by Claude and a hi-res pass.**\n\n1. **Canvas & Timing** fits the photo to H3's canvas (768 px on the short edge, cropping the photo to fit without stretching it) and snaps 5 s to H3's frame grid.\n2. **Context-IR Prompt** turns the idea, the dialogue and the photo into the structured prompt format that H3 was trained on. The line of dialogue is used word for word. Its report flags anything that H3 tends to get wrong.\n3. **Image to Video** locks frame 0 to the photo, so the video starts on the real picture rather than a redrawn copy.\n4. Pass 1 renders at 768p with the Quality preset (30 steps of res_multistep).\n5. **Hi-Res Pass** upscales pass 1's latent 1.5×, puts the photo back as frame 0 at the new size, and keeps pass 1's audio, so 4 Turbo steps refine only the picture.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe photo is a couple on the deck of a ship, between 1927 and 1939, from the Australian National Maritime Museum's collection on Flickr Commons (no known copyright restrictions). Download [ship_deck_couple_1930s.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) to `ComfyUI/input/`.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
@@ -57,8 +57,8 @@
    "widgets_values_named": {
     "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nClaude writes the prompt, which needs an API key in `ComfyUI/user/anthropic_api_key.txt`. Each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B).\n"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -3014,7 +3014,7 @@
     0,
     0,
     675,
-    975
+    750
    ],
    "color": "#b58b2a",
    "flags": {}
