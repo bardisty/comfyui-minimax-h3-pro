@@ -4,7 +4,8 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
   1. opens ComfyUI in headless Chromium and waits for the pack's nodes to register
   2. checks the pack's extensions registered
   3. adds every pack node to a graph, checks the custom widgets compat.json lists, and hands each node a fake run
-     report through onExecuted, the way ComfyUI does after a run, then checks the report shows on the node
+     report through onExecuted, the way ComfyUI does after a run, then checks the report shows on the node (except
+     for the node types in report_widget.skip, which show their reports another way)
   4. opens every example workflow and checks none of the pack's nodes come up missing
   5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show
 Any uncaught error from one of the pack's scripts fails the run.
@@ -126,7 +127,7 @@ class Run:
                   if (!w) r.problems.push(`widget ${input} is missing`);
                   else if (wtype && w.type !== wtype) r.problems.push(`widget ${input} is ${w.type}, expected ${wtype}`);
                 }
-                if (report.prefix && type.startsWith(report.prefix)) {
+                if (report.prefix && type.startsWith(report.prefix) && !(report.skip || []).includes(type)) {
                   try {
                     node.onExecuted?.({ text: [mark, "WARNING: " + mark + " 2"] });
                   } catch (e) { r.problems.push("onExecuted threw with a text report: " + (e?.message || e)); }
@@ -222,7 +223,7 @@ class Run:
               const out = [];
               for (const id of ids) {
                 const node = window.app.rootGraph.getNodeById(isNaN(+id) ? id : +id);
-                if (!node || !node.type?.startsWith(report.prefix)) continue;
+                if (!node || !node.type?.startsWith(report.prefix) || (report.skip || []).includes(node.type)) continue;
                 const w = node.widgets?.find(w => w.name === report.widget);
                 if (!w) { out.push(`${node.type} (#${id}) shows no ${report.widget} after the run`); continue; }
                 const v = (w.value != null ? String(w.value) : "") + (w.element?.textContent ?? "") + (w.element?.querySelector?.("textarea")?.value ?? "");
@@ -243,7 +244,7 @@ class Run:
               const out = [];
               for (const [id, output] of Object.entries(outputs)) {
                 const node = window.app.rootGraph.getNodeById(isNaN(+id) ? id : +id);
-                if (!node || !node.type?.startsWith(report.prefix)) continue;
+                if (!node || !node.type?.startsWith(report.prefix) || (report.skip || []).includes(node.type)) continue;
                 const seen = window.__compat?.executed?.[id];
                 let manual;
                 try {
