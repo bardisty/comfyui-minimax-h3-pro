@@ -75,13 +75,16 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 | H3 video models (`fl2va`, `ref2va`), text encoder, video and audio VAEs | `diffusion_models/`, `text_encoders/`, `vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 | Turbo LoRAs (for Turbo presets and the Turbo hi-res pass) | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
 | Latent upscaler (for the hi-res pass) | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
-| H3-Image and its VAE (for character references, the repaints in Examples 07 and 11, and Example 08) | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
-| Viggle Remake swap and edit LoRAs (for Examples 07 and 11, with **Remake Chunked Sampler**) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
+| H3-Image and its VAE (for character references, Examples 07, 08, 11 and 12) | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
+| Viggle Remake swap and edit LoRAs (for Examples 07, 11 and 12, with **Remake Chunked Sampler**) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
+| SAM 3.1 Multiplex for tracking in Example 12 | `checkpoints/` | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) |
 | Local vision LLM such as `qwen3vl_8b_fp8_scaled` (to write prompts without Claude) | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
 ## Examples
 
-All eleven workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
+**Node colors**  Blue marks settings. Green nodes show temporary previews or comparisons. Select one and press Ctrl+M to toggle it. **Red nodes save files**, including review copies and masters. Orange nodes run generation, black nodes load models, brown nodes contain notes and gray nodes handle other processing.
+
+All twelve workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
 If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is the fastest test run and needs no input image or API key, though the base H3 models are still around 42 GB to download. All examples now include **Fast Sampling** on `auto`. The run times below were measured on an RTX 5080 with 16 GB of VRAM and 64 GB of RAM: Examples 01-06 before v0.5.0's `auto` acceleration, Example 08 at `dense int8` speed, and Examples 09-10 with full `auto`. Examples 07 and 11 were timed from a cold start with `auto`, including about a minute for Claude to write the prompts.
 
@@ -98,6 +101,7 @@ If you're new to H3, start with [Example 03](#03-make-a-scene-from-text). It is 
 | [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | 768p Turbo speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Turbo LoRA | 6 min |
 | [10. Race a 2K hi-res pass](#10-race-a-2k-hi-res-pass) ([workflow](examples/10_race_a_hires_pass.json)) | 2K hi-res pass speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Latent upscaler, Turbo LoRA | 11 min |
 | [11. Change the world around a long shot](#11-change-the-world-around-a-long-shot) ([workflow](examples/11_change_the_world_around_a_shot.json)) | Remake's edit mode: a new setting, weather, and light around unchanged people | Claude API key, Viggle Remake edit LoRA, H3-Image | 5 min |
+| [12. Composite Santa back into the film](#12-composite-santa-back-into-the-film) ([workflow](examples/12_santa_swap_and_film_composite.json)) | Character swap, shadow, optional face detail and ProRes delivery | FilmComp, KJNodes, SAM 3.1, Claude or Qwen3-VL 8B, H3-Image, Remake swap LoRA, ref2v Turbo LoRA | Varies by pass |
 
 ### 01. Animate an old photo
 
@@ -182,6 +186,8 @@ To use your own recording, load the audio file, trim it to the part you want, ma
 
 Workflow: [`06_hires_pass_on_a_video.json`](examples/06_hires_pass_on_a_video.json) (9 min)
 
+The first-frame comparison shows the original at delivery size on A and the hi-res result on B.
+
 Instead of paying for a hi-res pass on every seed, you can test ideas quickly at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt, so no API key is needed.
 
 ![A crop of example 03's Turbo render enlarged 1.5x, next to the same frame after the hi-res pass](docs/images/refine.jpg)
@@ -206,11 +212,13 @@ Because Remake's timestamps count from each window's start, the prompt needs one
 
 ![The 1949 dancer next to the Santa Claus that Viggle Remake rendered in her place](docs/images/example_viggle.webp)
 
-[Watch with sound](docs/images/santa.mp4). Faces this small in wide shots come out soft. [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s Example 05 shows how to refine a face and composite a replacement character back onto the original footage.
+[Watch with sound](docs/images/santa.mp4). Faces this small in wide shots come out soft. [Example 12](#12-composite-santa-back-into-the-film) composites Santa back onto the original footage and offers a tracked face pass.
 
 ### 08. Make a film shot from text
 
 Workflow: [`08_make_a_film_shot_from_text.json`](examples/08_make_a_film_shot_from_text.json) (19 min)
+
+To inspect the first pass, select **Before the 2K pass** and press Ctrl+M. It starts muted to skip the extra decode.
 
 Two short lines of text (one for the frame, one for what happens) turn into a finished 2K film shot with dialogue and sound. Starting from a keyframe instead of pure text-to-video lets you lock down composition and likeness before running video diffusion. **H3-Image Prompt** expands the still caption, H3-Image renders it at native 16 MP (`5344x3008`) in under a minute, and [Photo Finish](https://github.com/bardisty/comfyui-photo-finish)'s **QA Gate** pauses the run so you can re-roll seeds on a cheap still until the face and framing look right. Rendering at native 16 MP also avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.
 
@@ -275,6 +283,40 @@ Because Remake copies the motion from the source shot, it changes static element
 ![Example 07's Santa on the summer lawn next to the same shot as a snowy winter evening](docs/images/example_snow.webp)
 
 [Watch with sound](docs/images/snow.mp4).
+
+### 12. Composite Santa back into the film
+
+[Open the advanced workflow](examples/12_santa_swap_and_film_composite.json) and [Download the 1949 dancer clip](examples/media/dancer_1949.mp4)
+
+Put `dancer_1949.mp4` in `ComfyUI/input/`. Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) with frame holdouts and monochrome print matching, plus [KJNodes](https://github.com/kijai/ComfyUI-KJNodes). The [FilmComp Example 09 guide](https://github.com/bardisty/comfyui-filmcomp#09-advanced-character-replacement-with-minimax-h3) explains the matte and shadow choices.
+
+**Try another shot.** In section 01, load one continuous take, turn off **Replace ground and shadow** and **Use face exclusions** until you adapt the matte in 09 and the frame ranges in 13, and replace the sentence in **Change the character here**. For example, try "Turn the man leaning on the tree into a park ranger." Choose a clear, zero-based reference frame inside the clip. That one number controls the camera reference, repaint, swap pin, head reference and comparison. Set **Match monochrome print** independently for black-and-white or color footage. Pick a new output prefix in 16.
+
+**Working resolution and delivery.** Load a short, constant-frame-rate file directly in 01. The default 720p setting scales the short edge during decode, so 1080p and UHD become 1280x720. With `prevent_upscaling` on, the dancer stays at 640x480. Tracking, generation and previews use the working clip. It still lives in memory alongside intermediate batches. Try 480p or a shorter take if memory is tight.
+
+With `deliver_at_source_resolution` on, the writer rereads larger originals one frame at a time for both the master and review. It keeps the source background outside the replacement, cleanup and enabled ground mask. Generated regions retain working-size detail. Turn this off for working-size exports. Keep the source file available until both files finish writing.
+
+**Prompt setup.** Both writers use Claude by default. [Set up credentials](#credentials) before running. Sample frames and reference images go to Anthropic and API charges may apply. For local prompts, put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`, select **Optional local writer** in 05 and press Ctrl+B to enable it. Set the provider in both 05 and 11 to `local LLM (llm input)`.
+
+Read across each row. All the nodes are on the canvas. Matching Set and Get names carry data between sections.
+
+1. **01 to 04**. Check the yellow removal mask and the repaint. Tracking defaults to one person. If it selects the wrong person, adjust the SAM text in 02 and check the rendered track in 07 too. The repaint keeps the shot's aspect ratio subject to model rounding.
+2. **05 to 06**. Remake Prompt reads the footage and repaint and writes each window's prompt. Inspect the text and raw swap here. To correct a window, copy the generated text, disconnect the sampler’s prompt input and paste the edited text there. Keep the pins and window lengths connected.
+3. **07 to 09**. In 08a, watch the clean plate without the character, then compare the yellow cleanup and figure overlays. The cleanup follows the original dancer, so it can extend beyond the new figure. **Replace ground and shadow** adds a full-width lawn to carry Santa's shadow. With it off, inspect the ground for old shadows and design a separate ground matte if needed.
+4. **10 to 14**. Context-IR writes the close-up prompt from the idea, head reference and full repaint. A shows the composite and B adds the tracked face pass before finishing. They match if refinement is off or the head track fails. In a crowd, try setting **Head** in 10 to four objects. The mask intersection filters out heads outside the replacement.
+5. **15 to 16**. Check the finishing mask and watch the restored move. FilmComp writes ProRes and H.264 with the original sound under `ComfyUI/output/h3_pro_examples/santa_filmcomp*`.
+
+**Inspect the face pass.** Select a muted green player and press Ctrl+M to enable it. In 10a, check the yellow head and face overlays, moving crop and grayscale refinement strength. In 12a, play the raw hi-res crop alone or compare it on the right with the original crop on the left. The synchronized view uses extra memory. In 13a, check the actual blend weight and the shot before finishing. Turning off **Refine face** skips face tracking, the close-up prompt and the hi-res pass even with those diagnostics enabled. The swap prompt still runs. The preview before finishing shows the base composite.
+
+**Check the face at playback speed.** Section 10 tracks the whole head for the crop and the visible human face for the blend. Section 13 transfers fine luminance detail only inside the face, pasted region and figure. An empty face matte or an excluded frame keeps the base composite. If A and B look identical, check the face matte and the Detail Composite `weight` output. Small faces can leave little usable area after the inset.
+
+Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.8.0 or later. Restart ComfyUI after updating. Check for the `cleanup` output on Temporal Clean Plate in 08 and the `face_mask` input on Detail Composite in 13.
+
+Start with a short clip and a modest resolution. The workflow holds several frame batches in memory and assumes a mostly static background with small camera translations. Check timing on sources other than 24 fps.
+
+![Cleanup coverage and the finished Santa](examples/12_santa_swap_and_film_composite.jpg)
+
+[Watch the finished composite with sound](docs/images/santa_filmcomp.mp4). The shot keeps the original 640x480 framing, all 294 frames and the 24 fps timing.
 
 ## Nodes
 

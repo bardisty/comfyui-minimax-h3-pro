@@ -90,6 +90,8 @@ Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untou
 
 Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI.
 
+MiniMax Example 12 is the source for FilmComp Example 09. With the two repositories checked out side by side, run `python .github/scripts/sync_filmcomp_example.py` here after editing the workflow, thumbnail, dancer clip or review video. The command overwrites those four FilmComp files. Add `--check` to detect differences without writing or `--filmcomp PATH` to select another checkout. Review and commit the changes in each repository separately. Each README has its own guide.
+
 Don't leave personal paths or local file names outside `examples/media/` in a workflow. Any new sample media in `examples/media/` must be public domain or under a license that allows redistribution, with its source credited in `README.md`.
 
 ## Pull requests
