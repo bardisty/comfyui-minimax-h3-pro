@@ -642,12 +642,12 @@
    ],
    "title": "Change: the new scene (H3-Image edit)",
    "widgets_values": [
-    "Edit <Picture 1>. Turn the sunny summer afternoon into a snowy winter evening after a snowfall. Deep fresh snow covers the whole lawn, sits in a thick layer on top of the hedges with their dark leaves still showing below it, and lies on the window sills, on the door step and along the edge of the roof. The sky is the soft grey of early evening, and bright lamplight glows white in every window of the white house and in the lamp beside the door. The man dressed as Santa Claus dancing on the lawn stays exactly the same: the same pose, at the same size and in the same place, with his arms spread wide to both sides as in <Picture 1>, in the same Santa suit, hat, beard, belt and boots. Everything else in <Picture 1> stays the same: the whole frame stays black and white, with the same grey tones, the framing and the soft focus and fine grain of the 1949 16 mm film frame.",
+    "Edit <Picture 1>. Turn the sunny summer afternoon into a snowy winter evening after a snowfall. Deep fresh snow covers the whole lawn, sits in a thick layer on top of the hedges with their dark leaves still showing below it, and lies on the window sills, on the door step and along the edge of the roof. The sky is the soft gray of early evening, and bright lamplight glows white in every window of the white house and in the lamp beside the door. The man dressed as Santa Claus dancing on the lawn stays exactly the same: the same pose, at the same size and in the same place, with his arms spread wide to both sides as in <Picture 1>, in the same Santa suit, hat, beard, belt and boots. Everything else in <Picture 1> stays the same: the whole frame stays black and white, with the same gray tones, the framing and the soft focus and fine grain of the 1949 16 mm film frame.",
     0,
     0
    ],
    "widgets_values_named": {
-    "prompt": "Edit <Picture 1>. Turn the sunny summer afternoon into a snowy winter evening after a snowfall. Deep fresh snow covers the whole lawn, sits in a thick layer on top of the hedges with their dark leaves still showing below it, and lies on the window sills, on the door step and along the edge of the roof. The sky is the soft grey of early evening, and bright lamplight glows white in every window of the white house and in the lamp beside the door. The man dressed as Santa Claus dancing on the lawn stays exactly the same: the same pose, at the same size and in the same place, with his arms spread wide to both sides as in <Picture 1>, in the same Santa suit, hat, beard, belt and boots. Everything else in <Picture 1> stays the same: the whole frame stays black and white, with the same grey tones, the framing and the soft focus and fine grain of the 1949 16 mm film frame.",
+    "prompt": "Edit <Picture 1>. Turn the sunny summer afternoon into a snowy winter evening after a snowfall. Deep fresh snow covers the whole lawn, sits in a thick layer on top of the hedges with their dark leaves still showing below it, and lies on the window sills, on the door step and along the edge of the roof. The sky is the soft gray of early evening, and bright lamplight glows white in every window of the white house and in the lamp beside the door. The man dressed as Santa Claus dancing on the lawn stays exactly the same: the same pose, at the same size and in the same place, with his arms spread wide to both sides as in <Picture 1>, in the same Santa suit, hat, beard, belt and boots. Everything else in <Picture 1> stays the same: the whole frame stays black and white, with the same gray tones, the framing and the soft focus and fine grain of the 1949 16 mm film frame.",
     "width": 0,
     "height": 0
    },
@@ -1528,7 +1528,7 @@
    ],
    "title": "Change: Remake Prompt (what changes; writes each window's prompt)",
    "widgets_values": [
-    "The summer afternoon becomes a snowy winter evening after a snowfall: deep snow on the lawn, on top of the hedges and along the roof, a soft grey evening sky and bright lamplight in every window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands and legs stay clearly visible against the snow in every frame.",
+    "The summer afternoon becomes a snowy winter evening after a snowfall: deep snow on the lawn, on top of the hedges and along the roof, a soft gray evening sky and bright lamplight in every window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands and legs stay clearly visible against the snow in every frame.",
     "edit (objects, setting, weather, light)",
     "84",
     124,
@@ -1544,7 +1544,7 @@
     3000
    ],
    "widgets_values_named": {
-    "idea": "The summer afternoon becomes a snowy winter evening after a snowfall: deep snow on the lawn, on top of the hedges and along the roof, a soft grey evening sky and bright lamplight in every window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands and legs stay clearly visible against the snow in every frame.",
+    "idea": "The summer afternoon becomes a snowy winter evening after a snowfall: deep snow on the lawn, on top of the hedges and along the roof, a soft gray evening sky and bright lamplight in every window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands and legs stay clearly visible against the snow in every frame.",
     "task": "edit (objects, setting, weather, light)",
     "pins": "84",
     "chunk_frames": 124,
