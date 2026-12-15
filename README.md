@@ -292,6 +292,10 @@ Put `dancer_1949.mp4` in `ComfyUI/input/`. Install [FilmComp](https://github.com
 
 **Try another shot.** In section 01, load one continuous take, turn off **Replace ground and shadow** and **Use face exclusions** until you adapt the matte in 09 and the frame ranges in 13, and replace the sentence in **Change the character here**. For example, try "Turn the man leaning on the tree into a park ranger." Choose a clear, zero-based reference frame inside the clip. That one number controls the camera reference, repaint, swap pin, head reference and comparison. Set **Match monochrome print** independently for black-and-white or color footage. Pick a new output prefix in 16.
 
+**Working resolution and delivery.** Load a short, constant-frame-rate file directly in 01. The default 720p setting scales the short edge during decode, so 1080p and UHD become 1280x720. With `prevent_upscaling` on, the dancer stays at 640x480. Tracking, generation and previews use the working clip. It still lives in memory alongside intermediate batches. Try 480p or a shorter take if memory is tight.
+
+With `deliver_at_source_resolution` on, the writer rereads larger originals one frame at a time for both the master and review. It keeps the source background outside the replacement, cleanup and enabled ground mask. Generated regions retain working-size detail. Turn this off for working-size exports. Keep the source file available until both files finish writing.
+
 **Prompt setup.** Both writers use Claude by default. [Set up credentials](#credentials) before running. Sample frames and reference images go to Anthropic and API charges may apply. For local prompts, put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`, select **Optional local writer** in 05 and press Ctrl+B to enable it. Set the provider in both 05 and 11 to `local LLM (llm input)`.
 
 Read across each row. All the nodes are on the canvas. Matching Set and Get names carry data between sections.
