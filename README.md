@@ -82,7 +82,15 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 
 ## Examples
 
-**Node colors**  Blue marks settings. Green nodes show temporary previews or comparisons. Select one and press Ctrl+M to toggle it. **Red nodes save files**, including review copies and masters. Orange nodes run generation, black nodes load models, brown nodes contain notes and gray nodes handle other processing.
+| Node color | What it does |
+| --- | --- |
+| **🔵 Blue** | Adjust these settings for your own shot. |
+| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |
+| **🔴 Red** | Save files to the output folder, including masters and review copies. |
+| **🟠 Orange** | Run the sampler to generate or refine the result. |
+| **⚫ Black** | Load models and weights. |
+| **⚙️ Gray** | Process frames or route data between steps. |
+| **🟤 Brown** | Read setup instructions and troubleshooting tips. |
 
 All twelve workflows are in [`examples/`](examples). Drag any JSON file into ComfyUI, or open it from **Workflow > Browse Templates** under `minimax-h3-pro` (when installed through ComfyUI-Manager). Every example except 03, 08, and 09 starts from sample files in [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media), so download the files an example uses into `ComfyUI/input/` before running it.
 
