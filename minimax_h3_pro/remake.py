@@ -52,7 +52,7 @@ def plan_windows(total, chunk, overlap, hold):
     """The (start frame, length) of each window and the padded length they cover.
 
     Windows start on the 17-frame grid and step by chunk - overlap. A last window that would run past the end starts
-    as late as the grid allows (overlapping its neighbour more), and the source is padded by at most 16 frames.
+    as late as the grid allows (overlapping its neighbor more), and the source is padded by at most 16 frames.
     """
     if (chunk - 5) % 17 or not MIN_FRAMES <= chunk <= MAX_FRAMES:
         raise ValueError("chunk_frames must be 17n+5 between %d and %d, got %d" % (MIN_FRAMES, MAX_FRAMES, chunk))
@@ -116,7 +116,7 @@ def window_pins(pins, start, length, free_from):
 
 def stamps(nf):
     # the conditioner's 2 fps block labels for an nf-frame clip: every 12th frame, merged in pairs, each pair
-    # labelled with its mean time ("%.1f" rounds half to even, so the first block is <0.2 seconds>)
+    # labeled with its mean time ("%.1f" rounds half to even, so the first block is <0.2 seconds>)
     idx, cursor = [], 0.0
     while round(cursor) < nf:
         if not idx or round(cursor) > idx[-1]:
@@ -183,7 +183,7 @@ def _encode_audio(audio_vae, audio, start, nf):
         wav = wav[:, round(start / FPS * sr):round((start + nf) / FPS * sr)]
         wav = comfy.audio.resample(wav, sr, AUDIO_SR) if sr != AUDIO_SR and wav.shape[1] else wav
     wav = torch.nn.functional.pad(wav, (0, max(0, n - wav.shape[1])))[:, :n]
-    # zero-pad to whole 800-sample latent frames: VAE.encode would centre-crop instead and shift the track
+    # zero-pad to whole 800-sample latent frames: VAE.encode would center-crop instead and shift the track
     wav = torch.nn.functional.pad(wav, (0, -n % 800))
     return audio_vae.encode(wav[None].movedim(1, -1))[..., :round(nf / FPS * AUDIO_LATENT_FPS)]
 
