@@ -1,7 +1,7 @@
 [project]
 name = "minimax-h3-pro"
 description = "Speed up MiniMax H3 and H3-Image sampling by roughly 2-5x. Lock the first frame, refine shots at 2K, generate prompts with Claude or a local LLM, use character references, sync lips to audio and swap characters or scenes with Viggle Remake."
-version = "0.8.2"
+version = "0.8.3"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 classifiers = ["Operating System :: OS Independent"]
