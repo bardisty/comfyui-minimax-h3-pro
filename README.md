@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
-  <a href="#speed"><strong>2.4x faster</strong> at 768p from text and <strong>4.4x faster</strong> on a 2K hi-res pass</a><br>
+  <a href="#speed"><strong>3.2x faster</strong> at 768p from text and <strong>5.6x faster</strong> on a 2K hi-res pass</a><br>
   <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM</sub>
 </p>
 
@@ -16,10 +16,10 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 28 seconds and H3 Pro took 1 minute 49 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
+[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 51 seconds and H3 Pro took 1 minute 34 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
 
 <p align="center">
-  <strong>7m 28s → 1m 49s</strong> for all four sampling steps, including the first.<br>
+  <strong>7m 51s → 1m 34s</strong> for all four sampling steps, including the first.<br>
   <a href="examples/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
   <a href="examples/10_race_a_hires_pass.json">Run the 2K benchmark</a>
 </p>
@@ -32,23 +32,23 @@ The table shows **average time per step on an RTX 5080**. We excluded the first 
 
 | Benchmark | Stock | `dense int8` | `auto` (default) |
 | --- | ---: | ---: | ---: |
-| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 25.9 s | 13.2 s (2.0x) | 10.9 s (**2.4x**) |
-| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 111.9 s | 52.4 s (2.1x) | 25.6 s (**4.4x**) |
+| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 28.4 s | 13.2 s (2.1x) | 9.0 s (**3.2x**) |
+| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 117.0 s | 48.0 s (2.4x) | 21.0 s (**5.6x**) |
 
-The `dense int8` comparisons used separate stock runs of 26.8 and 111.3 seconds per step. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
+The 768p `dense int8` comparison used a separate stock run of 27.3 seconds per step; both 2K modes shared the same 117.0 s/step stock branch. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
 
 ### GPU support
 
 INT8 attention and Sol-Attn run on NVIDIA GPUs starting with the GTX 16 and RTX 20 series, and on AMD GPUs with matrix cores under ROCm (Radeon RX 7000 series or newer). On Apple Silicon (MPS) and other devices, only the fast blocks run. The speedup there is unmeasured. Check the node's report to see what's active.
 
-### Benchmarks with the model already loaded
+### Full RTX 5080 benchmarks
 
-The chart excludes model loading and covers video generation, hi-res refinement, Viggle Remake and character references.
+The chart covers video generation, hi-res refinement, Viggle Remake, quality metrics and character references. Totals for 2K and text to video match Examples 09 and 10; per-step and reference rows exclude model loading.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
-  <img alt="With the model loaded on an RTX 5080, Fast Sampling cuts a 2K pass from 7m 02s to 1m 44s in auto (4.06x) or 2m 59s in dense int8 (2.35x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
+  <img alt="On an RTX 5080, Fast Sampling cuts a 2K pass from 7m 51s to 1m 34s in auto (5.01x total, 5.6x per step after step 1) or 3m 15s in dense int8 (2.42x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
 </picture>
 
 **What changes on screen?** At 2K, both modes preserve framing and motion. In this test, `dense int8` stayed closer to stock detail (SSIM 0.98 vs. 0.95 for `auto`). Starting from noise at 768p can change poses and framing even with the same seed.
@@ -376,15 +376,15 @@ Run Example 03's five-second bakery prompt twice with the same seed and `1344x76
 
 **Stopwatch** sits just before each guider and measures only the sampling call, excluding loaders and VAE decoding. The first branch still pays for loading weights onto the GPU during step 1. **Race Results** shows both totals, compares speed from step 2 onward and creates a labeled side-by-side video.
 
-**RTX 5080 results (stock ran first)**
+**RTX 5080 results (H3 Pro ran first)**
 
 ```text
-stock: 8 steps in 3:44 (first step 42.7 s, then 25.9 s/step)
-H3 Pro: 8 steps in 1:30 (first step 14.1 s, then 10.9 s/step)
-H3 Pro sampled 2.4x faster than stock per step after the first (2.5x in total)
+stock: 8 steps in 3:48 (first step 29.1 s, then 28.4 s/step)
+H3 Pro: 8 steps in 1:28 (first step 24.9 s, then 9.0 s/step)
+H3 Pro sampled 3.2x faster than stock per step after the first (2.6x in total)
 ```
 
-![Side-by-side 768p bakery render: stock nodes in 3:44 on the left, H3 Pro in 1:30 on the right](docs/images/race.webp)
+![Side-by-side 768p bakery render: stock nodes in 3:48 on the left, H3 Pro in 1:28 on the right](docs/images/race.webp)
 
 Even on the same seed, INT8 quantization and sparse attention nudge the 8 denoising steps onto a different trajectory from pure noise. Expect two distinct takes of the same shot with either `auto` or `dense int8`. Change the seed on **RandomNoise** whenever you want a fresh race. If you switch `speed` on **Fast Sampling** to `dense int8`, ComfyUI reuses the cached stock branch and only re-runs the H3 Pro side.
 
@@ -402,12 +402,12 @@ Sparse attention pays off most at higher resolutions, so this race benchmarks Ex
 **RTX 5080 results (H3 Pro ran first)**
 
 ```text
-stock: 4 steps in 7:28 (first step 1:53, then 111.9 s/step)
-H3 Pro: 4 steps in 1:49 (first step 32.3 s, then 25.6 s/step)
-H3 Pro sampled 4.4x faster than stock per step after the first (4.1x in total)
+stock: 4 steps in 7:51 (first step 2:00, then 117.0 s/step)
+H3 Pro: 4 steps in 1:34 (first step 30.7 s, then 21.0 s/step)
+H3 Pro sampled 5.6x faster than stock per step after the first (5.0x in total)
 ```
 
-![Side-by-side 2K hi-res pass: stock nodes in 7:28 on the left, H3 Pro in 1:49 on the right](docs/images/race_hires.webp)
+![Side-by-side 2K hi-res pass: stock nodes in 7:51 on the left, H3 Pro in 1:34 on the right](docs/images/race_hires.webp)
 
 Because the pass starts from an existing latent at denoise `0.3`, both renders keep the same framing and motion and differ only in fine surface detail. As in Example 09, switching `speed` on **Fast Sampling** lets you compare `dense int8` without re-running the stock branch.
 
