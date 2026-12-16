@@ -24,7 +24,7 @@ A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 suppor
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
-  <img alt="RTX 5080 benchmarks. Fast Sampling runs 2.49x to 4.06x as fast as stock in auto mode and 2.02x to 2.35x in dense int8. Batching three character views takes 30.2 seconds, or 25.2 with a cached photo, versus 57.2 one by one." src="docs/images/benchmarks_light.png">
+  <img alt="With the model loaded on an RTX 5080, Fast Sampling cuts a 2K pass from 7m 02s to 1m 44s in auto (4.06x) or 2m 59s in dense int8 (2.35x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
 </picture>
 
 If you want to benchmark it on your own GPU, Examples 09 and 10 run the same render through both stock nodes and H3 Pro back to back. On an RTX 5080 (16 GB VRAM):
