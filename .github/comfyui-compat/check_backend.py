@@ -3,7 +3,7 @@
   1. the pack imported cleanly (server log)
   2. every node the pack defines is registered (/object_info)
   3. every node type the example workflows use exists, apart from frontend-only notes and nodes from other packs
-     that compat.json lists
+     that compat.json lists, and each example node's inputs and saved widget values fit that node's schema
   4. the pack's web scripts are served
   5. the smoke prompts in compat.json run and return their text reports
 
@@ -21,6 +21,8 @@ from pathlib import Path
 
 FRONTEND_ONLY = {"Note", "MarkdownNote", "Reroute", "PrimitiveNode"}
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+VALUE_TYPES = {"INT", "FLOAT", "STRING", "BOOLEAN", "COMBO", "COMFY_DYNAMICCOMBO_V3"}  # widgets that save a value
+FRONTEND_WIDGETS = {"audioUI"}  # widgets the frontend adds beyond the schema (LoadAudio's player)
 
 
 def get(url, timeout=60):
@@ -37,12 +39,68 @@ def post(url, payload):
         return {"http_error": e.code, "body": e.read().decode("utf8", "ignore")}
 
 
-def node_types(workflow):
-    """node types in a UI-format workflow, subgraphs included"""
+def all_nodes(workflow):
+    """nodes in a UI-format workflow, subgraphs included"""
     nodes = list(workflow.get("nodes", []))
     for sg in (workflow.get("definitions") or {}).get("subgraphs", []):
         nodes += sg.get("nodes", [])
-    return {n.get("type") for n in nodes if n.get("type") and not UUID_RE.match(n["type"])}
+    return nodes
+
+
+def node_types(workflow):
+    """node types in a UI-format workflow, subgraphs included"""
+    return {n.get("type") for n in all_nodes(workflow) if n.get("type") and not UUID_RE.match(n["type"])}
+
+
+def schema_problems(node, schema):
+    """Compare an example node's input slots with the node's schema from /object_info.
+
+    Every slot must name a schema input, in the schema's order. A dotted name like character_refs.picture_2 is a slot
+    that a dynamic input added. The frontend hands out widgets_values to the widgets by position, so the node's widget
+    slots must be the schema's first widgets, and there must be one value per widget slot, plus one for each
+    control_after_generate menu and upload button. A schema input added after the example was saved is
+    fine when it comes after the example's inputs, because the frontend gives it its default."""
+    spec = {**schema["input"].get("required", {}), **schema["input"].get("optional", {})}
+    order = schema.get("input_order") or {k: list(v) for k, v in schema["input"].items()}
+    known = [k for k in order.get("required", []) + order.get("optional", []) if k in spec]
+    known += [k for k in spec if k not in known]
+
+    def opts(name):
+        return spec[name][1] if len(spec[name]) > 1 and isinstance(spec[name][1], dict) else {}
+
+    def is_value(name):
+        kind = spec[name][0]
+        return (isinstance(kind, list) or kind in VALUE_TYPES) and not opts(name).get("forceInput")
+
+    found, widgets, expected, last = [], [], 0, None
+    for slot in node.get("inputs") or []:
+        name = slot.get("name", "")
+        base = name.split(".")[0]
+        if name in FRONTEND_WIDGETS:
+            continue
+        if base not in spec:
+            found.append(f"input {name!r} is not in the schema")
+            continue
+        if last and known.index(base) < known.index(last.split(".")[0]):
+            found.append(f"input {name!r} comes after {last!r}, but the schema has it first")
+        last = name
+        if not slot.get("widget"):
+            continue
+        if name != base:
+            expected += 1
+        elif is_value(name):
+            widgets.append(name)
+            o = opts(name)
+            upload = any(o.get(k) for k in ("image_upload", "video_upload", "audio_upload"))
+            expected += 1 + bool(o.get("control_after_generate")) + upload
+    first = [k for k in known if is_value(k)][:len(widgets)]
+    if widgets != first:
+        found.append(f"widgets {widgets} are not the schema's first widgets {first}, so the saved values would land on "
+                     "the wrong widgets")
+    values = node.get("widgets_values")
+    if (isinstance(values, list) and len(values) != expected) or (values is None and expected):
+        found.append(f"has {len(values or [])} widget values, but its widgets take {expected}")
+    return found
 
 
 def main():
@@ -94,18 +152,31 @@ def main():
     # 3. example workflows
     external = set(cfg.get("external_nodes", []))
     ext_prefixes = tuple(cfg.get("external_prefixes", []))
+    compared = 0
+
+    def from_other_pack(t):
+        return t in external or (ext_prefixes and t.startswith(ext_prefixes))
+
     for wf in sorted((pack / cfg.get("examples_dir", "examples")).glob("*.json")):
         try:
-            types = node_types(json.loads(wf.read_text()))
+            workflow = json.loads(wf.read_text(encoding="utf8"))
+            types = node_types(workflow)
         except Exception as e:  # noqa: BLE001
             fail(f"{wf.name} is not readable JSON: {e}")
             continue
         gone = sorted(t for t in types if t not in info and t not in FRONTEND_ONLY)
         for t in gone:
-            if t in external or (ext_prefixes and t.startswith(ext_prefixes)):
+            if from_other_pack(t):
                 warns.append(f"{wf.name}: {t} comes from another pack, not checked")
             else:
                 fail(f"{wf.name} uses node {t}, which this ComfyUI does not have (renamed or removed?)")
+        checked = [n for n in all_nodes(workflow) if n.get("type") in info and not from_other_pack(n["type"])]
+        for node in checked:
+            for problem in schema_problems(node, info[node["type"]]):
+                fail(f"{wf.name}: node {node.get('id')} ({node['type']}) {problem}")
+        compared += len(checked)
+
+    print(f"{compared} example nodes compared with their schemas")
 
     # 4. web scripts
     _, body = get(url + "/extensions")

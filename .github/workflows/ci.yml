@@ -31,7 +31,7 @@ jobs:
           pip install --quiet ruff
           ruff check --select F,E9 --output-format github __init__.py minimax_h3_pro tests .github
 
-      - name: Example workflows parse, have thumbnails and pack ids
+      - name: Example workflows parse, have thumbnails and pack ids, and their links are consistent
         run: python .github/scripts/check_examples.py
 
       - name: Unit tests
