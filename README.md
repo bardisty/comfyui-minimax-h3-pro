@@ -1,25 +1,47 @@
-<p align="center"><img src="docs/images/icon.png" width="128" alt=""></p>
+<h1 id="top" align="center"><img src="docs/images/banner.png" alt="MiniMax H3 Pro" width="100%"></h1>
 
-<h1 align="center">MiniMax H3 Pro</h1>
+<p align="center">
+  <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
+  <a href="#speed"><strong>2.4x faster</strong> at 768p from text &ensp;|&ensp; <strong>4.4x faster</strong> on a 2K hi-res pass</a><br>
+  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM</sub>
+</p>
 
 <p align="center">
   <a href="#speed">Speed</a>&emsp;
   <a href="#install">Install</a>&emsp;
-  <a href="#models">Models</a>&emsp;
+  <a href="#quick-start">Quick start</a>&emsp;
   <a href="#examples">Examples</a>&emsp;
+  <a href="#models">Models</a>&emsp;
   <a href="#nodes">Nodes</a>&emsp;
   <a href="#credentials">Credentials</a>
 </p>
 
-A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 support (not affiliated with MiniMax). The stock H3 templates work for quick tests, but they stretch non-standard aspect ratios, regenerate frame 0 instead of keeping your source image, and leave you writing H3's dense structured prompts by hand. MiniMax H3 Pro fixes those gaps, speeds up sampling roughly 2-5x with **Fast Sampling** ([Speed](#speed)), and adds a hi-res second pass, character reference generation, audio-driven lip sync, and chunked Viggle Remake rendering for long shots.
+[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 28 seconds and H3 Pro took 1 minute 49 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
 
-![A 1930s photo of a couple on a ship's deck, then the video that starts from it](docs/images/hero.webp)
-
-*A 1927-1939 photograph animated with **Context-IR Prompt**, **Image to Video**, and **Hi-Res Pass** ([Example 01](#01-animate-an-old-photo)). The man says, "We'll see the harbor lights tonight," and the woman turns toward him. [Watch with sound](docs/images/ship_deck.mp4).*
+<p align="center">
+  <strong>7m 28s → 1m 49s</strong> for all four sampling steps, including the first.<br>
+  <a href="examples/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
+  <a href="examples/10_race_a_hires_pass.json">Run the 2K benchmark</a>
+</p>
 
 ## Speed
 
-**Fast Sampling** (`MODEL -> MODEL`) speeds up H3 sampling by roughly 2-5x over ComfyUI's stock nodes and cuts peak VRAM spikes during hi-res passes. Drop it anywhere along the model wire for H3. It works with ComfyUI's stock templates, custom workflows, **Sampling Preset**, **KSampler**, **Remake Chunked Sampler**, and **H3-Image**, and one node after `UNETLoader` covers both pass 1 and pass 2.
+Add **Fast Sampling (H3 Pro)** to the `MODEL` wire right after **Load Diffusion Model** (`UNETLoader`). Leave `speed` on `auto`. One node covers both passes and reduces peak VRAM use during hi-res sampling. It works with stock H3 templates, custom workflows, H3-Image and Viggle Remake.
+
+**Time per step on an RTX 5080** — Step 1 includes moving weights onto the GPU, so the table averages the remaining steps.
+
+| Benchmark | Stock | `dense int8` | `auto` (default) |
+| --- | ---: | ---: | ---: |
+| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 25.9 s | 13.2 s (2.0x) | 10.9 s (**2.4x**) |
+| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 111.9 s | 52.4 s (2.1x) | 25.6 s (**4.4x**) |
+
+The `dense int8` comparisons used separate stock runs of 26.8 and 111.3 seconds per step. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
+
+**GPU support** — INT8 attention and Sol-Attn need an NVIDIA GTX 16 series, RTX 20 series or newer, or an AMD GPU with matrix cores (Radeon RX 7000 series or newer under ROCm). On Apple Silicon (MPS) and other devices, only the fast blocks run. The speedup there is unmeasured. Check the node's report to see what's active.
+
+### Benchmarks with the model already loaded
+
+The chart excludes model loading and covers video generation, hi-res refinement, Viggle Remake and character references.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
@@ -27,50 +49,56 @@ A community ComfyUI node pack built on top of ComfyUI's native MiniMax H3 suppor
   <img alt="With the model loaded on an RTX 5080, Fast Sampling cuts a 2K pass from 7m 02s to 1m 44s in auto (4.06x) or 2m 59s in dense int8 (2.35x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
 </picture>
 
-If you want to benchmark it on your own GPU, Examples 09 and 10 run the same render through both stock nodes and H3 Pro back to back. On an RTX 5080 (16 GB VRAM):
-
-| Render | Stock | `dense int8` | `auto` (default) |
-| --- | ---: | ---: | ---: |
-| 768p text-to-video, 8 Turbo steps ([Example 09](#09-race-stock-h3-against-h3-pro)) | 25.9 s/step | 13.2 s/step (**2.0x**) | 10.9 s/step (**2.4x**) |
-| 2K hi-res pass, 4 Turbo steps ([Example 10](#10-race-a-2k-hi-res-pass)) | 111.9 s/step | 52.4 s/step (**2.1x**) | 25.6 s/step (**4.4x**) |
-
-These figures measure steady sampling time after step 1, since step 1 includes moving the model onto the GPU. The 2K pass sees the biggest jump because sparse attention skips far more work on longer token sequences. (`dense int8` was timed in a separate run of the same workflows; its speedups are relative to that run's stock times of 26.8 and 111.3 s/step.)
-
-**Which GPUs get the speedup.** Most of it comes from INT8 attention and Sol-Attn, ComfyUI kernels that run only on NVIDIA GPUs from the GTX 16 and RTX 20-series on and on AMD GPUs with matrix cores (Radeon RX 7000-series and newer) under ROCm. On Apple Silicon (MPS) and other devices, **Fast Sampling** still runs its fast blocks. That speedup is smaller and hasn't been measured there. The node's report shows which parts are active on your machine.
-
-![Example 10's 2K hi-res pass side by side: 7:28 with stock nodes vs. 1:49 with H3 Pro](docs/images/race_hires.webp)
-
-On a 2K hi-res pass, both modes hold up to stock detail, and `dense int8` stays slightly closer to the stock frames (SSIM 0.98 vs. 0.95 for `auto`). Starting from noise at 768p behaves differently. Both modes drift onto a new denoising path and produce an alternate take of the same shot, keeping the setting and subjects while shifting poses and framing. See [**Fast Sampling**](#sampling-hi-res-and-refinement) for what each mode does.
+**What changes on screen?** At 2K, both modes preserve framing and motion. In this test, `dense int8` stayed closer to stock detail (SSIM 0.98 vs. 0.95 for `auto`). Starting from noise at 768p can change poses and framing even with the same seed.
 
 ## Install
 
-### ComfyUI-Manager
+Use **Python 3.10+** and a ComfyUI build with the built-in **MiniMax H3 Image to Video** node.
 
-Search for **MiniMax H3 Pro** in ComfyUI-Manager, install it, and restart ComfyUI.
+**ComfyUI-Manager** — Search for **MiniMax H3 Pro**, install it, and restart ComfyUI. Look for **MiniMax H3 Pro** in the node library.
 
-### Manual install
+<details>
+<summary><strong>Manual install with Git</strong></summary>
 
-Clone the repository into `ComfyUI/custom_nodes/`:
+Activate ComfyUI's Python environment, then run these commands from the folder containing `ComfyUI/`.
 
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/bardisty/comfyui-minimax-h3-pro.git
+python -m pip install -r comfyui-minimax-h3-pro/requirements.txt
 ```
 
-Then install `requirements.txt` with ComfyUI's Python environment (`pip install -r comfyui-minimax-h3-pro/requirements.txt`). The only package it adds is `anthropic`, used by the Claude prompt writers. After restarting ComfyUI, the nodes appear in the node library under **MiniMax H3 Pro**, with `(H3 Pro)` at the end of each name.
+Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claude prompt writers.
 
-### Requirements
+</details>
 
-- **Recent ComfyUI.** This pack wraps ComfyUI's built-in MiniMax H3 nodes (such as **MiniMax H3 Image to Video**). If ComfyUI lists the pack as `IMPORT FAILED` on startup, update ComfyUI first.
-- **Prompt LLM (optional).** To write prompts automatically, provide a Claude API key (see [Credentials](#credentials)) or connect a local vision LLM instead.
-- **Companion packs (optional).** [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds FaceNet identity scoring to character references and supplies the keyframe QA Gate in Example 08. [FilmComp](https://github.com/bardisty/comfyui-filmcomp) supplies the 10-bit ProRes writer in Example 08.
+<details>
+<summary>ComfyUI reports <code>IMPORT FAILED</code> or Manager blocks the install</summary>
 
-> [!NOTE]
-> Versions 0.1.0 through 0.2.2 (and 0.5.0) triggered the ComfyUI Registry's automated security scan because of guide downloads and API-key checks. Version 0.5.1 and later pass cleanly. The pack's only network calls go to the Claude API and a one-time download of MiniMax's pinned prompt guides from GitHub and Hugging Face. If you expose ComfyUI to your network (for example with `--listen 0.0.0.0`) and ComfyUI-Manager still blocks the install, add `minimax-h3-pro` on its own line in `ComfyUI/user/__manager/nodepack-whitelist.list` (next to `config.ini`).
+- **Import failed.** Update ComfyUI first. Check that the built-in H3 nodes are available and that you installed the requirements with ComfyUI's Python.
+- **Manager blocks the install.** Versions 0.1.0 through 0.2.2 and 0.5.0 triggered Registry scan warnings for guide downloads and API key checks. Use 0.5.1 or later. If you run ComfyUI on your network and Manager still blocks a version you trust, add `minimax-h3-pro` on its own line in `ComfyUI/user/__manager/nodepack-whitelist.list`, next to `config.ini`. See [network access and credentials](SECURITY.md) before changing the allowlist.
+
+</details>
+
+## Quick start
+
+[**Example 03**](#03-make-a-scene-from-text) makes a five-second bakery scene with two speakers, rain and piano. The prompt is already written, so you can run it without an input image, an API key or a local prompt writer.
+
+1. Open [03_make_a_scene_from_text.json](examples/03_make_a_scene_from_text.json) on the ComfyUI canvas. With a Manager install, look for `minimax-h3-pro` under **Workflow > Browse Templates**.
+2. Download the five files below into `ComfyUI/models/`. The base H3 models total about **42 GB**. Leave **Local prompt LLM** bypassed. The 32B text encoder is required even with a finished prompt.
+3. Queue the workflow with the **Turbo LoRA 768p** preset. Look for `bakery` in `ComfyUI/output/h3_pro_examples/` and [compare it with the sample](docs/images/bakery.mp4).
+
+| Folder | Download for Example 03 |
+| --- | --- |
+| `diffusion_models/` | [`minimax_h3_fl2va_pruned_int8_convrot.safetensors`](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) |
+| `text_encoders/` | [`qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) |
+| `vae/` | [`minimax_h3_video_vae_int8_convrot.safetensors`](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) |
+| `vae/` | [`minimax_h3_audio_vae_fp32.safetensors`](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |
+| `loras/` | [`minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors`](https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors) |
 
 ## Models
 
-Each example workflow includes a **Models** note with the exact filenames it loads. Download them into the matching subfolders under `ComfyUI/models/`:
+For other workflows, check the model notes on the canvas before downloading weights. **Example 02** uses `ref2va` for character references. **Example 12** uses both `fl2va` and `ref2va`. Match each Turbo LoRA to the video model and resolution.
 
 | What | Folder in `ComfyUI/models/` | Source |
 | --- | --- | --- |
@@ -78,59 +106,135 @@ Each example workflow includes a **Models** note with the exact filenames it loa
 | Turbo LoRAs (for Turbo presets and the Turbo hi-res pass) | `loras/` | [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) |
 | Latent upscaler (for the hi-res pass) | `latent_upscale_models/` | [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler) |
 | H3-Image and its VAE (for character references, Examples 07, 08, 11 and 12) | `diffusion_models/`, `vae/` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) |
-| Viggle Remake swap and edit LoRAs (for Examples 07, 11 and 12, with **Remake Chunked Sampler**) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
+| Viggle Remake swap and edit LoRAs (Examples 07, 11 and 12) | `loras/` | [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake) (the `comfyui/` folder) |
 | SAM 3.1 Multiplex for tracking in Example 12 | `checkpoints/` | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) |
 | Local vision LLM such as `qwen3vl_8b_fp8_scaled` (to write prompts without Claude) | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
+**Extra node packs** — [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds optional identity scores in Example 02. Example 08 uses Photo Finish for keyframe approval and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for ProRes export. Example 12 uses FilmComp and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes).
+
 ## Examples
+
+MiniMax H3 Pro builds on ComfyUI's native H3 nodes. Fit a photo without stretching it, lock the first frame, and refine the shot at 2K without changing the audio. Bring a finished prompt or have Claude or a local vision model write one from your idea and keyframes.
+
+Select a thumbnail for the walkthrough or **JSON** for the workflow. For examples with input files, save the linked [sample media](examples/media) in `ComfyUI/input/`. Manager installs include the workflows and omit the media.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="#01-animate-an-old-photo"><img src="examples/01_animate_an_old_photo.jpg" alt="Animate a photo"><br><strong>01. Animate a photo</strong></a><br>
+      <a href="examples/01_animate_an_old_photo.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#02-keep-faces-through-a-cut"><img src="examples/02_keep_faces_through_a_cut.jpg" alt="Keep faces through a cut"><br><strong>02. Keep faces through a cut</strong></a><br>
+      <a href="examples/02_keep_faces_through_a_cut.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#03-make-a-scene-from-text"><img src="examples/03_make_a_scene_from_text.jpg" alt="Make a scene from text"><br><strong>03. Make a scene from text</strong></a><br>
+      <a href="examples/03_make_a_scene_from_text.json">JSON</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="#04-fill-the-gap-between-two-frames"><img src="examples/04_fill_the_gap_between_frames.jpg" alt="Connect two frames"><br><strong>04. Connect two frames</strong></a><br>
+      <a href="examples/04_fill_the_gap_between_frames.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#05-make-a-photo-speak-a-recording"><img src="examples/05_make_a_photo_speak.jpg" alt="Sync lips to a recording"><br><strong>05. Sync lips to a recording</strong></a><br>
+      <a href="examples/05_make_a_photo_speak.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#06-add-a-hi-res-pass-to-a-finished-video"><img src="examples/06_hires_pass_on_a_video.jpg" alt="Refine a finished video"><br><strong>06. Refine a finished video</strong></a><br>
+      <a href="examples/06_hires_pass_on_a_video.json">JSON</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="#07-animate-a-new-character-through-a-long-shot"><img src="examples/07_new_character_long_shot.jpg" alt="Replace a character"><br><strong>07. Replace a character</strong></a><br>
+      <a href="examples/07_new_character_long_shot.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#08-make-a-film-shot-from-text"><img src="examples/08_make_a_film_shot_from_text.jpg" alt="From keyframe to 2K"><br><strong>08. From keyframe to 2K</strong></a><br>
+      <a href="examples/08_make_a_film_shot_from_text.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#09-race-stock-h3-against-h3-pro"><img src="examples/09_race_stock_against_pro.jpg" alt="Benchmark 768p"><br><strong>09. Benchmark 768p</strong></a><br>
+      <a href="examples/09_race_stock_against_pro.json">JSON</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="#10-race-a-2k-hi-res-pass"><img src="examples/10_race_a_hires_pass.jpg" alt="Benchmark a 2K pass"><br><strong>10. Benchmark a 2K pass</strong></a><br>
+      <a href="examples/10_race_a_hires_pass.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#11-change-the-world-around-a-long-shot"><img src="examples/11_change_the_world_around_a_shot.jpg" alt="Change the setting"><br><strong>11. Change the setting</strong></a><br>
+      <a href="examples/11_change_the_world_around_a_shot.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#12-composite-santa-back-into-the-film"><img src="examples/12_santa_swap_and_film_composite.jpg" alt="Composite a character"><br><strong>12. Composite a character</strong></a><br>
+      <a href="examples/12_santa_swap_and_film_composite.json">JSON</a>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Compare model requirements and render times</strong></summary>
+
+Times are from an RTX 5080 with 16 GB VRAM and 64 GB system RAM. All twelve workflows now use **Fast Sampling** on `auto`, but the runs below used different settings.
+
+- **01–06** predate `auto` acceleration.
+- **07 and 11** include a cold start on `auto` and about a minute for Claude to write the prompts.
+- **08** ran at `dense int8` speed.
+- **09 and 10** include both stock and `auto` runs.
+
+| Example | Extras beyond base H3 models | Prompt writer | Time |
+| --- | --- | --- | ---: |
+| [01. Animate a photo](#01-animate-an-old-photo) | Upscaler, fl2v Turbo | Claude or local | 14 min |
+| [02. Keep faces through a cut](#02-keep-faces-through-a-cut) | H3-Image, upscaler, ref2v Turbo | Claude or local | 27 min |
+| [03. Make a scene from text](#03-make-a-scene-from-text) | fl2v Turbo | None | 4 min (models loaded) |
+| [04. Connect two frames](#04-fill-the-gap-between-two-frames) | Upscaler, fl2v Turbo | Claude or local | 16 min |
+| [05. Sync lips to a recording](#05-make-a-photo-speak-a-recording) | Upscaler, fl2v Turbo | Claude or local | 20 min |
+| [06. Refine a finished video](#06-add-a-hi-res-pass-to-a-finished-video) | Upscaler, fl2v Turbo | None | 9 min |
+| [07. Replace a character](#07-animate-a-new-character-through-a-long-shot) | H3-Image, Remake swap | Claude or local | 5 min |
+| [08. From keyframe to 2K](#08-make-a-film-shot-from-text) | H3-Image, upscaler, Photo Finish, FilmComp | Claude or local | 19 min |
+| [09. Benchmark 768p](#09-race-stock-h3-against-h3-pro) | fl2v Turbo | None | 6 min |
+| [10. Benchmark a 2K pass](#10-race-a-2k-hi-res-pass) | Upscaler, fl2v Turbo | None | 11 min |
+| [11. Change the setting](#11-change-the-world-around-a-long-shot) | H3-Image, Remake edit | Claude or local | 5 min |
+| [12. Composite a character](#12-composite-santa-back-into-the-film) | H3-Image, Remake swap, ref2v Turbo, SAM 3.1, FilmComp, KJNodes | Claude or local | Varies by pass |
+
+</details>
+
+<details>
+<summary>Node colors and keyboard shortcuts</summary>
 
 | Node color | What it does |
 | --- | --- |
 | **🔵 Blue** | Adjust these settings for your own shot. |
-| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |
+| **🟢 Green** | Check temporary previews and comparisons. |
 | **🔴 Red** | Save files to the output folder, including masters and review copies. |
 | **🟠 Orange** | Run the sampler to generate or refine the result. |
 | **⚫ Black** | Load models and weights. |
 | **⚙️ Gray** | Process frames or route data between steps. |
 | **🟤 Brown** | Read setup instructions and troubleshooting tips. |
 
-**Run your first example**
+Use <kbd>Ctrl</kbd>+<kbd>M</kbd> to mute or enable a preview and <kbd>Ctrl</kbd>+<kbd>B</kbd> to toggle bypass on a selected loader.
 
-1. Open a JSON file from [`examples/`](examples) on the ComfyUI canvas. With a ComfyUI-Manager install, you can also find `minimax-h3-pro` under **Workflow > Browse Templates**.
-2. Start with [Example 03](#03-make-a-scene-from-text) for the quickest test. It needs no input image or API key. The base H3 models are about 42 GB.
-3. For any example except 03, 08 and 09, download the required files from [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media) into `ComfyUI/input/` before running.
+</details>
 
-**How to read the timings**
-
-All twelve examples now use **Fast Sampling** on `auto`. The timings below come from an RTX 5080 with 16 GB of VRAM and 64 GB of system RAM.
-
-- **01 to 06** were timed before v0.5.0 added `auto` acceleration.
-- **07 and 11** include a cold start on `auto` and about a minute for Claude to write the prompts.
-- **08** was timed at `dense int8` speed.
-- **09 and 10** compare stock sampling with full `auto` acceleration.
-
-| Example | What it shows | Extra requirements (besides base H3 models) | Time |
-| --- | --- | --- | --- |
-| [01. Animate an old photo](#01-animate-an-old-photo) ([workflow](examples/01_animate_an_old_photo.json)) | Canvas & Timing, Context-IR Prompt, Image to Video, Hi-Res Pass | Claude API key, latent upscaler, Turbo LoRA | 14 min |
-| [02. Keep faces through a cut](#02-keep-faces-through-a-cut) ([workflow](examples/02_keep_faces_through_a_cut.json)) | Generate Character References, Image + References to Video | H3-Image, Claude API key, latent upscaler, Turbo LoRA | 27 min |
-| [03. Make a scene from text](#03-make-a-scene-from-text) ([workflow](examples/03_make_a_scene_from_text.json)) | Text-to-video, pre-written prompt, Turbo preset | Turbo LoRA | 4 min |
-| [04. Fill the gap between two frames](#04-fill-the-gap-between-two-frames) ([workflow](examples/04_fill_the_gap_between_frames.json)) | First and last frame, Hi-Res Pass with both frames | Claude API key, latent upscaler, Turbo LoRA | 16 min |
-| [05. Make a photo speak a recording](#05-make-a-photo-speak-a-recording) ([workflow](examples/05_make_a_photo_speak.json)) | Image to Video with `drive_audio`, Hi-Res Pass with frozen audio | Claude API key, latent upscaler, Turbo LoRA | 20 min |
-| [06. Add a hi-res pass to a finished video](#06-add-a-hi-res-pass-to-a-finished-video) ([workflow](examples/06_hires_pass_on_a_video.json)) | Frames to AV Latent, Hi-Res Pass on a saved video | Latent upscaler, Turbo LoRA | 9 min |
-| [07. Animate a new character through a long shot](#07-animate-a-new-character-through-a-long-shot) ([workflow](examples/07_new_character_long_shot.json)) | Remake Prompt, Remake Chunked Sampler with raw latent hold | Claude API key, Viggle Remake swap LoRA, H3-Image | 5 min |
-| [08. Make a film shot from text](#08-make-a-film-shot-from-text) ([workflow](examples/08_make_a_film_shot_from_text.json)) | Approved 16 MP H3-Image keyframe, non-Turbo 2K Euler Hi-Res Pass, ProRes master | H3-Image, Claude API key, latent upscaler, FilmComp, Photo Finish | 19 min |
-| [09. Race stock H3 against H3 Pro](#09-race-stock-h3-against-h3-pro) ([workflow](examples/09_race_stock_against_pro.json)) | 768p Turbo speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Turbo LoRA | 6 min |
-| [10. Race a 2K hi-res pass](#10-race-a-2k-hi-res-pass) ([workflow](examples/10_race_a_hires_pass.json)) | 2K hi-res pass speed benchmark (stock vs. Fast Sampling), Stopwatch, Race Results | Latent upscaler, Turbo LoRA | 11 min |
-| [11. Change the world around a long shot](#11-change-the-world-around-a-long-shot) ([workflow](examples/11_change_the_world_around_a_shot.json)) | Remake's edit mode: a new setting, weather, and light around unchanged people | Claude API key, Viggle Remake edit LoRA, H3-Image | 5 min |
-| [12. Composite Santa back into the film](#12-composite-santa-back-into-the-film) ([workflow](examples/12_santa_swap_and_film_composite.json)) | Character swap, shadow, optional face detail and ProRes delivery | FilmComp, KJNodes, SAM 3.1, Claude or Qwen3-VL 8B, H3-Image, Remake swap LoRA, ref2v Turbo LoRA | Varies by pass |
+**Prompt writers** — Examples **03, 06, 09 and 10** run as supplied without an API key. The others default to Claude and may send text, sample frames and reference images to Anthropic. [Set up Claude or switch to a local writer](#credentials) before queueing.
 
 ### 01. Animate an old photo
 
-Workflow: [`01_animate_an_old_photo.json`](examples/01_animate_an_old_photo.json) (14 min)
+[Workflow JSON](examples/01_animate_an_old_photo.json)&emsp;[Ship deck](examples/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
 
-This workflow produced the ship-deck clip at the top of the page. **Canvas & Timing** fits the photograph to `960x768` and snaps 5 seconds to 124 frames on H3's grid. **Context-IR Prompt** sends your scene idea, one line of dialogue, and the photo to Claude, which writes the full structured prompt for about 7 cents.
+<p align="center">
+  <a href="docs/images/ship_deck.mp4"><img src="docs/images/hero.webp" width="560" alt="A photograph of a couple on a ship's deck comes to life. He speaks and she turns toward him."></a><br>
+  <a href="docs/images/ship_deck.mp4">Watch with sound</a>
+</p>
 
-**Image to Video** locks frame 0 to the original photograph so the clip opens on the real picture instead of a redrawn copy. Pass 1 renders in 30 steps at 768p, then **Hi-Res Pass** refines the video at `1440x1152` in 4 Turbo steps while keeping pass 1's audio untouched.
+A man turns to the woman beside him and says, “We'll see the harbor lights tonight.” **Canvas & Timing** fits the photograph to `960x768` and snaps 5 seconds to 124 frames on H3's grid. **Context-IR Prompt** sends your scene idea, one line of dialogue, and the photo to Claude, which writes the full structured prompt for about 7 cents.
+
+**Image to Video** locks frame 0 to the original photograph so the clip opens on the couple exactly as framed on the canvas. Pass 1 renders in 30 steps at 768p, then **Hi-Res Pass** refines the video at `1440x1152` in 4 Turbo steps while keeping pass 1's audio untouched.
 
 ![The man's face in pass 1, enlarged, and after the Hi-Res Pass](docs/images/hires.jpg)
 
@@ -153,7 +257,7 @@ non_diegetic_music: N/A
 
 ### 02. Keep faces through a cut
 
-Workflow: [`02_keep_faces_through_a_cut.json`](examples/02_keep_faces_through_a_cut.json) (27 min)
+[Workflow JSON](examples/02_keep_faces_through_a_cut.json)&emsp;[Ship deck](examples/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
 
 Cutting from a two-shot to a close-up forces H3 to invent facial detail from angles the source photo doesn't show. This 6.6-second workflow generates reference portraits first. **Generate Character References** uses H3-Image to render front and three-quarter views of both people on a plain backdrop, and tones them black and white automatically so `ref2va` doesn't inject color into the close-up.
 
@@ -167,7 +271,7 @@ Cutting from a two-shot to a close-up forces H3 to invent facial detail from ang
 
 ### 03. Make a scene from text
 
-Workflow: [`03_make_a_scene_from_text.json`](examples/03_make_a_scene_from_text.json) (4 min with models already loaded)
+[Workflow JSON](examples/03_make_a_scene_from_text.json)&emsp;[All examples](#examples)
 
 A 5-second French bakery scene made from text alone, with two speakers, rain, oven noise, and a quiet piano score. With no input image connected, **Canvas & Timing** creates a `16:9` 768p canvas. **Context-IR Prompt** already holds a finished prompt, so it passes straight through without calling an LLM. Rendering uses the Turbo preset (Turbo LoRA, 8 steps). Dropping to 4 steps cuts render time to roughly 2 minutes, though speech starts to slur.
 
@@ -179,11 +283,11 @@ Claude originally wrote this prompt from a four-sentence idea, two dialogue line
 
 ### 04. Fill the gap between two frames
 
-Workflow: [`04_fill_the_gap_between_frames.json`](examples/04_fill_the_gap_between_frames.json) (16 min)
+[Workflow JSON](examples/04_fill_the_gap_between_frames.json)&emsp;[First frame](examples/media/paris_carriage_1950_first.jpg)&emsp;[Last frame](examples/media/paris_carriage_1950_last.jpg)&emsp;[All examples](#examples)
 
-Give H3 the first and last frames of a real 1950 clip and let it generate the 124 frames in between. The couple rides through Paris in an open car. In the original footage, she looks out at the street, turns to laugh with him, and looks away again.
+Give H3 the first and last frames of a 1950 clip to guide a 124-frame shot. The couple rides through Paris in an open car. In the original footage, she looks out at the street, turns to laugh with him, and looks away again.
 
-**Context-IR Prompt** sees both frames and has Claude write an `fl2va` prompt describing how the scene gets from the first frame to the last (about 8 cents). **Image to Video** locks frame 0 to the first frame. The last frame is conditioned rather than hard-locked, so the shot ends very close to it without matching pixel for pixel. **Hi-Res Pass** re-applies both frames at the larger canvas size.
+**Context-IR Prompt** sees both frames and has Claude write an `fl2va` prompt describing how the scene gets from the first frame to the last (about 8 cents). **Image to Video** locks frame 0 to the first frame. The last frame guides the ending, which can differ slightly from the original. **Hi-Res Pass** re-applies both frames at the larger canvas size.
 
 ![H3's video from the two frames, next to the real 1950 shot](docs/images/example_gap.webp)
 
@@ -191,11 +295,11 @@ Give H3 the first and last frames of a real 1950 clip and let it generate the 12
 
 ### 05. Make a photo speak a recording
 
-Workflow: [`05_make_a_photo_speak.json`](examples/05_make_a_photo_speak.json) (20 min)
+[Workflow JSON](examples/05_make_a_photo_speak.json)&emsp;[Portrait](examples/media/cabinet_card_woman_1890.jpg)&emsp;[Recording](examples/media/hope_is_the_thing_librivox.mp3)&emsp;[All examples](#examples)
 
 An 1890 cabinet card portrait recites the opening line of Emily Dickinson's "Hope is the Thing with Feathers" using a LibriVox recording. **Trim Audio Duration** cuts the target line out of the full track because H3 always starts audio at `0:00`.
 
-**Image to Video** receives that audio on `drive_audio`, encodes it into the latent, and masks it out of denoising so H3 animates her mouth to match the recording instead of synthesizing its own voice. Putting the same line in **Context-IR Prompt**'s `dialogue` field makes sure the prompt describes the exact words being spoken (about 7 cents with Claude).
+**Image to Video** encodes the recording from `drive_audio` and masks it out of denoising. H3 animates her mouth to match the original voice. Putting the same line in **Context-IR Prompt**'s `dialogue` field makes sure the prompt describes the exact words being spoken (about 7 cents with Claude).
 
 ![The cabinet card, then the woman reciting the line](docs/images/example_speak.webp)
 
@@ -205,17 +309,17 @@ To use your own recording, load the audio file, trim it to the part you want, ma
 
 ### 06. Add a hi-res pass to a finished video
 
-Workflow: [`06_hires_pass_on_a_video.json`](examples/06_hires_pass_on_a_video.json) (9 min)
+[Workflow JSON](examples/06_hires_pass_on_a_video.json)&emsp;[Bakery clip](examples/media/bakery_turbo.mp4)&emsp;[All examples](#examples)
 
-The first-frame comparison shows the original at delivery size on A and the hi-res result on B.
-
-Instead of paying for a hi-res pass on every seed, you can test ideas quickly at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt, so no API key is needed.
+Test ideas at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt, so no API key is needed.
 
 ![A crop of example 03's Turbo render enlarged 1.5x, next to the same frame after the hi-res pass](docs/images/refine.jpg)
 
+*A shows the original at delivery size. B shows the hi-res result.*
+
 **Frames to AV Latent** takes any frame count at 24 fps. It pads up to H3's `17k+5` grid by repeating the last frame, and **Image From Batch** trims the decoded video back to its original length.
 
-To run it on your own video:
+**Use your own video**
 
 1. Keep the source video at 24 fps and set `seconds` on **Canvas & Timing** to match its length.
 2. Provide the prompt that generated the video (or write one describing it), because the hi-res pass follows the prompt alongside the input frames.
@@ -223,7 +327,7 @@ To run it on your own video:
 
 ### 07. Animate a new character through a long shot
 
-Workflow: [`07_new_character_long_shot.json`](examples/07_new_character_long_shot.json) (5 min)
+[Workflow JSON](examples/07_new_character_long_shot.json)&emsp;[Dancer clip](examples/media/dancer_1949.mp4)&emsp;[All examples](#examples)
 
 This workflow turns a dancer in a 12-second (294-frame) clip from 1949 into a man dressed as Santa Claus. H3-Image repaints frame 72 with Santa in the dancer's pose, and [Viggle Remake](https://huggingface.co/Viggle/Viggle-Remake) carries that character through the original shot's motion.
 
@@ -238,9 +342,7 @@ This workflow turns a dancer in a 12-second (294-frame) clip from 1949 into a ma
 
 ### 08. Make a film shot from text
 
-Workflow: [`08_make_a_film_shot_from_text.json`](examples/08_make_a_film_shot_from_text.json) (19 min)
-
-To inspect the first pass, select **Before the 2K pass** and press Ctrl+M. It starts muted to skip the extra decode.
+[Workflow JSON](examples/08_make_a_film_shot_from_text.json)&emsp;[All examples](#examples)
 
 Two lines describe the opening frame and what happens next. Approving the still first lets you settle the composition and likeness before spending time on video generation.
 
@@ -254,11 +356,13 @@ Two lines describe the opening frame and what happens next. Approving the still 
 
 [Watch with sound](docs/images/wok.mp4). She says, "Thirty seconds on the fire. Any longer and they go soft."
 
+To inspect the first pass, select **Before the 2K pass** and press <kbd>Ctrl</kbd>+<kbd>M</kbd>. It starts muted to skip the extra decode.
+
 If you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as FilmComp's **Topaz Video Upscale** or NVIDIA RTX Video Super Resolution. Single-step diffusion upscalers like SeedVR2 do well on stills and static textures, but they add an animated-painting crawl to moving faces.
 
 ### 09. Race stock H3 against H3 Pro
 
-Workflow: [`09_race_stock_against_pro.json`](examples/09_race_stock_against_pro.json) (6 min)
+[Workflow JSON](examples/09_race_stock_against_pro.json)&emsp;[All examples](#examples)
 
 Run Example 03's five-second bakery prompt twice with the same seed and `1344x768` canvas to measure the speedup on your GPU.
 
@@ -278,13 +382,13 @@ H3 Pro sampled 2.4x faster than stock per step after the first (2.5x in total)
 
 ![Side-by-side 768p bakery render: stock nodes in 3:44 on the left, H3 Pro in 1:30 on the right](docs/images/race.webp)
 
-Even on the same seed, INT8 quantization and sparse attention nudge the 8 denoising steps onto a different trajectory from pure noise. Expect two distinct takes of the same shot rather than matching frames, whether you run `auto` or `dense int8`. Change the seed on **RandomNoise** whenever you want a fresh race. If you switch `speed` on **Fast Sampling** to `dense int8`, ComfyUI reuses the cached stock branch and only re-runs the H3 Pro side.
+Even on the same seed, INT8 quantization and sparse attention nudge the 8 denoising steps onto a different trajectory from pure noise. Expect two distinct takes of the same shot with either `auto` or `dense int8`. Change the seed on **RandomNoise** whenever you want a fresh race. If you switch `speed` on **Fast Sampling** to `dense int8`, ComfyUI reuses the cached stock branch and only re-runs the H3 Pro side.
 
 ### 10. Race a 2K hi-res pass
 
-Workflow: [`10_race_a_hires_pass.json`](examples/10_race_a_hires_pass.json) (11 min)
+[Workflow JSON](examples/10_race_a_hires_pass.json)&emsp;[Bakery clip](examples/media/bakery_turbo.mp4)&emsp;[All examples](#examples)
 
-Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved bakery clip. Download `bakery_turbo.mp4` from [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media) into `ComfyUI/input/` before running it.
+Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved bakery clip. Save the linked bakery clip as `ComfyUI/input/bakery_turbo.mp4`.
 
 - **Shared input.** **Frames to AV Latent** encodes the clip and audio. **MiniMax H3 Latent Upscale With Model** scales the latent 1.5x, then **Hi-Res Pass** freezes the audio. Both branches use this prepared latent because stock ComfyUI lacks a joint H3 encoder for existing video and audio.
 - **Both branches** use the Turbo LoRA, **ModelSamplingMiniMaxH3** at shift `12/3`, **BasicScheduler** at 4 steps and denoise `0.3`, and `res_multistep`.
@@ -305,11 +409,11 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 ### 11. Change the world around a long shot
 
-Workflow: [`11_change_the_world_around_a_shot.json`](examples/11_change_the_world_around_a_shot.json) (5 min)
+[Workflow JSON](examples/11_change_the_world_around_a_shot.json)&emsp;[Santa clip](examples/media/santa_1949.mp4)&emsp;[All examples](#examples)
 
 Example 07 replaces the dancer. Here, Santa keeps his performance as the summer lawn becomes a snowy winter evening. Snow covers the lawn, hedges and roof, and warm light fills the windows under a gray sky.
 
-- **Source.** Download `santa_1949.mp4` from [`examples/media`](https://github.com/bardisty/comfyui-minimax-h3-pro/tree/main/examples/media) into `ComfyUI/input/`. You can skip running Example 07.
+- **Source.** Save the linked Santa clip as `ComfyUI/input/santa_1949.mp4`. You can skip running Example 07.
 - **Edit.** Use Viggle Remake's edit LoRA and describe the setting, weather, lighting or objects you want to change. Keep `task` set to `edit (objects, setting, weather, light)`.
 
 **How the shot is built**
@@ -326,13 +430,20 @@ Because Remake copies the motion from the source shot, it changes static element
 
 ### 12. Composite Santa back into the film
 
-[Open the advanced workflow](examples/12_santa_swap_and_film_composite.json) and [Download the 1949 dancer clip](examples/media/dancer_1949.mp4)
+[Workflow JSON](examples/12_santa_swap_and_film_composite.json)&emsp;[Dancer clip](examples/media/dancer_1949.mp4)&emsp;[All examples](#examples)
+
+Keep the dancer’s original surroundings while replacing her with Santa. FilmComp removes the dancer, composites Santa onto the clean background and adds his shadow. An optional pass tracks and refines his face.
+
+![Cleanup coverage and the finished Santa](examples/12_santa_swap_and_film_composite.jpg)
+
+[Watch the finished composite with sound](docs/images/santa_filmcomp.mp4). The shot keeps the original 640x480 framing, all 294 frames and the 24 fps timing.
 
 Put `dancer_1949.mp4` in `ComfyUI/input/`. Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) with frame holdouts and monochrome print matching, plus [KJNodes](https://github.com/kijai/ComfyUI-KJNodes). The [FilmComp Example 09 guide](https://github.com/bardisty/comfyui-filmcomp#09-advanced-character-replacement-with-minimax-h3) explains the matte and shadow choices.
 
 Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.8.0 or later. Restart ComfyUI after updating. Check for the `cleanup` output on Temporal Clean Plate in 08 and the `face_mask` input on Detail Composite in 13.
 
-**Try another shot**
+<details>
+<summary><strong>Adapt the workflow to your own footage and choose an export resolution</strong></summary>
 
 1. In 01, load one short, continuous take at a constant frame rate. A mostly static background with small camera shifts works best. Check timing if the clip isn't 24 fps.
 2. Replace the sentence in **Change the character here**. For example, “Turn the man leaning on the tree into a park ranger.”
@@ -346,7 +457,10 @@ Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.8.0 or later. Restart ComfyUI a
 - `prevent_upscaling` keeps smaller clips at their original size. The dancer stays at 640x480.
 - `deliver_at_source_resolution` makes the writer reread larger originals one frame at a time for the master and review copy. The original background stays intact outside the replacement, cleanup and enabled ground mask. Generated regions retain working-size detail. Keep the source available until both files finish writing. Turn this setting off for working-size exports.
 
-**Prompt setup**
+</details>
+
+<details>
+<summary><strong>Configure Claude or the local prompt writer</strong></summary>
 
 **Claude (default)** sends sample frames and reference images to Anthropic. [Set up credentials](#credentials) before running. API charges may apply.
 
@@ -355,6 +469,11 @@ Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.8.0 or later. Restart ComfyUI a
 1. Put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`.
 2. In 05, select **Optional local writer** and press Ctrl+B to enable it.
 3. Set `provider` to `local LLM (llm input)` on both prompt writers in 05 and 11.
+
+</details>
+
+<details>
+<summary><strong>Check the swap, clean plate and face pass by section</strong></summary>
 
 Read across each row. All the nodes are on the canvas. Matching Set and Get names carry data between sections.
 
@@ -376,22 +495,23 @@ Select a muted green player and press Ctrl+M to enable it.
 | **13a** | Watch the shot before finishing and inspect the blend weight. Black preserves the base composite. |
 | **14** | Compare the same reference frame before (A) and after (B) face refinement, before blur and grain. |
 
-**If A and B look identical**
+</details>
+
+<details>
+<summary><strong>Troubleshoot identical before and after frames</strong></summary>
 
 - Check **Refine face** in 01. Turning it off skips face tracking, the close-up prompt and the hi-res pass even with previews enabled. The swap prompt still runs and the preview shows the base composite.
 - Check the tracks in 10. The whole head guides the crop and the visible face guides the blend. If the tracker picks a bystander, set **Head** to four objects. The mask intersection filters out heads outside the replacement.
 - Check **Face exclusions / frame ranges** in 13. The dancer preset skips five back-facing turns. Excluded frames and empty face mattes keep the base composite.
 - Check the `weight` output on **Detail Composite** at playback speed. It transfers fine luminance detail only where the face, pasted region and figure overlap. On small faces, the inset can leave little usable area.
 
-![Cleanup coverage and the finished Santa](examples/12_santa_swap_and_film_composite.jpg)
-
-[Watch the finished composite with sound](docs/images/santa_filmcomp.mp4). The shot keeps the original 640x480 framing, all 294 frames and the 24 fps timing.
+</details>
 
 ## Nodes
 
-[Canvas](#canvas-and-prompts) (3)&emsp;[Generation](#generation-and-character-references) (3)&emsp;[Sampling](#sampling-hi-res-and-refinement) (5)&emsp;[Long shots](#long-shots-viggle-remake) (2)&emsp;[Benchmarking](#benchmarking) (2)
+All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries.
 
-Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execution, most nodes display a run summary right on the node itself (canvas size and real duration, prompt lint warnings, padding, sampler and acceleration settings, or window join positions).
+[Canvas and prompts](#canvas-and-prompts)&emsp;[Generation](#generation-and-character-references)&emsp;[Sampling and refinement](#sampling-hi-res-and-refinement)&emsp;[Long shots](#long-shots-viggle-remake)&emsp;[Benchmarking](#benchmarking)
 
 <img src="docs/images/nodes/chain.webp" width="944" alt="Canvas &amp; Timing wired into Context-IR Prompt after a run. Canvas &amp; Timing reads 960x768, 124 frames = 5.167 s; hi-res pass 1440x1152. Context-IR Prompt reports the task, the sound setting, the Claude tokens and cost, and the dialogue line it read.">
 
@@ -399,10 +519,10 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 ### Canvas and prompts
 
-**Canvas & Timing.** Applies H3's native canvas rule (`768` px short edge by default, area capped at `768x1344`, multiples of `32`) to your image's aspect ratio and crops to fill instead of stretching. Snaps duration to H3's `17k+5` frame grid at 24 fps, and outputs matching hi-res dimensions and full-detail keyframes for the second pass.
+**Canvas & Timing** fits the canvas to your image's aspect ratio and crops to fill by default. At the native setting, the short edge targets `768` px, the area tops out at `768x1344`, and both dimensions are multiples of `32`. The node snaps duration to H3's `17k+5` frame grid at 24 fps and returns matching hi-res dimensions and keyframes for the second pass.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Canvas &amp; Timing node</summary>
 
 <img src="docs/images/nodes/canvas_timing.webp" width="334" alt="Canvas &amp; Timing node with first_frame and last_frame inputs, its ten canvas and keyframe outputs, and the resolution, seconds, fit, aspect_without_image and hires_scale settings">
 
@@ -416,7 +536,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 - **Checks.** Review negative phrasing, unwanted music, missing or altered dialogue, short descriptions and cut timestamps beyond the end of the clip.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Context-IR Prompt node</summary>
 
 <img src="docs/images/nodes/context_ir_prompt.webp" width="444" alt="Context-IR Prompt node with its canvas, frame and llm inputs, the idea and dialogue boxes, and the provider, sound, music, camera, motion and enhance settings">
 
@@ -425,7 +545,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 **H3-Image Prompt.** Expands a short idea into the long caption H3-Image was trained on by running MiniMax's own prompt expander instructions (`MiniMax-H3-Image-PE`) on Claude or a local LLM. Keeps quoted text, names, counts, and stated styles intact, picks one of H3-Image's aspect ratios unless you set one yourself, and outputs canvas dimensions for a draft (4 MP by default) and a hi-res pass (2x width and height, H3-Image's native 16 MP).
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the H3-Image Prompt node</summary>
 
 <img src="docs/images/nodes/h3_image_prompt.webp" width="444" alt="H3-Image Prompt node with the idea box, aspect_ratio, megapixels, hires_scale and provider settings, and its caption and canvas size outputs">
 
@@ -433,10 +553,13 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 ### Generation and character references
 
-**Image to Video.** Wraps ComfyUI's stock H3 conditioning and adds `lock_first_frame` (on by default). That puts the encoded first frame into the target latent with a zero denoise mask so frame 0 stays your exact image rather than a regenerated copy. It also exposes `first_frame_strength` and optional `drive_audio` (requires `audio_vae`), which locks an audio track into the latent so H3 animates lips and motion to match it. Works with no frames connected for text-to-video.
+**Image to Video** uses ComfyUI's native H3 conditioning. Leave both frame inputs disconnected for text-to-video.
+
+- **First frame.** With `lock_first_frame` on by default, a zero denoise mask keeps the encoded first frame in the target latent. The advanced settings also expose `first_frame_strength`.
+- **Lip sync.** Connect a recording to `drive_audio` and the audio VAE to `audio_vae`. H3 keeps the recording fixed and animates lips and motion to match it.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Image to Video node</summary>
 
 <img src="docs/images/nodes/image_to_video.webp" width="321" alt="Image to Video node with its clip, vae, prompt, canvas and frame inputs, the drive_audio and audio_vae inputs, lock_first_frame, and the advanced first_frame_strength setting shown">
 
@@ -445,7 +568,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 **Image + References to Video.** Feeds the `ref2va` model your first frame (`<Picture 1>`, anchored at frame 0 by default) plus up to eight character reference slots (`picture_2` through `picture_9`) so faces stay consistent across cuts and new camera angles.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Image + References to Video node</summary>
 
 <img src="docs/images/nodes/image_references_to_video.webp" width="394" alt="Image + References to Video node with its first frame and picture_2 inputs, and the ref_image_size, anchor_first_frame and lock_first_frame settings">
 
@@ -458,7 +581,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 - **Tone.** The node detects black-and-white and sepia photos and matches the views to prevent color bleeding into `ref2va` footage. Override `tone` if detection gets it wrong.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Generate Character References node</summary>
 
 <img src="docs/images/nodes/generate_character_references.webp" width="444" alt="Generate Character References node with its image and model inputs, three view choices, the subject and extra fields, and the advanced steps and tone settings shown">
 
@@ -466,16 +589,16 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 
 ### Sampling, hi-res, and refinement
 
-**Fast Sampling.** Patches a MiniMax H3 model (`MODEL -> MODEL`) so renders run roughly 2-5x faster and avoid the VRAM spikes that normally hit during hi-res passes. You can place it anywhere along the model wire, before or after LoRAs and **ModelSamplingMiniMaxH3**, and use it with ComfyUI's stock nodes, **Sampling Preset**, **KSampler**, **Remake Chunked Sampler**, or **H3-Image**. Because it reads each run's sigma schedule when sampling starts, one **Fast Sampling** right after **UNETLoader** can feed both pass 1 and pass 2.
+**Fast Sampling** (`MODEL → MODEL`) accelerates H3 sampling. Place it before or after LoRAs and **ModelSamplingMiniMaxH3**. It works with **Sampling Preset**, **KSampler**, **Remake Chunked Sampler** and stock ComfyUI workflows. A single node after `UNETLoader` reads each pass's sigma schedule when sampling starts.
 
-- `auto` (default). The fastest option, and fine to leave on for almost everything. On H3 video models, early steps from noise run full INT8 attention so layout and motion lock in, then later steps and hi-res passes switch to sparse attention (Sol-Attn) while keeping your prompt, references, and audio full (on Remake and other runs with a reference video, only the pictures and audio stay full). On H3-Image, it uses dense INT8 attention and fast blocks.
+- `auto` (default). Early video steps from noise use full INT8 attention to establish layout and motion. Later steps and hi-res passes use sparse attention (Sol-Attn). Prompts, references and audio keep full attention. With a reference video, including Remake, only pictures and audio keep full attention. On H3-Image, it uses dense INT8 attention and fast blocks.
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock without giving up most of the speedup.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched, or removes an earlier patch from **Fast Sampling**. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
 See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling, and for which GPUs get the speedup. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Fast Sampling node</summary>
 
 <img src="docs/images/nodes/fast_sampling.webp" width="344" alt="Fast Sampling node with its model input, MODEL output, and speed setting">
 
@@ -496,16 +619,16 @@ See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and 
 Leave `steps` or `denoise` at `0` to use the preset's value. Both hi-res presets default to denoise `0.3`. Released H3 weights are CFG-distilled, so use **BasicGuider** without a negative prompt. **Fast Sampling** can go before or after **Sampling Preset**.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Sampling Preset node</summary>
 
 <img src="docs/images/nodes/sampling_preset.webp" width="619" alt="Sampling Preset node with the preset, turbo_lora, lora_strength, steps and denoise settings">
 
 </details>
 
-**Hi-Res Pass.** Prepares pass 2 from an upscaled pass-1 AV latent (**MiniMax H3 Latent Upscale With Model**). Re-encodes your keyframes at the hi-res size, optionally re-locks frame 0, and freezes pass 1's audio by default so only the video is refined. Reuses pass 1's text conditioning so Qwen3-VL doesn't run again.
+**Hi-Res Pass** takes the first pass's audio and video latent from **MiniMax H3 Latent Upscale With Model**. It re-encodes keyframes at the larger size, optionally locks frame 0 again and freezes the audio by default. It reuses pass 1's text conditioning so Qwen3-VL doesn't run again. If the latent already has a strength mask, the node preserves it and reports when the mask controls frame 0.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Hi-Res Pass node</summary>
 
 <img src="docs/images/nodes/hires_pass.webp" width="314" alt="Hi-Res Pass node with its positive, vae, samples and frame inputs, and the lock_first_frame and freeze_audio switches">
 
@@ -516,10 +639,10 @@ Leave `steps` or `denoise` at `0` to use the preset's value. Both hi-res presets
 - **Frame rate.** Use 24 fps footage. A connected `fps` input with another value raises an error.
 - **Soundtrack.** Connect audio to keep it frozen during refinement.
 - **Length.** The node repeats the last frame to reach H3's `17k+5` grid. Trim the decoded result to the original `frame_count` output.
-- **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully. The mask applies at the footage's own size: **MiniMax H3 Latent Upscale With Model** drops it when it resizes, so for a hi-res regional refine, encode the footage at the hi-res size and use **Region Hi-Res Latent**.
+- **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully. The mask applies at the footage's own size. **MiniMax H3 Latent Upscale With Model** drops it during resizing. For regional refinement, encode the footage at the target size and use **Region Hi-Res Latent**.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Frames to AV Latent node</summary>
 
 <img src="docs/images/nodes/frames_to_av_latent.webp" width="344" alt="Frames to AV Latent node with frames, vae, strength, audio, audio_vae and fps inputs, and its LATENT and frame_count outputs">
 
@@ -542,7 +665,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Retries.** Finished windows are cached. Set `rerender_window` and `rerender_seed` to retry one window.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Remake Chunked Sampler node</summary>
 
 <img src="docs/images/nodes/remake_latent_hold.webp" width="454" alt="Remake Chunked Sampler, latent hold node with its model, text encoder, VAE, source and picture inputs, the prompt, and the window and re-render settings">
 
@@ -558,7 +681,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Caching.** Claude Opus 5.5 writes windows in parallel. The 12-second example cost about 25 cents. Unchanged windows can reuse cached prompts.
 
 <details>
-<summary>Screenshot</summary>
+<summary>View the Remake Prompt node</summary>
 
 <img src="docs/images/nodes/remake_prompt.webp" width="444" alt="Remake Prompt node with its source and picture inputs, the idea, task, pins and window settings, the provider and Claude settings, and outputs for the sampler">
 
@@ -580,26 +703,34 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 
 ## Credentials
 
-The Claude prompt writers check for credentials in this order and stop at the first match:
+**Claude** is the default for automatic prompt writing. The writers send scene text and any relevant images or contact sheets to Anthropic. API charges may apply. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
 
 1. `ComfyUI/user/anthropic_api_key.txt` (read only by ComfyUI, handy if you want a dedicated key separate from your shell).
 2. The `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` environment variable. ComfyUI only sees variables set before it starts, so restart ComfyUI after adding one.
 3. A profile from `ant auth login` (the Anthropic CLI sign-in).
 
-Create a key in the Claude Console at [platform.claude.com](https://platform.claude.com). Keys are never saved in workflows.
+Keys stay out of workflow JSON, prompt caches and node reports.
+
+**Local vision model** — Set `provider` to `local LLM (llm input)` on each prompt writer. Connect a vision model such as [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) to `llm`. If the example already has a bypassed local loader, select it and press <kbd>Ctrl</kbd>+<kbd>B</kbd> to enable it. Check the node report for missing dialogue or unwanted cuts before rendering.
 
 ## Prompt guides and caching
 
-When writing prompts with Claude, this pack sends MiniMax's official reference guides with each request. Those files belong to MiniMax and aren't bundled in this repository:
+The pack downloads MiniMax's reference files on first use. Claude uses them when writing prompts. The local H3-Image writer also uses the expander prompts.
 
 - **Video prompt guides.** Downloaded on first use from [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3), pinned to a specific commit, and cached in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
 
-Every prompt or caption Claude writes is cached on disk in `ComfyUI/user/minimax_h3_pro/prompts/`. Running the same idea, settings, images, and seed again reuses the cached text instead of calling the API, even after restarting ComfyUI. Change `seed` whenever you want a new take.
+Claude prompts and captions are cached in `ComfyUI/user/minimax_h3_pro/prompts/` across restarts. Repeating the same request reuses the text. Changing the idea, images, settings or `seed` can trigger a new API call, as can an update to the writer's instructions.
+
+## Help and updates
+
+If sampling fails, set **Fast Sampling** to `off (stock)` and try again. Include the result, node report, GPU, VRAM and software versions in your [bug report](https://github.com/bardisty/comfyui-minimax-h3-pro/issues/new?template=bug_report.yml).
+
+[Changelog](CHANGELOG.md)&emsp;[Contributing](CONTRIBUTING.md)&emsp;[Report a security issue](SECURITY.md)
 
 ## Credits
 
-The sample media in `examples/media/` comes from public-domain archives:
+MiniMax H3 Pro is a community project independent of MiniMax. The [sample media](examples/media) comes from public-domain archives.
 
 - The ship-deck photograph (1927-1939) is from the [Australian National Maritime Museum](https://www.flickr.com/photos/anmm_thecommons/7586565384/) on Flickr Commons.
 - The two Paris frames are from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window) (Kenneth Richter for Linjebuss, 1950), a 16 mm film in the Prelinger Archives.
@@ -610,3 +741,7 @@ The sample media in `examples/media/` comes from public-domain archives:
 ## License
 
 `GPL-3.0-or-later`, matching ComfyUI. See [LICENSE](LICENSE). The MiniMax H3 models are distributed under MiniMax's own license.
+
+<p align="center">
+  <a href="#top"><img src="docs/images/icon.png" width="48" alt="MiniMax H3 Pro"><br>Back to top</a>
+</p>
