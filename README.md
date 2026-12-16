@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
-  <a href="#speed"><strong>3.2x faster</strong> at 768p from text and <strong>5.6x faster</strong> on a 2K hi-res pass</a><br>
+  <a href="#speed"><strong>3.3x faster</strong> at 768p from text and <strong>5.9x faster</strong> on a 2K hi-res pass</a><br>
   <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM</sub>
 </p>
 
@@ -16,10 +16,10 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 51 seconds and H3 Pro took 1 minute 34 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
+[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 39 seconds and H3 Pro took 1 minute 23 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
 
 <p align="center">
-  <strong>7m 51s → 1m 34s</strong> for all four sampling steps, including the first.<br>
+  <strong>7m 39s → 1m 23s</strong> for all four sampling steps, including the first.<br>
   <a href="examples/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
   <a href="examples/10_race_a_hires_pass.json">Run the 2K benchmark</a>
 </p>
@@ -32,10 +32,10 @@ The table shows **average time per step on an RTX 5080**. We excluded the first 
 
 | Benchmark | Stock | `dense int8` | `auto` (default) |
 | --- | ---: | ---: | ---: |
-| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 28.4 s | 13.2 s (2.1x) | 9.0 s (**3.2x**) |
-| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 117.0 s | 48.0 s (2.4x) | 21.0 s (**5.6x**) |
+| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 26.8 s | 12.9 s (2.1x) | 8.0 s (**3.3x**) |
+| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 114.8 s | 46.9 s (2.4x) | 19.4 s (**5.9x**) |
 
-The 768p `dense int8` comparison used a separate stock run of 27.3 seconds per step; both 2K modes shared the same 117.0 s/step stock branch. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
+In both races, `dense int8` and `auto` shared the same stock branch. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
 
 ### GPU support
 
@@ -48,10 +48,10 @@ The chart covers video generation, hi-res refinement, Viggle Remake, quality met
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
-  <img alt="On an RTX 5080, Fast Sampling cuts a 2K pass from 7m 51s to 1m 34s in auto (5.01x total, 5.6x per step after step 1) or 3m 15s in dense int8 (2.42x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
+  <img alt="On an RTX 5080, Fast Sampling cuts a 2K pass from 7m 39s to 1m 23s in auto (5.53x total, 5.9x per step after step 1) or 3m 08s in dense int8 (2.44x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
 </picture>
 
-**What changes on screen?** At 2K, both modes preserve framing and motion. In this test, `dense int8` stayed closer to stock detail (SSIM 0.98 vs. 0.95 for `auto`). Starting from noise at 768p can change poses and framing even with the same seed.
+**What changes on screen?** At 2K, both modes preserve framing and motion. In this test, `dense int8` stayed closer to stock detail (SSIM 0.98 vs. 0.92 for `auto`). Starting from noise at 768p can change poses and framing even with the same seed.
 
 ## Install
 
@@ -84,11 +84,11 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Quick start
 
-[**Example 03**](#03-make-a-scene-from-text) makes a five-second bakery scene with two speakers, rain and piano. The prompt is already written, so you can run it without an input image, an API key or a local prompt writer.
+[**Example 03**](#03-make-a-scene-from-text) makes a five-second comedy scene of a medieval knight ordering cotton-candy ice cream, with two speakers, parlor ambience and plucked pizzicato strings. The finished prompt is already wired in, so you can run it without an input image, an API key or a local prompt writer.
 
 1. Open [03_make_a_scene_from_text.json](examples/03_make_a_scene_from_text.json) on the ComfyUI canvas. With a Manager install, look for `minimax-h3-pro` under **Workflow > Browse Templates**.
-2. Download the five files below into `ComfyUI/models/`. The base H3 models total about **42 GB**. Leave **Local prompt LLM** bypassed. The 32B text encoder is required even with a finished prompt.
-3. Queue the workflow with the **Turbo LoRA 768p** preset. Look for `bakery` in `ComfyUI/output/h3_pro_examples/` and [compare it with the sample](docs/images/bakery.mp4).
+2. Download the five files below into `ComfyUI/models/`. The base H3 models total about **42 GB**. Leave **Context-IR Prompt** and **Local prompt LLM** bypassed. The 32B text encoder is required even with a finished prompt.
+3. Queue the workflow with the **Turbo LoRA 768p** preset. Look for `knight` in `ComfyUI/output/h3_pro_examples/` and [compare it with the sample](docs/images/knight.mp4).
 
 | Folder | Download for Example 03 |
 | --- | --- |
@@ -186,7 +186,8 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. For example
 
 Times are from an RTX 5080 with 16 GB VRAM and 64 GB system RAM. All twelve workflows now use **Fast Sampling** on `auto`, but the runs below used different settings.
 
-- **01 to 06** predate `auto` acceleration.
+- **01, 02, 04 and 05** predate `auto` acceleration.
+- **03 and 06** ran on `auto`.
 - **07 and 11** include a cold start on `auto` and about a minute for Claude to write the prompts.
 - **08** ran at `dense int8` speed.
 - **09 and 10** include both stock and `auto` runs.
@@ -195,10 +196,10 @@ Times are from an RTX 5080 with 16 GB VRAM and 64 GB system RAM. All twelve work
 | --- | --- | --- | ---: |
 | [01. Animate a photo](#01-animate-an-old-photo) | Upscaler, fl2v Turbo | Claude or local | 14 min |
 | [02. Keep faces through a cut](#02-keep-faces-through-a-cut) | H3-Image, upscaler, ref2v Turbo | Claude or local | 27 min |
-| [03. Make a scene from text](#03-make-a-scene-from-text) | fl2v Turbo | None | 4 min (models loaded) |
+| [03. Make a scene from text](#03-make-a-scene-from-text) | fl2v Turbo | None | 2 min (models loaded) |
 | [04. Connect two frames](#04-fill-the-gap-between-two-frames) | Upscaler, fl2v Turbo | Claude or local | 16 min |
 | [05. Sync lips to a recording](#05-make-a-photo-speak-a-recording) | Upscaler, fl2v Turbo | Claude or local | 20 min |
-| [06. Refine a finished video](#06-add-a-hi-res-pass-to-a-finished-video) | Upscaler, fl2v Turbo | None | 9 min |
+| [06. Refine a finished video](#06-add-a-hi-res-pass-to-a-finished-video) | Upscaler, fl2v Turbo | None | 3 min |
 | [07. Replace a character](#07-animate-a-new-character-through-a-long-shot) | H3-Image, Remake swap | Claude or local | 5 min |
 | [08. From keyframe to 2K](#08-make-a-film-shot-from-text) | H3-Image, upscaler, Photo Finish, FilmComp | Claude or local | 19 min |
 | [09. Benchmark 768p](#09-race-stock-h3-against-h3-pro) | fl2v Turbo | None | 6 min |
@@ -277,13 +278,13 @@ Cutting from a two-shot to a close-up forces H3 to invent facial detail from ang
 
 [Workflow JSON](examples/03_make_a_scene_from_text.json)&emsp;[All examples](#examples)
 
-A 5-second French bakery scene made from text alone, with two speakers, rain, oven noise, and a quiet piano score. With no input image connected, **Canvas & Timing** creates a `16:9` 768p canvas. **Context-IR Prompt** already holds a finished prompt, so it passes straight through without calling an LLM. Rendering uses the Turbo preset (Turbo LoRA, 8 steps). Dropping to 4 steps cuts render time to roughly 2 minutes, though speech starts to slur.
+A 5-second deadpan comedy scene made from text alone: a stern medieval knight in plate armor orders cotton-candy ice cream at a sunlit retro parlor, with two speakers, armor clinks, parlor ambience and plucked pizzicato strings. With no input image connected, **Canvas & Timing** creates a `16:9` 768p canvas. **Finished prompt (no API key)** feeds the structured prompt straight into **Image to Video**, so you can queue immediately without an API key or prompt LLM. Rendering uses the Turbo preset (Turbo LoRA, 8 steps). Dropping to 4 steps cuts render time further, though speech starts to slur.
 
-![An old woman in a raincoat comes into a bakery, where the baker slides a tray of croissants onto the counter](docs/images/bakery.webp)
+![A scoop-shop worker offers a cotton-candy ice cream cone to a stern medieval knight in plate armor across a sunlit mint-tiled parlor counter](docs/images/knight.webp)
 
-[Watch with sound](docs/images/bakery.mp4). The woman says, "Deux croissants, s'il vous plaît," and the baker answers, "Ils sortent du four, madame."
+[Watch with sound](docs/images/knight.mp4). The worker asks, "Want rainbow sprinkles on the cotton candy?" and the knight answers, "Obviously. I am not a barbarian."
 
-Claude originally wrote this prompt from a four-sentence idea, two dialogue lines, and a music note (all three are saved in the workflow's **Read me** note). To build your own scene, replace the finished prompt with a short idea and fill in `dialogue` and `music`. Small local vision models work here too, though in testing Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. Read the lint report on the node before committing to a render.
+Beside the finished prompt box sits a bypassed **Context-IR Prompt** node already filled in with the three-sentence idea, two dialogue lines and music note that Claude used to write this prompt. To build your own scene, edit those fields, select **Context-IR Prompt** and **Prompt** and press `Ctrl+B` to enable them, and wire `Context-IR Prompt.prompt` into **Image to Video**. Small local vision models work here too, though in testing Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. Read the lint report on the node before committing to a render.
 
 ### 04. Fill the gap between two frames
 
@@ -313,11 +314,11 @@ To use your own recording, load the audio file, trim it to the part you want, ma
 
 ### 06. Add a hi-res pass to a finished video
 
-[Workflow JSON](examples/06_hires_pass_on_a_video.json)&emsp;[Bakery clip](examples/media/bakery_turbo.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](examples/06_hires_pass_on_a_video.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
-Test ideas at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt, so no API key is needed.
+Test ideas at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt (with **Context-IR Prompt** bypassed beside it), so no API key is needed.
 
-![A crop of example 03's Turbo render enlarged 1.5x, next to the same frame after the hi-res pass](docs/images/refine.jpg)
+![A crop of the knight's helmet and chainmail from example 03's Turbo render enlarged 1.5x, next to the same frame after the hi-res pass](docs/images/refine.jpg)
 
 *A shows the original at delivery size. B shows the hi-res result.*
 
@@ -368,7 +369,7 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 [Workflow JSON](examples/09_race_stock_against_pro.json)&emsp;[All examples](#examples)
 
-Run Example 03's five-second bakery prompt twice with the same seed and `1344x768` canvas to measure the speedup on your GPU.
+Run Example 03's five-second knight prompt twice with the same seed and `1344x768` canvas to measure the speedup on your GPU.
 
 - **Both branches** use the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift `6/3`, **BasicScheduler** and **KSamplerSelect** set to `euler`.
 - **Top (stock)** sends the shifted model through **BasicGuider** and **SamplerCustomAdvanced**.
@@ -376,23 +377,23 @@ Run Example 03's five-second bakery prompt twice with the same seed and `1344x76
 
 **Stopwatch** sits just before each guider and measures only the sampling call, excluding loaders and VAE decoding. The first branch still pays for loading weights onto the GPU during step 1. **Race Results** shows both totals, compares speed from step 2 onward and creates a labeled side-by-side video.
 
-**RTX 5080 results (H3 Pro ran first)**
+**RTX 5080 results (stock ran first)**
 
 ```text
-stock: 8 steps in 3:48 (first step 29.1 s, then 28.4 s/step)
-H3 Pro: 8 steps in 1:28 (first step 24.9 s, then 9.0 s/step)
-H3 Pro sampled 3.2x faster than stock per step after the first (2.6x in total)
+stock: 8 steps in 3:36 (first step 28.2 s, then 26.8 s/step)
+H3 Pro: 8 steps in 1:10 (first step 13.3 s, then 8.0 s/step)
+H3 Pro sampled 3.3x faster than stock per step after the first (3.1x in total)
 ```
 
-![Side-by-side 768p bakery render: stock nodes in 3:48 on the left, H3 Pro in 1:28 on the right](docs/images/race.webp)
+![Side-by-side 768p knight render: stock nodes in 3:36 on the left, H3 Pro in 1:10 on the right](docs/images/race.webp)
 
 Even on the same seed, INT8 quantization and sparse attention nudge the 8 denoising steps onto a different trajectory from pure noise. Expect two distinct takes of the same shot with either `auto` or `dense int8`. Change the seed on **RandomNoise** whenever you want a fresh race. If you switch `speed` on **Fast Sampling** to `dense int8`, ComfyUI reuses the cached stock branch and only re-runs the H3 Pro side.
 
 ### 10. Race a 2K hi-res pass
 
-[Workflow JSON](examples/10_race_a_hires_pass.json)&emsp;[Bakery clip](examples/media/bakery_turbo.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](examples/10_race_a_hires_pass.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
-Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved bakery clip. Save the linked bakery clip as `ComfyUI/input/bakery_turbo.mp4`.
+Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved knight clip. Save the linked knight clip as `ComfyUI/input/knight_turbo.mp4`.
 
 - **Shared input.** **Frames to AV Latent** encodes the clip and audio. **MiniMax H3 Latent Upscale With Model** scales the latent 1.5x, then **Hi-Res Pass** freezes the audio. Both branches use this prepared latent because stock ComfyUI lacks a joint H3 encoder for existing video and audio.
 - **Both branches** use the Turbo LoRA, **ModelSamplingMiniMaxH3** at shift `12/3`, **BasicScheduler** at 4 steps and denoise `0.3`, and `res_multistep`.
@@ -402,12 +403,12 @@ Sparse attention pays off most at higher resolutions, so this race benchmarks Ex
 **RTX 5080 results (H3 Pro ran first)**
 
 ```text
-stock: 4 steps in 7:51 (first step 2:00, then 117.0 s/step)
-H3 Pro: 4 steps in 1:34 (first step 30.7 s, then 21.0 s/step)
-H3 Pro sampled 5.6x faster than stock per step after the first (5.0x in total)
+stock: 4 steps in 7:39 (first step 1:55, then 114.8 s/step)
+H3 Pro: 4 steps in 1:23 (first step 24.7 s, then 19.4 s/step)
+H3 Pro sampled 5.9x faster than stock per step after the first (5.5x in total)
 ```
 
-![Side-by-side 2K hi-res pass: stock nodes in 7:51 on the left, H3 Pro in 1:34 on the right](docs/images/race_hires.webp)
+![Side-by-side 2K hi-res pass: stock nodes in 7:39 on the left, H3 Pro in 1:23 on the right](docs/images/race_hires.webp)
 
 Because the pass starts from an existing latent at denoise `0.3`, both renders keep the same framing and motion and differ only in fine surface detail. As in Example 09, switching `speed` on **Fast Sampling** lets you compare `dense int8` without re-running the stock branch.
 

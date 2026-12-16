@@ -1,7 +1,7 @@
 {
  "id": "27b8cabb-d1c6-4fa6-9c21-affd641f97b6",
  "revision": 0,
- "last_node_id": 20,
+ "last_node_id": 21,
  "last_link_id": 27,
  "nodes": [
   {
@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    800
+    775
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (aspect_without_image) and snaps 5 s to H3's frame grid (124 frames).\n2. **Context-IR Prompt** holds a finished prompt in H3's structured format, so it passes the prompt through without calling an LLM. Its report still checks the prompt, including whether both lines of dialogue are there word for word.\n3. **Image to Video** with no image connected is plain text to video.\n4. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nClaude wrote the prompt with this node from a short idea:\n\n> Dawn in a small village bakery in France, rain streaking the front window. The baker, a broad man in a flour-dusted apron, slides a tray of golden croissants onto the wooden counter as an old woman in a wet raincoat comes in from the street and shakes out her umbrella. Warm light from the ovens, steam rising from the pastries. Live-action, shot on 35mm film.\n\nThe dialogue box held two lines, and the music box held \"a quiet solo piano, slow and warm, under the voices\". In a dialogue line, the name before the colon says who speaks and `[French]` sets the language. Context-IR Prompt puts the words in the prompt exactly as written, inside `<d>` tags:\n\n```\nwoman: [French] Deux croissants, s'il vous plaît.\nbaker: [French] Ils sortent du four, madame.\n```\n\nTo make your own scene, replace the prompt with an idea like that one and fill in dialogue and music. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (`aspect_without_image`) and snaps 5 s to H3's frame grid (124 frames).\n2. **Finished prompt (no API key)** holds the finished knight prompt in H3's structured format and feeds straight into **Image to Video**, so you can queue the workflow right away.\n3. Beside it, **Context-IR Prompt** is bypassed (`Ctrl+B`) and pre-filled with the short idea, two dialogue lines and music note that Claude used to write that prompt. In a dialogue line, the name before the colon says who speaks and `[English]` sets the language; **Context-IR Prompt** puts the words inside `<d>` tags verbatim.\n4. **Image to Video** with no image connected is plain text to video.\n5. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nTo make your own scene, edit the idea, dialogue and music boxes on **Context-IR Prompt**, select **Context-IR Prompt** and **Prompt** and press `Ctrl+B` to un-bypass them, and connect `Context-IR Prompt.prompt` to **Image to Video**'s `prompt` input. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (aspect_without_image) and snaps 5 s to H3's frame grid (124 frames).\n2. **Context-IR Prompt** holds a finished prompt in H3's structured format, so it passes the prompt through without calling an LLM. Its report still checks the prompt, including whether both lines of dialogue are there word for word.\n3. **Image to Video** with no image connected is plain text to video.\n4. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nClaude wrote the prompt with this node from a short idea:\n\n> Dawn in a small village bakery in France, rain streaking the front window. The baker, a broad man in a flour-dusted apron, slides a tray of golden croissants onto the wooden counter as an old woman in a wet raincoat comes in from the street and shakes out her umbrella. Warm light from the ovens, steam rising from the pastries. Live-action, shot on 35mm film.\n\nThe dialogue box held two lines, and the music box held \"a quiet solo piano, slow and warm, under the voices\". In a dialogue line, the name before the colon says who speaks and `[French]` sets the language. Context-IR Prompt puts the words in the prompt exactly as written, inside `<d>` tags:\n\n```\nwoman: [French] Deux croissants, s'il vous plaît.\nbaker: [French] Ils sortent du four, madame.\n```\n\nTo make your own scene, replace the prompt with an idea like that one and fill in dialogue and music. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (`aspect_without_image`) and snaps 5 s to H3's frame grid (124 frames).\n2. **Finished prompt (no API key)** holds the finished knight prompt in H3's structured format and feeds straight into **Image to Video**, so you can queue the workflow right away.\n3. Beside it, **Context-IR Prompt** is bypassed (`Ctrl+B`) and pre-filled with the short idea, two dialogue lines and music note that Claude used to write that prompt. In a dialogue line, the name before the colon says who speaks and `[English]` sets the language; **Context-IR Prompt** puts the words inside `<d>` tags verbatim.\n4. **Image to Video** with no image connected is plain text to video.\n5. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nTo make your own scene, edit the idea, dialogue and music boxes on **Context-IR Prompt**, select **Context-IR Prompt** and **Prompt** and press `Ctrl+B` to un-bypass them, and connect `Context-IR Prompt.prompt` to **Image to Video**'s `prompt` input. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -36,8 +36,8 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    3200,
-    1380
+    3350,
+    1755
    ],
    "size": [
     575,
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe Turbo preset needs minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo). It's the same LoRA as the hi-res pass in examples 01, 04, 05 and 06.\n\nThe prompt is already written, so this example needs no API key and no prompt LLM. To write your own from an idea with Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt`; each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B). Small local models write weaker prompts and can drop the dialogue, so check the report.\n"
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe Turbo preset needs minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo). It's the same LoRA as the hi-res pass in examples 01, 04, 05 and 06.\n\nThe prompt is already written in **Finished prompt (no API key)**, so this example runs with no API key and no prompt LLM. To write your own prompt from an idea with **Context-IR Prompt** and Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt` (each prompt costs a few cents), select **Context-IR Prompt** and **Prompt** and press Ctrl+B to enable them, and connect `Context-IR Prompt.prompt` to **Image to Video**. To write it locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (Ctrl+B). Small local models write weaker prompts and can drop the dialogue, so check the report.\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe Turbo preset needs minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo). It's the same LoRA as the hi-res pass in examples 01, 04, 05 and 06.\n\nThe prompt is already written, so this example needs no API key and no prompt LLM. To write your own from an idea with Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt`; each prompt costs a few cents. To write it locally instead, set provider to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B). Small local models write weaker prompts and can drop the dialogue, so check the report.\n"
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe Turbo preset needs minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo). It's the same LoRA as the hi-res pass in examples 01, 04, 05 and 06.\n\nThe prompt is already written in **Finished prompt (no API key)**, so this example runs with no API key and no prompt LLM. To write your own prompt from an idea with **Context-IR Prompt** and Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt` (each prompt costs a few cents), select **Context-IR Prompt** and **Prompt** and press Ctrl+B to enable them, and connect `Context-IR Prompt.prompt` to **Image to Video**. To write it locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (Ctrl+B). Small local models write weaker prompts and can drop the dialogue, so check the report.\n"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -232,17 +232,67 @@
   },
   {
    "id": 4,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1375,
+    105
+   ],
+   "size": [
+    500,
+    625
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "STRING",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "STRING",
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "title": "Change: Finished prompt (no API key)",
+   "widgets_values": [
+    "integrated_multimodal_description: [Shot 1] Live-action, shot on 35mm film with fine grain and crisp, bright afternoon sunlight, a medium-wide shot frames the interior of a retro ice cream parlor lined with mint-green subway tiles, polished chrome fixtures, and a long glass display counter filled with rows of pastel scoops in pink, lavender, butter yellow, and pale blue. Sunlight streams through a front window from the right, casting sharp highlights across the chrome napkin dispensers and the curved counter glass. On the left behind the counter stands a young scoop-shop worker with short tousled brown hair, wearing a white T-shirt under a pink-and-white striped apron, holding up a cone topped with a swirled pastel pink cotton-candy scoop at chest height. On the right, in front of the counter, stands a tall medieval knight in heavily weathered steel plate armor that gleams in the sunlight, with chainmail visible at the neck and elbows and his helmet visor flipped up to reveal a stern, bearded face with a furrowed brow. He holds a small folded white paper napkin pinched between the fingers of his steel gauntlet, his arm bent at the elbow close to his breastplate. The camera pushes in with small amplitude at slow speed toward the two figures across the counter. The casual young worker with a flat, even, mildly bored voice (S1) tilts the cone slightly toward the knight and says: <d>[English] Want rainbow sprinkles on the cotton candy?</d> The knight keeps his posture rigid, his gaze fixed on the cone, and gives a single slow nod; the steel plates at his shoulders shift and catch flashes of sunlight. The stern knight with a deep, gravelly, measured voice and a crisp British accent (S2) replies: <d>[English] Obviously. I am not a barbarian.</d> As he speaks, he dabs the napkin once against the edge of his gauntlet, then returns his hand to its position at his chest. The worker holds the cone steady, eyebrows level, and reaches toward a chrome shaker of rainbow sprinkles on the counter beside the display. The push-in ends on a medium two-shot with both faces framed above the pastel scoops, the sunlit tiles glowing behind them.\n\noverall_soundscape: Soft room ambience fills the parlor with the low hum of the freezer display case and faint muffled street sounds through the window. The knight's armor clinks and scrapes lightly with each small movement of his shoulders and arm, the paper napkin rustles, and the chrome sprinkle shaker taps once against the countertop.\n\nnon_diegetic_music: Light plucked pizzicato strings play a bouncing figure at an unhurried moderate tempo, held at low volume beneath the voices and armor sounds throughout."
+   ],
+   "widgets_values_named": {
+    "value": "integrated_multimodal_description: [Shot 1] Live-action, shot on 35mm film with fine grain and crisp, bright afternoon sunlight, a medium-wide shot frames the interior of a retro ice cream parlor lined with mint-green subway tiles, polished chrome fixtures, and a long glass display counter filled with rows of pastel scoops in pink, lavender, butter yellow, and pale blue. Sunlight streams through a front window from the right, casting sharp highlights across the chrome napkin dispensers and the curved counter glass. On the left behind the counter stands a young scoop-shop worker with short tousled brown hair, wearing a white T-shirt under a pink-and-white striped apron, holding up a cone topped with a swirled pastel pink cotton-candy scoop at chest height. On the right, in front of the counter, stands a tall medieval knight in heavily weathered steel plate armor that gleams in the sunlight, with chainmail visible at the neck and elbows and his helmet visor flipped up to reveal a stern, bearded face with a furrowed brow. He holds a small folded white paper napkin pinched between the fingers of his steel gauntlet, his arm bent at the elbow close to his breastplate. The camera pushes in with small amplitude at slow speed toward the two figures across the counter. The casual young worker with a flat, even, mildly bored voice (S1) tilts the cone slightly toward the knight and says: <d>[English] Want rainbow sprinkles on the cotton candy?</d> The knight keeps his posture rigid, his gaze fixed on the cone, and gives a single slow nod; the steel plates at his shoulders shift and catch flashes of sunlight. The stern knight with a deep, gravelly, measured voice and a crisp British accent (S2) replies: <d>[English] Obviously. I am not a barbarian.</d> As he speaks, he dabs the napkin once against the edge of his gauntlet, then returns his hand to its position at his chest. The worker holds the cone steady, eyebrows level, and reaches toward a chrome shaker of rainbow sprinkles on the counter beside the display. The push-in ends on a medium two-shot with both faces framed above the pastel scoops, the sunlit tiles glowing behind them.\n\noverall_soundscape: Soft room ambience fills the parlor with the low hum of the freezer display case and faint muffled street sounds through the window. The knight's armor clinks and scrapes lightly with each small movement of his shoulders and arm, the paper napkin rustles, and the chrome sprinkle shaker taps once against the countertop.\n\nnon_diegetic_music: Light plucked pizzicato strings play a bouncing figure at an unhurried moderate tempo, held at low volume beneath the voices and armor sounds throughout."
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
+   "id": 5,
    "type": "CLIPLoader",
    "pos": [
     1375,
-    255
+    830
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 3,
+   "order": 4,
    "mode": 4,
    "showAdvanced": null,
    "properties": {
@@ -311,19 +361,19 @@
    "bgcolor": "#000"
   },
   {
-   "id": 5,
+   "id": 6,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    1850,
-    105
+    2000,
+    680
    ],
    "size": [
     525,
     775
    ],
    "flags": {},
-   "order": 9,
-   "mode": 0,
+   "order": 10,
+   "mode": 4,
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "MiniMaxH3ProContextIR",
@@ -523,8 +573,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      5,
-      8
+      5
      ]
     },
     {
@@ -534,39 +583,39 @@
      "links": null
     }
    ],
-   "title": "Change: Context-IR Prompt (a finished prompt passes through)",
+   "title": "Change: Context-IR Prompt (bypassed: Ctrl+B to write your own)",
    "widgets_values": [
-    "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
+    "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "claude",
     "claude-opus-5-5",
-    "medium",
-    "effects & ambience + music",
-    "a quiet solo piano, slow and warm, under the voices",
-    "push in",
-    "natural",
-    "woman: [French] Deux croissants, s'il vous plaît.\nbaker: [French] Ils sortent du four, madame.",
+    "high",
+    "auto",
+    "Playful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.",
+    "auto",
+    "auto",
+    "worker: [English] Want rainbow sprinkles on the cotton candy?\nknight: [English] Obviously. I am not a barbarian.",
     "",
     "auto",
     true,
-    4207,
+    33899274,
     "fixed",
     0.6,
     1400
    ],
    "widgets_values_named": {
-    "idea": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
+    "idea": "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "provider": "claude",
     "claude_model": "claude-opus-5-5",
-    "claude_effort": "medium",
-    "sound": "effects & ambience + music",
-    "music": "a quiet solo piano, slow and warm, under the voices",
-    "camera": "push in",
-    "motion": "natural",
-    "dialogue": "woman: [French] Deux croissants, s'il vous plaît.\nbaker: [French] Ils sortent du four, madame.",
+    "claude_effort": "high",
+    "sound": "auto",
+    "music": "Playful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.",
+    "camera": "auto",
+    "motion": "auto",
+    "dialogue": "worker: [English] Want rainbow sprinkles on the cotton candy?\nknight: [English] Obviously. I am not a barbarian.",
     "reference_notes": "",
     "prompt_format": "auto",
     "enhance": true,
-    "seed": 4207,
+    "seed": 33899274,
     "control_after_generate": "fixed",
     "temperature": 0.6,
     "max_tokens": 1400
@@ -575,19 +624,19 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 6,
+   "id": 7,
    "type": "PreviewAny",
    "pos": [
-    2500,
-    105
+    2650,
+    680
    ],
    "size": [
     500,
     400
    ],
    "flags": {},
-   "order": 11,
-   "mode": 0,
+   "order": 13,
+   "mode": 4,
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "PreviewAny",
@@ -616,18 +665,18 @@
    "bgcolor": "#2c4c3a"
   },
   {
-   "id": 7,
+   "id": 8,
    "type": "UNETLoader",
    "pos": [
-    3900,
-    1380
+    4050,
+    1755
    ],
    "size": [
     350,
     100
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -684,18 +733,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 8,
+   "id": 9,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    4375,
-    1380
+    4525,
+    1755
    ],
    "size": [
     325,
     200
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -738,18 +787,18 @@
    }
   },
   {
-   "id": 9,
+   "id": 10,
    "type": "CLIPLoader",
    "pos": [
-    3900,
-    1580
+    4050,
+    1955
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -818,18 +867,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 10,
+   "id": 11,
    "type": "VAELoader",
    "pos": [
-    3900,
-    1805
+    4050,
+    2180
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -876,18 +925,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 11,
+   "id": 12,
    "type": "VAELoader",
    "pos": [
-    3900,
-    1980
+    4050,
+    2355
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -933,10 +982,10 @@
    "bgcolor": "#000"
   },
   {
-   "id": 12,
+   "id": 13,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    3200,
+    3350,
     730
    ],
    "size": [
@@ -1065,10 +1114,10 @@
    }
   },
   {
-   "id": 13,
+   "id": 14,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    3200,
+    3350,
     280
    ],
    "size": [
@@ -1076,7 +1125,7 @@
     350
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1200,10 +1249,10 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 14,
+   "id": 15,
    "type": "RandomNoise",
    "pos": [
-    3900,
+    4050,
     105
    ],
    "size": [
@@ -1211,7 +1260,7 @@
     100
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1241,21 +1290,21 @@
    ],
    "title": "Change: seed",
    "widgets_values": [
-    20261208,
+    34893432155,
     "fixed"
    ],
    "widgets_values_named": {
-    "noise_seed": 20261208,
+    "noise_seed": 34893432155,
     "control_after_generate": "fixed"
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
   },
   {
-   "id": 15,
+   "id": 16,
    "type": "BasicGuider",
    "pos": [
-    3900,
+    4050,
     305
    ],
    "size": [
@@ -1263,7 +1312,7 @@
     75
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1297,10 +1346,10 @@
    "title": "BasicGuider (H3 is CFG-distilled)"
   },
   {
-   "id": 16,
+   "id": 17,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    4375,
+    4525,
     380
    ],
    "size": [
@@ -1308,7 +1357,7 @@
     125
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1368,10 +1417,10 @@
    "bgcolor": "#764723"
   },
   {
-   "id": 17,
+   "id": 18,
    "type": "VAEDecode",
    "pos": [
-    4925,
+    5075,
     105
    ],
    "size": [
@@ -1379,7 +1428,7 @@
     75
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1412,10 +1461,10 @@
    ]
   },
   {
-   "id": 18,
+   "id": 19,
    "type": "VAEDecodeAudio",
    "pos": [
-    4925,
+    5075,
     280
    ],
    "size": [
@@ -1423,7 +1472,7 @@
     75
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1456,10 +1505,10 @@
    ]
   },
   {
-   "id": 19,
+   "id": 20,
    "type": "CreateVideo",
    "pos": [
-    5300,
+    5450,
     180
    ],
    "size": [
@@ -1467,7 +1516,7 @@
     200
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1564,10 +1613,10 @@
    }
   },
   {
-   "id": 20,
+   "id": 21,
    "type": "SaveVideo",
    "pos": [
-    5725,
+    5875,
     180
    ],
    "size": [
@@ -1575,7 +1624,7 @@
     150
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1636,13 +1685,13 @@
    ],
    "title": "Save video",
    "widgets_values": [
-    "h3_pro_examples/bakery",
+    "h3_pro_examples/knight",
     "auto",
     "auto",
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "h3_pro_examples/bakery",
+    "filename_prefix": "h3_pro_examples/knight",
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
@@ -1654,33 +1703,33 @@
  "links": [
   [
    5,
-   5,
-   0,
    6,
+   0,
+   7,
    0,
    "STRING"
   ],
   [
    6,
-   9,
+   10,
    0,
-   12,
+   13,
    0,
    "CLIP"
   ],
   [
    7,
-   10,
+   11,
    0,
-   12,
+   13,
    1,
    "VAE"
   ],
   [
    8,
-   5,
+   4,
    0,
-   12,
+   13,
    2,
    "STRING"
   ],
@@ -1688,7 +1737,7 @@
    9,
    3,
    2,
-   12,
+   13,
    3,
    "INT"
   ],
@@ -1696,7 +1745,7 @@
    10,
    3,
    3,
-   12,
+   13,
    4,
    "INT"
   ],
@@ -1704,108 +1753,92 @@
    11,
    3,
    4,
-   12,
+   13,
    5,
    "INT"
   ],
   [
    12,
-   7,
-   0,
    8,
+   0,
+   9,
    0,
    "MODEL"
   ],
   [
    13,
-   8,
+   9,
    0,
-   13,
+   14,
    0,
    "MODEL"
   ],
   [
    14,
-   13,
+   14,
    0,
-   15,
+   16,
    0,
    "MODEL"
   ],
   [
    15,
-   12,
+   13,
    0,
-   15,
+   16,
    1,
    "CONDITIONING"
   ],
   [
    16,
-   14,
+   15,
    0,
-   16,
+   17,
    0,
    "NOISE"
   ],
   [
    17,
-   15,
-   0,
    16,
+   0,
+   17,
    1,
    "GUIDER"
   ],
   [
    18,
-   13,
+   14,
    1,
-   16,
+   17,
    2,
    "SAMPLER"
   ],
   [
    19,
-   13,
+   14,
    2,
-   16,
+   17,
    3,
    "SIGMAS"
   ],
   [
    20,
-   12,
+   13,
    1,
-   16,
+   17,
    4,
    "LATENT"
   ],
   [
    21,
-   16,
-   0,
    17,
-   0,
-   "LATENT"
-  ],
-  [
-   22,
-   10,
-   0,
-   17,
-   1,
-   "VAE"
-  ],
-  [
-   23,
-   16,
    0,
    18,
    0,
    "LATENT"
   ],
   [
-   24,
+   22,
    11,
    0,
    18,
@@ -1813,18 +1846,34 @@
    "VAE"
   ],
   [
-   25,
+   23,
    17,
    0,
    19,
+   0,
+   "LATENT"
+  ],
+  [
+   24,
+   12,
+   0,
+   19,
+   1,
+   "VAE"
+  ],
+  [
+   25,
+   18,
+   0,
+   20,
    0,
    "IMAGE"
   ],
   [
    26,
-   18,
-   0,
    19,
+   0,
+   20,
    2,
    "AUDIO"
   ],
@@ -1832,7 +1881,7 @@
    1,
    3,
    2,
-   5,
+   6,
    1,
    "INT"
   ],
@@ -1840,7 +1889,7 @@
    2,
    3,
    3,
-   5,
+   6,
    2,
    "INT"
   ],
@@ -1848,23 +1897,23 @@
    3,
    3,
    4,
-   5,
+   6,
    3,
    "INT"
   ],
   [
    4,
-   4,
-   0,
    5,
+   0,
+   6,
    22,
    "CLIP"
   ],
   [
    27,
-   19,
-   0,
    20,
+   0,
+   21,
    0,
    "VIDEO"
   ]
@@ -1877,7 +1926,7 @@
     0,
     0,
     675,
-    950
+    975
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -1900,8 +1949,8 @@
    "bounding": [
     1325,
     0,
-    1725,
-    975
+    1875,
+    1550
    ],
    "color": "#a1309b",
    "flags": {}
@@ -1910,7 +1959,7 @@
    "id": 5,
    "title": "3. Render (Turbo, 8 steps)",
    "bounding": [
-    3150,
+    3300,
     0,
     1625,
     1175
@@ -1922,8 +1971,8 @@
    "id": 4,
    "title": "Models",
    "bounding": [
-    3150,
-    1275,
+    3300,
+    1650,
     1600,
     875
    ],
@@ -1934,7 +1983,7 @@
    "id": 6,
    "title": "4. Decode & save",
    "bounding": [
-    4875,
+    5025,
     0,
     1325,
     775
