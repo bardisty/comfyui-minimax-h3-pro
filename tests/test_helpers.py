@@ -1026,3 +1026,486 @@ def test_remake_prompt_lint_and_ascii():
         text = remake_prompt.system_prompt(task, False)
         assert all(f in text for f in remake_prompt.ref_ir.FIELDS) and remake_prompt.TASKS[task]["tag"] in (
             text + remake_prompt.EXAMPLE_SWAP)
+
+
+def test_plan_chunks_coalesces_small_segments_and_preserves_large_scalars():
+    segs = [
+        (0, 5, 1),
+        (5, 105, 0),
+        (105, 256, 1),
+        (256, 1264, 0),
+        (1264, 1522, 2),
+        (1522, 2530, 3),
+        (2530, 20000, 0),
+    ]
+    plan = accelerate._plan_chunks(segs, chunk_size=8192, min_scalar_chunk=2048)
+    assert plan[0] == ("mixed", 0, 2530, ((0, 5, 1), (5, 105, 0), (105, 256, 1), (256, 1264, 0), (1264, 1522, 2), (1522, 2530, 3)))
+    assert plan[1:] == [
+        ("scalar", 2530, 10722, 0),
+        ("scalar", 10722, 18914, 0),
+        ("scalar", 18914, 20000, 0),
+    ]
+
+    # Adjacent identical scalar segments merge cleanly, and a lone small scalar stays scalar
+    assert accelerate._plan_chunks([(0, 100, 2), (100, 300, 2)], chunk_size=8192) == [("scalar", 0, 300, 2)]
+
+    # Tensor-indexed segments slice to chunk_size and coalesce with adjacent tiny scalars
+    rows = torch.tensor([0, 1, 0, 1, 2, 2], dtype=torch.long)
+    t_plan = accelerate._plan_chunks([(0, 4, 1), (4, 10, rows)], chunk_size=8)
+    assert len(t_plan) == 2
+    assert t_plan[0][0] == "scalar" and t_plan[0][1:4] == (0, 4, 1)
+    assert t_plan[1][0] == "mixed" and t_plan[1][1:3] == (4, 10)
+    assert torch.equal(t_plan[1][3][0][2], rows)
+
+
+def test_cast_linear_once_hoists_cast_and_respects_fallbacks(monkeypatch):
+    class FakeCastOp:
+        comfy_cast_weights = True
+        comfy_force_forward = False
+        weight_function = []
+        bias_function = []
+
+    class FakePlainLinear(torch.nn.Linear, FakeCastOp):
+        pass
+
+    class FakeMixedOp(FakeCastOp):
+        pass
+
+    class FakeMixedLinear(torch.nn.Module, FakeMixedOp):
+        def __init__(self, weight, bias=None, quant_format=None, layout_type="Int8Layout"):
+            super().__init__()
+            self.weight = weight
+            self.bias = bias
+            self.quant_format = quant_format
+            self.layout_type = layout_type
+            self._full_precision_mm = False
+
+        def forward(self, x):
+            return torch.nn.functional.linear(x, self.weight, self.bias)
+
+    class FakeQuantTensor:
+        def __init__(self, raw):
+            self.raw = raw
+            self.dtype = raw.dtype
+
+        def to(self, dtype=None):
+            return self.raw.to(dtype=dtype)
+
+    cast_calls = []
+
+    class FakeCastCtx:
+        def __init__(self, module, *args, **kwargs):
+            cast_calls.append((module, kwargs))
+            self.module = module
+
+        def __enter__(self):
+            return self.module.weight, self.module.bias
+
+        def __exit__(self, *_a):
+            return None
+
+    monkeypatch.setattr(accelerate.mm, "in_training", False, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "CastWeightBiasOp", FakeCastOp, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "MixedPrecisionOp", FakeMixedOp, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "QuantizedTensor", FakeQuantTensor, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "QUANT_ALGOS", {
+        "int8_tensorwise": {"quantize_input": False},
+        "float8_e4m3fn": {"quantize_input": True},
+    }, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "CastBiasWeightContext", FakeCastCtx, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "disable_weight_init", types.SimpleNamespace(Linear=FakePlainLinear), raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "manual_cast", types.SimpleNamespace(Linear=FakePlainLinear), raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "run_every_op", lambda: None, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "_fp16_linear_wanted", lambda _x: False, raising=False)
+    monkeypatch.setattr(
+        accelerate.comfy.ops,
+        "linear_input_act_",
+        lambda inp, w, b, act=None, residual=None, residual_scale=None: torch.nn.functional.linear(inp, w, b),
+        raising=False,
+    )
+
+    x = torch.randn(6, 4)
+
+    # Plain Comfy Linear: casts once across multiple chunks, matches forward bit-exactly
+    lin = FakePlainLinear(4, 3)
+    with accelerate._cast_linear_once(lin, x) as prep:
+        assert prep is not None
+        y0 = accelerate._linear_call(lin, prep, x[:3])
+        y1 = accelerate._linear_call(lin, prep, x[3:])
+    assert len(cast_calls) == 1
+    assert torch.equal(torch.cat([y0, y1], dim=0), torch.nn.functional.linear(x, lin.weight, lin.bias))
+
+    # Quantized weight-only format (int8_tensorwise) hoists with want_requant=True; quantize_input=True falls back
+    q_int8 = FakeMixedLinear(FakeQuantTensor(lin.weight.detach().clone()), lin.bias.detach().clone(), quant_format="int8_tensorwise")
+    with accelerate._cast_linear_once(q_int8, x) as prep:
+        assert prep is not None
+        assert cast_calls[-1][1]["want_requant"] is True
+        out = accelerate._linear_call(q_int8, prep, x)
+    assert torch.equal(out, torch.nn.functional.linear(x, lin.weight, lin.bias))
+
+    q_fp8 = FakeMixedLinear(FakeQuantTensor(lin.weight.detach().clone()), quant_format="float8_e4m3fn")
+    with accelerate._cast_linear_once(q_fp8, x) as prep:
+        assert prep is None
+
+    q_nolayout = FakeMixedLinear(FakeQuantTensor(lin.weight.detach().clone()), quant_format="int8_tensorwise", layout_type=None)
+    with accelerate._cast_linear_once(q_nolayout, x) as prep:
+        assert prep is not None
+        assert cast_calls[-1][1]["want_requant"] is False
+
+    # Fallbacks: plain nn.Linear, training mode, requires_grad, _full_precision_mm, unknown comfy_force_forward
+    with accelerate._cast_linear_once(torch.nn.Linear(4, 3), x) as prep:
+        assert prep is None
+    with accelerate._cast_linear_once(lin, x.clone().requires_grad_(True)) as prep:
+        assert prep is None
+    lin.comfy_force_forward = True
+    with accelerate._cast_linear_once(lin, x) as prep:
+        assert prep is None
+    lin.comfy_force_forward = False
+    monkeypatch.setattr(accelerate.mm, "in_training", True, raising=False)
+    with accelerate._cast_linear_once(lin, x) as prep:
+        assert prep is None
+
+
+def test_cast_linear_once_unwraps_bypass_lora_and_matches_forward(monkeypatch):
+    class FakeWeightAdapterBase:
+        def bypass_forward(self, *a, **k):
+            pass
+
+        def g(self, y):
+            return y
+
+    class FakeLoRAAdapter(FakeWeightAdapterBase):
+        def __init__(self, up, down, alpha, multiplier=1.0):
+            self.weights = (up, down, alpha, None, None, None)
+            self.multiplier = multiplier
+            self.is_conv = False
+
+    class FakeBypassHook:
+        def __init__(self, module, adapter):
+            self.module = module
+            self.adapter = adapter
+            self.original_forward = module.forward
+            self.original_force_forward = False
+            module.comfy_force_forward = True
+            module.forward = self._bypass_forward
+
+        def _bypass_forward(self, x):
+            up, down, alpha = self.adapter.weights[:3]
+            scale = (alpha / down.shape[0]) * self.adapter.multiplier
+            base = self.original_forward(x)
+            return base + torch.nn.functional.linear(torch.nn.functional.linear(x, down), up) * scale
+
+    wa_base = types.ModuleType("comfy.weight_adapter.base")
+    wa_base.WeightAdapterBase = FakeWeightAdapterBase
+    wa_base.WeightAdapterTrainBase = FakeWeightAdapterBase
+    wa_bypass = types.ModuleType("comfy.weight_adapter.bypass")
+    wa_bypass.BypassForwardHook = FakeBypassHook
+    wa_lora = types.ModuleType("comfy.weight_adapter.lora")
+    wa_lora.LoRAAdapter = FakeLoRAAdapter
+    monkeypatch.setitem(sys.modules, "comfy.weight_adapter", types.ModuleType("comfy.weight_adapter"))
+    monkeypatch.setitem(sys.modules, "comfy.weight_adapter.base", wa_base)
+    monkeypatch.setitem(sys.modules, "comfy.weight_adapter.bypass", wa_bypass)
+    monkeypatch.setitem(sys.modules, "comfy.weight_adapter.lora", wa_lora)
+
+    class FakeCastOp:
+        comfy_cast_weights = False
+        comfy_force_forward = False
+        weight_function = []
+        bias_function = []
+
+    class FakePlainLinear(torch.nn.Linear, FakeCastOp):
+        pass
+
+    monkeypatch.setattr(accelerate.mm, "in_training", False, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "CastWeightBiasOp", FakeCastOp, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "MixedPrecisionOp", type("_M", (), {}), raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "QuantizedTensor", type("_Q", (), {}), raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "CastBiasWeightContext", object, raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "disable_weight_init", types.SimpleNamespace(Linear=FakePlainLinear), raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "manual_cast", types.SimpleNamespace(Linear=FakePlainLinear), raising=False)
+    monkeypatch.setattr(accelerate.comfy.ops, "run_every_op", lambda: None, raising=False)
+    monkeypatch.setattr(
+        accelerate.comfy.ops,
+        "linear_input_act_",
+        lambda inp, w, b, act=None, residual=None, residual_scale=None: torch.nn.functional.linear(inp, w, b),
+        raising=False,
+    )
+
+    torch.manual_seed(0)
+    lin = FakePlainLinear(8, 6, bias=False)
+    up = torch.randn(6, 4) * 0.2
+    down = torch.randn(4, 8) * 0.2
+    FakeBypassHook(lin, FakeLoRAAdapter(up, down, alpha=8.0, multiplier=0.75))
+
+    x = torch.randn(5, 8)
+    expected = lin(x)
+    resid_expected = torch.randn(5, 6)
+    gate = torch.randn(6)
+    resid_actual = resid_expected.clone()
+    resid_expected.addcmul_(expected, gate)
+
+    with accelerate._cast_linear_once(lin, x) as prep:
+        assert prep is not None and len(prep[2]) == 1
+        actual = accelerate._linear_call(lin, prep, x)
+        out_res = accelerate._linear_call(lin, prep, x, residual=resid_actual, residual_scale=gate)
+    assert torch.allclose(actual, expected, atol=1e-5)
+    assert out_res.data_ptr() == resid_actual.data_ptr()
+    assert torch.allclose(resid_actual, resid_expected, atol=1e-5)
+
+
+def test_seed_and_carry_sparse_pooled_statistics():
+    patch = types.SimpleNamespace(pooled={}, min_tokens=16, dense_blocks={1}, sigma_start=0.8)
+    torch.manual_seed(3)
+    k = torch.randn(32, 4, 128)
+    v = torch.randn(32, 4, 128) * 2.0
+    opts = {"sigmas": torch.tensor([0.95]), "uuids": ("a",)}
+
+    # Skips dense_blocks and sigmas <= sigma_start
+    accelerate._seed_sparse_pooled(patch, 1, 32, opts, k, v)
+    accelerate._seed_sparse_pooled(patch, 0, 32, {"sigmas": torch.tensor([0.7]), "uuids": ("a",)}, k, v)
+    assert patch.pooled == {}
+
+    # Seeds exact kmean and vscale on an early dense step
+    accelerate._seed_sparse_pooled(patch, 0, 32, opts, k, v)
+    skey = (0, 32, ("a",))
+    assert skey in patch.pooled
+    km, vs = patch.pooled[skey]
+    assert torch.allclose(km, k.mean(dim=0, dtype=torch.float32))
+    assert torch.allclose(vs, (v.abs().amax(dim=0).float() * (accelerate.SOL_VSCALE_MARGIN / 127.0)).clamp_min(1e-8))
+
+    # Carries statistics across sequence-length changes (e.g. keyframe release) within the same run
+    fkey = accelerate._carry_sparse_pooled(patch, 0, 28, 4, 128, k.device, opts)
+    assert fkey == (0, None, ("a",))
+    assert (0, 28, ("a",)) in patch.pooled
+    assert patch.pooled[(0, 28, ("a",))] is patch.pooled[skey]
+
+
+def test_remake_dedup_source_vae_encode_is_bit_exact():
+    class FakeH3VideoVAE:
+        def __init__(self):
+            self.not_video = False
+            self.seamless_tiling = (False, False)
+            self.calls = []
+            self.first_stage_model = types.SimpleNamespace(
+                clip_length=17,
+                token_drop=3,
+                encode_temporal=lambda x, dev: None,
+            )
+
+        def encode(self, frames):
+            # Mimics MiniMaxH3VideoVAE.encode_temporal: independent 17-frame blocks, tail padded with last frame, drop 3
+            self.calls.append(int(frames.shape[0]))
+            n = int(frames.shape[0])
+            parts = []
+            for i in range(0, n, 17):
+                blk = frames[i:i + 17]
+                if blk.shape[0] < 17:
+                    blk = torch.cat([blk, blk[-1:].expand(17 - blk.shape[0], -1, -1, -1)], dim=0)
+                # Deterministic block transform -> [1, 24, 5, 2, 2]
+                z_blk = torch.stack([
+                    blk[0:1].mean() + torch.zeros(24, 2, 2),
+                    blk[1:5].mean() + torch.zeros(24, 2, 2),
+                    blk[5:9].mean() + torch.zeros(24, 2, 2),
+                    blk[9:13].mean() + torch.zeros(24, 2, 2),
+                    blk[13:17].mean() + torch.zeros(24, 2, 2),
+                ], dim=1).unsqueeze(0)
+                parts.append(z_blk)
+            return torch.cat(parts, dim=2)[:, :, :-3]
+
+    torch.manual_seed(5)
+    src = torch.rand(294, 4, 4, 3)  # 3 overlapping 124-frame windows: (0,124), (85,124), (170,124)
+    uncached = [{"i": 0, "a": 0, "nf": 124}, {"i": 1, "a": 85, "nf": 124}, {"i": 2, "a": 170, "nf": 124}]
+
+    vae_ref = FakeH3VideoVAE()
+    expected = {u["i"]: vae_ref.encode(src[u["a"]:u["a"] + u["nf"]]) for u in uncached}
+
+    vae_dedup = FakeH3VideoVAE()
+    actual = remake._encode_source_windows(vae_dedup, src, uncached)
+
+    # One full 294-frame run + two 5-frame non-final tails (19 chunks instead of 24!)
+    assert vae_dedup.calls == [294, 5, 5]
+    for i in range(3):
+        assert torch.equal(actual[i], expected[i])
+
+    # Seamless tiling or single-frame image VAEs disable dedup cleanly
+    vae_dedup.seamless_tiling = (True, False)
+    assert not remake._supports_dedup_h3_video_encode(vae_dedup)
+    vae_dedup.seamless_tiling = (False, False)
+    vae_dedup.not_video = True
+    assert not remake._supports_dedup_h3_video_encode(vae_dedup)
+
+
+def test_remake_execute_stages_by_model_and_shortcuts_full_cache(monkeypatch):
+    events = []
+
+    class FakeModel:
+        def clone(self):
+            return self
+
+        def add_wrapper_with_key(self, *a, **k):
+            pass
+
+    class FakeClip:
+        def tokenize(self, s):
+            return {"qwen3vl_32b": [[(len(s), 1.0)]]}
+
+        def encode_from_tokens_scheduled(self, toks):
+            events.append("clip")
+            return [[torch.zeros(1, 2, 4), {}]]
+
+    class FakeVAE:
+        def encode(self, frames):
+            events.append(("vae_enc", int(frames.shape[0])))
+            t = 1 if frames.shape[0] == 1 else remake.frames_to_latents(int(frames.shape[0]))
+            return torch.zeros(1, 24, t, 30, 30)
+
+        def decode(self, z):
+            events.append("vae_dec")
+            return torch.zeros(1, 209, 32, 32, 3)
+
+    class FakeAudioVAE:
+        def encode(self, wav):
+            events.append("audio_enc")
+            return torch.zeros(1, 32, 2, 207)
+
+    class FakeGuider:
+        def __init__(self, m):
+            self.m = m
+
+        def set_conds(self, c):
+            pass
+
+        def sample(self, noise, samples, sampler, sigmas, **kw):
+            events.append("sample")
+            return samples
+
+    class FakeNested:
+        def __init__(self, tensors):
+            self._t = tuple(tensors)
+
+        def unbind(self):
+            return self._t
+
+    monkeypatch.setattr(remake, "_CACHE", remake.collections.OrderedDict())
+    monkeypatch.setattr(remake.refgen, "_encode_views_shared_prefix", lambda *a, **k: None)
+    monkeypatch.setattr(remake.comfy.model_management, "intermediate_device", lambda: torch.device("cpu"))
+    monkeypatch.setattr(remake.comfy.nested_tensor, "NestedTensor", FakeNested)
+    monkeypatch.setattr(remake.comfy.sample, "fix_empty_latent_channels", lambda m, s: s)
+    monkeypatch.setattr(remake.comfy.utils, "ProgressBar", lambda n: types.SimpleNamespace(update=lambda _: None))
+    monkeypatch.setattr(remake.node_helpers, "conditioning_set_values", lambda c, v: c)
+    monkeypatch.setattr(remake.io, "NodeOutput", lambda *a, **k: (a, k))
+    monkeypatch.setattr(remake.ui, "PreviewText", lambda t: t)
+    monkeypatch.setattr(remake, "_resize", lambda img, w, h, m="lanczos": (events.append("resize"), img)[1])
+    monkeypatch.setattr(remake, "_stretch", lambda img, w, h: img)
+    monkeypatch.setitem(sys.modules, "comfy.audio", types.ModuleType("comfy.audio"))
+    monkeypatch.setitem(sys.modules, "comfy_extras.nodes_custom_sampler", types.SimpleNamespace(Guider_Basic=FakeGuider))
+    monkeypatch.setitem(sys.modules, "latent_preview", types.SimpleNamespace(prepare_callback=lambda *a, **k: None))
+
+    class FakeSampler:
+        pass
+
+    model, clip, vae, audio_vae = FakeModel(), FakeClip(), FakeVAE(), FakeAudioVAE()
+    sampler = FakeSampler()
+    source = torch.zeros(209, 32, 32, 3)
+    ref1 = torch.zeros(1, 32, 32, 3)
+    sigmas = torch.tensor(remake.SCHEDULES["swap"])
+    prompt = "window one\n---\nwindow two"
+
+    # First run: stages strictly as Video VAE -> Audio VAE (1 silent encode reused!) -> CLIP -> DiT x2 -> Video VAE decode
+    remake.RemakeHoldSampler.execute(
+        model, clip, vae, audio_vae, source, prompt, ref1, "", 480, 124, 39, 17,
+        0.9, sampler, sigmas, 42, 0, 0,
+    )
+    first_audio = events.index("audio_enc")
+    first_clip = events.index("clip")
+    first_sample = events.index("sample")
+    last_vae_enc = max(i for i, e in enumerate(events) if isinstance(e, tuple) and e[0] == "vae_enc")
+    assert last_vae_enc < first_audio < first_clip < first_sample
+    assert events.count("audio_enc") == 1  # silence cached by window length
+    assert events.count("sample") == 2
+    assert events[-1] == "vae_dec"
+
+    # Second run (full cache hit): skips resize, all encodes, and sampling; only decodes cached master latent
+    events.clear()
+    remake.RemakeHoldSampler.execute(
+        model, clip, vae, audio_vae, source, prompt, ref1, "", 480, 124, 39, 17,
+        0.9, sampler, sigmas, 42, 0, 0,
+    )
+    assert events == ["vae_dec"]
+
+
+def test_refgen_h3_image_block_views_matches_stock_per_view():
+    torch.manual_seed(12)
+    dim = 16
+
+    class FakeAttn(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.proj = torch.nn.Linear(dim, dim, bias=False)
+
+        def forward(self, h, rope_freqs=None, transformer_options=None):
+            return self.proj(h)
+
+    class FakeMLP(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.fc1 = torch.nn.Linear(dim, dim * 2, bias=False)
+            self.fc2 = torch.nn.Linear(dim, dim, bias=False)
+
+        def forward(self, h):
+            g, u = self.fc1(h).chunk(2, dim=-1)
+            return self.fc2(torch.nn.functional.silu(g) * u)
+
+    class FakeBlock(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.norm1 = torch.nn.RMSNorm(dim)
+            self.norm2 = torch.nn.RMSNorm(dim)
+            self.attn = FakeAttn()
+            self.mlp = FakeMLP()
+            self.mods = tuple(torch.randn(4, dim) * 0.2 for _ in range(6))
+
+        def adaln_proj(self, _t):
+            return self.mods
+
+    blk = FakeBlock()
+    hs_ref = [torch.randn(10, dim), torch.randn(12, dim)]
+    hs_new = [h.clone() for h in hs_ref]
+    mod_segs = [[(0, 4, 1), (4, 10, 0)], [(0, 5, 1), (5, 12, 2)]]
+    vopts_ref = [{}, {}]
+    vopts_new = [{}, {}]
+
+    # Stock per-view reference
+    shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = blk.adaln_proj(None)
+    for v in range(2):
+        x = hs_ref[v]
+        h = blk.norm1(x)
+        for a, b, row in mod_segs[v]:
+            h[a:b].mul_(1.0 + scale_msa[row]).add_(shift_msa[row])
+        ao = blk.attn(h, rope_freqs=None, transformer_options=vopts_ref[v])
+        for a, b, row in mod_segs[v]:
+            x[a:b].addcmul_(ao[a:b], gate_msa[row])
+        h = blk.norm2(x)
+        for a, b, row in mod_segs[v]:
+            h[a:b].mul_(1.0 + scale_mlp[row]).add_(shift_mlp[row])
+        mo = blk.mlp(h)
+        for a, b, row in mod_segs[v]:
+            x[a:b].addcmul_(mo[a:b], gate_mlp[row])
+
+    # Run optimized helper (with linear_input_act stubbed to eager swiglu)
+    orig_lia = refgen.comfy.ops.linear_input_act
+    def fake_lia(linear, inp, act, residual=None, residual_scale=None):
+        if act == "swiglu":
+            g, u = inp.chunk(2, dim=-1)
+            inp = torch.nn.functional.silu(g) * u
+        out = linear(inp)
+        return out if residual is None else torch.addcmul(residual, out, residual_scale)
+    refgen.comfy.ops.linear_input_act = fake_lia
+    try:
+        refgen._run_h3_image_block_views(blk, hs_new, None, mod_segs, [None, None], vopts_new, 3)
+    finally:
+        refgen.comfy.ops.linear_input_act = orig_lia
+
+    assert [vo["block_index"] for vo in vopts_new] == [3, 3]
+    for v in range(2):
+        assert torch.allclose(hs_new[v], hs_ref[v], atol=1e-6)
