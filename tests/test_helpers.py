@@ -215,6 +215,8 @@ def test_remake_prompt_cache_goes_stale_when_the_writer_changes(tmp_path, monkey
     monkeypatch.setattr(guides, "load", lambda name: "guide text")
     monkeypatch.setattr(nodes, "_prompt_dir", lambda: str(tmp_path))
     monkeypatch.setattr(nodes, "_PROMPTS", {})
+    # the contact sheet needs Pillow, which CI doesn't install; any image made from the frames keys the same way
+    monkeypatch.setattr(remake_prompt, "contact_sheet", lambda frames, start=0: frames[:1])
     source, ref = torch.rand(124, 48, 64, 3), torch.rand(1, 48, 64, 3)
 
     def run():
