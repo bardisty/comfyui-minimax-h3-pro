@@ -32,7 +32,7 @@ import comfy.utils
 import node_helpers
 from comfy_api.latest import io, ui
 
-from . import ref_ir
+from . import ref_ir, refgen
 from .encode import FPS_TOOLTIP, check_fps
 
 CATEGORY = "MiniMax H3 Pro"
@@ -237,6 +237,94 @@ def _encode_audio(audio_vae, audio, start, nf):
     return audio_vae.encode(wav[None].movedim(1, -1))[..., :round(nf / FPS * AUDIO_LATENT_FPS)]
 
 
+def _supports_dedup_h3_video_encode(vae):
+    """True when `vae` encodes 17-frame blocks independently (`clip_length=17, token_drop=3`, no seamless tiling)."""
+    fsm = getattr(vae, "first_stage_model", None)
+    return (
+        fsm is not None
+        and getattr(fsm, "clip_length", None) == 17
+        and getattr(fsm, "token_drop", None) == 3
+        and hasattr(fsm, "encode_temporal")
+        and not getattr(vae, "not_video", False)
+        and not any(getattr(vae, "seamless_tiling", ()))
+    )
+
+
+def _encode_source_windows(vae, src, uncached):
+    """VAE-encode `src[a:a + nf]` for each uncached window, deduplicating shared 17-frame cycles bit-exactly."""
+    if len(uncached) < 2 or not _supports_dedup_h3_video_encode(vae):
+        return {item["i"]: vae.encode(src[item["a"]:item["a"] + item["nf"]]) for item in uncached}
+
+    needed_blks = sorted({
+        blk
+        for item in uncached
+        for blk in range(item["a"] // 17, (item["a"] + item["nf"] - 5) // 17)
+    })
+    runs = []
+    for blk in needed_blks:
+        if runs and blk == runs[-1][1]:
+            runs[-1] = (runs[-1][0], blk + 1)
+        else:
+            runs.append((blk, blk + 1))
+
+    full_blk_z = {}
+    tail_z = {}
+    run_slices = {}
+    for r_start, r_end in runs:
+        z_run = vae.encode(src[r_start * 17:r_end * 17 + 5])
+        run_slices[(r_start, r_end)] = z_run
+        for blk in range(r_start, r_end):
+            off = (blk - r_start) * 5
+            full_blk_z[blk] = z_run[:, :, off:off + 5]
+        tail_z[r_end * 17] = z_run[:, :, (r_end - r_start) * 5:]
+
+    for item in uncached:
+        tail_start = item["a"] + item["nf"] - 5
+        if tail_start not in tail_z:
+            tail_z[tail_start] = vae.encode(src[tail_start:tail_start + 5])
+
+    z_by_window = {}
+    for item in uncached:
+        a, nf = item["a"], item["nf"]
+        s_blk = a // 17
+        e_blk = (a + nf - 5) // 17
+        tail_start = a + nf - 5
+        # Fast zero-copy slice when the window sits cleanly at the end of one encoded run
+        direct = None
+        for (r_start, r_end), z_run in run_slices.items():
+            if r_start <= s_blk and e_blk == r_end:
+                direct = z_run[:, :, (s_blk - r_start) * 5:].contiguous()
+                break
+        if direct is not None:
+            z_by_window[item["i"]] = direct
+        else:
+            parts = [full_blk_z[blk] for blk in range(s_blk, e_blk)]
+            parts.append(tail_z[tail_start])
+            z_by_window[item["i"]] = torch.cat(parts, dim=2)
+    return z_by_window
+
+
+def _encode_unique_prompts(clip, unique_keys, n_refs):
+    """Encode unique `(prompt, nf)` entries in one CLIP residency pass (sharing prefix KV across prompts when possible)."""
+    tokens_list = []
+    for text_prompt, nf in unique_keys:
+        segments = ["<Video 1>: ", *["<%.1f seconds>" % s for s in stamps(nf)],
+                    *["<Picture %d>: " % (j + 1) for j in range(n_refs)], text_prompt]
+        tokens = {"qwen3vl_32b": [[t for s in segments for t in clip.tokenize(s)["qwen3vl_32b"][0]]]}
+        tokens_list.append(tokens)
+
+    conds = None
+    if len(tokens_list) >= 2:
+        try:
+            conds = refgen._encode_views_shared_prefix(clip, tokens_list)
+        except Exception as e:
+            logging.debug("MiniMax H3 Pro: Remake shared-prefix CLIP encoding fell back to sequential (%s)", e)
+            conds = None
+    if conds is None:
+        conds = [clip.encode_from_tokens_scheduled(toks) for toks in tokens_list]
+    return dict(zip(unique_keys, conds))
+
+
 def fingerprint(t):
     """A digest of a tensor's shape and values: the frames and pictures upstream nodes hand over are new objects on
     every run even when nothing changed, so the cache keys on content."""
@@ -353,69 +441,100 @@ class RemakeHoldSampler(io.ComfyNode):
         pin_list = parse_pins(pins, len(refs_in), total)
         hold = int(hold_frames) // 17 * 5
         dev = comfy.model_management.intermediate_device()
-
         w, h = canvas(source.shape[2], source.shape[1], int(short_edge))
-        src = _resize(source[..., :3], w, h, "bicubic")
-        if padded > total:
-            src = src[bounce_index(total, padded)]
-        refs = [r[:1, ..., :3] for r in refs_in]
 
-        # the pictures as references at their own size (short edge at short_edge), and on the canvas for pins:
-        # the first stretched, the rest cover-cropped
-        ref_blocks, pin_latents = [], []
-        for i, r in enumerate(refs):
-            rh, rw = r.shape[1], r.shape[2]
-            th = max(32, round(rh * short_edge / min(rh, rw) / 32) * 32)
-            tw = max(32, round(rw * short_edge / min(rh, rw) / 32) * 32)
-            ref_blocks.append({"kind": "image", "latent_h": th // 16, "latent_w": tw // 16,
-                               "latent": vae.encode(_stretch(r, tw, th))})
-            pin_latents.append(vae.encode(_stretch(r, w, h) if i == 0 else _resize(r, w, h)) if pin_list else None)
+        # known before any window renders, so they go to the log now and to the report after the window list
+        warnings = pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1]) + \
+            schedule_warnings(prompts, sigmas)
+        for note in warnings:
+            logging.warning("MiniMax H3 Pro, Remake Chunked Sampler: %s", note)
 
-        m = model.clone()
-        m.add_wrapper_with_key(comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, "h3pro_remake_keyframe_until",
-                               _release_keyframes(float(keyframe_until)))
-
-        master_v = torch.zeros([1, 24, frames_to_latents(padded), h // 16, w // 16], device=dev)
         # loaded models keep their identity while their loaders are unchanged; frames and pictures key by content
         owners = [model, clip, vae, audio_vae, sampler]
         content = [fingerprint(source), [fingerprint(r) for r in refs_in],
                    (fingerprint(audio["waveform"]), audio["sample_rate"]) if audio is not None else None]
         prev_key = hashlib.sha1(repr(("remake_hold_v2", [id(o) for o in owners], content, total, w, h, hold,
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
-        text_cache = {}
-        # known before any window renders, so they go to the log now and to the report after the window list
-        warnings = pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1]) + \
-            schedule_warnings(prompts, sigmas)
-        for note in warnings:
-            logging.warning("MiniMax H3 Pro, Remake Chunked Sampler: %s", note)
-        lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (
-            len(windows), "" if len(windows) == 1 else "s", total, total / FPS, w, h, int(hold_frames))]
-        pbar = comfy.utils.ProgressBar(len(windows))
+
+        # Precompute deterministic cache keys for all windows before loading any GPU model
+        plan = []
         for i, (a, nf) in enumerate(windows):
             seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
             carry = 0 if i == 0 else hold
             lat0, latn = a // 17 * 5, frames_to_latents(nf)
             kf = window_pins(pin_list, a, nf, frame_at_latent(carry) if carry else 0)
             key = hashlib.sha1(prev_key + repr((i, a, nf, seed_i, prompts[i], kf)).encode()).digest()
-            out_v = _cache_get(key, owners)
+            plan.append({
+                "i": i, "a": a, "nf": nf, "seed_i": seed_i, "carry": carry,
+                "lat0": lat0, "latn": latn, "kf": kf, "key": key,
+                "cached": _cache_get(key, owners),
+            })
+            prev_key = key
+
+        uncached = [item for item in plan if item["cached"] is None]
+        ref_blocks, pin_latents = [], []
+        z_by_window, za_by_window, text_cache = {}, {}, {}
+        m = None
+
+        if uncached:
+            # Stage 1: Video VAE once for references, needed pins, and deduplicated source windows
+            src = _resize(source[..., :3], w, h, "bicubic")
+            if padded > total:
+                src = src[bounce_index(total, padded)]
+            refs = [r[:1, ..., :3] for r in refs_in]
+            used_pins = {j for item in uncached for j, _ in item["kf"]}
+            for j, r in enumerate(refs):
+                rh, rw = r.shape[1], r.shape[2]
+                th = max(32, round(rh * short_edge / min(rh, rw) / 32) * 32)
+                tw = max(32, round(rw * short_edge / min(rh, rw) / 32) * 32)
+                ref_blocks.append({"kind": "image", "latent_h": th // 16, "latent_w": tw // 16,
+                                   "latent": vae.encode(_stretch(r, tw, th))})
+                pin_latents.append(vae.encode(_stretch(r, w, h) if j == 0 else _resize(r, w, h)) if j in used_pins else None)
+            z_by_window = _encode_source_windows(vae, src, uncached)
+            del src
+
+            # Stage 2: Audio VAE once for all uncached windows (reuse identical silent length when audio is None)
+            silent_cache = {}
+            for item in uncached:
+                nf = item["nf"]
+                if audio is None and nf in silent_cache:
+                    za_by_window[item["i"]] = silent_cache[nf]
+                else:
+                    za = _encode_audio(audio_vae, audio, item["a"], nf)
+                    za_by_window[item["i"]] = za
+                    if audio is None:
+                        silent_cache[nf] = za
+
+            # Stage 3: Qwen3-VL-32B CLIP once for all unique (prompt, nf) pairs across uncached windows
+            unique_keys = list(dict.fromkeys((prompts[item["i"]], item["nf"]) for item in uncached))
+            text_cache = _encode_unique_prompts(clip, unique_keys, len(refs))
+
+            # Stage 4: Clone H3 DiT once and sample all uncached windows back-to-back while hot in VRAM
+            m = model.clone()
+            m.add_wrapper_with_key(comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, "h3pro_remake_keyframe_until",
+                                   _release_keyframes(float(keyframe_until)))
+
+        master_v = torch.zeros([1, 24, frames_to_latents(padded), h // 16, w // 16], device=dev)
+        lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (
+            len(windows), "" if len(windows) == 1 else "s", total, total / FPS, w, h, int(hold_frames))]
+        pbar = comfy.utils.ProgressBar(len(windows))
+        for item in plan:
+            i, a, nf = item["i"], item["a"], item["nf"]
+            seed_i, carry = item["seed_i"], item["carry"]
+            lat0, latn, kf, key = item["lat0"], item["latn"], item["kf"], item["key"]
+            out_v = item["cached"]
             state = "cached"
             if out_v is None:
-                tk = (prompts[i], nf)
-                if tk not in text_cache:
-                    segments = ["<Video 1>: ", *["<%.1f seconds>" % s for s in stamps(nf)],
-                                *["<Picture %d>: " % (j + 1) for j in range(len(refs))], prompts[i]]
-                    tokens = {"qwen3vl_32b": [[t for s in segments for t in clip.tokenize(s)["qwen3vl_32b"][0]]]}
-                    text_cache[tk] = clip.encode_from_tokens_scheduled(tokens)
-                z = vae.encode(src[a:a + nf])
+                z = z_by_window.pop(i)
                 blocks = [{"kind": "video", "latent_t": z.shape[2], "latent_h": h // 16, "latent_w": w // 16,
                            "ref_audio_t": 0, "latent": z, "audio_latent": None}, *ref_blocks]
                 keyframes = [{"resolved_frame_index": f, "latent": pin_latents[j]} for j, f in kf]
                 values = {"minimax_refs": blocks}
                 if keyframes:
                     values["minimax_keyframes"] = keyframes
-                positive = node_helpers.conditioning_set_values(text_cache[tk], values)
+                positive = node_helpers.conditioning_set_values(text_cache[(prompts[i], nf)], values)
 
-                za = _encode_audio(audio_vae, audio, a, nf)
+                za = za_by_window.pop(i)
                 video = torch.zeros(1, 24, latn, h // 16, w // 16)
                 vmask = torch.ones_like(video)
                 if carry:
@@ -436,7 +555,6 @@ class RemakeHoldSampler(io.ComfyNode):
                 _cache_put(key, owners, out_v)
                 state = "rendered"
             master_v[:, :, lat0 + carry:lat0 + latn] = out_v[:, :, carry:].to(master_v)
-            prev_key = key
             b = min(a + nf, total) - 1
             held = "held %d-%d" % (a, frame_at_latent(carry) + a - 1) if carry else "no hold"
             pinned = ", pins %s" % ", ".join("Picture %d at %d" % (j + 1, f + a) for j, f in kf) if kf else ""
@@ -445,6 +563,7 @@ class RemakeHoldSampler(io.ComfyNode):
             pbar.update(1)
         lines += ["- " + x for x in warnings]
 
+        # Stage 5: Video VAE decode once for the assembled shot
         frames = vae.decode(master_v)
         if frames.dim() == 5:
             frames = frames.reshape(-1, *frames.shape[-3:])

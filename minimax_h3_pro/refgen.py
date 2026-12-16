@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import logging
 import sys
@@ -291,33 +292,122 @@ def _run_h3_image_block_views(block, hs, t_emb, mod_segs, rope_freqs_list, view_
     """Run one H3-Image DiT block over all views while its weights are resident in VRAM.
 
     Keeps peak activation memory at batch-1 size so DynamicVRAM keeps maximum block residency,
-    while sharing `adaln_proj(t_emb)` and weight transfers across all views. Bit-exact to stock `DiTBlock`.
+    while sharing `adaln_proj(t_emb)`, hoisted weight/LoRA casts, and fused INT8 residual epilogues
+    across all views. Bit-exact to stock `DiTBlock`.
     """
+    n = len(hs)
+    dtype = hs[0].dtype
+    device = hs[0].device
+    ck = accelerate._kitchen()
+
     shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = block.adaln_proj(t_emb)
-    for v in range(len(hs)):
-        x = hs[v]
-        segs = mod_segs[v]
-        dtype = x.dtype
-        vo = view_opts[v]
-        vo["block_index"] = bi
+    sc1_raw = 1.0 + scale_msa.to(dtype) if scale_msa.shape[0] <= 64 else None
+    sh1_tbl = shift_msa.to(dtype) if shift_msa.shape[0] <= 64 else None
+    gt1_tbl = gate_msa.to(dtype) if gate_msa.shape[0] <= 64 else None
 
-        h = block.norm1(x)
-        for a, b, row in segs:
-            h[a:b].mul_(1.0 + scale_msa[row].to(dtype)).add_(shift_msa[row].to(dtype))
-        attn_out = block.attn(h, rope_freqs=rope_freqs_list[v], transformer_options=vo)
-        del h
-        for a, b, row in segs:
-            x[a:b].addcmul_(attn_out[a:b], gate_msa[row].to(dtype))
-        del attn_out
+    can_fast_attn = accelerate._can_chunk_dense_attn(block.attn, hs[0], rope_freqs_list[0], ck)
+    if can_fast_attn:
+        attn = block.attn
+        heads, head_dim = attn.heads, attn.head_dim
+        inner = heads * head_dim
+        qw = comfy.model_management.cast_to(attn.q_norm.weight, device=device)
+        kw = comfy.model_management.cast_to(attn.k_norm.weight, device=device)
+        container = comfy.ldm.modules.attention.AttentionTensorContainer
+        opt_attn = comfy.ldm.modules.attention.optimized_attention
 
-        h = block.norm2(x)
-        for a, b, row in segs:
-            h[a:b].mul_(1.0 + scale_mlp[row].to(dtype)).add_(shift_mlp[row].to(dtype))
-        mlp_out = block.mlp(h)
-        del h
-        for a, b, row in segs:
-            x[a:b].addcmul_(mlp_out[a:b], gate_mlp[row].to(dtype))
-        del mlp_out
+        out_ctx = accelerate._cast_linear_once(attn.out_proj, hs[0]) if accelerate._can_nest_two_casts(attn.qkv_proj, device) else contextlib.nullcontext(None)
+        with accelerate._cast_linear_once(attn.qkv_proj, hs[0]) as qkv_prep, out_ctx as out_prep:
+            for v in range(n):
+                x = hs[v]
+                segs = mod_segs[v]
+                vo = view_opts[v]
+                vo["block_index"] = bi
+                length = x.shape[0]
+
+                h = block.norm1(x)
+                for a, b, row in segs:
+                    sc = sc1_raw[row] if sc1_raw is not None else (1.0 + scale_msa[row].to(dtype))
+                    sh = sh1_tbl[row] if sh1_tbl is not None else shift_msa[row].to(dtype)
+                    h[a:b].mul_(sc).add_(sh)
+                qkv = accelerate._linear_call(attn.qkv_proj, qkv_prep, h)
+                del h
+                q, k, val = qkv.split(inner, dim=-1)
+                val = val.view(length, heads, head_dim)
+                q = q.view(1, length, heads, head_dim)
+                k = k.view(1, length, heads, head_dim)
+                rf = rope_freqs_list[v]
+                ck.rms_rope_split_half_(q, k, rf, qw, kw, epsilon=attn.q_norm.eps, rot_dim=rf.shape[-3] * 2)
+                q = q[0]
+                k = k[0]
+                qc = container(q.transpose(0, 1).unsqueeze(0))
+                kc = container(k.transpose(0, 1).unsqueeze(0))
+                vc = container(val.transpose(0, 1).unsqueeze(0))
+                del qkv, q, k, val
+                out = opt_attn(
+                    qc, kc, vc, heads, preferred_attention=attn.comfy_attention, mask=None,
+                    skip_reshape=True, transformer_options=vo,
+                ).squeeze(0)
+                if len(segs) == 1 and isinstance(segs[0][2], int):
+                    row = segs[0][2]
+                    gt = gt1_tbl[row] if gt1_tbl is not None else gate_msa[row].to(dtype)
+                    res = accelerate._linear_call(attn.out_proj, out_prep, out, residual=x, residual_scale=gt)
+                    if res.data_ptr() != x.data_ptr():
+                        x.copy_(res)
+                else:
+                    proj = accelerate._linear_call(attn.out_proj, out_prep, out)
+                    for a, b, row in segs:
+                        gt = gt1_tbl[row] if gt1_tbl is not None else gate_msa[row].to(dtype)
+                        x[a:b].addcmul_(proj[a:b], gt)
+                    del proj
+                del out
+    else:
+        for v in range(n):
+            x = hs[v]
+            segs = mod_segs[v]
+            vo = view_opts[v]
+            vo["block_index"] = bi
+            h = block.norm1(x)
+            for a, b, row in segs:
+                sc = sc1_raw[row] if sc1_raw is not None else (1.0 + scale_msa[row].to(dtype))
+                sh = sh1_tbl[row] if sh1_tbl is not None else shift_msa[row].to(dtype)
+                h[a:b].mul_(sc).add_(sh)
+            attn_out = block.attn(h, rope_freqs=rope_freqs_list[v], transformer_options=vo)
+            del h
+            for a, b, row in segs:
+                gt = gt1_tbl[row] if gt1_tbl is not None else gate_msa[row].to(dtype)
+                x[a:b].addcmul_(attn_out[a:b], gt)
+            del attn_out
+
+    sc2_raw = 1.0 + scale_mlp.to(dtype) if scale_mlp.shape[0] <= 64 else None
+    sh2_tbl = shift_mlp.to(dtype) if shift_mlp.shape[0] <= 64 else None
+    gt2_tbl = gate_mlp.to(dtype) if gate_mlp.shape[0] <= 64 else None
+    fc1, fc2 = block.mlp.fc1, block.mlp.fc2
+    fc2_ctx = accelerate._cast_linear_once(fc2, hs[0]) if accelerate._can_nest_two_casts(fc1, device) else contextlib.nullcontext(None)
+    with accelerate._cast_linear_once(fc1, hs[0]) as fc1_prep, fc2_ctx as fc2_prep:
+        for v in range(n):
+            x = hs[v]
+            segs = mod_segs[v]
+            h = block.norm2(x)
+            for a, b, row in segs:
+                sc = sc2_raw[row] if sc2_raw is not None else (1.0 + scale_mlp[row].to(dtype))
+                sh = sh2_tbl[row] if sh2_tbl is not None else shift_mlp[row].to(dtype)
+                h[a:b].mul_(sc).add_(sh)
+            f1 = accelerate._linear_call(fc1, fc1_prep, h)
+            del h
+            if len(segs) == 1 and isinstance(segs[0][2], int):
+                row = segs[0][2]
+                gt = gt2_tbl[row] if gt2_tbl is not None else gate_mlp[row].to(dtype)
+                res = accelerate._linear_call(fc2, fc2_prep, f1, "swiglu", residual=x, residual_scale=gt)
+                del f1
+                if res.data_ptr() != x.data_ptr():
+                    x.copy_(res)
+            else:
+                mc = accelerate._linear_call(fc2, fc2_prep, f1, "swiglu")
+                del f1
+                for a, b, row in segs:
+                    gt = gt2_tbl[row] if gt2_tbl is not None else gate_mlp[row].to(dtype)
+                    x[a:b].addcmul_(mc[a:b], gt)
+                del mc
 
 
 def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, seed, steps, pbar):
@@ -377,6 +467,16 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
             base_opts = dict(t_opts)
             base_opts["prefetch_dynamic_vbars"] = model.is_dynamic()
             base_opts["sample_sigmas"] = sigmas
+            has_builtin_attn = bool(dm.blocks and getattr(getattr(dm.blocks[0].attn, "comfy_attention", None), "function", None) is not None)
+            if not has_builtin_attn and not accelerate._has_external_attn_override(base_opts):
+                int8_fn = accelerate._dense_int8_attention(device)
+                if int8_fn is not None:
+                    def _int8_override(_, *a, **kw):
+                        return int8_fn(*a, **kw)
+                    if getattr(int8_fn, "container_function", None) is not None:
+                        _int8_override.container_function = int8_fn.container_function
+                    _int8_override._h3pro_int8_attn = True
+                    base_opts["optimized_attention_override"] = _int8_override
 
             xs = []
             orig_shapes = []
