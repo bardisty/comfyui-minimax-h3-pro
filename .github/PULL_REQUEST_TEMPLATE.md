@@ -1,5 +1,6 @@
 <!-- Title: short summary, e.g. "fix: handle non-24fps input in Frames to AV Latent".
-     GitHub uses merged PR titles to generate the release notes. -->
+     The GitHub release lists merged PR titles.
+     A PR that bumps the version also needs a "## Release notes" section, written for users. It opens the release. -->
 
 ## What and why
 
