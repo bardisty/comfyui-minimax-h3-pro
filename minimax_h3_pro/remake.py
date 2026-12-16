@@ -32,6 +32,7 @@ import comfy.utils
 import node_helpers
 from comfy_api.latest import io, ui
 
+from . import ref_ir
 from .encode import FPS_TOOLTIP, check_fps
 
 CATEGORY = "MiniMax H3 Pro"
@@ -162,8 +163,9 @@ def schedule_warnings(prompts, sigmas):
     if given is None:
         return []
 
-    def task(prompt):
-        return "swap" if TASK_TAGS["swap"] in prompt else "edit" if TASK_TAGS["edit"] in prompt else None
+    def task(prompt):  # from the start of the summary only: a tag quoted elsewhere in the prompt doesn't count
+        summary = ref_ir.parse_fields(prompt).get("summary", "").lstrip()
+        return next((t for t, tag in TASK_TAGS.items() if summary.startswith(tag)), None)
 
     wrong = [i + 1 for i, p in enumerate(prompts) if task(p) not in (None, given)]
     if not wrong:

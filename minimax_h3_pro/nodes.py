@@ -737,8 +737,8 @@ class H3ProHiResPass(io.ComfyNode):
                                          "exactly your image. Needs first_frame connected here and on pass 1. Match pass "
                                          "1's lock: Image to Video locks by default, Image + References to Video doesn't. "
                                          "A strength mask on the latent is kept, unless all it does is hold the whole "
-                                         "first frame, which looks the same as pass 1's lock; turn this on to keep "
-                                         "frame 0 then."),
+                                         "first frame, which looks the same as pass 1's lock; turn this on, with "
+                                         "first_frame connected, to keep frame 0 then."),
                 io.Boolean.Input("freeze_audio", default=True,
                                  tooltip="Keep pass 1's audio exactly; the hi-res pass only refines the picture."),
                 io.Boolean.Input("enabled", default=True,

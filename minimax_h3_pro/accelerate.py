@@ -534,7 +534,8 @@ def _node_summary(base_model, mode, prev_info=None):
                        "RX 7000-series or newer under ROCm, and ComfyUI's comfy_kitchen package; only the fast blocks "
                        "run" % (kernels, "they need" if both else "it needs"))
     if mode == "auto" and not is_img and not _has_external_attn_override(t_opts) and "Sol-Attn" not in desc:
-        line += "\nSol-Attn unavailable on this setup; running dense INT8" if "INT8" in desc else "\nSol-Attn unavailable on this setup"
+        line += ("\n- Sol-Attn unavailable on this setup; running dense INT8" if "INT8" in desc
+                 else "\n- Sol-Attn unavailable on this setup")
     return line
 
 

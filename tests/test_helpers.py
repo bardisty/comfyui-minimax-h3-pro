@@ -372,6 +372,8 @@ def test_remake_warns_on_the_other_tasks_schedule():
     repeated = remake.schedule_warnings([edit_prompt] * 3, swap)  # split_prompts repeats one prompt per window
     assert repeated[0].startswith("the prompt is written for edit (its summary starts")
     assert remake_prompt.TASKS["swap (people)"]["tag"] == remake.TASK_TAGS["swap"]
+    quoted = edit_prompt + "\ndetailed_description: unlike a [video editing + character replacement] run, nothing ..."
+    assert "written for edit" in remake.schedule_warnings([quoted], swap)[0]  # only the summary's own tag counts
 
 
 def test_remake_prompts_pins_and_padding():
