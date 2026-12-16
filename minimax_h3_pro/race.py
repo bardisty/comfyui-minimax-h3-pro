@@ -188,7 +188,7 @@ class RaceResults(io.ComfyNode):
         if line:
             lines.append(line)
         if frames_a.shape[0] != frames_b.shape[0]:
-            lines.append("the renders have %d and %d frames; the side-by-side keeps the first %d" % (
+            lines.append("- the renders have %d and %d frames; the side-by-side keeps the first %d" % (
                 frames_a.shape[0], frames_b.shape[0], min(frames_a.shape[0], frames_b.shape[0])))
 
         def title(laps):

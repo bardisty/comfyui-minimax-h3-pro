@@ -9,6 +9,17 @@ from comfy_api.latest import io, ui
 CATEGORY = "MiniMax H3 Pro"
 
 
+FPS_TOOLTIP = ("The source video's frame rate (Get Video Components). H3 works at 24 fps, so any other rate stops "
+               "with an error instead of changing the video's speed.")
+
+
+def check_fps(fps):
+    """Stop on a source that isn't 24 fps, H3's rate, instead of silently changing its speed."""
+    if fps is not None and abs(float(fps) - 24) > 0.05:
+        raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.2fx as long; convert it "
+                         "to 24 fps first (for example ffmpeg -i in.mp4 -r 24 out.mp4)" % (fps, fps / 24))
+
+
 def _mask_to_latent_grid(mask, latent_t, lat_h, lat_w):
     """[N, H, W] strength per frame (N = 17k+5, or 1 for a static mask) -> [1, 1, latent_t, lat_h, lat_w]. H3 packs
     the first frame alone and then groups of 4, so each latent frame takes the max over the frames it covers, and each
@@ -56,9 +67,7 @@ class EncodeFramesAV(io.ComfyNode):
                                           "around a face. Without it everything is refined."),
                     io.Audio.Input("audio", optional=True, tooltip="The shot's soundtrack (frozen, not regenerated)."),
                     io.Vae.Input("audio_vae", optional=True, tooltip="The H3 audio VAE, needed for audio."),
-                    io.Float.Input("fps", optional=True, force_input=True,
-                                   tooltip="The source video's frame rate (Get Video Components). H3 works at 24 fps, so "
-                                           "any other rate stops with an error instead of changing the video's speed.")],
+                    io.Float.Input("fps", optional=True, force_input=True, tooltip=FPS_TOOLTIP)],
             outputs=[io.Latent.Output(tooltip="The joint audio-video latent with its strength mask, for a refine."),
                      io.Int.Output(display_name="frame_count",
                                    tooltip="The input's frame count, before padding: trim the decoded video to it.")],
@@ -68,9 +77,7 @@ class EncodeFramesAV(io.ComfyNode):
     def execute(cls, frames, vae, strength=None, audio=None, audio_vae=None, fps=None) -> io.NodeOutput:
         from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS, video_latent_t
         from .nodes import _encode_audio
-        if fps is not None and abs(float(fps) - 24) > 0.05:
-            raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.2fx as long; convert it "
-                             "to 24 fps first (for example ffmpeg -i in.mp4 -r 24 out.mp4)" % (fps, fps / 24))
+        check_fps(fps)
         orig = frames.shape[0]
         n = max(5, orig + (5 - orig) % 17)
         if n > orig:
@@ -101,7 +108,7 @@ class EncodeFramesAV(io.ComfyNode):
         if audio is not None:
             got, want = audio["waveform"].shape[-1] / float(audio["sample_rate"]), n / 24
             if abs(got - want) > 0.05:
-                info += "\naudio is %.2f s; %s to the video's %.2f s" % (
+                info += "\n- audio is %.2f s; %s to the video's %.2f s" % (
                     got, "padded with silence" if got < want else "cut", want)
         return io.NodeOutput(latent, orig, ui=ui.PreviewText(info))
 
@@ -144,7 +151,7 @@ class RegionHiRes(io.ComfyNode):
         share = float(mask_pos.sum()) / mask_pos.numel()
         info = "the preview replaces %.0f%% of the footage" % (share * 100)
         if share > 0.999:
-            info += ("\nthe strength mask covers the whole frame, so all of the footage is replaced; connect the region "
+            info += ("\n- the strength mask covers the whole frame, so all of the footage is replaced; connect the region "
                      "to strength on Frames to AV Latent")
         return io.NodeOutput({"samples": comfy.nested_tensor.NestedTensor((video, aud)),
                               "noise_mask": comfy.nested_tensor.NestedTensor((vmask, amask))}, ui=ui.PreviewText(info))

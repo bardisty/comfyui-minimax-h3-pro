@@ -203,9 +203,20 @@ def _project_and_add_residual(x, proj_in, linear, segs, gate, chunk_size, input_
                 x[c0:c1].addcmul_(out, gate[row[c0 - a:c1 - a]].to(dtype))
 
 
-def _dense_int8_attention():
+def _dense_int8_attention(device=None):
+    """ComfyUI's INT8 attention, or None when it can't run on `device` (the model's load device): the kernel is
+    CUDA or ROCm only, the same check ComfyUI makes before using it for a model."""
     if not comfy.ldm.modules.attention.COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE:
         return None
+    if device is not None:
+        ck = _kitchen()
+        check = getattr(ck, "int8_attention_is_available", None) if ck is not None else None
+        if check is not None:
+            try:
+                if not check(device):
+                    return None
+            except TypeError:  # an older comfy_kitchen without the device argument
+                pass
     return comfy.ldm.modules.attention.get_attention_function("comfy_kitchen_int8", None)
 
 
@@ -310,7 +321,7 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
 
     # Dense INT8 attention when no custom attention backend was set upstream
     if not has_user_attn:
-        int8_fn = _dense_int8_attention()
+        int8_fn = _dense_int8_attention(getattr(base_model, "load_device", None))
         if int8_fn is not None:
             m.set_model_optimized_attention(int8_fn)
             override = m.model_options.get("transformer_options", {}).get("optimized_attention_override")
@@ -481,7 +492,7 @@ def describe_acceleration(model, mode="auto", enable_sparse=True):
     if _has_external_attn_override(t_opts):
         return ", fast blocks (upstream attention kept)"
     effective_sparse = bool(enable_sparse) and not _is_image_model(model)
-    has_int8 = _dense_int8_attention() is not None
+    has_int8 = _dense_int8_attention(getattr(model, "load_device", None)) is not None
     has_sol = (
         mode == "auto"
         and effective_sparse
@@ -509,6 +520,10 @@ def _node_summary(base_model, mode, prev_info=None):
     desc = describe_acceleration(base_model, mode, enable_sparse=not is_img).lstrip(", ")
     line = "%s (H3-Image): %s" % (mode, desc) if is_img else "%s: %s" % (mode, desc)
     t_opts = base_model.model_options.get("transformer_options", {})
+    device = getattr(getattr(base_model, "load_device", None), "type", None)
+    if device not in (None, "cuda") and not _has_external_attn_override(t_opts) and desc == "fast blocks":
+        return line + ("\n- INT8 attention and Sol-Attn need an NVIDIA GPU (CUDA) or an AMD GPU with ROCm; on %s only "
+                       "the fast blocks run, a smaller speedup that hasn't been measured there" % device)
     if mode == "auto" and not is_img and not _has_external_attn_override(t_opts) and "Sol-Attn" not in desc:
         line += "\nSol-Attn unavailable on this setup; running dense INT8" if "INT8" in desc else "\nSol-Attn unavailable on this setup"
     return line

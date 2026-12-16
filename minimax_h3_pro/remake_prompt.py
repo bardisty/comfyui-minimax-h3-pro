@@ -25,8 +25,8 @@ from . import ref_ir, remake
 CATEGORY = "MiniMax H3 Pro"
 FPS = remake.FPS
 TASKS = {
-    "swap (people)": {"tag": "[video editing + character replacement]", "short": "swap"},
-    "edit (objects, setting, weather, light)": {"tag": "[video editing]", "short": "edit"},
+    "swap (people)": {"tag": remake.TASK_TAGS["swap"], "short": "swap"},
+    "edit (objects, setting, weather, light)": {"tag": remake.TASK_TAGS["edit"], "short": "edit"},
 }
 SHEET_STEP = 12          # a contact-sheet tile every 0.5 s, as Viggle's writer uses
 SEPARATOR = "\n---\n"
@@ -323,6 +323,7 @@ class RemakePrompt(io.ComfyNode):
                 io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01, advanced=True,
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=3000, min=512, max=8192, advanced=True, tooltip="Local LLM only."),
+                io.Float.Input("fps", optional=True, force_input=True, tooltip=remake.FPS_TOOLTIP),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="One part per window, for the sampler's prompt."),
                      io.String.Output(display_name="pins", tooltip="For the sampler's pins."),
@@ -342,8 +343,9 @@ class RemakePrompt(io.ComfyNode):
     @classmethod
     def execute(cls, idea, task, source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, provider, claude_model,
                 claude_effort, soundtrack, seed, ref_2=None, ref_3=None, ref_4=None, temperature=0.6, max_tokens=3000,
-                llm=None) -> io.NodeOutput:
+                llm=None, fps=None) -> io.NodeOutput:
         from .nodes import NO_LLM, PROVIDERS, _prompt_key, _recall, _remember
+        remake.check_fps(fps)
         total = int(source.shape[0])
         windows, _ = remake.plan_windows(total, int(chunk_frames), int(overlap_frames), int(hold_frames))
         refs = [r[:1] for r in (ref_1, ref_2, ref_3, ref_4) if r is not None]
@@ -359,6 +361,8 @@ class RemakePrompt(io.ComfyNode):
             if provider != PROVIDERS[0] and llm is None:
                 raise ValueError(NO_LLM)
             cuts = detect_cuts(source)
+            # the system prompt is part of the key, so a cached prompt goes stale when the writer's rules change
+            system = system_prompt(task, True) if provider == PROVIDERS[0] else None
             jobs = []
             for i, (a, nf) in enumerate(windows):
                 frames = source[a:a + nf]
@@ -368,7 +372,7 @@ class RemakePrompt(io.ComfyNode):
                 sheet = contact_sheet(frames, a)
                 images = [("<Picture %d>:" % (j + 1), r) for j, r in enumerate(refs)] + \
                          [("Contact sheet of <Video 1> for this window:", sheet)]
-                key = _prompt_key("remake", user, task, seed, provider,
+                key = _prompt_key("remake", system, user, task, seed, provider,
                                   claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
                                   claude_effort, sheet, *refs)
                 jobs.append({"i": i, "user": user, "images": images, "key": key, "nf": nf})

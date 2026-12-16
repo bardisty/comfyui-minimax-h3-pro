@@ -1,0 +1,51 @@
+"""The status dot on a node's report comes from web/run_info.js: warnings are lines starting with "- " (plus a few
+phrases), so every warning a node writes has to start that way to show amber instead of green."""
+
+import pathlib
+import re
+
+JS = (pathlib.Path(__file__).resolve().parents[1] / "web" / "run_info.js").read_text(encoding="utf-8")
+
+
+def _regex(name):
+    m = re.search(r"const %s =\s*/(.+)/(\w*);" % name, JS)
+    flags = (re.I if "i" in m.group(2) else 0) | (re.M if "m" in m.group(2) else 0)
+    return re.compile(m.group(1), flags)
+
+
+ERROR_RE, WARN_RE = _regex("ERROR_RE"), _regex("WARN_RE")
+
+
+def classify(text):
+    return "error" if ERROR_RE.search(text) else "warn" if WARN_RE.search(text) else "ok"
+
+
+def test_report_warnings_show_amber():
+    for text in [
+        "image to video (i2va), first frame locked\n- the prompt was written for first and last frame, but only "
+        "first_frame is connected here; connect the same frames as on Context-IR Prompt",
+        "image to video (i2va)\n- lock_first_frame is on, but only last_frame is connected, so nothing is locked",
+        "image to video (i2va)\n- drive_audio is 4.10 s; padded with silence to the clip's 5.17 s",
+        "2560x1440, first frame locked, audio frozen\n- first_frame is 1024x768, resized to 2560x1440; connect "
+        "Canvas & Timing's hires_first_frame to keep the photo's detail",
+        "2560x1440, first frame free, audio frozen\n- last_frame is connected, but pass 1's conditioning has no last "
+        "frame to replace, so it isn't used",
+        "first frame + 2 references (<Picture 1> to <Picture 3>)\n- the prompt cites up to <Picture 4>, but 3 images "
+        "are connected",
+        "124 frames\n- audio is 3.00 s; padded with silence to the video's 5.17 s",
+        "the preview replaces 100% of the footage\n- the strength mask covers the whole frame",
+        "1 window, 124 frames (5.2s) at 864x480, 17-frame latent hold at each join:\n- Picture 1 is 1024x768, "
+        "another shape than the 1280x720 shot",
+    ]:
+        assert classify(text) == "warn", text
+
+
+def test_plain_reports_stay_green():
+    for text in [
+        "image to video (i2va), first frame locked\ndrive_audio 6.45 s, locked",
+        "2560x1440, first frame locked, audio frozen",
+        "124 frames, padded to 124 with the last frame",
+        "3 windows, 294 frames (12.2s) at 640x480, 17-frame latent hold at each join:\n#1: frames 0-123, seed 0, "
+        "no hold, new from frame 0 [rendered]",
+    ]:
+        assert classify(text) == "ok", text

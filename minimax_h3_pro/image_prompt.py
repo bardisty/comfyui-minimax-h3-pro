@@ -157,10 +157,13 @@ class H3ProImagePrompt(io.ComfyNode):
             caption, ratio = idea.strip(), aspect_ratio
             if ratio == AUTO:
                 ratio = "1:1"
-                notes.append("enhance is off and aspect_ratio is auto, so the canvas is 1:1; set aspect_ratio")
+                notes.append("- enhance is off and aspect_ratio is auto, so the canvas is 1:1; set aspect_ratio")
             notes.append("enhance is off: used your text as the caption, word for word")
         else:
-            key = _prompt_key("h3image", guides.IMAGE_PE_COMMIT, idea, aspect_ratio, seed, provider,
+            # the user message is code's wrapper around MiniMax's pinned task prompt, so it's part of the key too
+            key = _prompt_key("h3image", guides.IMAGE_PE_COMMIT, SCHEMA,
+                              user_message(guides.load_image_pe("task"), idea, aspect_ratio)
+                              if provider == PROVIDERS[0] else None, idea, aspect_ratio, seed, provider,
                               claude_model if provider == PROVIDERS[0] else (temperature, max_tokens), claude_effort)
             cached = _recall(key) if provider == PROVIDERS[0] else None
             if cached is not None:
@@ -186,7 +189,7 @@ class H3ProImagePrompt(io.ComfyNode):
                     notes.append("the LLM chose %s; used your %s" % (ratio, aspect_ratio))
                 ratio = aspect_ratio
             elif ratio not in RATIOS:
-                notes.append("the LLM chose no valid ratio (%r), so the canvas is 1:1" % ratio)
+                notes.append("- the LLM chose no valid ratio (%r), so the canvas is 1:1" % ratio)
                 ratio = "1:1"
         w, h = canvas(ratio, megapixels)
         hw, hh = scaled(w, h, hires_scale)
