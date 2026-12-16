@@ -88,7 +88,7 @@ Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untou
 
 ### Example workflows
 
-Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI.
+Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring: each link must join an output and an input that both list it, and the link's type must fit both slots. The daily ComfyUI compatibility job checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets.
 
 MiniMax Example 12 is the source for FilmComp Example 09. With the two repositories checked out side by side, run `python .github/scripts/sync_filmcomp_example.py` here after editing the workflow, thumbnail, dancer clip or review video. The command overwrites those four FilmComp files. Add `--check` to detect differences without writing or `--filmcomp PATH` to select another checkout. Review and commit the changes in each repository separately. Each README has its own guide.
 
