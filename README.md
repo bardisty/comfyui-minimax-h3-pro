@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
-  <a href="#speed"><strong>2.4x faster</strong> at 768p from text &ensp;|&ensp; <strong>4.4x faster</strong> on a 2K hi-res pass</a><br>
+  <a href="#speed"><strong>2.4x faster</strong> at 768p from text and <strong>4.4x faster</strong> on a 2K hi-res pass</a><br>
   <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM</sub>
 </p>
 
@@ -28,7 +28,7 @@
 
 Add **Fast Sampling (H3 Pro)** to the `MODEL` wire right after **Load Diffusion Model** (`UNETLoader`). Leave `speed` on `auto`. One node covers both passes and reduces peak VRAM use during hi-res sampling. It works with stock H3 templates, custom workflows, H3-Image and Viggle Remake.
 
-**Time per step on an RTX 5080** — Step 1 includes moving weights onto the GPU, so the table averages the remaining steps.
+The table shows **average time per step on an RTX 5080**. We excluded the first step because it includes loading the model onto the GPU.
 
 | Benchmark | Stock | `dense int8` | `auto` (default) |
 | --- | ---: | ---: | ---: |
@@ -37,7 +37,9 @@ Add **Fast Sampling (H3 Pro)** to the `MODEL` wire right after **Load Diffusion 
 
 The `dense int8` comparisons used separate stock runs of 26.8 and 111.3 seconds per step. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
 
-**GPU support** — INT8 attention and Sol-Attn need an NVIDIA GTX 16 series, RTX 20 series or newer, or an AMD GPU with matrix cores (Radeon RX 7000 series or newer under ROCm). On Apple Silicon (MPS) and other devices, only the fast blocks run. The speedup there is unmeasured. Check the node's report to see what's active.
+### GPU support
+
+INT8 attention and Sol-Attn run on NVIDIA GPUs starting with the GTX 16 and RTX 20 series, and on AMD GPUs with matrix cores under ROCm (Radeon RX 7000 series or newer). On Apple Silicon (MPS) and other devices, only the fast blocks run. The speedup there is unmeasured. Check the node's report to see what's active.
 
 ### Benchmarks with the model already loaded
 
@@ -55,7 +57,7 @@ The chart excludes model loading and covers video generation, hi-res refinement,
 
 Use **Python 3.10+** and a ComfyUI build with the built-in **MiniMax H3 Image to Video** node.
 
-**ComfyUI-Manager** — Search for **MiniMax H3 Pro**, install it, and restart ComfyUI. Look for **MiniMax H3 Pro** in the node library.
+In **ComfyUI-Manager**, search for **MiniMax H3 Pro**, install it and restart ComfyUI. Look for **MiniMax H3 Pro** in the node library.
 
 <details>
 <summary><strong>Manual install with Git</strong></summary>
@@ -110,7 +112,9 @@ For other workflows, check the model notes on the canvas before downloading weig
 | SAM 3.1 Multiplex for tracking in Example 12 | `checkpoints/` | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) |
 | Local vision LLM such as `qwen3vl_8b_fp8_scaled` (to write prompts without Claude) | `text_encoders/` | [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) |
 
-**Extra node packs** — [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds optional identity scores in Example 02. Example 08 uses Photo Finish for keyframe approval and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for ProRes export. Example 12 uses FilmComp and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes).
+### Extra node packs
+
+[Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds optional identity scores in Example 02. Example 08 uses Photo Finish for keyframe approval and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for ProRes export. Example 12 uses FilmComp and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes).
 
 ## Examples
 
@@ -182,7 +186,7 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. For example
 
 Times are from an RTX 5080 with 16 GB VRAM and 64 GB system RAM. All twelve workflows now use **Fast Sampling** on `auto`, but the runs below used different settings.
 
-- **01–06** predate `auto` acceleration.
+- **01 to 06** predate `auto` acceleration.
 - **07 and 11** include a cold start on `auto` and about a minute for Claude to write the prompts.
 - **08** ran at `dense int8` speed.
 - **09 and 10** include both stock and `auto` runs.
@@ -221,7 +225,7 @@ Use <kbd>Ctrl</kbd>+<kbd>M</kbd> to mute or enable a preview and <kbd>Ctrl</kbd>
 
 </details>
 
-**Prompt writers** — Examples **03, 06, 09 and 10** run as supplied without an API key. The others default to Claude and may send text, sample frames and reference images to Anthropic. [Set up Claude or switch to a local writer](#credentials) before queueing.
+Examples **03, 06, 09 and 10** run without an API key. The other examples use Claude by default and may send text, sample frames and reference images to Anthropic. [Set up Claude or switch to a local writer](#credentials) before queueing.
 
 ### 01. Animate an old photo
 
@@ -711,7 +715,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 
 Keys stay out of workflow JSON, prompt caches and node reports.
 
-**Local vision model** — Set `provider` to `local LLM (llm input)` on each prompt writer. Connect a vision model such as [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) to `llm`. If the example already has a bypassed local loader, select it and press <kbd>Ctrl</kbd>+<kbd>B</kbd> to enable it. Check the node report for missing dialogue or unwanted cuts before rendering.
+To use a **local vision model**, set `provider` to `local LLM (llm input)` on each prompt writer. Connect a vision model such as [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) to `llm`. If the example already has a bypassed local loader, select it and press <kbd>Ctrl</kbd>+<kbd>B</kbd> to enable it. Check the node report for missing dialogue or unwanted cuts before rendering.
 
 ## Prompt guides and caching
 
