@@ -209,6 +209,8 @@ def _dense_int8_attention(device=None):
     if not comfy.ldm.modules.attention.COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE:
         return None
     if device is not None:
+        if getattr(device, "type", None) != "cuda":  # ROCm devices are "cuda" too
+            return None
         ck = _kitchen()
         check = getattr(ck, "int8_attention_is_available", None) if ck is not None else None
         if check is not None:
@@ -340,6 +342,7 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
         and ck is not None
         and hasattr(ck, "sol_attn_chunked")
         and hasattr(ck, "sol_attn_is_available")
+        and ck.sol_attn_is_available(getattr(base_model, "load_device", None))
     )
     initial_sigma_start = None
     if use_sparse:
@@ -521,9 +524,15 @@ def _node_summary(base_model, mode, prev_info=None):
     line = "%s (H3-Image): %s" % (mode, desc) if is_img else "%s: %s" % (mode, desc)
     t_opts = base_model.model_options.get("transformer_options", {})
     device = getattr(getattr(base_model, "load_device", None), "type", None)
+    both = mode == "auto" and not is_img  # Sol-Attn applies only to auto on H3 video
+    kernels = "INT8 attention and Sol-Attn" if both else "INT8 attention"
     if device not in (None, "cuda") and not _has_external_attn_override(t_opts) and desc == "fast blocks":
-        return line + ("\n- INT8 attention and Sol-Attn need an NVIDIA GPU (CUDA) or an AMD GPU with ROCm; on %s only "
-                       "the fast blocks run, a smaller speedup that hasn't been measured there" % device)
+        return line + ("\n- %s %s an NVIDIA GPU (CUDA) or an AMD GPU with ROCm; on %s only the fast blocks run, a "
+                       "smaller speedup that hasn't been measured there" % (kernels, "need" if both else "needs", device))
+    if device == "cuda" and not _has_external_attn_override(t_opts) and desc == "fast blocks":
+        return line + ("\n- %s can't run on this GPU: %s an NVIDIA GTX 16 or RTX 20-series or newer, or an AMD Radeon "
+                       "RX 7000-series or newer under ROCm, and ComfyUI's comfy_kitchen package; only the fast blocks "
+                       "run" % (kernels, "they need" if both else "it needs"))
     if mode == "auto" and not is_img and not _has_external_attn_override(t_opts) and "Sol-Attn" not in desc:
         line += "\nSol-Attn unavailable on this setup; running dense INT8" if "INT8" in desc else "\nSol-Attn unavailable on this setup"
     return line
@@ -537,7 +546,8 @@ class H3ProFastSampling(io.ComfyNode):
             display_name="Fast Sampling (H3 Pro)",
             category=CATEGORY,
             search_aliases=["minimax h3 pro", "accelerate", "speed", "fast", "int8", "sparse", "sol-attn", "vram", "optimize"],
-            description="Speeds up MiniMax H3 sampling roughly 2-5x and cuts peak VRAM spikes on hi-res passes. "
+            description="Speeds up MiniMax H3 sampling roughly 2-5x on NVIDIA and AMD ROCm GPUs and cuts peak VRAM "
+                        "spikes on hi-res passes. "
                         "Place it anywhere along a MiniMax H3 model wire. Works with ComfyUI's stock nodes, Sampling "
                         "Preset, KSampler, Remake Chunked Sampler, and H3-Image, and one node right after UNETLoader "
                         "covers both pass 1 and pass 2.",
@@ -545,7 +555,8 @@ class H3ProFastSampling(io.ComfyNode):
                 io.Model.Input("model", tooltip="A MiniMax H3 video or H3-Image model (from UNETLoader, a LoRA loader, "
                                                 "or ModelSamplingMiniMaxH3)."),
                 io.Combo.Input("speed", options=MODES, default=MODES[0],
-                               tooltip="auto: fastest (roughly 2-5x faster on video, lower peak VRAM on hi-res passes). "
+                               tooltip="auto: fastest (roughly 2-5x faster on video on NVIDIA and AMD ROCm GPUs, "
+                                       "lower peak VRAM on hi-res passes). "
                                        "Uses full INT8 attention on early steps, then sparse attention (Sol-Attn) while "
                                        "keeping your prompt, references, and audio full. On hi-res/refine passes, runs "
                                        "sparse on every step. On H3-Image, uses dense INT8 and fast blocks. "

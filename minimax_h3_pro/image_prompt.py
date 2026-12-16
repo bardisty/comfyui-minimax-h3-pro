@@ -160,17 +160,18 @@ class H3ProImagePrompt(io.ComfyNode):
                 notes.append("- enhance is off and aspect_ratio is auto, so the canvas is 1:1; set aspect_ratio")
             notes.append("enhance is off: used your text as the caption, word for word")
         else:
-            # the user message is code's wrapper around MiniMax's pinned task prompt, so it's part of the key too
-            key = _prompt_key("h3image", guides.IMAGE_PE_COMMIT, SCHEMA,
-                              user_message(guides.load_image_pe("task"), idea, aspect_ratio)
-                              if provider == PROVIDERS[0] else None, idea, aspect_ratio, seed, provider,
-                              claude_model if provider == PROVIDERS[0] else (temperature, max_tokens), claude_effort)
-            cached = _recall(key) if provider == PROVIDERS[0] else None
+            claude = provider == PROVIDERS[0]
+            # the request itself is part of the key, so a cached caption goes stale when the request changes
+            request = (guides.load_image_pe("system"),
+                       user_message(guides.load_image_pe("task"), idea, aspect_ratio)) if claude else None
+            key = _prompt_key("h3image", guides.IMAGE_PE_COMMIT, SCHEMA, request, idea, aspect_ratio, seed, provider,
+                              claude_model if claude else (temperature, max_tokens), claude_effort)
+            cached = _recall(key) if claude else None
             if cached is not None:
                 fields, note = cached
                 notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
-            elif provider == PROVIDERS[0]:
-                fields, usage = cls._claude(idea, aspect_ratio, claude_model, claude_effort)
+            elif claude:
+                fields, usage = cls._claude(request, aspect_ratio, claude_model, claude_effort)
                 notes.append(usage)
                 _remember(key, fields, usage)
             else:
@@ -206,14 +207,12 @@ class H3ProImagePrompt(io.ComfyNode):
         return io.NodeOutput(caption, w, h, hw, hh, report, ui=ui.PreviewText(report))
 
     @staticmethod
-    def _claude(idea, aspect_ratio, model, effort):
+    def _claude(request, aspect_ratio, model, effort):
         from . import llm_claude
         schema = SCHEMA if aspect_ratio == AUTO else dict(
             SCHEMA, properties=dict(SCHEMA["properties"], aspect_ratio={"type": "string", "enum": [aspect_ratio]}))
         try:
-            return llm_claude.write_ir(guides.load_image_pe("system"),
-                                       user_message(guides.load_image_pe("task"), idea, aspect_ratio), [], model,
-                                       effort, schema=schema)
+            return llm_claude.write_ir(*request, [], model, effort, schema=schema)
         except llm_claude.ClaudeError as e:
             raise RuntimeError("H3-Image Prompt: %s" % e) from e
 

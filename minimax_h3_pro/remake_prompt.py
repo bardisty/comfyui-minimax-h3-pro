@@ -372,12 +372,13 @@ class RemakePrompt(io.ComfyNode):
                 sheet = contact_sheet(frames, a)
                 images = [("<Picture %d>:" % (j + 1), r) for j, r in enumerate(refs)] + \
                          [("Contact sheet of <Video 1> for this window:", sheet)]
-                key = _prompt_key("remake", system, user, task, seed, provider,
+                key = _prompt_key("remake", system, user, ref_ir.SCHEMA, [label for label, _ in images], task, seed,
+                                  provider,
                                   claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
                                   claude_effort, sheet, *refs)
                 jobs.append({"i": i, "user": user, "images": images, "key": key, "nf": nf})
             results = cls._write(jobs, task, provider, claude_model, claude_effort, llm, seed, temperature,
-                                 max_tokens, _recall, _remember)
+                                 max_tokens, _recall, _remember, system)
             parts, notes = [], []
             for job, (fields, note) in zip(jobs, results):
                 parts.append(fold_ascii(ref_ir.assemble(fields)))
@@ -396,12 +397,13 @@ class RemakePrompt(io.ComfyNode):
                              int(hold_frames), report, ui=ui.PreviewText(report))
 
     @classmethod
-    def _write(cls, jobs, task, provider, model, effort, llm, seed, temperature, max_tokens, recall, remember):
+    def _write(cls, jobs, task, provider, model, effort, llm, seed, temperature, max_tokens, recall, remember,
+               system=None):
         """-> [(fields, report note)] per job, in order: Claude windows in parallel, cached ones reused."""
         from .nodes import PROVIDERS
         if provider == PROVIDERS[0]:
             from . import llm_claude
-            system = system_prompt(task, True)
+            system = system or system_prompt(task, True)  # the one the cache keys were made with
             lock = threading.Lock()  # the prompt cache is a plain dict shared by the window threads
 
             def one(job):

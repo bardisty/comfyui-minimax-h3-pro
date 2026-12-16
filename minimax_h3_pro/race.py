@@ -70,7 +70,7 @@ def steps(n):
 
 def describe(laps):
     if laps.sampling is None:
-        return "%s: not timed (no sampler ran with this Stopwatch's model in this run)" % laps.label
+        return "- %s: not timed (no sampler ran with this Stopwatch's model in this run)" % laps.label
     line = "%s: %s in %s" % (laps.label, steps(laps.steps), clock(laps.sampling))
     if laps.steady is not None:
         line += " (first step %s, then %s s/step)" % (clock(laps.first),

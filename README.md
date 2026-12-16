@@ -36,7 +36,7 @@ If you want to benchmark it on your own GPU, Examples 09 and 10 run the same ren
 
 These figures measure steady sampling time after step 1, since step 1 includes moving the model onto the GPU. The 2K pass sees the biggest jump because sparse attention skips far more work on longer token sequences. (`dense int8` was timed in a separate run of the same workflows; its speedups are relative to that run's stock times of 26.8 and 111.3 s/step.)
 
-**Which GPUs get the speedup.** Most of it comes from INT8 attention and Sol-Attn, ComfyUI kernels that run only on NVIDIA GPUs (INT8 on RTX 20-series and newer, Sol-Attn on RTX 30-series and newer) and on AMD GPUs with matrix cores under ROCm. On Apple Silicon (MPS) and other devices, **Fast Sampling** still runs its fast blocks. That speedup is smaller and hasn't been measured there. The node's report shows which parts are active on your machine.
+**Which GPUs get the speedup.** Most of it comes from INT8 attention and Sol-Attn, ComfyUI kernels that run only on NVIDIA GPUs from the GTX 16 and RTX 20-series on and on AMD GPUs with matrix cores (Radeon RX 7000-series and newer) under ROCm. On Apple Silicon (MPS) and other devices, **Fast Sampling** still runs its fast blocks. That speedup is smaller and hasn't been measured there. The node's report shows which parts are active on your machine.
 
 ![Example 10's 2K hi-res pass side by side: 7:28 with stock nodes vs. 1:49 with H3 Pro](docs/images/race_hires.webp)
 
@@ -516,7 +516,7 @@ Leave `steps` or `denoise` at `0` to use the preset's value. Both hi-res presets
 - **Frame rate.** Use 24 fps footage. A connected `fps` input with another value raises an error.
 - **Soundtrack.** Connect audio to keep it frozen during refinement.
 - **Length.** The node repeats the last frame to reach H3's `17k+5` grid. Trim the decoded result to the original `frame_count` output.
-- **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully.
+- **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully. The mask applies at the footage's own size: **MiniMax H3 Latent Upscale With Model** drops it when it resizes, so for a hi-res regional refine, encode the footage at the hi-res size and use **Region Hi-Res Latent**.
 
 <details>
 <summary>Screenshot</summary>

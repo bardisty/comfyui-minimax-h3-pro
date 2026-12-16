@@ -399,11 +399,14 @@ class H3ProContextIR(io.ComfyNode):
         else:
             if not idea.strip() and mode == "t2va":
                 raise ValueError("idea is empty and no frame is connected: describe the scene in idea")
+            from . import llm_claude
             claude = provider == PROVIDERS[0]
             # the request itself is part of the key, so a cached prompt goes stale when the writer's rules change
             request = (context_ir.system_prompt(True),
                        context_ir.user_message(idea, mode, seconds, length, width, height, sound, music, camera, motion,
-                                               lines, structured=True)) if claude else None
+                                               lines, structured=True),
+                       llm_claude.IR_SCHEMA,
+                       [label for label, _ in cls._images(mode, first_frame, last_frame)]) if claude else None
             key = _prompt_key("base", request, idea, mode, length, width, height, sound, music, camera, motion, dialogue,
                               seed, provider, claude_model if claude else (temperature, max_tokens),
                               claude_effort, first_frame, last_frame)
@@ -472,9 +475,10 @@ class H3ProContextIR(io.ComfyNode):
             user = ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
                                        camera, motion, lines)
             system = ref_ir.system_prompt(True) if claude else None
-            key = _prompt_key("ref", system, user, ref_ir.SCHEMA, idea, length, width, height, sound, music, camera,
-                              motion, dialogue, seed, provider, claude_model if claude else (temperature, max_tokens),
-                              claude_effort, reference_notes, first_frame, *refs)
+            key = _prompt_key("ref", system, user, ref_ir.SCHEMA, [label for label, _ in images], idea, length,
+                              width, height, sound, music, camera, motion, dialogue, seed, provider,
+                              claude_model if claude else (temperature, max_tokens), claude_effort, reference_notes,
+                              first_frame, *refs)
             cached = _recall(key) if claude else None
             if cached is not None:
                 fields, note = cached
@@ -529,7 +533,7 @@ class H3ProContextIR(io.ComfyNode):
     @classmethod
     def _claude(cls, request, mode, first_frame, last_frame, model, effort):
         from . import llm_claude
-        system, user = request
+        system, user = request[:2]
         try:
             return llm_claude.write_ir(system, user, cls._images(mode, first_frame, last_frame), model, effort)
         except llm_claude.ClaudeError as e:
@@ -576,16 +580,32 @@ def _first_frame_latent(cond):
     return None
 
 
+def _video_mask(latent, video):
+    """The latent's own strength mask (nested or plain), when it fits the video: the same frames and size, and a batch
+    and channel count of 1 or the video's. A mask that is all ones after frame 0 with frame 0 all 0 or all 1 isn't one:
+    that is Frames to AV Latent's without strength, or an earlier pass's frame-0 lock. None otherwise."""
+    prev = latent.get("noise_mask")
+    m = prev.tensors[0] if getattr(prev, "is_nested", False) else prev
+    if not isinstance(m, torch.Tensor) or m.dim() != 5 or tuple(m.shape[2:]) != tuple(video.shape[2:]):
+        return None
+    if m.shape[0] not in (1, video.shape[0]) or m.shape[1] not in (1, video.shape[1]):
+        return None
+    rest_full = bool((m[:, :, 1:] >= 1).all())
+    first = m[:, :, :1]
+    if rest_full and (bool((first >= 1).all()) or bool((first <= 0).all())):
+        return None
+    return m
+
+
 def _with_masks(latent, video, audio, lock_z, freeze_audio):
     """Write the locked first frame into the video stream and build the nested denoise mask
     (0 = keep: frame 0 when locked, the whole audio stream when frozen). A video mask already on the latent at the same
     size, such as Frames to AV Latent's strength, is kept and the lock is written into it."""
     video = video.clone()
-    prev = latent.get("noise_mask")
-    prev_v = prev.tensors[0] if getattr(prev, "is_nested", False) else None
-    regional = prev_v is not None and tuple(prev_v.shape[2:]) == tuple(video.shape[2:])
+    prev_v = _video_mask(latent, video)
+    regional = prev_v is not None
     if regional:
-        vmask = prev_v.to(device=video.device, dtype=torch.float32).expand((1, 1) + tuple(video.shape[2:])).clone()
+        vmask = prev_v.to(device=video.device, dtype=torch.float32).clone()
     else:
         vmask = torch.ones((1, 1) + tuple(video.shape[2:]), dtype=torch.float32, device=video.device)
     if lock_z is not None:
@@ -715,7 +735,10 @@ class H3ProHiResPass(io.ComfyNode):
                 io.Boolean.Input("lock_first_frame", default=True,
                                  tooltip="Keep the hi-res first frame out of denoising, so the video still starts on "
                                          "exactly your image. Needs first_frame connected here and on pass 1. Match pass "
-                                         "1's lock: Image to Video locks by default, Image + References to Video doesn't."),
+                                         "1's lock: Image to Video locks by default, Image + References to Video doesn't. "
+                                         "A strength mask on the latent is kept, unless all it does is hold the whole "
+                                         "first frame, which looks the same as pass 1's lock; turn this on to keep "
+                                         "frame 0 then."),
                 io.Boolean.Input("freeze_audio", default=True,
                                  tooltip="Keep pass 1's audio exactly; the hi-res pass only refines the picture."),
                 io.Boolean.Input("enabled", default=True,
@@ -792,8 +815,12 @@ class H3ProHiResPass(io.ComfyNode):
         if keyframes:
             positive = node_helpers.conditioning_set_values(positive, {"minimax_keyframes": keyframes})
         lock_z = _first_frame_latent(positive) if lock_first_frame and first_frame is not None else None
-        info = "%dx%d, %s, %s" % (lat_w * 16, lat_h * 16, "first frame locked" if lock_z is not None else "first frame free",
-                                  "audio frozen" if freeze_audio else "audio regenerated")
+        strength = _video_mask(samples, video) is not None
+        frame0 = ("first frame locked" if lock_z is not None else
+                  "first frame as the strength mask has it" if strength else "first frame free")
+        info = "%dx%d, %s, %s" % (lat_w * 16, lat_h * 16, frame0, "audio frozen" if freeze_audio else "audio regenerated")
+        if strength:
+            resized.append("kept the latent's own strength mask")
         info = "\n".join([info] + resized)
         if last_frame is not None and not replaced_last:
             info += ("\n- last_frame is connected, but pass 1's conditioning has no last frame to replace, so it isn't "

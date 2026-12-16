@@ -312,16 +312,16 @@
      ]
     }
    ],
-   "title": "Change: Scale Image to Total Pixels (the repaint's size, at the shot's aspect ratio)",
+   "title": "Change: repaint size (keeps the shot's aspect ratio)",
    "widgets_values": [
     "lanczos",
     0.75,
-    16
+    1
    ],
    "widgets_values_named": {
     "upscale_method": "lanczos",
     "megapixels": 0.75,
-    "resolution_steps": 16
+    "resolution_steps": 1
    },
    "color": "#223544",
    "bgcolor": "#2c4557"

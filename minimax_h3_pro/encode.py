@@ -15,8 +15,11 @@ FPS_TOOLTIP = ("The source video's frame rate (Get Video Components). H3 works a
 
 def check_fps(fps):
     """Stop on a source that isn't 24 fps, H3's rate, instead of silently changing its speed."""
-    if fps is not None and abs(float(fps) - 24) > 0.05:
-        raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.2fx as long; convert it "
+    if fps is None:
+        return
+    fps = float(fps)
+    if abs(fps - 24) > 0.05:
+        raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.3fx as long; convert it "
                          "to 24 fps first (for example ffmpeg -i in.mp4 -r 24 out.mp4)" % (fps, fps / 24))
 
 

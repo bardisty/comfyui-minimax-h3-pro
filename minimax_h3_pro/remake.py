@@ -18,6 +18,7 @@ instead of cropping to 16:9; the held latent goes in raw instead of re-encoded.
 
 import collections
 import hashlib
+import logging
 import re
 import weakref
 
@@ -153,18 +154,29 @@ def _stretch(image, w, h):
 
 
 def schedule_warnings(prompts, sigmas):
-    """The task a prompt was written for (its summary tag) against the schedule given: swap's sigmas under an edit
-    prompt, or the other way round, means the LoRA, the schedule and the prompt don't all match."""
-    text = "\n".join(prompts)
-    task = "swap" if TASK_TAGS["swap"] in text else "edit" if TASK_TAGS["edit"] in text else None
+    """The task each window's prompt was written for (its summary tag) against the schedule given: swap's sigmas under
+    an edit prompt, or the other way round, means the LoRA, the schedule and the prompt don't all match."""
     got = [float(s) for s in sigmas.flatten()]
-    if task is None:
+    given = next((t for t, sched in SCHEDULES.items()
+                  if len(got) == len(sched) and all(abs(a - b) < 1e-4 for a, b in zip(got, sched))), None)
+    if given is None:
         return []
-    other = "edit" if task == "swap" else "swap"
-    if len(got) == len(SCHEDULES[other]) and all(abs(a - b) < 1e-4 for a, b in zip(got, SCHEDULES[other])):
-        return ["the prompt is written for %s (its summary starts %s), but sigmas is %s's schedule; with the %s LoRA "
-                "use %s" % (task, TASK_TAGS[task], other, task, ", ".join("%g" % s for s in SCHEDULES[task]))]
-    return []
+
+    def task(prompt):
+        return "swap" if TASK_TAGS["swap"] in prompt else "edit" if TASK_TAGS["edit"] in prompt else None
+
+    wrong = [i + 1 for i, p in enumerate(prompts) if task(p) not in (None, given)]
+    if not wrong:
+        return []
+    want = "edit" if given == "swap" else "swap"
+    if len(wrong) == len(prompts):  # one prompt repeated for every window, or every window's own
+        who, summary = "the prompt is", "its summary starts"
+    elif len(wrong) == 1:
+        who, summary = "window %d is" % wrong[0], "its summary starts"
+    else:
+        who, summary = "windows %s are" % ", ".join(map(str, wrong)), "their summaries start"
+    return ["%s written for %s (%s %s), but sigmas is %s's schedule; with the %s LoRA use %s"
+            % (who, want, summary, TASK_TAGS[want], given, want, ", ".join("%g" % s for s in SCHEDULES[want]))]
 
 
 def pin_aspect_warnings(refs, pins, src_w, src_h):
@@ -369,10 +381,13 @@ class RemakeHoldSampler(io.ComfyNode):
         prev_key = hashlib.sha1(repr(("remake_hold_v2", [id(o) for o in owners], content, total, w, h, hold,
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
         text_cache = {}
+        # known before any window renders, so they go to the log now and to the report after the window list
+        warnings = pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1]) + \
+            schedule_warnings(prompts, sigmas)
+        for note in warnings:
+            logging.warning("MiniMax H3 Pro, Remake Chunked Sampler: %s", note)
         lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (
             len(windows), "" if len(windows) == 1 else "s", total, total / FPS, w, h, int(hold_frames))]
-        lines += ["- " + x for x in pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1])
-                  + schedule_warnings(prompts, sigmas)]
         pbar = comfy.utils.ProgressBar(len(windows))
         for i, (a, nf) in enumerate(windows):
             seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
@@ -426,6 +441,7 @@ class RemakeHoldSampler(io.ComfyNode):
             lines.append("#%d: frames %d-%d, seed %d, %s, new from frame %d%s [%s]" % (
                 i + 1, a, b, seed_i, held, a + frame_at_latent(carry), pinned, state))
             pbar.update(1)
+        lines += ["- " + x for x in warnings]
 
         frames = vae.decode(master_v)
         if frames.dim() == 5:

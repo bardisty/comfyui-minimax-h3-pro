@@ -22,10 +22,10 @@ def classify(text):
 
 def test_report_warnings_show_amber():
     for text in [
-        "image to video (i2va), first frame locked\n- the prompt was written for first and last frame, but only "
+        "image to video, first frame locked\n- the prompt was written for first and last frame, but only "
         "first_frame is connected here; connect the same frames as on Context-IR Prompt",
-        "image to video (i2va)\n- lock_first_frame is on, but only last_frame is connected, so nothing is locked",
-        "image to video (i2va)\n- drive_audio is 4.10 s; padded with silence to the clip's 5.17 s",
+        "image to video\n- lock_first_frame is on, but only last_frame is connected, so nothing is locked",
+        "image to video, first frame locked\n- drive_audio is 4.10 s; padded with silence to the clip's 5.17 s",
         "2560x1440, first frame locked, audio frozen\n- first_frame is 1024x768, resized to 2560x1440; connect "
         "Canvas & Timing's hires_first_frame to keep the photo's detail",
         "2560x1440, first frame free, audio frozen\n- last_frame is connected, but pass 1's conditioning has no last "
@@ -34,15 +34,16 @@ def test_report_warnings_show_amber():
         "are connected",
         "124 frames\n- audio is 3.00 s; padded with silence to the video's 5.17 s",
         "the preview replaces 100% of the footage\n- the strength mask covers the whole frame",
-        "1 window, 124 frames (5.2s) at 864x480, 17-frame latent hold at each join:\n- Picture 1 is 1024x768, "
-        "another shape than the 1280x720 shot",
+        "1 window, 124 frames (5.2s) at 864x480, 17-frame latent hold at each join:\n#1: frames 0-123, seed 0, "
+        "no hold, new from frame 0 [rendered]\n- Picture 1 is 1024x768, another shape than the 1280x720 shot",
+        "A (stock): 8 steps in 1:32\n- B (H3 Pro): not timed (no sampler ran with this Stopwatch's model in this run)",
     ]:
         assert classify(text) == "warn", text
 
 
 def test_plain_reports_stay_green():
     for text in [
-        "image to video (i2va), first frame locked\ndrive_audio 6.45 s, locked",
+        "image to video, first frame locked\ndrive_audio 6.45 s, locked",
         "2560x1440, first frame locked, audio frozen",
         "124 frames, padded to 124 with the last frame",
         "3 windows, 294 frames (12.2s) at 640x480, 17-frame latent hold at each join:\n#1: frames 0-123, seed 0, "
