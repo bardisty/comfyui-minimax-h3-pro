@@ -264,10 +264,12 @@ def _sol_sinks(sparse_patch, opts, n_tokens, block_size=64):
 
     Stock `SparseAttnPatch.sinks()` marks `[0, video[0])` as exact KV sinks. That works well for T2V/I2V and
     still-image references (3-15% of tokens), but when a full driving/reference video is packed before the target
-    video (e.g., Viggle-Animate `ref2va`, where `video[0]` is >50% of all tokens), sinking the entire driving video
-    forces every query block to run >50% dense and eliminates Sol-Attn's speedup. In that case, keep only the compact
-    trailing conditioning segments immediately before `video` (identity still + target audio) exact so Sol-Attn can
-    sparsify both the driving video and target video cleanly.
+    video (e.g., Viggle Remake / `ref2va`, where `video[0]` is >50% of all tokens), sinking the entire driving video
+    forces every query block to run >50% dense and makes Sol-Attn slower than dense INT8. `sol_attn_chunked` takes a
+    single contiguous sink range, so in that case we keep only the compact trailing conditioning segments immediately
+    before `video` (reference pictures + target audio) exact so Sol-Attn can sparsify both the driving video and
+    target video cleanly. Reordering the prefix to pack `text` into the exact sinks was measured on Remake swap/edit
+    and both slowed sampling and loosened motion sync against `dense int8` without visibly improving prompt details.
     """
     sink, sink_q = sparse_patch.sinks(opts, n_tokens)
     if sink[1] <= sink[0]:
@@ -559,8 +561,9 @@ class H3ProFastSampling(io.ComfyNode):
                                tooltip="auto: fastest (roughly 2-5x faster on video on NVIDIA and AMD ROCm GPUs, "
                                        "lower peak VRAM on hi-res passes). "
                                        "Uses full INT8 attention on early steps, then sparse attention (Sol-Attn) while "
-                                       "keeping your prompt, references, and audio full. On hi-res/refine passes, runs "
-                                       "sparse on every step. On H3-Image, uses dense INT8 and fast blocks. "
+                                       "keeping your prompt, references, and audio full (on Remake and other runs with a "
+                                       "reference video, only the pictures and audio stay full). On hi-res/refine passes, "
+                                       "runs sparse on every step. On H3-Image, uses dense INT8 and fast blocks. "
                                        "dense int8: full INT8 attention on every step with the same VRAM savings, for "
                                        "shots where auto softens detail or hi-res passes closer to stock. "
                                        "off (stock): leaves ComfyUI's stock H3 model untouched (or removes an upstream "

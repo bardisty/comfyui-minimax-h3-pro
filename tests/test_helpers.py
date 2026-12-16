@@ -948,6 +948,37 @@ def test_refgen_batched_strips_upstream_fast_sampling(monkeypatch):
     assert reached_memory == [True]
 
 
+def test_sol_sinks_narrows_remake_prefix_to_trailing_pictures_and_audio():
+    class FakeSparse:
+        def sinks(self, opts, n_tokens):
+            layout = opts["minimax_h3_layout"]
+            video_start = next(a for a, _b, k in layout.segments if k == "video")
+            audio_start = next((a for a, _b, k in layout.segments if k == "audio"), None)
+            blocks = (0, (video_start + 63) // 64)
+            sq = (audio_start // 64, blocks[1]) if audio_start is not None else blocks
+            return blocks, sq
+
+    sp = FakeSparse()
+
+    # T2V / still-ref (prefix <= 30%): keeps the full [0, video[0]) prefix exact (text + picture + audio)
+    still_segs = [(0, 1024, "text"), (1024, 1324, "ref_img"), (1324, 1738, "audio"), (1738, 16000, "video")]
+    still_opts = {"minimax_h3_layout": types.SimpleNamespace(seq_len=16000, segments=still_segs)}
+    assert accelerate._sol_sinks(sp, still_opts, 16000) == ((0, 28), (20, 28))
+
+    # Viggle Remake (prefix > 30% because <Video 1> sits before video): keeps only trailing picture + audio exact
+    remake_segs = [
+        (0, 1301, "text"), (1301, 1601, "cond"), (1601, 12701, "ref_img"),
+        (12701, 13001, "ref_img"), (13001, 13415, "audio"), (13415, 24515, "video"),
+    ]
+    remake_opts = {"minimax_h3_layout": types.SimpleNamespace(seq_len=24515, segments=remake_segs)}
+    assert accelerate._sol_sinks(sp, remake_opts, 24515) == ((198, 210), (203, 210))
+
+    # Reference video directly before target video (no trailing picture or audio): falls back to text
+    vid_only_segs = [(0, 640, "text"), (640, 11740, "ref_img"), (11740, 22840, "video")]
+    vid_only_opts = {"minimax_h3_layout": types.SimpleNamespace(seq_len=22840, segments=vid_only_segs)}
+    assert accelerate._sol_sinks(sp, vid_only_opts, 22840) == ((0, 10), (0, 10))
+
+
 def test_sampling_preset_and_remake_take_no_speed():
     import inspect
     assert "speed" not in inspect.signature(nodes.H3ProSamplingPreset.execute).parameters
