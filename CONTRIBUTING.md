@@ -100,7 +100,39 @@ Keep pull requests focused on one change, and add unit tests in `tests/` for hel
 
 Don't bump `version` in `pyproject.toml` in a regular PR. Pushing a changed version to `main` tags a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)) and publishes to the Comfy Registry ([`.github/workflows/publish_action.yml`](.github/workflows/publish_action.yml)).
 
-The release notes start with the `## Release notes` section of the PR that bumps the version. Write it for people updating the pack: what changed for them, and anything they need to do, such as new models to download or examples to reload. Use `###` for any headings inside it, because the next `##` heading ends the section. Under that section, GitHub lists the titles of the PRs merged since the last release, so write titles that make sense in a changelog. Commit messages in this repo use short prefixes like `fix:`, `feat:`, `docs:`, and `test:`.
+The GitHub release folds a list of the titles of the PRs merged since the last release under its notes, so write titles that make sense in a changelog. Commit messages in this repo use short prefixes like `fix:`, `feat:`, `docs:`, and `test:`.
+
+## Releases
+
+A release is its own pull request, titled `chore: release vX.Y.Z`. It bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. Merging creates the GitHub release, whose notes are the section with GitHub's list of merged pull requests folded under it. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only.
+
+Write the section for people updating the pack: what they'll notice and what they have to do. Work from the bodies of the pull requests merged since the last release, `git diff --stat vPREVIOUS..HEAD`, and the example workflows that changed. Check the code when a pull request body and the code disagree. Don't copy pull request titles; GitHub's list already has them.
+
+```markdown
+## X.Y.Z: A few words on the main change
+
+### Before you update
+
+- What someone updating has to do: reload an example, download a model, rewire a node, re-run a cached Claude prompt, or expect a changed default.
+- When there's nothing to do, say so: "Nothing to do. Saved workflows load and run as before."
+
+### New
+
+- **Node Name** does something new. Name the input in code font, and say how to use it.
+
+### Fixed
+
+- **Node Name** no longer does the wrong thing.
+```
+
+- `### Before you update` is required, and the check fails without it. Leave out New or Fixed when there's nothing to put in it.
+- Start each bullet with the node's name in bold, without "(H3 Pro)". Say what users see, not how the code changed.
+- One bullet per node or feature, however many pull requests touched it.
+- Leave out fixes for bugs no release had, and changes users don't see, such as tests, CI and refactors.
+- Name examples by number. List an example under "Before you update" only when reloading it changes what it does.
+- Aim for about ten bullets.
+- The words after the version go into the release title (`vX.Y.Z: ...`), which shows in the release list and in GitHub's notification email.
+- Inside a section, use `###` and `####` headings. The next `##` heading ends the section.
 
 ## License
 

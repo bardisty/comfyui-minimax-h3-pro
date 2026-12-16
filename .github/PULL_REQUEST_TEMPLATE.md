@@ -1,6 +1,7 @@
 <!-- Title: short summary, e.g. "fix: handle non-24fps input in Frames to AV Latent".
-     The GitHub release lists merged PR titles.
-     A PR that bumps the version also needs a "## Release notes" section, written for users. It opens the release. -->
+     The GitHub release lists merged PR titles under its notes.
+     A PR that bumps the version also adds that version's section to CHANGELOG.md, which becomes the release notes.
+     See "Releases" in CONTRIBUTING.md. -->
 
 ## What and why
 
