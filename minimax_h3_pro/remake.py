@@ -18,6 +18,7 @@ instead of cropping to 16:9; the held latent goes in raw instead of re-encoded.
 
 import collections
 import hashlib
+import logging
 import re
 import weakref
 
@@ -31,9 +32,16 @@ import comfy.utils
 import node_helpers
 from comfy_api.latest import io, ui
 
+from . import ref_ir
+from .encode import FPS_TOOLTIP, check_fps
+
 CATEGORY = "MiniMax H3 Pro"
 FPS, AUDIO_SR, AUDIO_LATENT_FPS = 24, 32000, 40
 MIN_FRAMES, MAX_FRAMES = 90, 345
+# each Viggle Remake LoRA's 6-step schedule, and the summary tag its prompts start with
+SCHEDULES = {"swap": (1.0, 0.990476, 0.965243, 0.923077, 0.8, 0.631579, 0.0),
+             "edit": (1.0, 0.983607, 0.96, 0.923077, 0.857143, 0.705882, 0.0)}
+TASK_TAGS = {"swap": "[video editing + character replacement]", "edit": "[video editing]"}
 CACHE_SIZE = 48
 _CACHE = collections.OrderedDict()
 
@@ -144,6 +152,47 @@ def _stretch(image, w, h):
     if (image.shape[1], image.shape[2]) == (h, w):
         return image
     return comfy.utils.common_upscale(image.movedim(-1, 1), w, h, "lanczos", "disabled").movedim(1, -1)
+
+
+def schedule_warnings(prompts, sigmas):
+    """The task each window's prompt was written for (its summary tag) against the schedule given: swap's sigmas under
+    an edit prompt, or the other way round, means the LoRA, the schedule and the prompt don't all match."""
+    got = [float(s) for s in sigmas.flatten()]
+    given = next((t for t, sched in SCHEDULES.items()
+                  if len(got) == len(sched) and all(abs(a - b) < 1e-4 for a, b in zip(got, sched))), None)
+    if given is None:
+        return []
+
+    def task(prompt):  # from the start of the summary only: a tag quoted elsewhere in the prompt doesn't count
+        summary = ref_ir.parse_fields(prompt).get("summary", "").lstrip()
+        return next((t for t, tag in TASK_TAGS.items() if summary.startswith(tag)), None)
+
+    wrong = [i + 1 for i, p in enumerate(prompts) if task(p) not in (None, given)]
+    if not wrong:
+        return []
+    want = "edit" if given == "swap" else "swap"
+    if len(wrong) == len(prompts):  # one prompt repeated for every window, or every window's own
+        who, summary = "the prompt is", "its summary starts"
+    elif len(wrong) == 1:
+        who, summary = "window %d is" % wrong[0], "its summary starts"
+    else:
+        who, summary = "windows %s are" % ", ".join(map(str, wrong)), "their summaries start"
+    return ["%s written for %s (%s %s), but sigmas is %s's schedule; with the %s LoRA use %s"
+            % (who, want, summary, TASK_TAGS[want], given, want, ", ".join("%g" % s for s in SCHEDULES[want]))]
+
+
+def pin_aspect_warnings(refs, pins, src_w, src_h):
+    """A pinned picture becomes a keyframe on the shot's canvas: Picture 1 is stretched to it, the others cover-cropped.
+    Either way a picture of another shape won't line up with the frame it's pinned to."""
+    out = []
+    for j, frame in enumerate(pins):
+        rh, rw = refs[j].shape[1], refs[j].shape[2]
+        if abs((rw / rh) / (src_w / src_h) - 1) > 0.02:
+            out.append("Picture %d is %dx%d, another shape than the %dx%d shot, so as a pinned keyframe it is %s and "
+                       "won't line up with frame %d; repaint the frame at the shot's aspect ratio (Scale Image to "
+                       "Total Pixels, not a crop)" % (j + 1, rw, rh, src_w, src_h,
+                                                      "stretched" if j == 0 else "cropped", frame))
+    return out
 
 
 def _release_keyframes(keyframe_until):
@@ -281,6 +330,7 @@ class RemakeHoldSampler(io.ComfyNode):
                 io.Image.Input("ref_2", optional=True, tooltip="<Picture 2>."),
                 io.Image.Input("ref_3", optional=True, tooltip="<Picture 3>."),
                 io.Image.Input("ref_4", optional=True, tooltip="<Picture 4>."),
+                io.Float.Input("fps", optional=True, force_input=True, tooltip=FPS_TOOLTIP),
             ],
             outputs=[io.Image.Output(display_name="frames", tooltip="The re-rendered shot."),
                      io.Audio.Output(display_name="audio", tooltip="The kept soundtrack, cut to the shot."),
@@ -291,10 +341,11 @@ class RemakeHoldSampler(io.ComfyNode):
     @classmethod
     def execute(cls, model, clip, vae, audio_vae, source, prompt, ref_1, pins, short_edge, chunk_frames,
                 overlap_frames, hold_frames, keyframe_until, sampler, sigmas, seed, rerender_window, rerender_seed,
-                audio=None, ref_2=None, ref_3=None, ref_4=None) -> io.NodeOutput:
+                audio=None, ref_2=None, ref_3=None, ref_4=None, fps=None) -> io.NodeOutput:
         from comfy_extras.nodes_custom_sampler import Guider_Basic
         import latent_preview
 
+        check_fps(fps)
         total = int(source.shape[0])
         windows, padded = plan_windows(total, int(chunk_frames), int(overlap_frames), int(hold_frames))
         prompts = split_prompts(prompt, len(windows))
@@ -332,6 +383,11 @@ class RemakeHoldSampler(io.ComfyNode):
         prev_key = hashlib.sha1(repr(("remake_hold_v2", [id(o) for o in owners], content, total, w, h, hold,
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
         text_cache = {}
+        # known before any window renders, so they go to the log now and to the report after the window list
+        warnings = pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1]) + \
+            schedule_warnings(prompts, sigmas)
+        for note in warnings:
+            logging.warning("MiniMax H3 Pro, Remake Chunked Sampler: %s", note)
         lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (
             len(windows), "" if len(windows) == 1 else "s", total, total / FPS, w, h, int(hold_frames))]
         pbar = comfy.utils.ProgressBar(len(windows))
@@ -387,6 +443,7 @@ class RemakeHoldSampler(io.ComfyNode):
             lines.append("#%d: frames %d-%d, seed %d, %s, new from frame %d%s [%s]" % (
                 i + 1, a, b, seed_i, held, a + frame_at_latent(carry), pinned, state))
             pbar.update(1)
+        lines += ["- " + x for x in warnings]
 
         frames = vae.decode(master_v)
         if frames.dim() == 5:

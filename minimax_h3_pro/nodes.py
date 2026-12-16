@@ -129,12 +129,12 @@ class H3ProCanvas(io.ComfyNode):
         hires_last = last if same_hires else (fit_image(last_frame, hires_w, hires_h, fit) if last_frame is not None else None)
         info = "%dx%d, %d frames = %.3f s; hi-res pass %dx%d" % (width, height, length, actual, hires_w, hires_h)
         if length < 107:
-            info += "\nunder ~4.5 s is below H3's trained range"
+            info += "\n- under ~4.5 s is below H3's trained range"
         for name, frame in (("first_frame", first_frame), ("last_frame", last_frame)):
             if frame is not None:
                 src = frame.shape[2] / frame.shape[1]
                 if abs(src - width / height) > 0.02:
-                    info += "\n%s aspect %.3f vs canvas %.3f: %s" % (name, src, width / height,
+                    info += "\n- %s aspect %.3f vs canvas %.3f: %s" % (name, src, width / height,
                                                                     "cropped" if fit == FITS[0] else "STRETCHED")
         return io.NodeOutput(first, last, width, height, length, actual, hires_w, hires_h, hires_first, hires_last,
                              ui=ui.PreviewText(info))
@@ -158,10 +158,10 @@ def _missing_sound(fields, sound, can_enhance):
     other = ", or turn enhance on" if can_enhance else ""
     notes = []
     if mode["soundscape"] and not (fields.get("overall_soundscape") or "").strip():
-        notes.append("your text has no overall_soundscape:, so it was written as N/A and H3 gets no ambient sound; add "
+        notes.append("- your text has no overall_soundscape:, so it was written as N/A and H3 gets no ambient sound; add "
                      "an overall_soundscape: line%s" % other)
     if mode["music"] and sound != "auto" and not (fields.get("non_diegetic_music") or "").strip():
-        notes.append("your text has no non_diegetic_music:, so it was written as N/A and H3 gets no music; add a "
+        notes.append("- your text has no non_diegetic_music:, so it was written as N/A and H3 gets no music; add a "
                      "non_diegetic_music: line%s" % other)
     return notes
 
@@ -174,7 +174,7 @@ def _enforce_sound(fields, sound):
     for name in ("non_diegetic_music", "overall_soundscape"):
         before = (fields.get(name) or "").strip()
         if before and before.upper() != "N/A" and out.get(name) == "N/A":
-            notes.append("sound is '%s', so the %s field was replaced with N/A; pick a sound setting that includes "
+            notes.append("- sound is '%s', so the %s field was replaced with N/A; pick a sound setting that includes "
                          "it to keep it" % (sound, name))
     return out, notes
 # The prompts Claude already wrote, keyed by everything a prompt depends on, in memory and in
@@ -387,28 +387,35 @@ class H3ProContextIR(io.ComfyNode):
         if not enhance and not idea.strip():
             raise ValueError("idea is empty: write the scene, or paste a finished prompt")
         if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
-            notes.append("music is set, but sound is '%s', so it isn't used" % sound)
+            notes.append("- music is set, but sound is '%s', so it isn't used" % sound)
         if _finished(idea, False) or not enhance:
             fields = context_ir.parse_fields(idea)
             notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
                          "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
                          "dialogue apply only when the LLM writes the prompt)")
             if mode == "t2va" and (context_ir._ALIGN_RE.search(idea) or "Picture 1" in idea):
-                notes.append("the prompt refers to Picture 1, but no frame is connected, so it runs as text-to-video "
+                notes.append("- the prompt refers to Picture 1, but no frame is connected, so it runs as text-to-video "
                              "without its alignment line; connect the frame the video starts from to first_frame")
         else:
             if not idea.strip() and mode == "t2va":
                 raise ValueError("idea is empty and no frame is connected: describe the scene in idea")
-            key = _prompt_key("base", idea, mode, length, width, height, sound, music, camera, motion, dialogue, seed,
-                              provider, claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
+            from . import llm_claude
+            claude = provider == PROVIDERS[0]
+            # the request itself is part of the key, so a cached prompt goes stale when the writer's rules change
+            request = (context_ir.system_prompt(True),
+                       context_ir.user_message(idea, mode, seconds, length, width, height, sound, music, camera, motion,
+                                               lines, structured=True),
+                       llm_claude.IR_SCHEMA,
+                       [label for label, _ in cls._images(mode, first_frame, last_frame)]) if claude else None
+            key = _prompt_key("base", request, idea, mode, length, width, height, sound, music, camera, motion, dialogue,
+                              seed, provider, claude_model if claude else (temperature, max_tokens),
                               claude_effort, first_frame, last_frame)
-            cached = _recall(key) if provider == PROVIDERS[0] else None
+            cached = _recall(key) if claude else None
             if cached is not None:
                 fields, note = cached
                 notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
-            elif provider == PROVIDERS[0]:
-                fields, usage = cls._claude(idea, mode, seconds, length, width, height, sound, music, camera, motion,
-                                            lines, first_frame, last_frame, claude_model, claude_effort)
+            elif claude:
+                fields, usage = cls._claude(request, mode, first_frame, last_frame, claude_model, claude_effort)
                 notes.append(usage)
                 _remember(key, fields, usage)
             else:
@@ -418,7 +425,7 @@ class H3ProContextIR(io.ComfyNode):
                                   first_frame, last_frame, seed, temperature, max_tokens)
                 fields = context_ir.parse_fields(text)
                 if not fields.get("integrated_multimodal_description") or "overall_soundscape" not in fields:
-                    notes.append("the local LLM's output wasn't Context-IR; fell back to your text")
+                    notes.append("- the local LLM's output wasn't Context-IR; fell back to your text")
                     fields = context_ir.parse_fields(idea)
                 else:
                     notes.append("local LLM")
@@ -457,26 +464,29 @@ class H3ProContextIR(io.ComfyNode):
         if not enhance and not idea.strip():
             raise ValueError("idea is empty: write the scene, or paste a finished prompt")
         if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
-            notes.append("music is set, but sound is '%s', so it isn't used" % sound)
+            notes.append("- music is set, but sound is '%s', so it isn't used" % sound)
         if _finished(idea, True) or not enhance:
             fields = ref_ir.parse_fields(idea)
             notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
                          "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
                          "dialogue apply only when the LLM writes the prompt)")
         else:
-            key = _prompt_key("ref", idea, length, width, height, sound, music, camera, motion, dialogue, seed, provider,
-                              claude_model if provider == PROVIDERS[0] else (temperature, max_tokens), claude_effort,
-                              reference_notes, first_frame, *refs)
-            cached = _recall(key) if provider == PROVIDERS[0] else None
+            claude = provider == PROVIDERS[0]
             user = ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
                                        camera, motion, lines)
+            system = ref_ir.system_prompt(True) if claude else None
+            key = _prompt_key("ref", system, user, ref_ir.SCHEMA, [label for label, _ in images], idea, length,
+                              width, height, sound, music, camera, motion, dialogue, seed, provider,
+                              claude_model if claude else (temperature, max_tokens), claude_effort, reference_notes,
+                              first_frame, *refs)
+            cached = _recall(key) if claude else None
             if cached is not None:
                 fields, note = cached
                 notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
-            elif provider == PROVIDERS[0]:
+            elif claude:
                 from . import llm_claude
                 try:
-                    fields, usage = llm_claude.write_ir(ref_ir.system_prompt(True), user, images, claude_model,
+                    fields, usage = llm_claude.write_ir(system, user, images, claude_model,
                                                         claude_effort, schema=ref_ir.SCHEMA)
                 except llm_claude.ClaudeError as e:
                     raise RuntimeError("Context-IR: %s" % e) from e
@@ -503,7 +513,7 @@ class H3ProContextIR(io.ComfyNode):
         mapping = ["%s becomes <Picture %d>, because a slot before it is empty" % (name, i + 2)
                    for i, name in enumerate(ref_names) if name != "picture_%d" % (i + 2)]
         if has_last:
-            notes.append("last_frame is ignored: the ref2va format has no last frame")
+            notes.append("- last_frame is ignored: the ref2va format has no last frame")
         prompt = ref_ir.assemble(fields)
         warnings = ref_ir.lint(prompt, seconds, len(refs), sound, lines)
         if _finished(idea, True) or not enhance:
@@ -521,14 +531,11 @@ class H3ProContextIR(io.ComfyNode):
         return list(zip(labels, frames))
 
     @classmethod
-    def _claude(cls, idea, mode, seconds, frames, width, height, sound, music, camera, motion, lines,
-                first_frame, last_frame, model, effort):
+    def _claude(cls, request, mode, first_frame, last_frame, model, effort):
         from . import llm_claude
-        user = context_ir.user_message(idea, mode, seconds, frames, width, height, sound, music, camera, motion, lines,
-                                       structured=True)
+        system, user = request[:2]
         try:
-            return llm_claude.write_ir(context_ir.system_prompt(True), user,
-                                       cls._images(mode, first_frame, last_frame), model, effort)
+            return llm_claude.write_ir(system, user, cls._images(mode, first_frame, last_frame), model, effort)
         except llm_claude.ClaudeError as e:
             raise RuntimeError("Context-IR: %s" % e) from e
 
@@ -573,11 +580,34 @@ def _first_frame_latent(cond):
     return None
 
 
+def _video_mask(latent, video):
+    """The latent's own strength mask (nested or plain), when it fits the video: the same frames and size, and a batch
+    and channel count of 1 or the video's. A mask that is all ones after frame 0 with frame 0 all 0 or all 1 isn't one:
+    that is Frames to AV Latent's without strength, or an earlier pass's frame-0 lock. None otherwise."""
+    prev = latent.get("noise_mask")
+    m = prev.tensors[0] if getattr(prev, "is_nested", False) else prev
+    if not isinstance(m, torch.Tensor) or m.dim() != 5 or tuple(m.shape[2:]) != tuple(video.shape[2:]):
+        return None
+    if m.shape[0] not in (1, video.shape[0]) or m.shape[1] not in (1, video.shape[1]):
+        return None
+    rest_full = bool((m[:, :, 1:] >= 1).all())
+    first = m[:, :, :1]
+    if rest_full and (bool((first >= 1).all()) or bool((first <= 0).all())):
+        return None
+    return m
+
+
 def _with_masks(latent, video, audio, lock_z, freeze_audio):
     """Write the locked first frame into the video stream and build the nested denoise mask
-    (0 = keep: frame 0 when locked, the whole audio stream when frozen)."""
+    (0 = keep: frame 0 when locked, the whole audio stream when frozen). A video mask already on the latent at the same
+    size, such as Frames to AV Latent's strength, is kept and the lock is written into it."""
     video = video.clone()
-    vmask = torch.ones((1, 1) + tuple(video.shape[2:]), dtype=torch.float32, device=video.device)
+    prev_v = _video_mask(latent, video)
+    regional = prev_v is not None
+    if regional:
+        vmask = prev_v.to(device=video.device, dtype=torch.float32).clone()
+    else:
+        vmask = torch.ones((1, 1) + tuple(video.shape[2:]), dtype=torch.float32, device=video.device)
     if lock_z is not None:
         video[:, :, :1] = lock_z[:, :, :1].to(video)
         vmask[:, :, 0] = 0.0
@@ -585,7 +615,7 @@ def _with_masks(latent, video, audio, lock_z, freeze_audio):
     out = dict(latent)
     out["samples"] = comfy.nested_tensor.NestedTensor((video, audio))
     out.pop("noise_mask", None)
-    if lock_z is not None or freeze_audio:
+    if lock_z is not None or freeze_audio or regional:
         out["noise_mask"] = comfy.nested_tensor.NestedTensor((vmask, amask))
     return out
 
@@ -650,27 +680,27 @@ class H3ProImageToVideo(io.ComfyNode):
                   "t2va": "text to video"}[context_ir.task_mode(first_frame is not None, last_frame is not None)]
                  + (", first frame locked" if lock_z is not None else "")]
         if "subject_definitions:" in prompt:
-            lines.append("this is a ref2va prompt (it has subject_definitions:); use Image + References to Video with the "
+            lines.append("- this is a ref2va prompt (it has subject_definitions:); use Image + References to Video with the "
                          "ref2va model")
         written_for = context_ir.prompt_mode(prompt)
         connected = context_ir.task_mode(first_frame is not None, last_frame is not None)
         if written_for is None and "subject_definitions:" not in prompt:
-            lines.append("the prompt isn't in the Context-IR format; run it through Context-IR Prompt (with enhance off "
+            lines.append("- the prompt isn't in the Context-IR format; run it through Context-IR Prompt (with enhance off "
                          "it only formats it)")
         if written_for and written_for != connected:
             names = {"i2va": "a first frame", "fl2va": "first and last frame", "l2va": "a last frame",
                      "t2va": "text to video"}
             here = {"i2va": "only first_frame is", "fl2va": "first_frame and last_frame are", "l2va": "only last_frame is",
                     "t2va": "no frame is"}[connected]
-            lines.append("the prompt was written for %s, but %s connected here; connect the same frames as on "
+            lines.append("- the prompt was written for %s, but %s connected here; connect the same frames as on "
                          "Context-IR Prompt" % (names[written_for], here))
         if lock_first_frame and first_frame is None and last_frame is not None:
-            lines.append("lock_first_frame is on, but only last_frame is connected, so nothing is locked")
+            lines.append("- lock_first_frame is on, but only last_frame is connected, so nothing is locked")
         if drive_audio is not None:
             got = drive_audio["waveform"].shape[-1] / float(drive_audio["sample_rate"])
             clip = length / FPS
             if abs(got - clip) > 0.05:
-                lines.append("drive_audio is %.2f s; %s to the clip's %.2f s" % (
+                lines.append("- drive_audio is %.2f s; %s to the clip's %.2f s" % (
                     got, "padded with silence" if got < clip else "cut", clip))
             else:
                 lines.append("drive_audio %.2f s, locked" % got)
@@ -705,7 +735,10 @@ class H3ProHiResPass(io.ComfyNode):
                 io.Boolean.Input("lock_first_frame", default=True,
                                  tooltip="Keep the hi-res first frame out of denoising, so the video still starts on "
                                          "exactly your image. Needs first_frame connected here and on pass 1. Match pass "
-                                         "1's lock: Image to Video locks by default, Image + References to Video doesn't."),
+                                         "1's lock: Image to Video locks by default, Image + References to Video doesn't. "
+                                         "A strength mask on the latent is kept, unless all it does is hold the whole "
+                                         "first frame, which looks the same as pass 1's lock; turn this on, with "
+                                         "first_frame connected, to keep frame 0 then."),
                 io.Boolean.Input("freeze_audio", default=True,
                                  tooltip="Keep pass 1's audio exactly; the hi-res pass only refines the picture."),
                 io.Boolean.Input("enabled", default=True,
@@ -746,15 +779,15 @@ class H3ProHiResPass(io.ComfyNode):
             if (image.shape[2], image.shape[1]) != (lat_w * 16, lat_h * 16):
                 iw, ih, w, h = image.shape[2], image.shape[1], lat_w * 16, lat_h * 16
                 if abs(iw / ih - w / h) > 0.02:
-                    resized.append("%s is %dx%d but the upscaled latent is %dx%d, another shape, so it was cropped and "
+                    resized.append("- %s is %dx%d but the upscaled latent is %dx%d, another shape, so it was cropped and "
                                    "resized; wire Canvas & Timing's hires_width and hires_height into MiniMax H3 Latent "
                                    "Upscale With Model, and its hires_%s here" % (name, iw, ih, w, h, name))
                 elif iw > w:
-                    resized.append("%s is %dx%d but the latent is only %dx%d, so the hi-res pass runs below the hi-res "
+                    resized.append("- %s is %dx%d but the latent is only %dx%d, so the hi-res pass runs below the hi-res "
                                    "size; wire Canvas & Timing's hires_width and hires_height into MiniMax H3 Latent "
                                    "Upscale With Model" % (name, iw, ih, w, h))
                 else:
-                    resized.append("%s is %dx%d, resized to %dx%d; connect Canvas & Timing's hires_%s to keep the "
+                    resized.append("- %s is %dx%d, resized to %dx%d; connect Canvas & Timing's hires_%s to keep the "
                                    "photo's detail" % (name, iw, ih, w, h, name))
                 image = fit_image(image, lat_w * 16, lat_h * 16, FITS[0])
             return vae.encode(image)
@@ -782,19 +815,23 @@ class H3ProHiResPass(io.ComfyNode):
         if keyframes:
             positive = node_helpers.conditioning_set_values(positive, {"minimax_keyframes": keyframes})
         lock_z = _first_frame_latent(positive) if lock_first_frame and first_frame is not None else None
-        info = "%dx%d, %s, %s" % (lat_w * 16, lat_h * 16, "first frame locked" if lock_z is not None else "first frame free",
-                                  "audio frozen" if freeze_audio else "audio regenerated")
+        strength = _video_mask(samples, video) is not None
+        frame0 = ("first frame locked" if lock_z is not None else
+                  "first frame as the strength mask has it" if strength else "first frame free")
+        info = "%dx%d, %s, %s" % (lat_w * 16, lat_h * 16, frame0, "audio frozen" if freeze_audio else "audio regenerated")
+        if strength:
+            resized.append("kept the latent's own strength mask")
         info = "\n".join([info] + resized)
         if last_frame is not None and not replaced_last:
-            info += ("\nlast_frame is connected, but pass 1's conditioning has no last frame to replace, so it isn't "
+            info += ("\n- last_frame is connected, but pass 1's conditioning has no last frame to replace, so it isn't "
                      "used; connect the same image to last_frame on Image to Video and Context-IR Prompt")
         ref2va = bool(positive[0][1].get("minimax_refs"))
         if first_frame is not None and not replaced_first:
-            info += ("\nfirst_frame is connected, but pass 1's conditioning has no first frame to replace, so it isn't "
+            info += ("\n- first_frame is connected, but pass 1's conditioning has no first frame to replace, so it isn't "
                      "used; " + ("turn on anchor_first_frame on Image + References to Video" if ref2va else
                                  "connect the same image to first_frame on Image to Video"))
         if ref2va and lock_z is not None:
-            info += ("\nlock_first_frame is on after a ref2va pass 1, which runs unlocked by default; turn it off here "
+            info += ("\n- lock_first_frame is on after a ref2va pass 1, which runs unlocked by default; turn it off here "
                      "unless pass 1 locks too")
         return io.NodeOutput(positive, _with_masks(samples, video, audio, lock_z, freeze_audio), ui=ui.PreviewText(info))
 
@@ -876,10 +913,10 @@ class H3ProReferenceImageToVideo(io.ComfyNode):
                                                                                n_images))
         cited = [int(k) for k in re.findall(r"<Picture (\d+)>", prompt)]
         if cited and max(cited) != n_images:
-            info += ("\nthe prompt cites up to <Picture %d>, but %d images are connected; connect the same references, "
+            info += ("\n- the prompt cites up to <Picture %d>, but %d images are connected; connect the same references, "
                      "in the same order, as on Context-IR Prompt" % (max(cited), n_images))
         if "subject_definitions:" not in prompt:
-            info += ("\nthe prompt isn't in the ref2va format (no subject_definitions:); set prompt_format to ref2va on "
+            info += ("\n- the prompt isn't in the ref2va format (no subject_definitions:); set prompt_format to ref2va on "
                      "Context-IR Prompt")
         return io.NodeOutput(cond, _with_masks(latent, video, audio, z if lock_first_frame else None, False),
                              ui=ui.PreviewText(info))
@@ -964,15 +1001,15 @@ class H3ProSamplingPreset(io.ComfyNode):
             lora = ", LoRA %s" % turbo_lora + (" at %.2f" % lora_strength if abs(lora_strength - 1.0) > 1e-6 else "")
         info = "%s, %d steps, denoise %.2f, shift %g/%g%s" % (p["sampler"], n, denoise, p["shift"][0], p["shift"][1], lora)
         if not p["lora"] and turbo_lora != "none":
-            info += "\nturbo_lora is set, but this preset doesn't use a LoRA"
+            info += "\n- turbo_lora is set, but this preset doesn't use a LoRA"
         elif p["lora"]:
             # the 768p Turbo LoRAs say 768p in their names; the 544p ones (fl2v 8-step v1.0) carry no size
             if "544p" in preset and "768p" in turbo_lora:
-                info += "\nturbo_lora is a 768p LoRA, but this preset is made for the 544p one"
+                info += "\n- turbo_lora is a 768p LoRA, but this preset is made for the 544p one"
             elif "544p" not in preset and not preset.startswith("Hi-res") and "768p" not in turbo_lora:
-                info += "\nturbo_lora isn't a 768p LoRA (its name has no 768p), but this preset is made for one"
+                info += "\n- turbo_lora isn't a 768p LoRA (its name has no 768p), but this preset is made for one"
         if p.get("denoise") and denoise >= 0.9999:
-            info += "\ndenoise 1.0 redraws the whole picture in %d steps; a hi-res pass uses about 0.3" % n
+            info += "\n- denoise 1.0 redraws the whole picture in %d steps; a hi-res pass uses about 0.3" % n
         return io.NodeOutput(model, comfy.samplers.sampler_object(p["sampler"]), sigmas, ui=ui.PreviewText(info))
 
 

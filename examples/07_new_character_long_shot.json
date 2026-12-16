@@ -2,7 +2,7 @@
  "id": "e36b9a98-63ed-4386-89e3-703dc75e8557",
  "revision": 0,
  "last_node_id": 27,
- "last_link_id": 37,
+ "last_link_id": 39,
  "nodes": [
   {
    "id": 1,
@@ -162,7 +162,10 @@
      "localized_name": "fps",
      "name": "fps",
      "type": "FLOAT",
-     "links": null
+     "links": [
+      38,
+      39
+     ]
     },
     {
      "localized_name": "bit_depth",
@@ -247,7 +250,7 @@
   },
   {
    "id": 6,
-   "type": "ImageScale",
+   "type": "ImageScaleToTotalPixels",
    "pos": [
     2225,
     480
@@ -261,7 +264,7 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "ImageScale",
+    "Node name for S&R": "ImageScaleToTotalPixels",
     "cnr_id": "comfy-core"
    },
    "inputs": [
@@ -281,29 +284,20 @@
      "link": null
     },
     {
-     "localized_name": "width",
-     "name": "width",
-     "type": "INT",
+     "localized_name": "megapixels",
+     "name": "megapixels",
+     "type": "FLOAT",
      "widget": {
-      "name": "width"
+      "name": "megapixels"
      },
      "link": null
     },
     {
-     "localized_name": "height",
-     "name": "height",
+     "localized_name": "resolution_steps",
+     "name": "resolution_steps",
      "type": "INT",
      "widget": {
-      "name": "height"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "crop",
-     "name": "crop",
-     "type": "COMBO",
-     "widget": {
-      "name": "crop"
+      "name": "resolution_steps"
      },
      "link": null
     }
@@ -318,18 +312,16 @@
      ]
     }
    ],
-   "title": "Change: Upscale Image (the size of the repaint)",
+   "title": "Change: repaint size (keeps the shot's aspect ratio)",
    "widgets_values": [
     "lanczos",
-    1024,
-    768,
-    "center"
+    0.75,
+    1
    ],
    "widgets_values_named": {
     "upscale_method": "lanczos",
-    "width": 1024,
-    "height": 768,
-    "crop": "center"
+    "megapixels": 0.75,
+    "resolution_steps": 1
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -1475,6 +1467,13 @@
      "shape": 7,
      "type": "IMAGE",
      "link": null
+    },
+    {
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": 7,
+     "type": "FLOAT",
+     "link": 38
     }
    ],
    "outputs": [
@@ -1884,6 +1883,13 @@
      "shape": 7,
      "type": "IMAGE",
      "link": null
+    },
+    {
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": 7,
+     "type": "FLOAT",
+     "link": 39
     }
    ],
    "outputs": [
@@ -2432,6 +2438,22 @@
    27,
    0,
    "VIDEO"
+  ],
+  [
+   38,
+   4,
+   2,
+   21,
+   19,
+   "FLOAT"
+  ],
+  [
+   39,
+   4,
+   2,
+   25,
+   22,
+   "FLOAT"
   ]
  ],
  "groups": [

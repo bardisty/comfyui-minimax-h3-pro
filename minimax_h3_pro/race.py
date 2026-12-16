@@ -70,7 +70,7 @@ def steps(n):
 
 def describe(laps):
     if laps.sampling is None:
-        return "%s: not timed (no sampler ran with this Stopwatch's model in this run)" % laps.label
+        return "- %s: not timed (no sampler ran with this Stopwatch's model in this run)" % laps.label
     line = "%s: %s in %s" % (laps.label, steps(laps.steps), clock(laps.sampling))
     if laps.steady is not None:
         line += " (first step %s, then %s s/step)" % (clock(laps.first),
@@ -188,7 +188,7 @@ class RaceResults(io.ComfyNode):
         if line:
             lines.append(line)
         if frames_a.shape[0] != frames_b.shape[0]:
-            lines.append("the renders have %d and %d frames; the side-by-side keeps the first %d" % (
+            lines.append("- the renders have %d and %d frames; the side-by-side keeps the first %d" % (
                 frames_a.shape[0], frames_b.shape[0], min(frames_a.shape[0], frames_b.shape[0])))
 
         def title(laps):

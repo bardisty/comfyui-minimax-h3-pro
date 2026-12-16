@@ -41,6 +41,209 @@ def test_prompt_key_deterministic_and_sensitive():
     assert k1 != k3
 
 
+def test_context_ir_cache_goes_stale_when_the_writer_changes(tmp_path, monkeypatch):
+    from minimax_h3_pro import context_ir
+    calls = []
+
+    def write_ir(system, user, images, model, effort, schema=None):
+        calls.append(system)
+        return ({"integrated_multimodal_description": "[Shot 1] A baker lifts a tray of bread.",
+                 "overall_soundscape": "Oven hum.", "non_diegetic_music": "N/A"}, "claude usage")
+
+    monkeypatch.setattr(llm_claude, "write_ir", write_ir)
+    monkeypatch.setattr(guides, "load", lambda name: "guide text")
+    monkeypatch.setattr(nodes, "_prompt_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(nodes, "_PROMPTS", {})
+
+    def run():
+        nodes.H3ProContextIR.execute("a baker at dawn", 1280, 768, 124, nodes.PROVIDERS[0], "claude-opus-5-5",
+                                     "medium", "auto", "", "auto", "auto", "", True, 7)
+
+    run()
+    run()
+    assert len(calls) == 1  # same request: reused from the cache
+    monkeypatch.setattr(context_ir, "RULES", context_ir.RULES + "\nA new rule.")
+    run()
+    assert len(calls) == 2  # the writer's rules changed, so the cached prompt is stale
+
+
+class _Nested:
+    is_nested = True
+
+    def __init__(self, tensors):
+        self.tensors = tuple(tensors)
+
+
+def test_with_masks_keeps_a_regional_strength_mask(monkeypatch):
+    monkeypatch.setattr(nodes.comfy.nested_tensor, "NestedTensor", _Nested)
+    video = torch.zeros(1, 24, 3, 4, 4)
+    audio = torch.zeros(1, 32, 2, 10)
+    region = torch.zeros(1, 1, 3, 4, 4)
+    region[..., 1:3, 1:3] = 0.5
+    latent = {"samples": _Nested((video, audio)), "noise_mask": _Nested((region, torch.zeros_like(audio)))}
+    lock = torch.ones(1, 24, 1, 4, 4)
+
+    out = nodes._with_masks(latent, video, audio, lock, True)
+    vmask, amask = out["noise_mask"].tensors
+    assert torch.equal(vmask[:, :, 1:], region[:, :, 1:])  # the region survives
+    assert float(vmask[:, :, 0].abs().sum()) == 0.0          # and frame 0 is locked inside it
+    assert float(amask.abs().sum()) == 0.0
+    assert float(region[:, :, 0].sum()) > 0                  # the caller's mask isn't changed in place
+
+    out = nodes._with_masks(latent, video, audio, None, False)
+    assert torch.equal(out["noise_mask"].tensors[0], region)  # nothing locked or frozen: the region still applies
+
+    other = {"samples": latent["samples"], "noise_mask": _Nested((torch.zeros(1, 1, 3, 2, 2), audio))}
+    out = nodes._with_masks(other, video, audio, None, False)
+    assert "noise_mask" not in out  # a mask at another size can't apply, as before
+
+    per_channel = region.expand(1, 24, 3, 4, 4).clone()  # e.g. ones_like(video) from another pack's node
+    out = nodes._with_masks({"samples": latent["samples"], "noise_mask": _Nested((per_channel, audio))},
+                            video, audio, lock, True)
+    vmask = out["noise_mask"].tensors[0]
+    assert vmask.shape == (1, 24, 3, 4, 4) and float(vmask[:, :, 0].abs().sum()) == 0.0
+    assert torch.equal(vmask[:, :, 1:], per_channel[:, :, 1:])
+
+    out = nodes._with_masks({"samples": latent["samples"], "noise_mask": region}, video, audio, None, True)
+    assert torch.equal(out["noise_mask"].tensors[0], region)  # a plain video mask is kept too
+
+    batched = {"samples": latent["samples"], "noise_mask": _Nested((torch.zeros(2, 1, 3, 4, 4), audio))}
+    assert "noise_mask" not in nodes._with_masks(batched, video, audio, None, False)  # batch 2 can't fit batch 1
+
+    # not strength masks: Frames to AV Latent's all-ones mask, and an earlier pass's frame-0 lock
+    ones = {"samples": latent["samples"], "noise_mask": _Nested((torch.ones(1, 1, 3, 4, 4), audio))}
+    assert "noise_mask" not in nodes._with_masks(ones, video, audio, None, False)
+    pass1_lock = torch.ones(1, 1, 3, 4, 4)
+    pass1_lock[:, :, 0] = 0
+    out = nodes._with_masks({"samples": latent["samples"], "noise_mask": _Nested((pass1_lock, audio))},
+                            video, audio, None, True)
+    assert float(out["noise_mask"].tensors[0][:, :, 0].min()) == 1.0  # lock_first_frame off frees frame 0 again
+
+    opening = torch.ones(1, 1, 3, 4, 4)
+    opening[:, :, 0, :, :2] = 0  # keep the subject on the opening frame, refine everything else
+    out = nodes._with_masks({"samples": latent["samples"], "noise_mask": _Nested((opening, audio))},
+                            video, audio, None, True)
+    assert torch.equal(out["noise_mask"].tensors[0], opening)
+    partial = torch.ones(1, 1, 3, 4, 4)
+    partial[:, :, 0] = 0.5  # the whole opening frame at half strength
+    out = nodes._with_masks({"samples": latent["samples"], "noise_mask": _Nested((partial, audio))},
+                            video, audio, None, True)
+    assert torch.equal(out["noise_mask"].tensors[0], partial)
+
+
+def test_hires_pass_reports_a_kept_strength_mask(monkeypatch):
+    monkeypatch.setattr(nodes.comfy.nested_tensor, "NestedTensor", _Nested)
+    monkeypatch.setattr(nodes.io, "NodeOutput", lambda *args, **kw: (args, kw))
+    monkeypatch.setattr(nodes.ui, "PreviewText", lambda txt: txt)
+    video, audio = torch.zeros(1, 24, 3, 4, 4), torch.zeros(1, 32, 2, 10)
+    positive = [[torch.zeros(1), {}]]
+
+    def report(mask):
+        latent = {"samples": _Nested((video, audio)), "noise_mask": _Nested((mask, torch.zeros_like(audio)))}
+        args, kw = nodes.H3ProHiResPass.execute(positive=positive, vae=None, samples=latent, lock_first_frame=False)
+        return kw["ui"]
+
+    region = torch.zeros(1, 1, 3, 4, 4)
+    region[:, :, 2] = 0.6  # a regional edit that starts later in the clip: frame 0 is kept
+    text = report(region)
+    assert text.startswith("64x64, first frame as the strength mask has it, audio frozen")
+    assert "kept the latent's own strength mask" in text
+    pass1_lock = torch.ones(1, 1, 3, 4, 4)
+    pass1_lock[:, :, 0] = 0
+    text = report(pass1_lock)
+    assert text.startswith("64x64, first frame free") and "strength mask" not in text
+
+
+def test_ref2va_and_h3_image_caches_go_stale_too(tmp_path, monkeypatch):
+    from minimax_h3_pro import image_prompt, ref_ir
+    calls = []
+    ref_fields = {"subject_definitions": "<Picture 2> is a woman (S1).",
+                  "summary": "[keyframe completion + reference generation] A woman turns.",
+                  "retention_analysis": "<Picture 2>: her face.", "detailed_description": "She turns to the camera.",
+                  "overall_soundscape": "Wind.", "non_diegetic_music": "N/A"}
+
+    def write_ir(system, user, images, model, effort, schema=None):
+        calls.append(system)
+        if schema is not None and "expanded_caption" in schema["properties"]:
+            return {"expanded_caption": "A red door in a white wall.", "aspect_ratio": "1:1"}, "claude usage"
+        return dict(ref_fields), "claude usage"
+
+    monkeypatch.setattr(llm_claude, "write_ir", write_ir)
+    monkeypatch.setattr(guides, "load", lambda name: "guide text")
+    monkeypatch.setattr(guides, "load_image_pe", lambda name: "pinned %s prompt" % name)
+    monkeypatch.setattr(nodes, "_prompt_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(nodes, "_PROMPTS", {})
+    frame = torch.zeros(1, 64, 64, 3)
+
+    def ref():
+        nodes.H3ProContextIR.execute("she turns", 1280, 768, 124, nodes.PROVIDERS[0], "claude-opus-5-5", "medium",
+                                     "auto", "", "auto", "auto", "", True, 7, first_frame=frame,
+                                     character_refs={"picture_2": frame})
+
+    ref()
+    ref()
+    assert len(calls) == 1
+    monkeypatch.setattr(ref_ir, "RULES", ref_ir.RULES + "\nA new rule.")
+    ref()
+    assert len(calls) == 2
+
+    def image():
+        image_prompt.H3ProImagePrompt.execute("a red door", "1:1", 4.0, 2.0, image_prompt.PROVIDERS[0],
+                                              "claude-opus-5-5", "medium", True, 7)
+
+    image()
+    image()
+    assert len(calls) == 3
+    wrap = image_prompt.user_message
+    monkeypatch.setattr(image_prompt, "user_message", lambda *a: wrap(*a) + "\nA new wrapper line.")
+    image()
+    assert len(calls) == 4
+
+
+def test_remake_prompt_cache_goes_stale_when_the_writer_changes(tmp_path, monkeypatch):
+    calls = []
+    fields = {"subject_definitions": "<Video 1> is the source clip. <Picture 1> is the new look.",
+              "summary": "[video editing + character replacement] The dancer becomes Santa Claus.",
+              "retention_analysis": "<Video 1>: the motion.", "detailed_description": "00:00.000 Santa dances.",
+              "overall_soundscape": "Music.", "non_diegetic_music": "N/A"}
+
+    def write_ir(system, user, images, model, effort, schema=None):
+        calls.append(system)
+        return dict(fields), "claude usage"
+
+    monkeypatch.setattr(llm_claude, "write_ir", write_ir)
+    monkeypatch.setattr(guides, "load", lambda name: "guide text")
+    monkeypatch.setattr(nodes, "_prompt_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(nodes, "_PROMPTS", {})
+    # the contact sheet needs Pillow, which CI doesn't install; any image made from the frames keys the same way
+    monkeypatch.setattr(remake_prompt, "contact_sheet", lambda frames, start=0: frames[:1])
+    source, ref = torch.rand(124, 48, 64, 3), torch.rand(1, 48, 64, 3)
+
+    def run():
+        remake_prompt.RemakePrompt.execute("the dancer becomes Santa", "swap (people)", source, ref, "72", 124, 39, 17,
+                                           nodes.PROVIDERS[0], "claude-opus-5-5", "medium", "", 0)
+
+    run()
+    run()
+    assert len(calls) == 1
+    monkeypatch.setattr(remake_prompt, "RULES", remake_prompt.RULES + "\nA new rule.")
+    run()
+    assert len(calls) == 2 and calls[-1].count("A new rule.") == 1  # the system prompt it keyed on is the one sent
+
+
+def test_remake_nodes_stop_on_another_frame_rate(monkeypatch):
+    import pytest
+    source, ref = torch.zeros(124, 48, 64, 3), torch.zeros(1, 48, 64, 3)
+    with pytest.raises(ValueError, match="30.000 fps"):
+        remake_prompt.RemakePrompt.execute("snow", "swap (people)", source, ref, "", 124, 39, 17, "claude",
+                                           "claude-opus-5-5", "medium", "", 0, fps=30.0)
+    monkeypatch.setitem(sys.modules, "comfy_extras.nodes_custom_sampler", types.SimpleNamespace(Guider_Basic=None))
+    monkeypatch.setitem(sys.modules, "latent_preview", types.ModuleType("latent_preview"))
+    with pytest.raises(ValueError, match="25.000 fps"):
+        remake.RemakeHoldSampler.execute(None, None, None, None, source, "", ref, "", 480, 124, 39, 17, 0.9, None,
+                                         torch.tensor(remake.SCHEDULES["swap"]), 0, 0, 0, fps=25.0)
+
+
 def test_mask_to_latent_grid_static_and_temporal():
     # Static 1-frame mask with a bright bottom-right quadrant
     static = torch.zeros((1, 32, 32))
@@ -132,6 +335,47 @@ def test_remake_plan_windows():
         except ValueError:
             continue
         raise AssertionError("accepted %r" % (bad,))
+
+
+def test_remake_checks_fps_and_pin_shape():
+    import pytest
+    encode.check_fps(None)
+    encode.check_fps(24.0)
+    encode.check_fps(23.976)
+    with pytest.raises(ValueError, match="30.000 fps"):
+        encode.check_fps(30.0)
+    assert remake.check_fps is encode.check_fps and remake_prompt.remake.check_fps is encode.check_fps
+
+    four_three = torch.zeros(1, 768, 1024, 3)
+    cropped = torch.zeros(1, 768, 1024, 3)
+    wide = torch.zeros(1, 720, 1280, 3)
+    assert remake.pin_aspect_warnings([four_three], [72], 640, 480) == []
+    assert remake.pin_aspect_warnings([four_three], [], 1280, 720) == []  # unpinned: a plain reference, any shape
+    warn = remake.pin_aspect_warnings([cropped, wide], [72, 200], 1280, 720)
+    assert len(warn) == 1 and warn[0].startswith("Picture 1 is 1024x768") and "stretched" in warn[0]
+    assert "frame 72" in warn[0]
+
+
+def test_remake_warns_on_the_other_tasks_schedule():
+    swap = torch.tensor(remake.SCHEDULES["swap"])
+    edit = torch.tensor(remake.SCHEDULES["edit"])
+    swap_prompt = "subject_definitions: ...\nsummary: [video editing + character replacement] The dancer ..."
+    edit_prompt = "subject_definitions: ...\nsummary: [video editing] Snow falls ..."
+    assert remake.schedule_warnings([swap_prompt], swap) == []
+    assert remake.schedule_warnings([edit_prompt, edit_prompt], edit) == []
+    assert remake.schedule_warnings(["no tag at all"], edit) == []
+    warn = remake.schedule_warnings([edit_prompt], swap)
+    assert len(warn) == 1 and "written for edit" in warn[0] and "0.983607" in warn[0]
+    assert "written for swap" in remake.schedule_warnings([swap_prompt], edit)[0]
+    mixed = remake.schedule_warnings([swap_prompt, edit_prompt, edit_prompt], swap)  # one window per prompt part
+    assert len(mixed) == 1 and mixed[0].startswith("windows 2, 3 are written for edit (their summaries start")
+    one = remake.schedule_warnings([swap_prompt, edit_prompt, swap_prompt], swap)
+    assert one[0].startswith("window 2 is written for edit (its summary starts")
+    repeated = remake.schedule_warnings([edit_prompt] * 3, swap)  # split_prompts repeats one prompt per window
+    assert repeated[0].startswith("the prompt is written for edit (its summary starts")
+    assert remake_prompt.TASKS["swap (people)"]["tag"] == remake.TASK_TAGS["swap"]
+    quoted = edit_prompt + "\ndetailed_description: unlike a [video editing + character replacement] run, nothing ..."
+    assert "written for edit" in remake.schedule_warnings([quoted], swap)[0]  # only the summary's own tag counts
 
 
 def test_remake_prompts_pins_and_padding():
@@ -299,7 +543,7 @@ def test_describe_acceleration_reports_only_the_sparse_attention_it_can_apply(mo
     kitchen = Kitchen()
     model = types.SimpleNamespace(model_options={}, load_device=torch.device("cuda:0"))
     monkeypatch.setattr(accelerate, "_kitchen", lambda: kitchen)
-    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: "int8")
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda device=None: "int8")
     _sparse_module(monkeypatch, Patch)
     assert accelerate.describe_acceleration(model, "auto") == ", fast (INT8 + Sol-Attn)"
     assert accelerate.describe_acceleration(model, "dense int8") == ", fast (INT8)"
@@ -308,6 +552,50 @@ def test_describe_acceleration_reports_only_the_sparse_attention_it_can_apply(mo
     kitchen.available = True
     _sparse_module(monkeypatch, object)  # a ComfyUI whose patch can't be built
     assert accelerate.describe_acceleration(model, "auto") == ", fast (INT8)"
+
+
+def test_fast_sampling_on_a_mac_reports_what_runs(monkeypatch):
+    attn = accelerate.comfy.ldm.modules.attention
+    monkeypatch.setattr(attn, "COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE", True)
+    monkeypatch.setattr(attn, "get_attention_function", lambda name, default: "int8", raising=False)
+
+    class Kitchen:  # comfy_kitchen: INT8 attention on CUDA only, no Sol-Attn
+        def int8_attention_is_available(self, device=None):
+            return device is None or device.type == "cuda"
+
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: Kitchen())
+    assert accelerate._dense_int8_attention(torch.device("cuda:0")) == "int8"
+    assert accelerate._dense_int8_attention(torch.device("mps")) is None
+
+    class OldKitchen:  # an older comfy_kitchen whose check takes no device
+        def int8_attention_is_available(self):
+            return True
+
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: OldKitchen())
+    assert accelerate._dense_int8_attention(torch.device("cuda:0")) == "int8"
+    assert accelerate._dense_int8_attention(torch.device("cpu")) is None
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: Kitchen())
+
+    monkeypatch.setattr(accelerate, "_h3_diffusion_model", lambda m: object())
+    monkeypatch.setattr(accelerate, "_is_image_model", lambda m: False)
+    mac = types.SimpleNamespace(model_options={}, load_device=torch.device("mps"))
+    summary = accelerate._node_summary(mac, "auto")
+    assert summary.startswith("auto: fast blocks\n- INT8 attention and Sol-Attn need an NVIDIA GPU")
+    assert "on mps only the fast blocks run" in summary
+    nvidia = types.SimpleNamespace(model_options={}, load_device=torch.device("cuda:0"))
+    assert "fast (INT8)" in accelerate._node_summary(nvidia, "dense int8")
+
+    class OldGpuKitchen:  # a CUDA GPU below the RTX 20-series: no INT8, no Sol-Attn
+        def int8_attention_is_available(self, device=None):
+            return False
+
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: OldGpuKitchen())
+    summary = accelerate._node_summary(nvidia, "dense int8")
+    assert summary.startswith("dense int8: fast blocks\n- INT8 attention can't run on this GPU: it needs an NVIDIA "
+                              "GTX 16 or RTX 20-series")
+    assert accelerate._node_summary(nvidia, "auto").startswith(
+        "auto: fast blocks\n- INT8 attention and Sol-Attn can't run on this GPU: they need")
+    assert "- INT8 attention needs an NVIDIA GPU" in accelerate._node_summary(mac, "dense int8")
 
 
 def test_hires_pass_disabled_skips_lazy_inputs_and_blocks_downstream(monkeypatch):
@@ -404,6 +692,46 @@ def _install_fake_minimax_models(monkeypatch):
     return FakeH3Video, FakeH3Image
 
 
+def test_apply_on_a_mac_sets_no_int8_or_sparse_attention(monkeypatch):
+    FakeH3Video, _ = _install_fake_minimax_models(monkeypatch)
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
+                        types.SimpleNamespace(ON_CLEANUP="on_cleanup"))
+    monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
+                        types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
+    attn = accelerate.comfy.ldm.modules.attention
+    monkeypatch.setattr(attn, "COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE", True)
+    monkeypatch.setattr(attn, "get_attention_function", lambda name, default: (lambda *a, **k: None), raising=False)
+
+    class Kitchen:  # comfy_kitchen on a machine whose kernels are CUDA only
+        def sol_attn_chunked(self):
+            pass
+
+        def sol_attn_is_available(self, device=None):
+            return device is None or device.type == "cuda"
+
+        def int8_attention_is_available(self, device=None):
+            return device is None or device.type == "cuda"
+
+    class Patch:  # a patch this ComfyUI could build, so only the device check keeps it off
+        def __init__(self, tau, topk_ratio, vsa, spark_attn, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            pass
+
+        def sol_attn_chunked(self):
+            pass
+
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: Kitchen())
+    _sparse_module(monkeypatch, Patch)
+    nvidia = accelerate.apply_h3_acceleration(_FakeModelPatcher(FakeH3Video()), mode="auto")
+    assert "h3pro_accel" in nvidia.wrappers["sampler_sample"]  # the same setup on CUDA does get Sol-Attn
+    mac = _FakeModelPatcher(FakeH3Video())
+    mac.load_device = torch.device("mps")
+    fast = accelerate.apply_h3_acceleration(mac, mode="auto")
+    assert "optimized_attention_override" not in fast.model_options["transformer_options"]
+    assert "h3pro_accel" not in fast.wrappers.get("sampler_sample", {})
+    assert fast.model_options["transformer_options"]["patches_replace"]["dit"]  # the fast blocks still apply
+
+
 def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
     FakeH3Video, _ = _install_fake_minimax_models(monkeypatch)
     monkeypatch.setattr(accelerate.comfy.patcher_extension, "CallbacksMP",
@@ -435,7 +763,7 @@ def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
 
     _sparse_module(monkeypatch, FakeSparsePatch)
     monkeypatch.setattr(accelerate, "_kitchen", lambda: FakeKitchen())
-    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda device=None: (lambda *a, **k: None))
 
     upstream_patch = lambda args, extra: extra["original_block"](args)
     base = _FakeModelPatcher(FakeH3Video())
@@ -517,7 +845,7 @@ def test_h3_image_disables_sparse_and_fast_sampling_node_readouts(monkeypatch):
 
     _sparse_module(monkeypatch, FakeSparsePatch)
     monkeypatch.setattr(accelerate, "_kitchen", lambda: FakeKitchen())
-    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda device=None: (lambda *a, **k: None))
 
     # H3-Image stays dense INT8 even in auto mode
     img_model = _FakeModelPatcher(FakeH3Image())
@@ -550,7 +878,7 @@ def test_external_attention_override_distinguished_from_our_int8(monkeypatch):
     monkeypatch.setattr(accelerate.comfy.patcher_extension, "WrappersMP",
                         types.SimpleNamespace(SAMPLER_SAMPLE="sampler_sample"))
     monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
-    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda device=None: (lambda *a, **k: None))
 
     base = _FakeModelPatcher(FakeH3Video())
     fast = accelerate.apply_h3_acceleration(base, mode="dense int8")
@@ -575,7 +903,7 @@ def test_refgen_batched_strips_upstream_fast_sampling(monkeypatch):
                                               DIFFUSION_MODEL="diffusion_model",
                                               APPLY_MODEL="apply_model"))
     monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
-    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda: (lambda *a, **k: None))
+    monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda device=None: (lambda *a, **k: None))
 
     # Give FakeModelPatcher the attributes _sample_views_batched checks right after stripping
     model = accelerate.apply_h3_acceleration(_FakeModelPatcher(FakeH3Image()), mode="dense int8")

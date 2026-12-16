@@ -36,6 +36,8 @@ If you want to benchmark it on your own GPU, Examples 09 and 10 run the same ren
 
 These figures measure steady sampling time after step 1, since step 1 includes moving the model onto the GPU. The 2K pass sees the biggest jump because sparse attention skips far more work on longer token sequences. (`dense int8` was timed in a separate run of the same workflows; its speedups are relative to that run's stock times of 26.8 and 111.3 s/step.)
 
+**Which GPUs get the speedup.** Most of it comes from INT8 attention and Sol-Attn, ComfyUI kernels that run only on NVIDIA GPUs from the GTX 16 and RTX 20-series on and on AMD GPUs with matrix cores (Radeon RX 7000-series and newer) under ROCm. On Apple Silicon (MPS) and other devices, **Fast Sampling** still runs its fast blocks. That speedup is smaller and hasn't been measured there. The node's report shows which parts are active on your machine.
+
 ![Example 10's 2K hi-res pass side by side: 7:28 with stock nodes vs. 1:49 with H3 Pro](docs/images/race_hires.webp)
 
 On a 2K hi-res pass, both modes hold up to stock detail, and `dense int8` stays slightly closer to the stock frames (SSIM 0.98 vs. 0.95 for `auto`). Starting from noise at 768p behaves differently. Both modes drift onto a new denoising path and produce an alternate take of the same shot, keeping the setting and subjects while shifting poses and framing. See [**Fast Sampling**](#sampling-hi-res-and-refinement) for what each mode does.
@@ -470,7 +472,7 @@ Every node lives under **MiniMax H3 Pro** and ends with `(H3 Pro)`. After execut
 - `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock without giving up most of the speedup.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched, or removes an earlier patch from **Fast Sampling**. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
-See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations.
+See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling, and for which GPUs get the speedup. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations.
 
 <details>
 <summary>Screenshot</summary>
@@ -514,7 +516,7 @@ Leave `steps` or `denoise` at `0` to use the preset's value. Both hi-res presets
 - **Frame rate.** Use 24 fps footage. A connected `fps` input with another value raises an error.
 - **Soundtrack.** Connect audio to keep it frozen during refinement.
 - **Length.** The node repeats the last frame to reach H3's `17k+5` grid. Trim the decoded result to the original `frame_count` output.
-- **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully.
+- **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully. The mask applies at the footage's own size: **MiniMax H3 Latent Upscale With Model** drops it when it resizes, so for a hi-res regional refine, encode the footage at the hi-res size and use **Region Hi-Res Latent**.
 
 <details>
 <summary>Screenshot</summary>
@@ -533,7 +535,9 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 
 - **Window size.** Set `chunk_frames` to fit available VRAM. Try 124 frames at `short_edge` 480 on a 16 GB card. A single window covers up to 345 frames.
 - **Overlap.** `overlap_frames` sets how much footage adjacent windows share. With `hold_frames` at 17, each new window holds a cycle of the previous window's raw latent from before its degraded tail. This keeps motion smooth across joins.
-- **Keyframes.** Use `pins` to assign each picture to a frame. It acts as a keyframe in the window containing that frame and a look reference elsewhere.
+- **Keyframes.** Use `pins` to assign each picture to a frame. It acts as a keyframe in the window containing that frame and a look reference elsewhere. Repaint a pinned frame at the shot's aspect ratio, for example with **Scale Image to Total Pixels**, so it lines up with the frame. The sampler warns when the shapes differ.
+- **Schedule.** The swap and edit LoRAs each have their own 6-step schedule, which the `sigmas` tooltip lists. The sampler warns when `sigmas` is the other task's schedule.
+- **Frame rate.** Connect **Get Video Components**' `fps` to `fps` here and on **Remake Prompt**, so footage that isn't 24 fps stops with an error before Claude writes or the sampler renders.
 - **Prompt timing.** Timestamps restart in each window. Give `prompt` one part per window, separated by lines containing only `---`. **Remake Prompt** writes these parts automatically. Check `window_map` for the window boundaries.
 - **Retries.** Finished windows are cached. Set `rerender_window` and `rerender_seed` to retry one window.
 
