@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's bakery prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's bakery prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     850,
-    1555
+    1455
    ],
    "size": [
     500,
@@ -65,7 +65,7 @@
    "type": "UNETLoader",
    "pos": [
     1475,
-    1555
+    1455
    ],
    "size": [
     350,
@@ -133,7 +133,7 @@
    "type": "CLIPLoader",
    "pos": [
     1475,
-    1755
+    1655
    ],
    "size": [
     350,
@@ -213,7 +213,7 @@
    "type": "VAELoader",
    "pos": [
     1475,
-    1980
+    1880
    ],
    "size": [
     350,
@@ -272,7 +272,7 @@
    "type": "VAELoader",
    "pos": [
     1475,
-    2155
+    2055
    ],
    "size": [
     350,
@@ -430,13 +430,13 @@
    ],
    "title": "Change: Shared prompt and canvas (stock encode, text to video)",
    "widgets_values": [
-    "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
+    "integrated_multimodal_description: [Shot 1] Live-action, shot on 35mm film with fine grain and crisp, bright afternoon sunlight, a medium-wide shot frames the interior of a retro ice cream parlor lined with mint-green subway tiles, polished chrome fixtures, and a long glass display counter filled with rows of pastel scoops in pink, lavender, butter yellow, and pale blue. Sunlight streams through a front window from the right, casting sharp highlights across the chrome napkin dispensers and the curved counter glass. On the left behind the counter stands a young scoop-shop worker with short tousled brown hair, wearing a white T-shirt under a pink-and-white striped apron, holding up a cone topped with a swirled pastel pink cotton-candy scoop at chest height. On the right, in front of the counter, stands a tall medieval knight in heavily weathered steel plate armor that gleams in the sunlight, with chainmail visible at the neck and elbows and his helmet visor flipped up to reveal a stern, bearded face with a furrowed brow. He holds a small folded white paper napkin pinched between the fingers of his steel gauntlet, his arm bent at the elbow close to his breastplate. The camera pushes in with small amplitude at slow speed toward the two figures across the counter. The casual young worker with a flat, even, mildly bored voice (S1) tilts the cone slightly toward the knight and says: <d>[English] Want rainbow sprinkles on the cotton candy?</d> The knight keeps his posture rigid, his gaze fixed on the cone, and gives a single slow nod; the steel plates at his shoulders shift and catch flashes of sunlight. The stern knight with a deep, gravelly, measured voice and a crisp British accent (S2) replies: <d>[English] Obviously. I am not a barbarian.</d> As he speaks, he dabs the napkin once against the edge of his gauntlet, then returns his hand to its position at his chest. The worker holds the cone steady, eyebrows level, and reaches toward a chrome shaker of rainbow sprinkles on the counter beside the display. The push-in ends on a medium two-shot with both faces framed above the pastel scoops, the sunlit tiles glowing behind them.\n\noverall_soundscape: Soft room ambience fills the parlor with the low hum of the freezer display case and faint muffled street sounds through the window. The knight's armor clinks and scrapes lightly with each small movement of his shoulders and arm, the paper napkin rustles, and the chrome sprinkle shaker taps once against the countertop.\n\nnon_diegetic_music: Light plucked pizzicato strings play a bouncing figure at an unhurried moderate tempo, held at low volume beneath the voices and armor sounds throughout.",
     1344,
     768,
     124
    ],
    "widgets_values_named": {
-    "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic, shot on 35mm film with fine visible grain and soft halation around the highlights, a medium-wide shot frames the interior of a small village bakery in France at dawn. On the right side of the frame stands a broad, heavyset baker in his fifties with short graying hair, a thick dark mustache and rolled-up white shirtsleeves, wearing a cream cotton apron dusted with flour, behind a worn oak counter. Behind him, the open mouths of brick ovens glow orange, casting warm side light across his forearms and the counter surface, while wicker baskets of baguettes lean against the plastered back wall. On the left side of the frame, the glass-paneled front door and the large front window show a gray-blue street outside, the glass streaked with running rain. Just inside the door stands an old woman in her late seventies with short white curled hair, a pale face with fine wrinkles, a wet olive-green raincoat glistening with droplets, and a closed navy umbrella in her right hand. The camera pushes in with small amplitude at slow speed toward the counter across the whole shot. The baker grips a black steel tray with both hands and slides it across the oak counter; the rows of golden croissants shift slightly as the tray stops, and thin curls of steam rise from their flaky tops into the oven light. At the same moment the old woman lowers the umbrella toward the doormat and shakes it twice with short flicks of her wrist, scattering droplets that catch the warm light and spatter onto the terracotta floor tiles while the hem of her raincoat sways. She takes one small step forward, lifts her gaze to the tray, and the elderly woman with a thin, slightly wavering soft voice speaking at an unhurried pace (S1) says: <d>[French] Deux croissants, s'il vous plaît.</d> The baker raises his eyes from the tray and wipes his right palm once on his apron, leaving a faint white smear of flour, and the broad baker with a deep, rounded baritone voice and a rural French accent (S2) says: <d>[French] Ils sortent du four, madame.</d> He picks up a pair of metal tongs from beside the tray and gestures toward the steaming croissants with them, as the woman nods slightly and tucks the folded umbrella under her left arm. Rain keeps running down the window behind her, the steam continues to drift upward in loose wisps, and the shot ends with both figures framed across the counter, the baker holding the tongs above the tray and the woman resting one hand on the counter's edge.\n\noverall_soundscape: Steady rain patters against the front window and drips from the doorframe while the ovens emit a low roar and faint crackle. The steel tray scrapes briefly across the wooden counter, the umbrella flaps twice as droplets spatter onto the tiles, and the woman's damp raincoat rustles as she steps forward. The metal tongs click softly as the baker picks them up.\n\nnon_diegetic_music: A quiet solo piano at a slow tempo plays sparse, sustained mid-register chords with a light melodic line above them. The volume stays low beneath the voices and holds steady to the end of the shot.",
+    "prompt": "integrated_multimodal_description: [Shot 1] Live-action, shot on 35mm film with fine grain and crisp, bright afternoon sunlight, a medium-wide shot frames the interior of a retro ice cream parlor lined with mint-green subway tiles, polished chrome fixtures, and a long glass display counter filled with rows of pastel scoops in pink, lavender, butter yellow, and pale blue. Sunlight streams through a front window from the right, casting sharp highlights across the chrome napkin dispensers and the curved counter glass. On the left behind the counter stands a young scoop-shop worker with short tousled brown hair, wearing a white T-shirt under a pink-and-white striped apron, holding up a cone topped with a swirled pastel pink cotton-candy scoop at chest height. On the right, in front of the counter, stands a tall medieval knight in heavily weathered steel plate armor that gleams in the sunlight, with chainmail visible at the neck and elbows and his helmet visor flipped up to reveal a stern, bearded face with a furrowed brow. He holds a small folded white paper napkin pinched between the fingers of his steel gauntlet, his arm bent at the elbow close to his breastplate. The camera pushes in with small amplitude at slow speed toward the two figures across the counter. The casual young worker with a flat, even, mildly bored voice (S1) tilts the cone slightly toward the knight and says: <d>[English] Want rainbow sprinkles on the cotton candy?</d> The knight keeps his posture rigid, his gaze fixed on the cone, and gives a single slow nod; the steel plates at his shoulders shift and catch flashes of sunlight. The stern knight with a deep, gravelly, measured voice and a crisp British accent (S2) replies: <d>[English] Obviously. I am not a barbarian.</d> As he speaks, he dabs the napkin once against the edge of his gauntlet, then returns his hand to its position at his chest. The worker holds the cone steady, eyebrows level, and reaches toward a chrome shaker of rainbow sprinkles on the counter beside the display. The push-in ends on a medium two-shot with both faces framed above the pastel scoops, the sunlit tiles glowing behind them.\n\noverall_soundscape: Soft room ambience fills the parlor with the low hum of the freezer display case and faint muffled street sounds through the window. The knight's armor clinks and scrapes lightly with each small movement of his shoulders and arm, the paper napkin rustles, and the chrome sprinkle shaker taps once against the countertop.\n\nnon_diegetic_music: Light plucked pizzicato strings play a bouncing figure at an unhurried moderate tempo, held at low volume beneath the voices and armor sounds throughout.",
     "width": 1344,
     "height": 768,
     "length": 124
@@ -487,11 +487,11 @@
    ],
    "title": "Change: Shared seed",
    "widgets_values": [
-    20261208,
+    34893432155,
     "fixed"
    ],
    "widgets_values_named": {
-    "noise_seed": 20261208,
+    "noise_seed": 34893432155,
     "control_after_generate": "fixed"
    },
    "color": "#223544",
@@ -1229,7 +1229,7 @@
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     2025,
-    1655
+    1555
    ],
    "size": [
     350,
@@ -1286,7 +1286,7 @@
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
     2500,
-    1655
+    1555
    ],
    "size": [
     350,
@@ -1348,7 +1348,7 @@
    "type": "BasicGuider",
    "pos": [
     2975,
-    1655
+    1555
    ],
    "size": [
     350,
@@ -1392,7 +1392,7 @@
    "type": "SamplerCustomAdvanced",
    "pos": [
     3450,
-    1630
+    1530
    ],
    "size": [
     350,
@@ -1464,7 +1464,7 @@
    "type": "VAEDecode",
    "pos": [
     3925,
-    1555
+    1455
    ],
    "size": [
     250,
@@ -1509,7 +1509,7 @@
    "type": "CreateVideo",
    "pos": [
     4300,
-    1630
+    1530
    ],
    "size": [
     300,
@@ -1617,7 +1617,7 @@
    "type": "SaveVideo",
    "pos": [
     4725,
-    1630
+    1530
    ],
    "size": [
     450,
@@ -1704,7 +1704,7 @@
    "type": "VAEDecodeAudio",
    "pos": [
     3925,
-    1730
+    1630
    ],
    "size": [
     250,
@@ -2357,7 +2357,7 @@
     0,
     0,
     700,
-    875
+    925
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -2379,7 +2379,7 @@
    "title": "Models",
    "bounding": [
     800,
-    1450,
+    1350,
     1075,
     875
    ],
@@ -2403,7 +2403,7 @@
    "title": "3. Stock + Fast Sampling (H3 Pro)",
    "bounding": [
     1975,
-    1450,
+    1350,
     3250,
     850
    ],
