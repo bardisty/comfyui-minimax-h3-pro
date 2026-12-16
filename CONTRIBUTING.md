@@ -100,7 +100,7 @@ Keep pull requests focused on one change, and add unit tests in `tests/` for hel
 
 Don't bump `version` in `pyproject.toml` in a regular PR. Pushing a changed version to `main` tags a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)) and publishes to the Comfy Registry ([`.github/workflows/publish_action.yml`](.github/workflows/publish_action.yml)).
 
-GitHub builds release notes from merged PR titles, so write a title that makes sense in a changelog. Commit messages in this repo use short prefixes like `fix:`, `feat:`, `docs:`, and `test:`.
+The release notes start with the `## Release notes` section of the PR that bumps the version. Write it for people updating the pack: what changed for them, and anything they need to do, such as new models to download or examples to reload. Use `###` for any headings inside it, because the next `##` heading ends the section. Under that section, GitHub lists the titles of the PRs merged since the last release, so write titles that make sense in a changelog. Commit messages in this repo use short prefixes like `fix:`, `feat:`, `docs:`, and `test:`.
 
 ## License
 

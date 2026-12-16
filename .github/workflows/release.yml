@@ -1,7 +1,8 @@
 name: GitHub release
 
-# A push to main that changes the version in pyproject.toml gets a vX.Y.Z tag and a GitHub release. The notes are
-# GitHub's generated changelog: the pull requests merged since the previous version's tag.
+# A push to main that changes the version in pyproject.toml gets a vX.Y.Z tag and a GitHub release. The notes start
+# with the "## Release notes" section of the release PR (the PR that merged this commit), followed by GitHub's
+# generated changelog: the pull requests merged since the previous version's tag.
 on:
   push:
     branches:
@@ -12,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   release:
@@ -41,5 +43,19 @@ jobs:
           fi
           # the newest version tag below this one starts the changelog
           previous=$(git tag --list 'v*' --sort=-v:refname | grep -vx "$TAG" | head -n 1)
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes \
-            ${previous:+--notes-start-tag "$previous"}
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" \
+            ${previous:+-f previous_tag_name="$previous"} --jq .body > "$RUNNER_TEMP/generated.md"
+
+          # the merged PR that put this commit on main; a manual run on a later commit may find a non-release PR or
+          # none, and then the notes are GitHub's list alone
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0].number // empty')
+          if [ -n "$pr" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '.body // ""' > "$RUNNER_TEMP/pr-body.md"
+          else
+            : > "$RUNNER_TEMP/pr-body.md"
+          fi
+
+          python3 .github/scripts/release_notes.py --pr-body "$RUNNER_TEMP/pr-body.md" \
+            --generated "$RUNNER_TEMP/generated.md" ${pr:+--release-pr "$pr"} --out "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
