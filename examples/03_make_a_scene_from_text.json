@@ -1,8 +1,8 @@
 {
  "id": "27b8cabb-d1c6-4fa6-9c21-affd641f97b6",
  "revision": 0,
- "last_node_id": 23,
- "last_link_id": 30,
+ "last_node_id": 22,
+ "last_link_id": 29,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed. To write your own from the idea, set **Write a new prompt** to true; that needs an API key or a local LLM (see **Models**).\n- **Other node packs:** none.\n- **Time:** about 2 minutes once the models are loaded, on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (`aspect_without_image`) and snaps 5 s to H3's frame grid (124 frames).\n2. **Finished prompt (no API key)** holds the finished knight prompt in H3's structured format. **Write a new prompt** is false, so this prompt goes to **Image to Video** and you can queue the workflow right away. **Prompt** shows the prompt the video uses.\n3. Beside it, **Context-IR Prompt** is pre-filled with the short idea, two dialogue lines and music note that Claude used to write that prompt. It runs only when **Write a new prompt** is true. In a dialogue line, the name before the colon says who speaks and `[English]` sets the language; **Context-IR Prompt** puts the words inside `<d>` tags verbatim.\n4. **Image to Video** with no image connected is plain text to video.\n5. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nTo make your own scene, edit the idea, dialogue and music boxes on **Context-IR Prompt** and set **Write a new prompt** to true. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed. To write your own, set **Write a new prompt** to true. Claude then gets the idea, dialogue and music on **Context-IR Prompt** (each prompt costs a few cents), or set its `provider` to the local LLM (see **Models**).\n- **Other node packs:** none.\n- **Time:** about 2 minutes on an RTX 5080 (16 GB) once the models are loaded.\n\n### How it works\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (`aspect_without_image`) and snaps 5 s to H3's frame grid (124 frames).\n2. **Finished prompt (no API key)** holds the finished knight prompt in H3's structured format. **Write a new prompt** is false, so this prompt goes to **Image to Video** and you can queue the workflow right away. **Prompt** shows the prompt the video uses.\n3. Beside it, **Context-IR Prompt** is pre-filled with the short idea, two dialogue lines and music note that Claude used to write that prompt. It runs only when **Write a new prompt** is true. In a dialogue line, the name before the colon says who speaks and `[English]` sets the language; **Context-IR Prompt** puts the words inside `<d>` tags verbatim.\n4. **Image to Video** with no image connected is plain text to video.\n5. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nTo make your own scene, edit the idea, dialogue and music boxes on **Context-IR Prompt** and set **Write a new prompt** to true. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed. To write your own from the idea, set **Write a new prompt** to true; that needs an API key or a local LLM (see **Models**).\n- **Other node packs:** none.\n- **Time:** about 2 minutes once the models are loaded, on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (`aspect_without_image`) and snaps 5 s to H3's frame grid (124 frames).\n2. **Finished prompt (no API key)** holds the finished knight prompt in H3's structured format. **Write a new prompt** is false, so this prompt goes to **Image to Video** and you can queue the workflow right away. **Prompt** shows the prompt the video uses.\n3. Beside it, **Context-IR Prompt** is pre-filled with the short idea, two dialogue lines and music note that Claude used to write that prompt. It runs only when **Write a new prompt** is true. In a dialogue line, the name before the colon says who speaks and `[English]` sets the language; **Context-IR Prompt** puts the words inside `<d>` tags verbatim.\n4. **Image to Video** with no image connected is plain text to video.\n5. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nTo make your own scene, edit the idea, dialogue and music boxes on **Context-IR Prompt** and set **Write a new prompt** to true. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Make a scene from text\n\n**This renders a 5-second scene with two speakers, sound and music from text alone, without an image, an API key or a hi-res pass. It's the quickest way to check that H3 works.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed. To write your own, set **Write a new prompt** to true. Claude then gets the idea, dialogue and music on **Context-IR Prompt** (each prompt costs a few cents), or set its `provider` to the local LLM (see **Models**).\n- **Other node packs:** none.\n- **Time:** about 2 minutes on an RTX 5080 (16 GB) once the models are loaded.\n\n### How it works\n\n1. **Canvas & Timing** has no image, so it makes a 16:9 canvas at 768p (`aspect_without_image`) and snaps 5 s to H3's frame grid (124 frames).\n2. **Finished prompt (no API key)** holds the finished knight prompt in H3's structured format. **Write a new prompt** is false, so this prompt goes to **Image to Video** and you can queue the workflow right away. **Prompt** shows the prompt the video uses.\n3. Beside it, **Context-IR Prompt** is pre-filled with the short idea, two dialogue lines and music note that Claude used to write that prompt. It runs only when **Write a new prompt** is true. In a dialogue line, the name before the colon says who speaks and `[English]` sets the language; **Context-IR Prompt** puts the words inside `<d>` tags verbatim.\n4. **Image to Video** with no image connected is plain text to video.\n5. The render uses the Turbo preset (the Turbo LoRA and 8 steps). At 4 steps the speech starts to slur.\n\nTo make your own scene, edit the idea, dialogue and music boxes on **Context-IR Prompt** and set **Write a new prompt** to true. For full quality, set the preset to Quality (30 steps, no LoRA), or add the hi-res pass from example 01.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     3650,
-    2080
+    1905
    ],
    "size": [
     575,
@@ -159,8 +159,8 @@
      "name": "width",
      "type": "INT",
      "links": [
-      7,
-      12
+      6,
+      11
      ]
     },
     {
@@ -168,8 +168,8 @@
      "name": "height",
      "type": "INT",
      "links": [
-      8,
-      13
+      7,
+      12
      ]
     },
     {
@@ -177,8 +177,8 @@
      "name": "length",
      "type": "INT",
      "links": [
-      9,
-      14
+      8,
+      13
      ]
     },
     {
@@ -266,7 +266,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      2
+      1
      ]
     }
    ],
@@ -342,7 +342,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      4
+      3
      ]
     }
    ],
@@ -362,67 +362,17 @@
   },
   {
    "id": 6,
-   "type": "PrimitiveBoolean",
-   "pos": [
-    1850,
-    1705
-   ],
-   "size": [
-    300,
-    75
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "value",
-     "name": "value",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "value"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "BOOLEAN",
-     "name": "BOOLEAN",
-     "type": "BOOLEAN",
-     "links": [
-      1
-     ]
-    }
-   ],
-   "title": "Change: Write a new prompt",
-   "widgets_values": [
-    false
-   ],
-   "widgets_values_named": {
-    "value": false
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 7,
    "type": "ComfySwitchNode",
    "pos": [
     2525,
-    780
+    455
    ],
    "size": [
     300,
     100
    ],
    "flags": {},
-   "order": 13,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -437,21 +387,21 @@
      "widget": {
       "name": "switch"
      },
-     "link": 1
+     "link": null
     },
     {
      "localized_name": "on_false",
      "name": "on_false",
      "shape": 7,
      "type": "STRING",
-     "link": 2
+     "link": 1
     },
     {
      "localized_name": "on_true",
      "name": "on_true",
      "shape": 7,
      "type": "STRING",
-     "link": 3
+     "link": 2
     }
    ],
    "outputs": [
@@ -460,32 +410,34 @@
      "name": "output",
      "type": "STRING",
      "links": [
-      5,
-      6
+      4,
+      5
      ]
     }
    ],
-   "title": "Pick the prompt",
+   "title": "Change: Write a new prompt",
    "widgets_values": [
     false
    ],
    "widgets_values_named": {
     "switch": false
-   }
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
-   "id": 8,
+   "id": 7,
    "type": "PreviewAny",
    "pos": [
     2950,
-    780
+    -15
    ],
    "size": [
     500,
     400
    ],
    "flags": {},
-   "order": 15,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -497,7 +449,7 @@
      "localized_name": "source",
      "name": "source",
      "type": "*",
-     "link": 5
+     "link": 4
     }
    ],
    "outputs": [
@@ -515,7 +467,7 @@
    "bgcolor": "#2c4c3a"
   },
   {
-   "id": 9,
+   "id": 8,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
     1850,
@@ -526,7 +478,7 @@
     775
    ],
    "flags": {},
-   "order": 11,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -547,19 +499,19 @@
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 7
+     "link": 6
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 8
+     "link": 7
     },
     {
      "localized_name": "length",
      "name": "length",
      "type": "INT",
-     "link": 9
+     "link": 8
     },
     {
      "localized_name": "provider",
@@ -718,7 +670,7 @@
      "name": "llm",
      "shape": 7,
      "type": "CLIP",
-     "link": 4
+     "link": 3
     }
    ],
    "outputs": [
@@ -727,7 +679,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      3
+      2
      ]
     },
     {
@@ -778,18 +730,18 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 10,
+   "id": 9,
    "type": "UNETLoader",
    "pos": [
     4350,
-    2080
+    1905
    ],
    "size": [
     350,
     100
    ],
    "flags": {},
-   "order": 6,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -829,7 +781,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      15
+      14
      ]
     }
    ],
@@ -846,18 +798,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 11,
+   "id": 10,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     4825,
-    2080
+    1905
    ],
    "size": [
     325,
     200
    ],
    "flags": {},
-   "order": 12,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -870,7 +822,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 15
+     "link": 14
     },
     {
      "localized_name": "speed",
@@ -888,7 +840,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      16
+      15
      ]
     }
    ],
@@ -900,18 +852,18 @@
    }
   },
   {
-   "id": 12,
+   "id": 11,
    "type": "CLIPLoader",
    "pos": [
     4350,
-    2280
+    2105
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 7,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -961,7 +913,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      10
+      9
      ]
     }
    ],
@@ -980,18 +932,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 13,
+   "id": 12,
    "type": "VAELoader",
    "pos": [
     4350,
-    2505
+    2330
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 8,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1022,8 +974,8 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      11,
-      25
+      10,
+      24
      ]
     }
    ],
@@ -1038,18 +990,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 14,
+   "id": 13,
    "type": "VAELoader",
    "pos": [
     4350,
-    2680
+    2505
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 9,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1080,7 +1032,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      27
+      26
      ]
     }
    ],
@@ -1095,7 +1047,7 @@
    "bgcolor": "#000"
   },
   {
-   "id": 15,
+   "id": 14,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
     3650,
@@ -1106,7 +1058,7 @@
     350
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1119,37 +1071,37 @@
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 10
+     "link": 9
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 11
+     "link": 10
     },
     {
      "localized_name": "prompt",
      "name": "prompt",
      "type": "STRING",
-     "link": 6
+     "link": 5
     },
     {
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 12
+     "link": 11
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 13
+     "link": 12
     },
     {
      "localized_name": "length",
      "name": "length",
      "type": "INT",
-     "link": 14
+     "link": 13
     },
     {
      "localized_name": "lock_first_frame",
@@ -1204,7 +1156,7 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      18
+      17
      ]
     },
     {
@@ -1212,7 +1164,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      23
+      22
      ]
     }
    ],
@@ -1227,7 +1179,7 @@
    }
   },
   {
-   "id": 16,
+   "id": 15,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
     3650,
@@ -1238,7 +1190,7 @@
     350
    ],
    "flags": {},
-   "order": 14,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1258,7 +1210,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 16
+     "link": 15
     },
     {
      "localized_name": "preset",
@@ -1321,7 +1273,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      17
+      16
      ]
     },
     {
@@ -1329,7 +1281,7 @@
      "name": "SAMPLER",
      "type": "SAMPLER",
      "links": [
-      21
+      20
      ]
     },
     {
@@ -1337,7 +1289,7 @@
      "name": "SIGMAS",
      "type": "SIGMAS",
      "links": [
-      22
+      21
      ]
     }
    ],
@@ -1362,7 +1314,7 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 17,
+   "id": 16,
    "type": "RandomNoise",
    "pos": [
     4350,
@@ -1373,7 +1325,7 @@
     100
    ],
    "flags": {},
-   "order": 10,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1397,7 +1349,7 @@
      "name": "NOISE",
      "type": "NOISE",
      "links": [
-      19
+      18
      ]
     }
    ],
@@ -1414,7 +1366,7 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 18,
+   "id": 17,
    "type": "BasicGuider",
    "pos": [
     4350,
@@ -1425,7 +1377,7 @@
     50
    ],
    "flags": {},
-   "order": 17,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1437,13 +1389,13 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 17
+     "link": 16
     },
     {
      "localized_name": "conditioning",
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 18
+     "link": 17
     }
    ],
    "outputs": [
@@ -1452,14 +1404,14 @@
      "name": "GUIDER",
      "type": "GUIDER",
      "links": [
-      20
+      19
      ]
     }
    ],
    "title": "BasicGuider (H3 is CFG-distilled)"
   },
   {
-   "id": 19,
+   "id": 18,
    "type": "SamplerCustomAdvanced",
    "pos": [
     4825,
@@ -1470,7 +1422,7 @@
     125
    ],
    "flags": {},
-   "order": 18,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1482,31 +1434,31 @@
      "localized_name": "noise",
      "name": "noise",
      "type": "NOISE",
-     "link": 19
+     "link": 18
     },
     {
      "localized_name": "guider",
      "name": "guider",
      "type": "GUIDER",
-     "link": 20
+     "link": 19
     },
     {
      "localized_name": "sampler",
      "name": "sampler",
      "type": "SAMPLER",
-     "link": 21
+     "link": 20
     },
     {
      "localized_name": "sigmas",
      "name": "sigmas",
      "type": "SIGMAS",
-     "link": 22
+     "link": 21
     },
     {
      "localized_name": "latent_image",
      "name": "latent_image",
      "type": "LATENT",
-     "link": 23
+     "link": 22
     }
    ],
    "outputs": [
@@ -1515,8 +1467,8 @@
      "name": "output",
      "type": "LATENT",
      "links": [
-      24,
-      26
+      23,
+      25
      ]
     },
     {
@@ -1530,7 +1482,7 @@
    "bgcolor": "#764723"
   },
   {
-   "id": 20,
+   "id": 19,
    "type": "VAEDecode",
    "pos": [
     5375,
@@ -1541,7 +1493,7 @@
     50
    ],
    "flags": {},
-   "order": 19,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1553,13 +1505,13 @@
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 24
+     "link": 23
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 25
+     "link": 24
     }
    ],
    "outputs": [
@@ -1568,13 +1520,13 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      28
+      27
      ]
     }
    ]
   },
   {
-   "id": 21,
+   "id": 20,
    "type": "VAEDecodeAudio",
    "pos": [
     5375,
@@ -1585,7 +1537,7 @@
     50
    ],
    "flags": {},
-   "order": 20,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1597,13 +1549,13 @@
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 26
+     "link": 25
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 27
+     "link": 26
     }
    ],
    "outputs": [
@@ -1612,13 +1564,13 @@
      "name": "AUDIO",
      "type": "AUDIO",
      "links": [
-      29
+      28
      ]
     }
    ]
   },
   {
-   "id": 22,
+   "id": 21,
    "type": "CreateVideo",
    "pos": [
     5750,
@@ -1629,7 +1581,7 @@
     175
    ],
    "flags": {},
-   "order": 21,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1641,7 +1593,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 28
+     "link": 27
     },
     {
      "localized_name": "fps",
@@ -1657,7 +1609,7 @@
      "name": "audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 29
+     "link": 28
     },
     {
      "localized_name": "bit_depth",
@@ -1706,7 +1658,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      30
+      29
      ]
     }
    ],
@@ -1726,7 +1678,7 @@
    }
   },
   {
-   "id": 23,
+   "id": 22,
    "type": "SaveVideo",
    "pos": [
     6175,
@@ -1737,7 +1689,7 @@
     125
    ],
    "flags": {},
-   "order": 22,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1748,7 +1700,7 @@
      "localized_name": "video",
      "name": "video",
      "type": "VIDEO",
-     "link": 30
+     "link": 29
     },
     {
      "localized_name": "filename_prefix",
@@ -1816,166 +1768,174 @@
  "links": [
   [
    1,
-   6,
-   0,
-   7,
-   0,
-   "BOOLEAN"
-  ],
-  [
-   2,
    4,
    0,
-   7,
+   6,
    1,
    "STRING"
   ],
   [
-   3,
-   9,
+   2,
+   8,
+   0,
+   6,
+   2,
+   "STRING"
+  ],
+  [
+   4,
+   6,
    0,
    7,
-   2,
+   0,
    "STRING"
   ],
   [
    5,
-   7,
-   0,
-   8,
-   0,
-   "STRING"
-  ],
-  [
    6,
-   7,
    0,
-   15,
+   14,
    2,
    "STRING"
   ],
   [
-   10,
-   12,
+   9,
+   11,
    0,
-   15,
+   14,
    0,
    "CLIP"
   ],
   [
-   11,
-   13,
+   10,
+   12,
    0,
-   15,
+   14,
    1,
    "VAE"
   ],
   [
-   12,
+   11,
    3,
    2,
-   15,
+   14,
    3,
+   "INT"
+  ],
+  [
+   12,
+   3,
+   3,
+   14,
+   4,
    "INT"
   ],
   [
    13,
    3,
-   3,
-   15,
    4,
+   14,
+   5,
    "INT"
   ],
   [
    14,
-   3,
-   4,
-   15,
-   5,
-   "INT"
+   9,
+   0,
+   10,
+   0,
+   "MODEL"
   ],
   [
    15,
    10,
    0,
-   11,
+   15,
    0,
    "MODEL"
   ],
   [
    16,
-   11,
+   15,
    0,
-   16,
+   17,
    0,
    "MODEL"
   ],
   [
    17,
-   16,
+   14,
    0,
-   18,
-   0,
-   "MODEL"
-  ],
-  [
-   18,
-   15,
-   0,
-   18,
+   17,
    1,
    "CONDITIONING"
   ],
   [
-   19,
-   17,
+   18,
+   16,
    0,
-   19,
+   18,
    0,
    "NOISE"
   ],
   [
-   20,
-   18,
-   0,
    19,
+   17,
+   0,
+   18,
    1,
    "GUIDER"
   ],
   [
-   21,
-   16,
+   20,
+   15,
    1,
-   19,
+   18,
    2,
    "SAMPLER"
   ],
   [
-   22,
-   16,
+   21,
+   15,
    2,
-   19,
+   18,
    3,
    "SIGMAS"
   ],
   [
-   23,
-   15,
+   22,
+   14,
    1,
-   19,
+   18,
    4,
    "LATENT"
   ],
   [
-   24,
+   23,
+   18,
+   0,
    19,
+   0,
+   "LATENT"
+  ],
+  [
+   24,
+   12,
+   0,
+   19,
+   1,
+   "VAE"
+  ],
+  [
+   25,
+   18,
    0,
    20,
    0,
    "LATENT"
   ],
   [
-   25,
+   26,
    13,
    0,
    20,
@@ -1983,74 +1943,58 @@
    "VAE"
   ],
   [
-   26,
+   27,
    19,
    0,
    21,
    0,
-   "LATENT"
-  ],
-  [
-   27,
-   14,
-   0,
-   21,
-   1,
-   "VAE"
+   "IMAGE"
   ],
   [
    28,
    20,
    0,
-   22,
+   21,
+   2,
+   "AUDIO"
+  ],
+  [
+   6,
+   3,
+   2,
+   8,
+   1,
+   "INT"
+  ],
+  [
+   7,
+   3,
+   3,
+   8,
+   2,
+   "INT"
+  ],
+  [
+   8,
+   3,
+   4,
+   8,
+   3,
+   "INT"
+  ],
+  [
+   3,
+   5,
    0,
-   "IMAGE"
+   8,
+   22,
+   "CLIP"
   ],
   [
    29,
    21,
    0,
    22,
-   2,
-   "AUDIO"
-  ],
-  [
-   7,
-   3,
-   2,
-   9,
-   1,
-   "INT"
-  ],
-  [
-   8,
-   3,
-   3,
-   9,
-   2,
-   "INT"
-  ],
-  [
-   9,
-   3,
-   4,
-   9,
-   3,
-   "INT"
-  ],
-  [
-   4,
-   5,
-   0,
-   9,
-   22,
-   "CLIP"
-  ],
-  [
-   30,
-   22,
-   0,
-   23,
    0,
    "VIDEO"
   ]
@@ -2085,9 +2029,9 @@
    "title": "2. Prompt (Context-IR)",
    "bounding": [
     1325,
-    0,
+    -120,
     2175,
-    1875
+    1820
    ],
    "color": "#5b6b7d",
    "flags": {}
@@ -2109,7 +2053,7 @@
    "title": "Models",
    "bounding": [
     3600,
-    1975,
+    1800,
     1600,
     875
    ],
@@ -2135,33 +2079,37 @@
    "scale": 1.25,
    "offset": [
     60,
-    60
+    76
    ]
   },
   "favoritedWidgets": {
    "favorites": [
     {
      "nodeId": "6",
-     "widgetName": "value"
+     "widgetName": "switch"
     },
     {
-     "nodeId": "9",
+     "nodeId": "8",
      "widgetName": "idea"
     },
     {
-     "nodeId": "9",
+     "nodeId": "8",
      "widgetName": "dialogue"
     },
     {
-     "nodeId": "9",
+     "nodeId": "8",
      "widgetName": "music"
     },
     {
-     "nodeId": "16",
+     "nodeId": "8",
+     "widgetName": "provider"
+    },
+    {
+     "nodeId": "15",
      "widgetName": "preset"
     },
     {
-     "nodeId": "17",
+     "nodeId": "16",
      "widgetName": "noise_seed"
     }
    ]
