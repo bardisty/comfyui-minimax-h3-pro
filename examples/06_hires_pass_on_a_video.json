@@ -559,7 +559,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
+   "title": "Local prompt LLM (Ctrl+B to use)",
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
     "stable_diffusion",
@@ -643,7 +643,7 @@
    "type": "PreviewAny",
    "pos": [
     5250,
-    -15
+    105
    ],
    "size": [
     500,
@@ -2714,9 +2714,9 @@
    "title": "2. Prompt (Context-IR)",
    "bounding": [
     3625,
-    -120,
+    0,
     2175,
-    1820
+    1700
    ],
    "color": "#5b6b7d",
    "flags": {}

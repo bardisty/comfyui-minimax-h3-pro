@@ -127,7 +127,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
+   "title": "Local prompt LLM (Ctrl+B to use)",
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
     "stable_diffusion",

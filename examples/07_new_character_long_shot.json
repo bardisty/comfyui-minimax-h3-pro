@@ -222,7 +222,7 @@
      ]
     }
    ],
-   "title": "Change: the reference frame (counting from 0)",
+   "title": "Change: Reference frame (counting from 0)",
    "widgets_values": [
     72,
     "fixed"
@@ -1394,7 +1394,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
+   "title": "Local prompt LLM (Ctrl+B to use)",
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
     "stable_diffusion",
