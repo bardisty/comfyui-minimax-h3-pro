@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    750
+    775
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, starting at 13.55 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip. **Length (seconds)** gives the line's length, 6.45 s, to both the trim and the canvas, so the clip and the audio always match.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording directly, without decoding it back through the audio VAE.\n\nTo use your own recording, load it, set the trim's start_index and **Length (seconds)** to the part you want, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n### Before you run\n\n- **Input files:** download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** Claude writes it, so the request to Anthropic includes the portrait, the idea and the dialogue text, but not the recording. Put an API key in `ComfyUI/user/anthropic_api_key.txt` (each prompt costs a few cents). With no key, set `provider` to the local LLM and un-bypass **Local prompt LLM** (select it and press Ctrl+B); the **Models** note says what to download.\n- **Other node packs:** none.\n- **Time:** about 20 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, starting at 13.55 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip. **Length (seconds)** gives the line's length, 6.45 s, to both the trim and the canvas, so the clip and the audio always match.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording directly, without decoding it back through the audio VAE.\n\nTo use your own recording, load it, set the trim's start_index and **Length (seconds)** to the part you want, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, starting at 13.55 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip. **Length (seconds)** gives the line's length, 6.45 s, to both the trim and the canvas, so the clip and the audio always match.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording directly, without decoding it back through the audio VAE.\n\nTo use your own recording, load it, set the trim's start_index and **Length (seconds)** to the part you want, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox). Download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Make a photo speak a recording\n\n**This puts a real recording into the video, so the woman in an 1890 portrait speaks the words of a LibriVox reading.**\n\n### Before you run\n\n- **Input files:** download [cabinet_card_woman_1890.jpg](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/cabinet_card_woman_1890.jpg) and [hope_is_the_thing_librivox.mp3](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/hope_is_the_thing_librivox.mp3) to `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** Claude writes it, so the request to Anthropic includes the portrait, the idea and the dialogue text, but not the recording. Put an API key in `ComfyUI/user/anthropic_api_key.txt` (each prompt costs a few cents). With no key, set `provider` to the local LLM and un-bypass **Local prompt LLM** (select it and press Ctrl+B); the **Models** note says what to download.\n- **Other node packs:** none.\n- **Time:** about 20 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Load Audio** loads the whole LibriVox track. **Trim Audio Duration** cuts out the first line of the poem, starting at 13.55 s, because H3 starts the audio at 0:00 and cuts it at the end of the clip. **Length (seconds)** gives the line's length, 6.45 s, to both the trim and the canvas, so the clip and the audio always match.\n2. **Canvas & Timing** fits the portrait to 768×960 and snaps 6.45 s up to H3's frame grid (158 frames).\n3. **Context-IR Prompt** gets the line in **dialogue**, word for word, so the prompt describes the speech that the audio holds.\n4. **Image to Video** gets the trimmed audio as **drive_audio**. It's encoded with the audio VAE, locked into the latent and kept out of denoising, so H3 draws the mouth to match the sound instead of making its own.\n5. **Hi-Res Pass** keeps that audio frozen too. The saved video uses the trimmed recording directly, without decoding it back through the audio VAE.\n\nTo use your own recording, load it, set the trim's start_index and **Length (seconds)** to the part you want, and put the words in **dialogue**. A clear voice with little background noise works best.\n\nSet **Run hi-res pass** to false to skip the hi-res pass and save pass 1 alone.\n\nThe portrait is a cabinet card by James N. Walton of Aurora, Indiana, from about 1890, scanned by William Alden and in the public domain (https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg), cropped to 4:5. The reading is Emily Dickinson's \"Hope is the Thing with Feathers\", read by Becky Miller for LibriVox, in the public domain (https://archive.org/details/dickinson_poems_bm_librivox).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     4225,
-    1505
+    1455
    ],
    "size": [
     575,
@@ -342,7 +342,7 @@
    "type": "CLIPLoader",
    "pos": [
     2425,
-    255
+    230
    ],
    "size": [
     350,
@@ -403,7 +403,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
+   "title": "Local prompt LLM (Ctrl+B to use)",
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
     "stable_diffusion",
@@ -727,7 +727,7 @@
    "type": "UNETLoader",
    "pos": [
     4925,
-    1505
+    1455
    ],
    "size": [
     350,
@@ -795,7 +795,7 @@
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
     5400,
-    1505
+    1455
    ],
    "size": [
     325,
@@ -850,7 +850,7 @@
    "type": "CLIPLoader",
    "pos": [
     4925,
-    1705
+    1655
    ],
    "size": [
     350,
@@ -930,7 +930,7 @@
    "type": "VAELoader",
    "pos": [
     4925,
-    1930
+    1880
    ],
    "size": [
     350,
@@ -990,7 +990,7 @@
    "type": "VAELoader",
    "pos": [
     4925,
-    2105
+    2055
    ],
    "size": [
     350,
@@ -1360,7 +1360,7 @@
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
    "order": 23,
@@ -1401,7 +1401,7 @@
    "type": "SamplerCustomAdvanced",
    "pos": [
     5400,
-    380
+    355
    ],
    "size": [
     350,
@@ -1947,7 +1947,7 @@
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
    "order": 29,
@@ -1987,7 +1987,7 @@
    "type": "SamplerCustomAdvanced",
    "pos": [
     8100,
-    380
+    355
    ],
    "size": [
     350,
@@ -2062,7 +2062,7 @@
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
    "order": 32,
@@ -2107,7 +2107,7 @@
    ],
    "size": [
     300,
-    200
+    175
    ],
    "flags": {},
    "order": 33,
@@ -2215,7 +2215,7 @@
    ],
    "size": [
     425,
-    150
+    125
    ],
    "flags": {},
    "order": 34,
@@ -2298,11 +2298,11 @@
    "type": "VAEDecode",
    "pos": [
     8650,
-    480
+    455
    ],
    "size": [
     275,
-    75
+    50
    ],
    "flags": {},
    "order": 26,
@@ -2343,11 +2343,11 @@
    "type": "CreateVideo",
    "pos": [
     9050,
-    555
+    530
    ],
    "size": [
     300,
-    200
+    175
    ],
    "flags": {},
    "order": 28,
@@ -2451,11 +2451,11 @@
    "type": "SaveVideo",
    "pos": [
     9475,
-    705
+    680
    ],
    "size": [
     425,
-    150
+    125
    ],
    "flags": {},
    "order": 30,
@@ -3173,7 +3173,7 @@
     0,
     0,
     675,
-    900
+    975
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -3187,7 +3187,7 @@
     1500,
     1175
    ],
-   "color": "#3f789e",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3199,7 +3199,7 @@
     1700,
     975
    ],
-   "color": "#a1309b",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3211,7 +3211,7 @@
     1625,
     1150
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3219,7 +3219,7 @@
    "title": "Models",
    "bounding": [
     4175,
-    1400,
+    1350,
     1600,
     875
    ],
@@ -3235,7 +3235,7 @@
     2600,
     1100
    ],
-   "color": "#567d62",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3245,9 +3245,9 @@
     8600,
     0,
     1350,
-    1300
+    1250
    ],
-   "color": "#b06634",
+   "color": "#5b6b7d",
    "flags": {}
   }
  ],
@@ -3257,7 +3257,43 @@
    "scale": 1.25,
    "offset": [
     60,
-    60
+    76
+   ]
+  },
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeId": "3",
+     "widgetName": "image"
+    },
+    {
+     "nodeId": "33",
+     "widgetName": "audio"
+    },
+    {
+     "nodeId": "34",
+     "widgetName": "start_index"
+    },
+    {
+     "nodeId": "35",
+     "widgetName": "value"
+    },
+    {
+     "nodeId": "7",
+     "widgetName": "dialogue"
+    },
+    {
+     "nodeId": "7",
+     "widgetName": "idea"
+    },
+    {
+     "nodeId": "7",
+     "widgetName": "provider"
+    },
+    {
+     "nodeId": "19",
+     "widgetName": "value"
+    }
    ]
   }
  },

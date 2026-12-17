@@ -13,7 +13,7 @@
    ],
    "size": [
     600,
-    750
+    950
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** Claude writes both prompts, so the request to Anthropic includes the keyframe. Put an API key in `ComfyUI/user/anthropic_api_key.txt` (about 12 cents for both). With no key, set both `provider` widgets to the local LLM and un-bypass **Local prompt LLM** (select it and press Ctrl+B); the **Models** note says what to download.\n- **Other node packs:** [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) for the keyframe gate, which stops the run until you approve the keyframe, and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for the ProRes master.\n- **Time:** about 19 minutes on an RTX 5080 (16 GB), plus the time you take to approve the keyframe.\n\n### How it works\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nTo watch pass 1 before the 2K pass finishes, select **Before the 2K pass** and press Ctrl+M to unmute it.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Muted ones turn on with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Make a film shot from text\n\n**This turns two lines of text into a finished 2K film shot with sound: a native 16 MP keyframe from H3-Image that you approve first, a 768p pass 1 that starts on it, a non-Turbo 2K hi-res pass, and both an MP4 and a 10-bit ProRes 422 HQ master.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** Claude writes both prompts, so the request to Anthropic includes the keyframe. Put an API key in `ComfyUI/user/anthropic_api_key.txt` (about 12 cents for both). With no key, set both `provider` widgets to the local LLM and un-bypass **Local prompt LLM** (select it and press Ctrl+B); the **Models** note says what to download.\n- **Other node packs:** [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) for the keyframe gate, which stops the run until you approve the keyframe, and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for the ProRes master.\n- **Time:** about 19 minutes on an RTX 5080 (16 GB), plus the time you take to approve the keyframe.\n\n### How it works\n\n1. **H3-Image Prompt** has Claude write the keyframe's caption at 16:9, and H3-Image renders it at its native 16 MP (5344×3008) in under a minute. Native 16 MP avoids the synthetic eyes and hard digital sharpening that 4 MP drafts tend to show.\n2. **QA Gate** (Photo Finish) stops the run on the keyframe. A still is cheap, so pick New seed & run until the composition and the face are right, then approve it. Bypass the gate (Ctrl+B) to run straight through.\n3. **Canvas & Timing** fits the 16 MP keyframe to H3's 768p canvas and downscales it to 2016×1152 for the hi-res pass's frame 0.\n4. **Context-IR Prompt** writes the video prompt from the idea, the line of dialogue and the keyframe, which Claude looks at.\n5. **Image to Video** locks frame 0 to the keyframe, and pass 1 renders 5 seconds at 768p with the Quality preset (30 steps).\n6. **Hi-Res Pass** upscales pass 1's latent 1.5× to 2016×1152 and refines it with the base fl2va model (12 steps of Euler at denoise 0.45, no Turbo LoRA), keeping the keyframe at full size as frame 0 and pass 1's sound frozen. Euler avoids res_multistep's sharpening overshoot while keeping natural motion and skin texture.\n7. The finished 2K shot is saved as an MP4 and, with **Write Video** (FilmComp), as a 10-bit ProRes 422 HQ master.\n\nTo watch pass 1 before the 2K pass finishes, select **Before the 2K pass** and press Ctrl+M to unmute it.\n\nIf you need 4K delivery, upscale the 2K ProRes master with a temporal video upscaler such as **Topaz Video Upscale** (FilmComp) or NVIDIA RTX Video Super Resolution. Diffusion upscalers like SeedVR2 run in a single step; they work well on stills and textures, but on moving faces they add the crawl of an animated painting.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Muted ones turn on with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -127,7 +127,7 @@
      ]
     }
    ],
-   "title": "Local prompt LLM (bypassed: Ctrl+B to use)",
+   "title": "Local prompt LLM (Ctrl+B to use)",
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
     "stable_diffusion",
@@ -603,7 +603,7 @@
    ],
    "size": [
     400,
-    225
+    200
    ],
    "flags": {},
    "order": 16,
@@ -877,7 +877,7 @@
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
    "order": 21,
@@ -921,7 +921,7 @@
    ],
    "size": [
     500,
-    600
+    675
    ],
    "flags": {},
    "order": 22,
@@ -978,6 +978,26 @@
      "shape": 7,
      "type": "STRING",
      "link": 16
+    },
+    {
+     "localized_name": "ok_above",
+     "name": "ok_above",
+     "shape": 7,
+     "type": "FLOAT",
+     "widget": {
+      "name": "ok_above"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "check_above",
+     "name": "check_above",
+     "shape": 7,
+     "type": "FLOAT",
+     "widget": {
+      "name": "check_above"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -1013,18 +1033,28 @@
      "name": "held",
      "type": "BOOLEAN",
      "links": null
+    },
+    {
+     "localized_name": "qa",
+     "name": "qa",
+     "type": "STRING",
+     "links": null
     }
    ],
    "title": "QA Gate: approve the keyframe (Ctrl+B to skip)",
    "widgets_values": [
     "",
     0,
-    96
+    96,
+    0.8,
+    0.65
    ],
    "widgets_values_named": {
     "approval": "",
     "auto_approve_faces": 0,
-    "min_face": 96
+    "min_face": 96,
+    "ok_above": 0.8,
+    "check_above": 0.65
    }
   },
   {
@@ -2178,7 +2208,7 @@
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
    "order": 28,
@@ -2219,7 +2249,7 @@
    "type": "SamplerCustomAdvanced",
    "pos": [
     9125,
-    380
+    355
    ],
    "size": [
     350,
@@ -2368,7 +2398,7 @@
     275
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2653,10 +2683,10 @@
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
-   "order": 32,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2693,14 +2723,14 @@
    "type": "SamplerCustomAdvanced",
    "pos": [
     11350,
-    380
+    355
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 33,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2769,10 +2799,10 @@
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
-   "order": 34,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2810,14 +2840,14 @@
    "type": "VAEDecodeAudio",
    "pos": [
     11900,
-    280
+    255
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
-   "order": 35,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2855,7 +2885,7 @@
    "type": "PrimitiveFloat",
    "pos": [
     11900,
-    455
+    405
    ],
    "size": [
     300,
@@ -2902,6 +2932,123 @@
   },
   {
    "id": 37,
+   "type": "VAEDecode",
+   "pos": [
+    9600,
+    1505
+   ],
+   "size": [
+    250,
+    75
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 67
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 68
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      69
+     ]
+    }
+   ],
+   "title": "Decode first pass"
+  },
+  {
+   "id": 38,
+   "type": "FilmCompPreviewVideo",
+   "pos": [
+    9975,
+    1505
+   ],
+   "size": [
+    675,
+    500
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 2,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "FilmCompPreviewVideo",
+    "cnr_id": "filmcomp"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 69
+    },
+    {
+     "localized_name": "fps",
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 70
+    },
+    {
+     "localized_name": "max_width",
+     "name": "max_width",
+     "type": "INT",
+     "widget": {
+      "name": "max_width"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
+    },
+    {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "shape": 7,
+     "type": "BOOLEAN",
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "title": "Before the 2K pass",
+   "widgets_values": [
+    24,
+    832
+   ],
+   "widgets_values_named": {
+    "fps": 24,
+    "max_width": 832
+   },
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 39,
    "type": "CreateVideo",
    "pos": [
     12325,
@@ -2909,10 +3056,10 @@
    ],
    "size": [
     300,
-    200
+    175
    ],
    "flags": {},
-   "order": 36,
+   "order": 38,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3009,7 +3156,7 @@
    }
   },
   {
-   "id": 38,
+   "id": 40,
    "type": "SaveVideo",
    "pos": [
     12850,
@@ -3017,10 +3164,10 @@
    ],
    "size": [
     475,
-    150
+    125
    ],
    "flags": {},
-   "order": 38,
+   "order": 40,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3096,18 +3243,18 @@
    "bgcolor": "#71373b"
   },
   {
-   "id": 39,
+   "id": 41,
    "type": "FilmCompWriteVideo",
    "pos": [
     12325,
-    405
+    380
    ],
    "size": [
     400,
-    175
+    300
    ],
    "flags": {},
-   "order": 37,
+   "order": 39,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3160,6 +3307,55 @@
      "shape": 7,
      "type": "AUDIO",
      "link": 64
+    },
+    {
+     "localized_name": "source",
+     "name": "source",
+     "shape": 7,
+     "type": "FILMCOMP_SOURCE",
+     "link": null
+    },
+    {
+     "localized_name": "track",
+     "name": "track",
+     "shape": 7,
+     "type": "FILMCOMP_CAMERA_TRACK",
+     "link": null
+    },
+    {
+     "localized_name": "coverage",
+     "name": "coverage",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
+    },
+    {
+     "localized_name": "ground_mask",
+     "name": "ground_mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
+    },
+    {
+     "localized_name": "replace_ground",
+     "name": "replace_ground",
+     "shape": 7,
+     "type": "BOOLEAN",
+     "link": null
+    },
+    {
+     "localized_name": "monochrome",
+     "name": "monochrome",
+     "shape": 7,
+     "type": "BOOLEAN",
+     "link": null
+    },
+    {
+     "localized_name": "matte",
+     "name": "matte",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
     }
    ],
    "outputs": [
@@ -3183,116 +3379,6 @@
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
-  },
-  {
-   "id": 40,
-   "type": "VAEDecode",
-   "pos": [
-    9700,
-    1330
-   ],
-   "size": [
-    250,
-    75
-   ],
-   "flags": {},
-   "order": 39,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "VAEDecode",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "samples",
-     "name": "samples",
-     "type": "LATENT",
-     "link": 67
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 68
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "IMAGE",
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      69
-     ]
-    }
-   ],
-   "title": "Decode first pass"
-  },
-  {
-   "id": 41,
-   "type": "FilmCompPreviewVideo",
-   "pos": [
-    10150,
-    1325
-   ],
-   "size": [
-    675,
-    500
-   ],
-   "flags": {},
-   "order": 40,
-   "mode": 2,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "FilmCompPreviewVideo",
-    "cnr_id": "filmcomp"
-   },
-   "inputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "link": 69
-    },
-    {
-     "localized_name": "fps",
-     "name": "fps",
-     "type": "FLOAT",
-     "widget": {
-      "name": "fps"
-     },
-     "link": 70
-    },
-    {
-     "localized_name": "max_width",
-     "name": "max_width",
-     "type": "INT",
-     "widget": {
-      "name": "max_width"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "mask",
-     "name": "mask",
-     "shape": 7,
-     "type": "MASK",
-     "link": null
-    }
-   ],
-   "outputs": [],
-   "title": "Before the 2K pass",
-   "widgets_values": [
-    24,
-    832
-   ],
-   "widgets_values_named": {
-    "fps": 24,
-    "max_width": 832
-   },
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -3700,7 +3786,7 @@
    60,
    34,
    0,
-   37,
+   39,
    0,
    "IMAGE"
   ],
@@ -3708,7 +3794,7 @@
    61,
    35,
    0,
-   37,
+   39,
    2,
    "AUDIO"
   ],
@@ -3716,7 +3802,7 @@
    63,
    34,
    0,
-   39,
+   41,
    0,
    "IMAGE"
   ],
@@ -3724,7 +3810,7 @@
    64,
    35,
    0,
-   39,
+   41,
    5,
    "AUDIO"
   ],
@@ -3732,7 +3818,7 @@
    65,
    36,
    0,
-   39,
+   41,
    1,
    "FLOAT"
   ],
@@ -3740,7 +3826,39 @@
    66,
    36,
    0,
+   39,
+   1,
+   "FLOAT"
+  ],
+  [
+   67,
+   27,
+   0,
    37,
+   0,
+   "LATENT"
+  ],
+  [
+   68,
+   20,
+   0,
+   37,
+   1,
+   "VAE"
+  ],
+  [
+   69,
+   37,
+   0,
+   38,
+   0,
+   "IMAGE"
+  ],
+  [
+   70,
+   36,
+   0,
+   38,
    1,
    "FLOAT"
   ],
@@ -3818,43 +3936,11 @@
   ],
   [
    62,
-   37,
+   39,
    0,
-   38,
+   40,
    0,
    "VIDEO"
-  ],
-  [
-   67,
-   27,
-   0,
-   40,
-   0,
-   "LATENT"
-  ],
-  [
-   68,
-   20,
-   0,
-   40,
-   1,
-   "VAE"
-  ],
-  [
-   69,
-   40,
-   0,
-   41,
-   0,
-   "IMAGE"
-  ],
-  [
-   70,
-   36,
-   0,
-   41,
-   1,
-   "FLOAT"
   ]
  ],
  "groups": [
@@ -3865,7 +3951,7 @@
     0,
     0,
     700,
-    900
+    1150
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -3879,7 +3965,7 @@
     1600,
     900
    ],
-   "color": "#a1309b",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3891,7 +3977,7 @@
     2300,
     1300
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3901,9 +3987,9 @@
     4900,
     0,
     1100,
-    800
+    875
    ],
-   "color": "#b06634",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3915,7 +4001,7 @@
     1700,
     1025
    ],
-   "color": "#a1309b",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3927,7 +4013,7 @@
     1625,
     1150
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3943,6 +4029,18 @@
    "flags": {}
   },
   {
+   "id": 10,
+   "title": "Check the first pass before upscaling / Ctrl+M to enable",
+   "bounding": [
+    9550,
+    1400,
+    1150,
+    655
+   ],
+   "color": "#5b6b7d",
+   "flags": {}
+  },
+  {
    "id": 8,
    "title": "6. Pass 2: 2K hi-res refine",
    "bounding": [
@@ -3951,7 +4049,7 @@
     2125,
     1100
    ],
-   "color": "#567d62",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3961,21 +4059,9 @@
     11850,
     0,
     1525,
-    1000
+    1100
    ],
-   "color": "#b06634",
-   "flags": {}
-  },
-  {
-   "id": 10,
-   "title": "Check the first pass before upscaling / Ctrl+M to enable",
-   "bounding": [
-    9625,
-    1200,
-    1450,
-    850
-   ],
-   "color": "#396759",
+   "color": "#5b6b7d",
    "flags": {}
   }
  ],
@@ -3985,7 +4071,35 @@
    "scale": 1.25,
    "offset": [
     60,
-    60
+    76
+   ]
+  },
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeId": "4",
+     "widgetName": "idea"
+    },
+    {
+     "nodeId": "16",
+     "widgetName": "idea"
+    },
+    {
+     "nodeId": "16",
+     "widgetName": "dialogue"
+    },
+    {
+     "nodeId": "4",
+     "widgetName": "provider"
+    },
+    {
+     "nodeId": "16",
+     "widgetName": "provider"
+    },
+    {
+     "nodeId": "25",
+     "widgetName": "noise_seed"
+    }
    ]
   }
  },

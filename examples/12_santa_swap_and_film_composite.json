@@ -20896,10 +20896,54 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.45,
+      "scale": 1.1,
       "offset": [
-        50,
-        50
+        60,
+        85
+      ]
+    },
+    "favoritedWidgets": {
+      "favorites": [
+        {
+          "nodeId": "3",
+          "widgetName": "file"
+        },
+        {
+          "nodeId": "600",
+          "widgetName": "value"
+        },
+        {
+          "nodeId": "99",
+          "widgetName": "value"
+        },
+        {
+          "nodeId": "4",
+          "widgetName": "working_resolution"
+        },
+        {
+          "nodeId": "43",
+          "widgetName": "value"
+        },
+        {
+          "nodeId": "601",
+          "widgetName": "value"
+        },
+        {
+          "nodeId": "873",
+          "widgetName": "value"
+        },
+        {
+          "nodeId": "875",
+          "widgetName": "value"
+        },
+        {
+          "nodeId": "611",
+          "widgetName": "provider"
+        },
+        {
+          "nodeId": "613",
+          "widgetName": "provider"
+        }
       ]
     }
   },

@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed.\n- **Other node packs:** none.\n- **Time:** about 6 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed.\n- **Other node packs:** none.\n- **Time:** about 6 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -1102,7 +1102,7 @@
    ],
    "size": [
     450,
-    150
+    125
    ],
    "flags": {},
    "order": 24,
@@ -1621,7 +1621,7 @@
    ],
    "size": [
     450,
-    150
+    125
    ],
    "flags": {},
    "order": 28,
@@ -1924,7 +1924,7 @@
    ],
    "size": [
     800,
-    150
+    125
    ],
    "flags": {},
    "order": 29,
@@ -2371,7 +2371,7 @@
     750,
     1250
    ],
-   "color": "#a1309b",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -2395,7 +2395,7 @@
     3875,
     900
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -2407,7 +2407,7 @@
     3250,
     850
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -2417,9 +2417,9 @@
     5625,
     0,
     2000,
-    1000
+    975
    ],
-   "color": "#b06634",
+   "color": "#5b6b7d",
    "flags": {}
   }
  ],
@@ -2429,7 +2429,19 @@
    "scale": 1.25,
    "offset": [
     60,
-    60
+    76
+   ]
+  },
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeId": "8",
+     "widgetName": "noise_seed"
+    },
+    {
+     "nodeId": "20",
+     "widgetName": "speed"
+    }
    ]
   }
  },

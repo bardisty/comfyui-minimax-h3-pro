@@ -87,7 +87,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 [**Example 03**](#03-make-a-scene-from-text) makes a five-second comedy scene of a medieval knight ordering cotton-candy ice cream, with two speakers, parlor ambience and plucked pizzicato strings. The finished prompt is already wired in, so you can run it without an input image, an API key or a local prompt writer.
 
 1. Open [03_make_a_scene_from_text.json](examples/03_make_a_scene_from_text.json) on the ComfyUI canvas. With a Manager install, look for `minimax-h3-pro` under **Workflow > Browse Templates**.
-2. Download the five files below into `ComfyUI/models/`. The base H3 models total about **42 GB**. Leave **Context-IR Prompt** and **Local prompt LLM** bypassed. The 32B text encoder is required even with a finished prompt.
+2. Download the five files below into `ComfyUI/models/`. The base H3 models total about **42 GB**. Leave **Write a new prompt** false and **Local prompt LLM** bypassed. The 32B text encoder is required even with a finished prompt.
 3. Queue the workflow with the **Turbo LoRA 768p** preset. Look for `knight` in `ComfyUI/output/h3_pro_examples/` and [compare it with the sample](docs/images/knight.mp4).
 
 | Folder | Download for Example 03 |
@@ -284,7 +284,7 @@ A 5-second deadpan comedy scene made from text alone: a stern medieval knight in
 
 [Watch with sound](docs/images/knight.mp4). The worker asks, "Want rainbow sprinkles on the cotton candy?" and the knight answers, "Obviously. I am not a barbarian."
 
-Beside the finished prompt box sits a bypassed **Context-IR Prompt** node already filled in with the three-sentence idea, two dialogue lines and music note that Claude used to write this prompt. To build your own scene, edit those fields, select **Context-IR Prompt** and **Prompt** and press `Ctrl+B` to enable them, and wire `Context-IR Prompt.prompt` into **Image to Video**. Small local vision models work here too, though in testing Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. Read the lint report on the node before committing to a render.
+Beside the finished prompt box sits a **Context-IR Prompt** node already filled in with the three-sentence idea, two dialogue lines and music note that Claude used to write this prompt. It runs only when **Write a new prompt** is true. To build your own scene, edit those fields and set **Write a new prompt** to true. Small local vision models work here too, though in testing Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. Read the lint report on the node before committing to a render.
 
 ### 04. Fill the gap between two frames
 
@@ -316,7 +316,7 @@ To use your own recording, load the audio file, trim it to the part you want, ma
 
 [Workflow JSON](examples/06_hires_pass_on_a_video.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
-Test ideas at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt (with **Context-IR Prompt** bypassed beside it), so no API key is needed.
+Test ideas at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt (with **Context-IR Prompt** beside it, which runs only when **Write a new prompt** is true), so no API key is needed.
 
 ![A crop of the knight's helmet and chainmail from example 03's Turbo render enlarged 1.5x, next to the same frame after the hi-res pass](docs/images/refine.jpg)
 
