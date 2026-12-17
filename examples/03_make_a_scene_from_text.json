@@ -640,6 +640,15 @@
      "link": null
     },
     {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": null
+    },
+    {
      "localized_name": "first_frame",
      "name": "first_frame",
      "shape": 7,
@@ -706,7 +715,8 @@
     33899274,
     "fixed",
     0.6,
-    1400
+    1400,
+    true
    ],
    "widgets_values_named": {
     "idea": "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
@@ -724,7 +734,8 @@
     "seed": 33899274,
     "control_after_generate": "fixed",
     "temperature": 0.6,
-    "max_tokens": 1400
+    "max_tokens": 1400,
+    "enabled": true
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -1240,7 +1251,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -1249,7 +1260,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -1987,7 +1998,7 @@
    5,
    0,
    8,
-   22,
+   23,
    "CLIP"
   ],
   [

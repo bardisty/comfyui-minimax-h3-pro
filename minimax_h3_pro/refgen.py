@@ -17,7 +17,7 @@ import nodes
 from comfy_execution.graph import ExecutionBlocker
 from comfy_api.latest import io, ui
 
-from . import accelerate
+from . import accelerate, progress
 
 VIEWS = {
     "front portrait": ("a front-facing head-and-shoulders portrait, the face turned straight to the camera, looking into "
@@ -618,6 +618,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                         "MiniMax H3-Image edits: the same face, hair and clothing at new angles or expressions, on a plain "
                         "backdrop. Connect them to the picture_2, picture_3... slots of Context-IR Prompt and Image + "
                         "References to Video. With the Photo Finish pack installed, each view is scored for identity against the photo.",
+            hidden=[io.Hidden.unique_id],
             inputs=[
                 io.Image.Input("image", tooltip="The photo of the person (restore or colorize it first if it needs it)."),
                 io.Model.Input("model", tooltip="minimax_h3_image_pruned_int8_convrot (UNETLoader)."),
@@ -687,6 +688,7 @@ class GenerateCharacterReferences(io.ComfyNode):
             prompts.append(PROMPT.format(subject=subject_text, view=text, extra=extra_text))
 
         # Stage 1: resize the source photo and VAE-encode it once (cached across multiple nodes on the same photo).
+        progress.say(cls, "encoding the photo (VAE)")
         sw, sh = src.shape[2], src.shape[1]
         vision_img = _resize_to(src, _size_short_edge(sw, sh, _IMAGE_REF_SHORT_EDGE, _IMAGE_REF_SHORT_EDGE))
         vae_key = ("ref_z", id(getattr(vae, "first_stage_model", vae)), digest)
@@ -698,6 +700,7 @@ class GenerateCharacterReferences(io.ComfyNode):
         refs_block = [{"kind": "image", "latent_h": ref_z.shape[-2], "latent_w": ref_z.shape[-1], "latent": ref_z}]
 
         # Stage 2: Qwen3-VL-32B conditioning once (single-pass prefix KV cache across all views).
+        progress.say(cls, "encoding %d view prompt%s (Qwen3-VL-32B)" % (len(slots), "" if len(slots) == 1 else "s"))
         tokens_list = [clip.tokenize(p, images=[vision_img], picture_label="Picture %d: ") for p in prompts]
         conds = None
         if len(slots) >= 2:
@@ -711,6 +714,7 @@ class GenerateCharacterReferences(io.ComfyNode):
         conds = [node_helpers.conditioning_set_values(c, {"minimax_refs": refs_block}) for c in conds]
 
         # Stage 3: H3-Image DiT sampling once (batched across views per DiT block when eligible).
+        progress.say(cls, "rendering %d view%s with H3-Image" % (len(slots), "" if len(slots) == 1 else "s"))
         latents = None
         if len(slots) >= 2:
             try:
@@ -732,6 +736,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                 pbar.update(1)
 
         # Stage 4: Image VAE decode once (batched when all views share a canvas size).
+        progress.say(cls, "decoding the views (VAE)")
         refs = []
         if len(latents) > 1 and len({tuple(z.shape) for z in latents}) == 1:
             try:
@@ -773,6 +778,7 @@ class GenerateCharacterReferences(io.ComfyNode):
             refs = [_retone(r, tint) for r in refs]
         fid = _faceid()
         if fid is not None:
+            progress.say(cls, "scoring each view against the photo")
             with torch.no_grad():
                 device = torch.device("cpu")
                 # a photo of several people has several faces, and each view is scored against the one that it matches best

@@ -1463,6 +1463,15 @@
      "link": null
     },
     {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": null
+    },
+    {
      "localized_name": "first_frame",
      "name": "first_frame",
      "shape": 7,
@@ -1530,7 +1539,8 @@
     31930912,
     "fixed",
     0.6,
-    1400
+    1400,
+    true
    ],
    "widgets_values_named": {
     "idea": "She tosses the noodles high in the wok and flames flare up around the pan, then she looks up at the camera with a sly smile and speaks. Steam drifts through the lantern light, and out-of-focus customers move past the stalls behind her. The camera holds still.",
@@ -1548,7 +1558,8 @@
     "seed": 31930912,
     "control_after_generate": "fixed",
     "temperature": 0.6,
-    "max_tokens": 1400
+    "max_tokens": 1400,
+    "enabled": true
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -2077,7 +2088,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -2086,7 +2097,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -2551,7 +2562,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -2560,7 +2571,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -2606,7 +2617,7 @@
    ],
    "title": "Hi-res sampling (Euler, 12 steps, 0.45)",
    "widgets_values": [
-    "Hi-res pass: Euler, 12 steps, denoise 0.3",
+    "Hi-res pass: Euler, 12 steps",
     "none",
     1,
     0,
@@ -2614,7 +2625,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Euler, 12 steps, denoise 0.3",
+    "preset": "Hi-res pass: Euler, 12 steps",
     "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
@@ -3923,7 +3934,7 @@
    15,
    0,
    16,
-   18,
+   19,
    "IMAGE"
   ],
   [
@@ -3931,7 +3942,7 @@
    3,
    0,
    16,
-   22,
+   23,
    "CLIP"
   ],
   [

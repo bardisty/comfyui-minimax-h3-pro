@@ -597,6 +597,15 @@
      "link": null
     },
     {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": null
+    },
+    {
      "localized_name": "first_frame",
      "name": "first_frame",
      "shape": 7,
@@ -664,7 +673,8 @@
     19500417,
     "fixed",
     0.6,
-    1400
+    1400,
+    true
    ],
    "widgets_values_named": {
     "idea": "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the sidewalk slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
@@ -682,7 +692,8 @@
     "seed": 19500417,
     "control_after_generate": "fixed",
     "temperature": 0.6,
-    "max_tokens": 1400
+    "max_tokens": 1400,
+    "enabled": true
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -1235,7 +1246,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -1244,7 +1255,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -1822,7 +1833,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -1831,7 +1842,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -1877,7 +1888,7 @@
    ],
    "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
+    "Hi-res pass: Turbo LoRA, 4 steps",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -1885,7 +1896,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -3113,7 +3124,7 @@
    4,
    0,
    7,
-   18,
+   19,
    "IMAGE"
   ],
   [
@@ -3121,7 +3132,7 @@
    4,
    1,
    7,
-   19,
+   20,
    "IMAGE"
   ],
   [
@@ -3129,7 +3140,7 @@
    6,
    0,
    7,
-   22,
+   23,
    "CLIP"
   ],
   [

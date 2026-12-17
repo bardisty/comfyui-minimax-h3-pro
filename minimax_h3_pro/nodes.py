@@ -21,7 +21,7 @@ from comfy_api.latest import ComfyExtension, io, ui
 from comfy_execution.graph import ExecutionBlocker
 from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageToVideo, MiniMaxH3SigmaShift, align_frame_count
 
-from . import context_ir
+from . import context_ir, progress
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = 24
@@ -141,6 +141,9 @@ class H3ProCanvas(io.ComfyNode):
 
 
 PROVIDERS = ["claude", "local LLM (llm input)"]
+# the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
+# passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
+_UNSET = object()
 # character reference slots, named after the picture each one is in the prompt (the first frame is <Picture 1>)
 CHARACTER_SLOTS = ["picture_%d" % n for n in range(2, 10)]
 TASK_NAMES = {"i2va": "image to video", "fl2va": "first and last frame", "l2va": "last frame", "t2va": "text to video"}
@@ -259,6 +262,13 @@ def _as_written(warnings, enhance):
             for w in warnings]
 
 
+# the off switch on the prompt writers (Context-IR Prompt, Remake Prompt): a run stops before the paid or slow step,
+# for example to check the character references or the repainted frame first
+WRITER_OFF_TOOLTIP = ("Off: the prompt isn't written (no Claude call) and every node after this one is skipped, so a "
+                      "run stops here, for example to check the pictures this node would read first. On: write and "
+                      "render.")
+WRITER_OFF = "writing is off, so the nodes after this one are skipped; turn enabled on to write the prompt and render"
+
 NO_LLM = ("provider is local but nothing is connected to llm. If the loader is bypassed (purple), select it and press "
           "Ctrl+B.")
 
@@ -278,6 +288,7 @@ class H3ProContextIR(io.ComfyNode):
                         "the sound setting and lints it. Character references connect to picture_2, picture_3... and are "
                         "<Picture 2>, <Picture 3>... in the prompt; connect the same ones to the same slots on Image + "
                         "References to Video.",
+            hidden=[io.Hidden.unique_id],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="What happens, in your own words. A finished Context-IR prompt passes through "
@@ -354,6 +365,8 @@ class H3ProContextIR(io.ComfyNode):
                 io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01, advanced=True,
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=1400, min=256, max=8192, advanced=True, tooltip="Local LLM only."),
+                # last, so a workflow saved before it keeps its other widget values in place and loads it as on
+                io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="The finished Context-IR prompt, for Image to Video."),
                      io.String.Output(display_name="report", tooltip="What was done and any warnings; also shown on the "
@@ -361,8 +374,10 @@ class H3ProContextIR(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=None, character_refs=None,
-                          prompt_format="auto", **kwargs):
+    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=_UNSET, character_refs=None,
+                          prompt_format="auto", enabled=True, **kwargs):
+        if not enabled:
+            return []
         # a finished prompt in either format needs no LLM: it passes through, or execute stops on the wrong format
         finished = _finished(idea, False) or _finished(idea, True)
         wants_local = provider != PROVIDERS[0] and enhance and not finished
@@ -371,7 +386,9 @@ class H3ProContextIR(io.ComfyNode):
     @classmethod
     def execute(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
                 dialogue, enhance, seed, temperature=0.6, max_tokens=1400, first_frame=None, last_frame=None,
-                llm=None, character_refs=None, reference_notes="", prompt_format="auto") -> io.NodeOutput:
+                llm=None, character_refs=None, reference_notes="", prompt_format="auto", enabled=True) -> io.NodeOutput:
+        if not enabled:
+            return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), ui=ui.PreviewText(WRITER_OFF))
         refs = _ordered_refs(character_refs)
         if refs or prompt_format == "ref2va":
             return cls._execute_ref(idea, width, height, length, provider, claude_model, claude_effort, sound, music,
@@ -415,12 +432,14 @@ class H3ProContextIR(io.ComfyNode):
                 fields, note = cached
                 notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
             elif claude:
+                progress.say(cls, "writing the prompt with Claude")
                 fields, usage = cls._claude(request, mode, first_frame, last_frame, claude_model, claude_effort)
                 notes.append(usage)
                 _remember(key, fields, usage)
             else:
                 if llm is None:
                     raise ValueError(NO_LLM)
+                progress.say(cls, "writing the prompt with the local LLM")
                 text = cls._local(llm, idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
                                   first_frame, last_frame, seed, temperature, max_tokens)
                 fields = context_ir.parse_fields(text)
@@ -485,6 +504,7 @@ class H3ProContextIR(io.ComfyNode):
                 notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
             elif claude:
                 from . import llm_claude
+                progress.say(cls, "writing the prompt with Claude")
                 try:
                     fields, usage = llm_claude.write_ir(system, user, images, claude_model,
                                                         claude_effort, schema=ref_ir.SCHEMA)
@@ -495,6 +515,7 @@ class H3ProContextIR(io.ComfyNode):
             else:
                 if llm is None:
                     raise ValueError(NO_LLM)
+                progress.say(cls, "writing the prompt with the local LLM")
                 from comfy_extras.nodes_textgen import TextGenerateV2
                 sampling = ({"sampling_mode": "on", "temperature": temperature, "top_k": 64, "top_p": 0.95, "min_p": 0.05,
                              "repetition_penalty": 1.05, "presence_penalty": 0.0, "seed": seed}
@@ -707,8 +728,6 @@ class H3ProImageToVideo(io.ComfyNode):
         return io.NodeOutput(cond, _with_masks(latent, video, audio, lock_z, drive_audio is not None),
                              ui=ui.PreviewText("\n".join(lines)))
 
-
-_UNSET = object()
 
 
 class H3ProHiResPass(io.ComfyNode):
@@ -942,8 +961,8 @@ PRESETS = {
     "Draft: 20 steps (stock template)": {"steps": 20, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": False},
     "Turbo LoRA 768p: 8 steps, shift 6/3": {"steps": 8, "sampler": "euler", "shift": (6.0, 3.0), "lora": True},
     "Turbo LoRA 544p: 8 steps, shift 12/3": {"steps": 8, "sampler": "euler", "shift": (12.0, 3.0), "lora": True},
-    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3": {"steps": 4, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": True, "denoise": 0.3},
-    "Hi-res pass: Euler, 12 steps, denoise 0.3": {"steps": 12, "sampler": "euler", "shift": (12.0, 3.0), "lora": False, "denoise": 0.3},
+    "Hi-res pass: Turbo LoRA, 4 steps": {"steps": 4, "sampler": "res_multistep", "shift": (12.0, 3.0), "lora": True, "denoise": 0.3},
+    "Hi-res pass: Euler, 12 steps": {"steps": 12, "sampler": "euler", "shift": (12.0, 3.0), "lora": False, "denoise": 0.3},
 }
 
 
@@ -969,8 +988,9 @@ class H3ProSamplingPreset(io.ComfyNode):
                                        "at shift 6/3, the 544p fl2v 8-step v1.0 at 12/3."),
                 io.Float.Input("lora_strength", default=1.0, min=0.0, max=2.0, step=0.01,
                                tooltip="Strength of the Turbo LoRA. The step counts are made for 1.0."),
-                io.Int.Input("steps", default=0, min=0, max=200, tooltip="0 uses the preset's step count."),
-                io.Float.Input("denoise", default=0.0, min=0.0, max=1.0, step=0.01,
+                io.Int.Input("steps", display_name="steps (0: preset)", default=0, min=0, max=200,
+                             tooltip="0 uses the preset's step count."),
+                io.Float.Input("denoise", display_name="denoise (0: preset)", default=0.0, min=0.0, max=1.0, step=0.01,
                                tooltip="0 uses the preset's denoise: 1.0, or 0.3 for the hi-res passes. Below 1: only the "
                                        "last steps of a longer schedule (like BasicScheduler), for refining an "
                                        "existing latent."),

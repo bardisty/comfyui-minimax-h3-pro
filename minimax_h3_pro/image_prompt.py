@@ -11,13 +11,16 @@ import re
 
 from comfy_api.latest import io, ui
 
-from . import guides
+from . import guides, progress
 
 CATEGORY = "MiniMax H3 Pro"
 GRID = 32  # H3-Image's canvas multiple (CANVAS_MULTIPLE in comfy_extras.nodes_minimax_h3)
 RATIOS = ["1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:5", "3:4", "2:3", "9:16"]
 AUTO = "auto (the LLM picks)"
 PROVIDERS = ["claude", "local LLM (llm input)"]
+# the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
+# passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
+_UNSET = object()
 NATIVE_MP = 16.0   # H3-Image is native at about 16 MP; ComfyUI's template calls 4 to 20 MP its effective range
 MAX_MP = 20.0
 
@@ -93,6 +96,7 @@ class H3ProImagePrompt(io.ComfyNode):
                         "expander instructions (MiniMax-H3-Image-PE, downloaded on first use) run on Claude or a local "
                         "LLM, and picks the aspect ratio. Gives the canvas for a draft and for a hi-res pass at that "
                         "ratio. Connect caption to MiniMax H3 Image Conditioning.",
+            hidden=[io.Hidden.unique_id],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="The picture, in your own words. Put text that must appear in the image in "
@@ -143,7 +147,7 @@ class H3ProImagePrompt(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, llm=None, **kwargs):
+    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, llm=_UNSET, **kwargs):
         return ["llm"] if provider != PROVIDERS[0] and enhance and llm is None else []
 
     @classmethod
@@ -171,12 +175,14 @@ class H3ProImagePrompt(io.ComfyNode):
                 fields, note = cached
                 notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
             elif claude:
+                progress.say(cls, "writing the caption with Claude")
                 fields, usage = cls._claude(request, aspect_ratio, claude_model, claude_effort)
                 notes.append(usage)
                 _remember(key, fields, usage)
             else:
                 if llm is None:
                     raise ValueError(NO_LLM)
+                progress.say(cls, "writing the caption with the local LLM")
                 fields = cls._local(llm, idea, aspect_ratio, seed, temperature, max_tokens)
                 if fields is None:
                     raise RuntimeError("H3-Image Prompt: the local LLM's reply had no caption (MiniMax's expander "
