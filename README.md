@@ -120,7 +120,7 @@ For other workflows, check the model notes on the canvas before downloading weig
 
 MiniMax H3 Pro builds on ComfyUI's native H3 nodes. Fit a photo without stretching it, lock the first frame, and refine the shot at 2K without changing the audio. Bring a finished prompt or have Claude or a local vision model write one from your idea and keyframes.
 
-Select a thumbnail for the walkthrough or **JSON** for the workflow. For examples with input files, save the linked [sample media](examples/media) in `ComfyUI/input/`. Manager installs include the workflows and omit the media.
+Select a thumbnail for the walkthrough or **JSON** for the workflow. Each example copies its [sample media](examples/media) into `ComfyUI/input/` as it opens, from the template browser or a dragged-in JSON. A file that's already there is left as it is.
 
 <table>
   <tr>
@@ -393,7 +393,7 @@ Even on the same seed, INT8 quantization and sparse attention nudge the 8 denois
 
 [Workflow JSON](examples/10_race_a_hires_pass.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
-Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved knight clip. Save the linked knight clip as `ComfyUI/input/knight_turbo.mp4`.
+Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved knight clip. Opening the example copies the clip into `ComfyUI/input/`.
 
 - **Shared input.** **Frames to AV Latent** encodes the clip and audio. **MiniMax H3 Latent Upscale With Model** scales the latent 1.5x, then **Hi-Res Pass** freezes the audio. Both branches use this prepared latent because stock ComfyUI lacks a joint H3 encoder for existing video and audio.
 - **Both branches** use the Turbo LoRA, **ModelSamplingMiniMaxH3** at shift `12/3`, **BasicScheduler** at 4 steps and denoise `0.3`, and `res_multistep`.
@@ -418,7 +418,7 @@ Because the pass starts from an existing latent at denoise `0.3`, both renders k
 
 Example 07 replaces the dancer. Here, Santa keeps his performance as the summer lawn becomes a snowy winter evening. Snow covers the lawn, hedges and roof, and warm light fills the windows under a gray sky.
 
-- **Source.** Save the linked Santa clip as `ComfyUI/input/santa_1949.mp4`. You can skip running Example 07.
+- **Source.** Opening the example copies the linked Santa clip into `ComfyUI/input/`, so you can skip running Example 07.
 - **Edit.** Use Viggle Remake's edit LoRA and describe the setting, weather, lighting or objects you want to change. Keep `task` set to `edit (objects, setting, weather, light)`.
 
 **How the shot is built**
@@ -443,7 +443,7 @@ Keep the dancer’s original surroundings while replacing her with Santa. FilmCo
 
 [Watch the finished composite with sound](docs/images/santa_filmcomp.mp4). The shot keeps the original 640x480 framing, all 294 frames and the 24 fps timing.
 
-Put `dancer_1949.mp4` in `ComfyUI/input/`. Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) with frame holdouts and monochrome print matching, plus [KJNodes](https://github.com/kijai/ComfyUI-KJNodes). The [FilmComp Example 09 guide](https://github.com/bardisty/comfyui-filmcomp#09-advanced-character-replacement-with-minimax-h3) explains the matte and shadow choices.
+Opening the example copies `dancer_1949.mp4` into `ComfyUI/input/`. Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) with frame holdouts and monochrome print matching, plus [KJNodes](https://github.com/kijai/ComfyUI-KJNodes). The [FilmComp Example 09 guide](https://github.com/bardisty/comfyui-filmcomp#09-advanced-character-replacement-with-minimax-h3) explains the matte and shadow choices.
 
 Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.8.0 or later. Restart ComfyUI after updating. Check for the `cleanup` output on Temporal Clean Plate in 08 and the `face_mask` input on Detail Composite in 13.
 

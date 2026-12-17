@@ -1,4 +1,5 @@
-# kept in git for the README and the examples, but left out of the registry package
+# kept in git for the README and CI, but left out of the registry package
+# (examples/media/ ships, so web/samples.js can copy each example's media into ComfyUI/input/)
 .comfyignore
 .github/
 .gitignore
@@ -6,5 +7,4 @@ CODE_OF_CONDUCT.md
 CONTRIBUTING.md
 SECURITY.md
 docs/
-examples/media/
 tests/
