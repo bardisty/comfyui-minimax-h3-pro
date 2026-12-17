@@ -1,4 +1,5 @@
-"""Tests for the wiring checks in .github/scripts/check_examples.py, which CI runs on every example workflow."""
+"""Tests for the wiring, sample and media checks in .github/scripts/check_examples.py, which CI runs on every example
+workflow."""
 
 import copy
 import importlib.util
@@ -119,3 +120,78 @@ def test_a_subgraph_stores_links_as_objects_and_its_own_inputs_and_outputs_are_n
     assert ce.check_wiring("sub", subgraph) == []
     subgraph["links"][1]["type"] = "MASK"
     assert ce.check_wiring("sub", subgraph) == ["sub: link 2 is MASK but node 1 (ImageInvert) output 'IMAGE' is IMAGE"]
+
+
+def _sampled(media):
+    """a Load Video and a Load Audio whose files are in media/, each with its sample entry"""
+    (media / "clip.mp4").write_bytes(b"v")
+    (media / "speech.mp3").write_bytes(b"a")
+    return {
+        "nodes": [{"id": 3, "type": "LoadVideo", "widgets_values_named": {"file": "clip.mp4", "upload": "image"}},
+                  {"id": 7, "type": "LoadAudio", "widgets_values_named": {"audio": "speech.mp3", "upload": ""}}],
+        "extra": {"minimax_h3_pro_samples": [{"nodeId": 3, "widget": "file", "file": "media/clip.mp4"},
+                                             {"nodeId": 7, "widget": "audio", "file": "media/speech.mp3"}]},
+    }
+
+
+def test_samples_that_match_their_loaders_pass(tmp_path):
+    wf = _sampled(tmp_path)
+    assert ce.check_samples("wf.json", wf, tmp_path) == ([], {"clip.mp4", "speech.mp3"})
+    assert ce.check_media(tmp_path, {"clip.mp4", "speech.mp3"}) == []
+
+
+def test_a_loader_without_a_sample(tmp_path):
+    wf = _sampled(tmp_path)
+    del wf["extra"]["minimax_h3_pro_samples"][1]
+    assert ce.check_samples("wf.json", wf, tmp_path)[0] == [
+        "wf.json: node 7 (LoadAudio) has no sample in extra.minimax_h3_pro_samples"]
+
+
+def test_a_sample_the_loader_no_longer_opens(tmp_path):
+    wf = _sampled(tmp_path)
+    wf["nodes"][0]["widgets_values_named"]["file"] = "my_clip.mp4"
+    assert ce.check_samples("wf.json", wf, tmp_path)[0] == [
+        "wf.json: node 3's file is 'my_clip.mp4', but its sample entry expects 'clip.mp4'"]
+
+
+def test_samples_outside_examples_media(tmp_path):
+    wf = _sampled(tmp_path)
+    for bad in ("media/missing.mp4", "media/../clip.mp4", "media/sub/clip.mp4", "clip.mp4"):
+        wf["extra"]["minimax_h3_pro_samples"][0]["file"] = bad
+        assert "wf.json: node 3's sample %r is not a file in examples/media/" % bad in \
+            ce.check_samples("wf.json", wf, tmp_path)[0]
+
+
+def test_a_sample_on_the_wrong_widget_or_node(tmp_path):
+    wf = _sampled(tmp_path)
+    wf["extra"]["minimax_h3_pro_samples"][0]["widget"] = "image"
+    wf["extra"]["minimax_h3_pro_samples"].append({"nodeId": 99, "widget": "file", "file": "media/clip.mp4"})
+    found = ce.check_samples("wf.json", wf, tmp_path)[0]
+    assert "wf.json: node 3 (LoadVideo) has a sample entry for widget 'image'" in found
+    assert "wf.json: node 3 (LoadVideo) has no sample in extra.minimax_h3_pro_samples" in found
+    assert any(p.startswith("wf.json: sample entry {'nodeId': 99") for p in found)
+
+
+def test_a_loader_inside_a_subgraph(tmp_path):
+    wf = _sampled(tmp_path)
+    wf["definitions"] = {"subgraphs": [{"name": "Inputs", "nodes": [{"id": 1, "type": "LoadImage"}]}]}
+    assert ce.check_samples("wf.json", wf, tmp_path)[0] == [
+        "wf.json: node 1 (LoadImage) is inside subgraph 'Inputs', where web/samples.js can't give it a sample"]
+
+
+def test_unused_nested_and_oversized_media(tmp_path, monkeypatch):
+    _sampled(tmp_path)
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "extra.jpg").write_bytes(b"x")
+    (tmp_path / "big.mp4").write_bytes(b"x" * 11)
+    monkeypatch.setattr(ce, "MAX_SAMPLE_BYTES", 10)
+    monkeypatch.setattr(ce, "MAX_MEDIA_BYTES", 12)
+    found = ce.check_media(tmp_path, {"clip.mp4", "speech.mp3", "big.mp4"})
+    name = tmp_path.name
+    assert found == [
+        "examples/%s/big.mp4 is 0.0 MB; keep each sample under 0 MB, since every install downloads it" % name,
+        "examples/%s/sub/extra.jpg is in a subfolder; samples go directly in examples/media/" % name,
+        "examples/media/ holds 0.0 MB; keep it under 0 MB, since every install downloads it",
+    ]
+    assert "examples/%s/speech.mp3 ships with the pack, but no example lists it in extra.minimax_h3_pro_samples" \
+        % name in ce.check_media(tmp_path, {"clip.mp4", "big.mp4"})

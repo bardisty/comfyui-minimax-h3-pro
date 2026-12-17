@@ -2,7 +2,10 @@
 that comes from a custom node pack, so ComfyUI's missing-node dialog can offer to install it, gives a download
 link for every model a node loads, so the missing-model dialog can offer to download it, and has consistent wiring:
 every link joins slots that exist, both slots name the link, and the types fit. Checking the slots against the nodes'
-real schemas needs a ComfyUI, so the ComfyUI compatibility job does that part."""
+real schemas needs a ComfyUI, so the ComfyUI compatibility job does that part.
+Every file a Load Image, Load Video or Load Audio node opens with ships in examples/media/ and is listed in
+extra.minimax_h3_pro_samples, which web/samples.js copies into ComfyUI/input/ when the example opens. Every file in
+examples/media/ is listed somewhere, and the folder stays small, since every install downloads it."""
 
 import json
 import pathlib
@@ -13,6 +16,10 @@ PACKS = {"MiniMaxH3Pro": "minimax-h3-pro", "FilmComp": "filmcomp", "PhotoFinish"
          "RTX": "comfyui_nvidia_rtx_nodes", "SetNode": "comfyui-kjnodes", "GetNode": "comfyui-kjnodes"}
 LINK_FIELDS = ("id", "origin_id", "origin_slot", "target_id", "target_slot", "type")
 SUBGRAPH_INPUT, SUBGRAPH_OUTPUT = -10, -20  # a subgraph's own input and output nodes, which its node list leaves out
+SAMPLES = "minimax_h3_pro_samples"
+SAMPLE_WIDGET = {"LoadImage": "image", "LoadVideo": "file", "LoadAudio": "audio"}
+# every Manager install and update downloads examples/media/
+MAX_SAMPLE_BYTES, MAX_MEDIA_BYTES = 5_000_000, 20_000_000
 
 
 def types_fit(a, b):
@@ -99,8 +106,65 @@ def check_counters(where, wf):
     return found
 
 
+def check_samples(where, wf, media):
+    """extra.minimax_h3_pro_samples: one entry per top-level loader node, naming the widget that holds the file and a
+    file directly in examples/media/ (web/samples.js copies it into input/ under the same name); returns the problems
+    and the files listed"""
+    found, listed, covered = [], set(), set()
+    nodes = {str(n["id"]): n for n in wf.get("nodes", [])}
+    for s in (wf.get("extra") or {}).get(SAMPLES) or []:
+        node = nodes.get(str(s.get("nodeId")))
+        if node is None:
+            found.append("%s: sample entry %r names no node" % (where, s))
+            continue
+        widget, f = s.get("widget"), s.get("file")
+        if SAMPLE_WIDGET.get(node["type"]) != widget:
+            found.append("%s: node %s (%s) has a sample entry for widget %r" % (where, node["id"], node["type"], widget))
+            continue
+        covered.add(str(node["id"]))
+        name = f.rpartition("/")[2] if isinstance(f, str) else None
+        if isinstance(f, str) and f == "media/" + name and name not in ("", ".", "..") and (media / name).is_file():
+            listed.add(name)
+        else:
+            found.append("%s: node %s's sample %r is not a file in examples/media/" % (where, node["id"], f))
+        value = (node.get("widgets_values_named") or {}).get(widget)
+        if value != name:
+            found.append("%s: node %s's %s is %r, but its sample entry expects %r" % (where, node["id"], widget, value, name))
+    for node in wf.get("nodes", []):
+        if node["type"] in SAMPLE_WIDGET and str(node["id"]) not in covered:
+            found.append("%s: node %s (%s) has no sample in extra.%s" % (where, node["id"], node["type"], SAMPLES))
+    for sub in (wf.get("definitions") or {}).get("subgraphs", []):
+        for node in sub.get("nodes", []):
+            if node["type"] in SAMPLE_WIDGET:
+                found.append("%s: node %s (%s) is inside subgraph %r, where web/samples.js can't give it a sample"
+                             % (where, node["id"], node["type"], sub.get("name")))
+    return found, listed
+
+
+def check_media(media, used):
+    """every file in examples/media/ is some example's sample, and the folder stays small"""
+    found, total = [], 0
+    for f in sorted(media.rglob("*")) if media.is_dir() else []:
+        if not f.is_file():
+            continue
+        rel, size = f.relative_to(media.parent).as_posix(), f.stat().st_size
+        total += size
+        if f.parent != media:
+            found.append("examples/%s is in a subfolder; samples go directly in examples/media/" % rel)
+        elif f.name not in used:
+            found.append("examples/%s ships with the pack, but no example lists it in extra.%s" % (rel, SAMPLES))
+        if size > MAX_SAMPLE_BYTES:
+            found.append("examples/%s is %.1f MB; keep each sample under %.0f MB, since every install downloads it"
+                         % (rel, size / 1e6, MAX_SAMPLE_BYTES / 1e6))
+    if total > MAX_MEDIA_BYTES:
+        found.append("examples/media/ holds %.1f MB; keep it under %.0f MB, since every install downloads it"
+                     % (total / 1e6, MAX_MEDIA_BYTES / 1e6))
+    return found
+
+
 def main():
-    problems = []
+    problems, used = [], set()
+    media = ROOT / "examples" / "media"
     examples = sorted((ROOT / "examples").glob("*.json"))
     if not examples:
         problems.append("no example workflows in examples/")
@@ -116,6 +180,9 @@ def main():
             problems.append("%s: no template thumbnail %s" % (path.name, path.with_suffix(".jpg").name))
         problems.extend(check_wiring(path.name, wf))
         problems.extend(check_counters(path.name, wf))
+        found, listed = check_samples(path.name, wf, media)
+        problems.extend(found)
+        used |= listed
         nodes = list(wf.get("nodes", []))
         for subgraph in (wf.get("definitions") or {}).get("subgraphs", []):
             problems.extend(check_wiring("%s subgraph %r" % (path.name, subgraph.get("name")), subgraph))
@@ -133,6 +200,7 @@ def main():
                 if not m or not str(m.get("url", "")).startswith("https://") or not m.get("directory"):
                     problems.append("%s: node %s (%s) loads %s without a download link in properties.models"
                                     % (path.name, node["id"], node["type"], f))
+    problems.extend(check_media(media, used))
     return problems, len(examples)
 
 

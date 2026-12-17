@@ -105,7 +105,9 @@ jobs:
           if [ -f pack/requirements.txt ]; then python -m pip install -r pack/requirements.txt; fi
           ln -s "$GITHUB_WORKSPACE/pack" "ComfyUI/custom_nodes/${{ github.event.repository.name }}"
 
-      - name: Copy the example media into ComfyUI's input folder
+      # Only what the smoke prompts load, which go straight to the server. The examples copy their own samples as the
+      # browser check opens them (web/samples.js), and check_frontend.py checks they arrived.
+      - name: Copy the smoke prompts' media into ComfyUI's input folder
         if: steps.seen.outputs.cache-hit != 'true'
         run: |
           python - <<'EOF'
@@ -116,6 +118,11 @@ jobs:
               src, dst = Path("pack") / m["from"], Path("ComfyUI/input") / m.get("to", "")
               if src.is_dir():
                   shutil.copytree(src, dst, dirs_exist_ok=True)
+              elif src.is_file():
+                  dst.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, dst)
+              else:
+                  raise SystemExit(f"compat.json media: no {src}")
           EOF
 
       - name: Start ComfyUI

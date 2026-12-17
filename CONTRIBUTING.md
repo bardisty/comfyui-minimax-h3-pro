@@ -34,7 +34,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 | Path | What's in it |
 | --- | --- |
 | `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`). |
-| `web/run_info.js` | Frontend ES module that shows each node's `ui.PreviewText` run summary on the node itself. |
+| `web/` | Frontend ES modules. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
 | `examples/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `examples/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |
 | `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the daily ComfyUI/frontend compatibility suite (`comfyui-compat/`). |
@@ -52,19 +52,19 @@ python -m pytest tests
 
 Always pass `tests` to `pytest` instead of running bare `pytest` from the repo root. The root `__init__.py` uses relative imports for ComfyUI, and `tests/pytest.ini` sets `tests/` as the rootdir so pytest doesn't try to import the repo root as a package.
 
-CI also syntax-checks `web/*.js` with Node. Because `web/run_info.js` is an ES module with no `package.json` next to it, copy it to a `.mjs` file before running `node --check`:
+CI also syntax-checks `web/*.js` with Node. The scripts are ES modules with no `package.json` next to them, so copy each one to a `.mjs` file before running `node --check`:
 
 ```bash
 # bash
-cp web/run_info.js /tmp/run_info.mjs && node --check /tmp/run_info.mjs
+for f in web/*.js; do cp "$f" "/tmp/$(basename "$f" .js).mjs" && node --check "/tmp/$(basename "$f" .js).mjs"; done
 ```
 
 ```powershell
 # PowerShell
-Copy-Item web\run_info.js $env:TEMP\run_info.mjs; node --check $env:TEMP\run_info.mjs
+Get-ChildItem web\*.js | ForEach-Object { $m = "$env:TEMP\$($_.BaseName).mjs"; Copy-Item $_.FullName $m; node --check $m }
 ```
 
-If you change `web/run_info.js`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The daily compatibility job ([`.github/workflows/comfyui-compat.yml`](.github/workflows/comfyui-compat.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
+If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The daily compatibility job ([`.github/workflows/comfyui-compat.yml`](.github/workflows/comfyui-compat.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
 
 ## Conventions
 
@@ -88,9 +88,20 @@ Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untou
 
 ### Example workflows
 
-Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring: each link must join an output and an input that both list it, and the link's type must fit both slots. The daily ComfyUI compatibility job checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets.
+Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The daily ComfyUI compatibility job checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets.
 
 MiniMax Example 12 is the source for FilmComp Example 09. With the two repositories checked out side by side, run `python .github/scripts/sync_filmcomp_example.py` here after editing the workflow, thumbnail, dancer clip or review video. The command overwrites those four FilmComp files. Add `--check` to detect differences without writing or `--filmcomp PATH` to select another checkout. Review and commit the changes in each repository separately. Each README has its own guide.
+
+Sample media goes directly in `examples/media/` and ships in the registry package. List the file each **Load Image**, **Load Video** or **Load Audio** node opens with in the example's `extra.minimax_h3_pro_samples`, and `web/samples.js` copies it into `ComfyUI/input/` when the example opens:
+
+```json
+"minimax_h3_pro_samples": [
+ {"nodeId": 3, "widget": "image", "file": "media/cabinet_card_woman_1890.jpg"},
+ {"nodeId": 33, "widget": "audio", "file": "media/hope_is_the_thing_librivox.mp3"}
+]
+```
+
+The widget is `image`, `file` or `audio`, and it must still hold the file's name. A sample is copied only while its widget names it, and never over a file that's already in `ComfyUI/input/`. `check_examples.py` checks the lists against `examples/media/` and fails on a file no example uses. It also keeps each file under 5 MB and the folder under 20 MB, since every install and update downloads it. Example 12 lists its dancer clip too, so FilmComp's copy of the workflow gets the clip from this pack.
 
 Don't leave personal paths or local file names outside `examples/media/` in a workflow. Any new sample media in `examples/media/` must be public domain or under a license that allows redistribution, with its source credited in `README.md`.
 

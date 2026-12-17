@@ -6,7 +6,8 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
   3. adds every pack node to a graph, checks the custom widgets compat.json lists, and hands each node a fake run
      report through onExecuted, the way ComfyUI does after a run, then checks the report shows on the node (except
      for the node types in report_widget.skip, which show their reports another way)
-  4. opens every example workflow and checks none of the pack's nodes come up missing
+  4. opens every example workflow and checks none of the pack's nodes come up missing, and, with samples_key set,
+     that each sample file the examples list under extra.<samples_key> is in ComfyUI's input folder afterwards
   5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show
 Any uncaught error from one of the pack's scripts fails the run.
 
@@ -16,6 +17,8 @@ import argparse
 import json
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -155,10 +158,21 @@ class Run:
                 self.fail(mode, f"{r['type']}: {p}")
         print(f"[{mode}] {len(result)} nodes added and given a report")
 
+    def in_input(self, name):
+        query = urllib.parse.urlencode({"filename": name, "type": "input"})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{self.url}/view?{query}", method="HEAD"), timeout=30):
+                return True
+        except urllib.error.HTTPError:
+            return False
+
     def check_examples_load(self, page, mode):
         prefix = self.cfg.get("node_prefix", "\0")
+        samples = set()
         for wf in sorted((self.pack / self.cfg.get("examples_dir", "examples")).glob("*.json")):
             data = json.loads(wf.read_text())
+            for s in (data.get("extra") or {}).get(self.fe.get("samples_key", "\0")) or []:
+                samples.add((wf.name, s["file"].rpartition("/")[2]))
             try:
                 missing = page.evaluate(
                     """async ({data, name, prefix}) => {
@@ -173,7 +187,13 @@ class Run:
             page.keyboard.press("Escape")
             for t in sorted(set(missing)):
                 self.fail(mode, f"{wf.name} opens with {t} missing")
-        print(f"[{mode}] example workflows opened")
+        placed = 0
+        for example, name in sorted(samples):
+            if self.in_input(name):
+                placed += 1
+            else:
+                self.fail(mode, f"{example} opened, but its sample {name} is not in ComfyUI's input folder")
+        print(f"[{mode}] example workflows opened" + (f", {placed} of {len(samples)} samples in place" if samples else ""))
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(

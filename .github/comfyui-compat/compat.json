@@ -13,7 +13,7 @@
   ],
   "media": [
     {
-      "from": "examples/media",
+      "from": "examples/media/ship_deck_couple_1930s.jpg",
       "to": ""
     }
   ],
@@ -28,8 +28,10 @@
   ],
   "frontend": {
     "extensions": [
-      "MiniMaxH3Pro.RunInfo"
+      "MiniMaxH3Pro.RunInfo",
+      "MiniMaxH3Pro.Samples"
     ],
+    "samples_key": "minimax_h3_pro_samples",
     "report_widget": {
       "prefix": "MiniMaxH3Pro",
       "widget": "preview_text"
