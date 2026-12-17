@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `knight_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change **Shared seed**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\n### Before you run\n\n- **Input files:** download [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/knight_turbo.mp4) to `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed.\n- **Other node packs:** none.\n- **Time:** about 11 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change **Shared seed**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\nPut `knight_turbo.mp4` from the pack's `examples/media` folder in `ComfyUI/input/` first.\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change **Shared seed**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Race stock H3 against H3 Pro on a 2K hi-res pass\n\n**This refines example 03's Turbo render at 2016x1152 twice, once with ComfyUI's stock sampling setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. It's example 06's hi-res pass (4 Turbo steps at denoise 0.3).**\n\n### Before you run\n\n- **Input files:** download [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/knight_turbo.mp4) to `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed.\n- **Other node packs:** none.\n- **Time:** about 11 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Shared hi-res latent.** Both rows refine the same latent. **Frames to AV Latent** encodes the video and its sound, **MiniMax H3 Latent Upscale With Model** upscales it 1.5x, and **Hi-Res Pass** freezes the sound so only the picture is refined. Stock ComfyUI has no node that encodes a finished video and its sound into H3's latent, so this part uses H3 Pro's nodes for both rows. The prompt is example 03's, encoded once by the stock **MiniMax H3 Image to Video**, which only supplies the conditioning here.\n2. **Stock** (top row) runs the stock sampling setup: the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift 12/3, **BasicScheduler** (simple, 4 steps, denoise 0.3), **KSamplerSelect** (res_multistep), **Stopwatch**, **BasicGuider**, and **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` onto that same shifted model before **Stopwatch**, sharing the same LoRA, shift, scheduler, and sampler.\n4. **Stopwatch** and **Race Results** work as in example 09. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Image From Batch** trims each run back to the video's length, and each video is saved with the original sound, along with a video showing both runs side by side.\n\nBoth rows start from the same latent and seed, so the two videos should look alike. INT8 and sparse attention take a slightly different path through the steps, so fine detail differs a little.\n\n**To race again**, change **Shared seed**.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)**; only the H3 Pro row runs again.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -1799,7 +1799,7 @@
    ],
    "size": [
     450,
-    150
+    125
    ],
    "flags": {},
    "order": 34,
@@ -2338,7 +2338,7 @@
    ],
    "size": [
     450,
-    150
+    125
    ],
    "flags": {},
    "order": 35,
@@ -2662,7 +2662,7 @@
    ],
    "size": [
     800,
-    150
+    125
    ],
    "flags": {},
    "order": 37,
@@ -3269,7 +3269,7 @@
     1900,
     700
    ],
-   "color": "#3f789e",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3293,7 +3293,7 @@
     1700,
     1425
    ],
-   "color": "#a1309b",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3305,7 +3305,7 @@
     4300,
     900
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3317,7 +3317,7 @@
     3675,
     775
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -3327,9 +3327,9 @@
     10175,
     0,
     2000,
-    1000
+    975
    ],
-   "color": "#b06634",
+   "color": "#5b6b7d",
    "flags": {}
   }
  ],
@@ -3340,6 +3340,22 @@
    "offset": [
     60,
     60
+   ]
+  },
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeId": "3",
+     "widgetName": "file"
+    },
+    {
+     "nodeId": "16",
+     "widgetName": "noise_seed"
+    },
+    {
+     "nodeId": "28",
+     "widgetName": "speed"
+    }
    ]
   }
  },

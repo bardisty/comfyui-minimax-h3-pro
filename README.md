@@ -284,7 +284,7 @@ A 5-second deadpan comedy scene made from text alone: a stern medieval knight in
 
 [Watch with sound](docs/images/knight.mp4). The worker asks, "Want rainbow sprinkles on the cotton candy?" and the knight answers, "Obviously. I am not a barbarian."
 
-Beside the finished prompt box sits a bypassed **Context-IR Prompt** node already filled in with the three-sentence idea, two dialogue lines and music note that Claude used to write this prompt. To build your own scene, edit those fields, select **Context-IR Prompt** and **Prompt** and press `Ctrl+B` to enable them, and wire `Context-IR Prompt.prompt` into **Image to Video**. Small local vision models work here too, though in testing Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. Read the lint report on the node before committing to a render.
+Beside the finished prompt box sits a **Context-IR Prompt** node already filled in with the three-sentence idea, two dialogue lines and music note that Claude used to write this prompt. It runs only when **Write a new prompt** is true. To build your own scene, edit those fields and set **Write a new prompt** to true. Small local vision models work here too, though in testing Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. Read the lint report on the node before committing to a render.
 
 ### 04. Fill the gap between two frames
 

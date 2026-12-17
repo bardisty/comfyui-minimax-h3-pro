@@ -1,8 +1,8 @@
 {
  "id": "ea854cc0-0515-4af4-9979-bd8cf53eb7b0",
  "revision": 0,
- "last_node_id": 28,
- "last_link_id": 44,
+ "last_node_id": 30,
+ "last_link_id": 47,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. It takes any frame count and pads it up to H3's 17k+5 grid by repeating the last frame, and its **frame_count** output gives the original count.\n4. **Finished prompt (example 03's prompt)** feeds the knight prompt straight into **Image to Video** for conditioning. Beside it, **Context-IR Prompt** is bypassed (`Ctrl+B`) and ready if you want to generate a new prompt for your own video.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, paste the prompt from the run that made it into **Finished prompt**, or un-bypass **Context-IR Prompt** and **Prompt** (`Ctrl+B`) and wire `Context-IR Prompt.prompt` to **Image to Video** to write one describing it, because the hi-res pass follows the prompt as well as the picture. Set **seconds** on Canvas & Timing to the video's length too, so the prompt and its report match it.\n\nIf the video started from a photo (as in examples 01, 04 and 05), connect that photo to Canvas & Timing's first_frame instead of the video's frames. Then wire first_frame to Context-IR Prompt and Image to Video, wire hires_first_frame to Hi-Res Pass, and turn lock_first_frame on in Hi-Res Pass. The prompt then keeps its <Picture 1>, and the hi-res pass keeps the photo as frame 0.\n\nDownload [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/knight_turbo.mp4), or use your own output from example 03, and put it in `ComfyUI/input/`. The video has to be 24 fps, H3's frame rate, which every H3 render is. Frames to AV Latent stops with an error on any other rate.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n### Before you run\n\n- **Input files:** download [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/knight_turbo.mp4) to `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed. For your own video, paste its prompt into **Finished prompt**, or set **Write a new prompt** to true (that needs an API key or a local LLM, see **Models**).\n- **Other node packs:** none.\n- **Time:** about 3 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. It takes any frame count and pads it up to H3's 17k+5 grid by repeating the last frame, and its **frame_count** output gives the original count.\n4. **Finished prompt (example 03's prompt)** gives **Image to Video** the knight prompt for conditioning, because **Write a new prompt** is false. Beside it, **Context-IR Prompt** is ready to write a new prompt for your own video; it runs only when **Write a new prompt** is true. **Prompt** shows the prompt in use.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, paste the prompt from the run that made it into **Finished prompt**, or set **Write a new prompt** to true so **Context-IR Prompt** writes one describing it, because the hi-res pass follows the prompt as well as the picture. Set **seconds** on Canvas & Timing to the video's length too, so the prompt and its report match it. The video has to be 24 fps, H3's frame rate, which every H3 render is. Frames to AV Latent stops with an error on any other rate.\n\nIf the video started from a photo (as in examples 01, 04 and 05), connect that photo to Canvas & Timing's first_frame instead of the video's frames. Then wire first_frame to Context-IR Prompt and Image to Video, wire hires_first_frame to Hi-Res Pass, and turn lock_first_frame on in Hi-Res Pass. The prompt then keeps its <Picture 1>, and the hi-res pass keeps the photo as frame 0.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. It takes any frame count and pads it up to H3's 17k+5 grid by repeating the last frame, and its **frame_count** output gives the original count.\n4. **Finished prompt (example 03's prompt)** feeds the knight prompt straight into **Image to Video** for conditioning. Beside it, **Context-IR Prompt** is bypassed (`Ctrl+B`) and ready if you want to generate a new prompt for your own video.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, paste the prompt from the run that made it into **Finished prompt**, or un-bypass **Context-IR Prompt** and **Prompt** (`Ctrl+B`) and wire `Context-IR Prompt.prompt` to **Image to Video** to write one describing it, because the hi-res pass follows the prompt as well as the picture. Set **seconds** on Canvas & Timing to the video's length too, so the prompt and its report match it.\n\nIf the video started from a photo (as in examples 01, 04 and 05), connect that photo to Canvas & Timing's first_frame instead of the video's frames. Then wire first_frame to Context-IR Prompt and Image to Video, wire hires_first_frame to Hi-Res Pass, and turn lock_first_frame on in Hi-Res Pass. The prompt then keeps its <Picture 1>, and the hi-res pass keeps the photo as frame 0.\n\nDownload [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/knight_turbo.mp4), or use your own output from example 03, and put it in `ComfyUI/input/`. The video has to be 24 fps, H3's frame rate, which every H3 render is. Frames to AV Latent stops with an error on any other rate.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Add a hi-res pass to a finished video\n\n**This runs the hi-res pass on a video you already have, here the Turbo render from example 03, so you can try seeds quickly at 768p and refine only the take you keep. No API key needed.**\n\n### Before you run\n\n- **Input files:** download [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/knight_turbo.mp4) to `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed. For your own video, paste its prompt into **Finished prompt**, or set **Write a new prompt** to true (that needs an API key or a local LLM, see **Models**).\n- **Other node packs:** none.\n- **Time:** about 3 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Load Video** and **Get Video Components** split the video into frames and sound.\n2. **Canvas & Timing** reads the size from the frames and gives the hi-res size (1.5×). **Upscale Image** fits the frames to the H3 canvas, which changes nothing for an H3 render.\n3. **Frames to AV Latent** encodes the frames and the sound into H3's latent, with the sound frozen. It takes any frame count and pads it up to H3's 17k+5 grid by repeating the last frame, and its **frame_count** output gives the original count.\n4. **Finished prompt (example 03's prompt)** gives **Image to Video** the knight prompt for conditioning, because **Write a new prompt** is false. Beside it, **Context-IR Prompt** is ready to write a new prompt for your own video; it runs only when **Write a new prompt** is true. **Prompt** shows the prompt in use.\n5. **Hi-Res Pass** gets the upscaled latent and the conditioning, and 4 Turbo steps at denoise 0.3 refine the picture.\n6. **Image From Batch** trims the decoded frames back to the original count, and the video is saved with the original sound.\n\nFor your own video, paste the prompt from the run that made it into **Finished prompt**, or set **Write a new prompt** to true so **Context-IR Prompt** writes one describing it, because the hi-res pass follows the prompt as well as the picture. Set **seconds** on Canvas & Timing to the video's length too, so the prompt and its report match it. The video has to be 24 fps, H3's frame rate, which every H3 render is. Frames to AV Latent stops with an error on any other rate.\n\nIf the video started from a photo (as in examples 01, 04 and 05), connect that photo to Canvas & Timing's first_frame instead of the video's frames. Then wire first_frame to Context-IR Prompt and Image to Video, wire hires_first_frame to Hi-Res Pass, and turn lock_first_frame on in Hi-Res Pass. The prompt then keeps its <Picture 1>, and the hi-res pass keeps the photo as frame 0.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -36,8 +36,8 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    5650,
-    1755
+    5950,
+    2080
    ],
    "size": [
     575,
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written in **Finished prompt**, so no API key or prompt LLM is needed. To write one for your own video with **Context-IR Prompt** and Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt`, un-bypass **Context-IR Prompt** and **Prompt** (Ctrl+B), and connect `Context-IR Prompt.prompt` to **Image to Video**. To write it locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (Ctrl+B).\n"
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written in **Finished prompt**, so no API key or prompt LLM is needed. To write one for your own video with **Context-IR Prompt** and Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt` and set **Write a new prompt** to true. To write it locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (Ctrl+B).\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written in **Finished prompt**, so no API key or prompt LLM is needed. To write one for your own video with **Context-IR Prompt** and Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt`, un-bypass **Context-IR Prompt** and **Prompt** (Ctrl+B), and connect `Context-IR Prompt.prompt` to **Image to Video**. To write it locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (Ctrl+B).\n"
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is already written in **Finished prompt**, so no API key or prompt LLM is needed. To write one for your own video with **Context-IR Prompt** and Claude, put an API key in `ComfyUI/user/anthropic_api_key.txt` and set **Write a new prompt** to true. To write it locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (Ctrl+B).\n"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -96,7 +96,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      1
+      7
      ]
     }
    ],
@@ -124,7 +124,7 @@
     125
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -136,7 +136,7 @@
      "localized_name": "video",
      "name": "video",
      "type": "VIDEO",
-     "link": 1
+     "link": 7
     }
    ],
    "outputs": [
@@ -145,8 +145,8 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      2,
-      3
+      8,
+      9
      ]
     },
     {
@@ -154,8 +154,8 @@
      "name": "audio",
      "type": "AUDIO",
      "links": [
-      8,
-      43
+      14,
+      46
      ]
     },
     {
@@ -163,7 +163,7 @@
      "name": "fps",
      "type": "FLOAT",
      "links": [
-      10
+      16
      ]
     },
     {
@@ -192,7 +192,7 @@
     425
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -251,7 +251,7 @@
      "name": "first_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 2
+     "link": 8
     },
     {
      "localized_name": "last_frame",
@@ -279,9 +279,9 @@
      "name": "width",
      "type": "INT",
      "links": [
-      4,
-      15,
-      23
+      10,
+      21,
+      26
      ]
     },
     {
@@ -289,9 +289,9 @@
      "name": "height",
      "type": "INT",
      "links": [
-      5,
-      16,
-      24
+      11,
+      22,
+      27
      ]
     },
     {
@@ -299,8 +299,8 @@
      "name": "length",
      "type": "INT",
      "links": [
-      17,
-      25
+      23,
+      28
      ]
     },
     {
@@ -314,7 +314,7 @@
      "name": "hires_width",
      "type": "INT",
      "links": [
-      13
+      19
      ]
     },
     {
@@ -322,7 +322,7 @@
      "name": "hires_height",
      "type": "INT",
      "links": [
-      14
+      20
      ]
     },
     {
@@ -368,7 +368,7 @@
     150
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -380,7 +380,7 @@
      "localized_name": "image",
      "name": "image",
      "type": "IMAGE",
-     "link": 3
+     "link": 9
     },
     {
      "localized_name": "upscale_method",
@@ -398,7 +398,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 4
+     "link": 10
     },
     {
      "localized_name": "height",
@@ -407,7 +407,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 5
+     "link": 11
     },
     {
      "localized_name": "crop",
@@ -425,7 +425,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      6
+      12
      ]
     }
    ],
@@ -447,7 +447,7 @@
    "id": 7,
    "type": "PrimitiveStringMultiline",
    "pos": [
-    3675,
+    4150,
     105
    ],
    "size": [
@@ -479,7 +479,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      22
+      2
      ]
     }
    ],
@@ -498,7 +498,7 @@
    "type": "CLIPLoader",
    "pos": [
     3675,
-    830
+    930
    ],
    "size": [
     350,
@@ -555,7 +555,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      18
+      4
      ]
     }
    ],
@@ -575,18 +575,172 @@
   },
   {
    "id": 9,
-   "type": "MiniMaxH3ProContextIR",
+   "type": "PrimitiveBoolean",
    "pos": [
-    4300,
-    680
+    4150,
+    1705
    ],
    "size": [
-    525,
+    300,
+    75
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "BOOLEAN",
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "title": "Change: Write a new prompt",
+   "widgets_values": [
+    false
+   ],
+   "widgets_values_named": {
+    "value": false
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
+   "id": 10,
+   "type": "ComfySwitchNode",
+   "pos": [
+    4825,
+    780
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "switch",
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 1
+    },
+    {
+     "localized_name": "on_false",
+     "name": "on_false",
+     "shape": 7,
+     "type": "STRING",
+     "link": 2
+    },
+    {
+     "localized_name": "on_true",
+     "name": "on_true",
+     "shape": 7,
+     "type": "STRING",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "output",
+     "name": "output",
+     "type": "STRING",
+     "links": [
+      5,
+      6
+     ]
+    }
+   ],
+   "title": "Pick the prompt",
+   "widgets_values": [
+    false
+   ],
+   "widgets_values_named": {
+    "switch": false
+   }
+  },
+  {
+   "id": 11,
+   "type": "PreviewAny",
+   "pos": [
+    5250,
+    780
+   ],
+   "size": [
+    500,
+    400
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "source",
+     "name": "source",
+     "type": "*",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "STRING",
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "Prompt (the one the video uses)",
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 12,
+   "type": "MiniMaxH3ProContextIR",
+   "pos": [
+    4150,
+    830
+   ],
+   "size": [
+    550,
     775
    ],
    "flags": {},
-   "order": 16,
-   "mode": 4,
+   "order": 17,
+   "mode": 0,
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "MiniMaxH3ProContextIR",
@@ -606,19 +760,19 @@
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 15
+     "link": 21
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 16
+     "link": 22
     },
     {
      "localized_name": "length",
      "name": "length",
      "type": "INT",
-     "link": 17
+     "link": 23
     },
     {
      "localized_name": "provider",
@@ -777,7 +931,7 @@
      "name": "llm",
      "shape": 7,
      "type": "CLIP",
-     "link": 18
+     "link": 4
     }
    ],
    "outputs": [
@@ -786,7 +940,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      19
+      3
      ]
     },
     {
@@ -796,7 +950,7 @@
      "links": null
     }
    ],
-   "title": "Change: Context-IR Prompt (bypassed: Ctrl+B to write your own)",
+   "title": "Change: Context-IR Prompt (used when Write a new prompt is true)",
    "widgets_values": [
     "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "claude",
@@ -837,59 +991,18 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 10,
-   "type": "PreviewAny",
-   "pos": [
-    4950,
-    680
-   ],
-   "size": [
-    500,
-    400
-   ],
-   "flags": {},
-   "order": 19,
-   "mode": 4,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "source",
-     "name": "source",
-     "type": "*",
-     "link": 19
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "STRING",
-     "name": "STRING",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "title": "Prompt",
-   "widgets_values": [],
-   "widgets_values_named": {},
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
-  },
-  {
-   "id": 11,
+   "id": 13,
    "type": "UNETLoader",
    "pos": [
-    6350,
-    1755
+    6650,
+    2080
    ],
    "size": [
     350,
     100
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -929,7 +1042,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      29
+      32
      ]
     }
    ],
@@ -946,18 +1059,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 12,
+   "id": 14,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    6825,
-    1755
+    7125,
+    2080
    ],
    "size": [
     325,
     200
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -970,7 +1083,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 29
+     "link": 32
     },
     {
      "localized_name": "speed",
@@ -988,7 +1101,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      30
+      33
      ]
     }
    ],
@@ -1000,18 +1113,18 @@
    }
   },
   {
-   "id": 13,
+   "id": 15,
    "type": "CLIPLoader",
    "pos": [
-    6350,
-    1955
+    6650,
+    2280
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1061,7 +1174,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      20
+      24
      ]
     }
    ],
@@ -1080,18 +1193,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 14,
+   "id": 16,
    "type": "VAELoader",
    "pos": [
-    6350,
-    2180
+    6650,
+    2505
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1122,10 +1235,10 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      7,
-      21,
-      27,
-      39
+      13,
+      25,
+      30,
+      42
      ]
     }
    ],
@@ -1140,18 +1253,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 15,
+   "id": 17,
    "type": "VAELoader",
    "pos": [
-    6350,
-    2355
+    6650,
+    2680
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1182,7 +1295,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      9
+      15
      ]
     }
    ],
@@ -1197,10 +1310,10 @@
    "bgcolor": "#000"
   },
   {
-   "id": 16,
+   "id": 18,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    5650,
+    5950,
     705
    ],
    "size": [
@@ -1208,7 +1321,7 @@
     350
    ],
    "flags": {},
-   "order": 17,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1221,37 +1334,37 @@
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 20
+     "link": 24
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 21
+     "link": 25
     },
     {
      "localized_name": "prompt",
      "name": "prompt",
      "type": "STRING",
-     "link": 22
+     "link": 6
     },
     {
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 23
+     "link": 26
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 24
+     "link": 27
     },
     {
      "localized_name": "length",
      "name": "length",
      "type": "INT",
-     "link": 25
+     "link": 28
     },
     {
      "localized_name": "lock_first_frame",
@@ -1306,7 +1419,7 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      26
+      29
      ]
     },
     {
@@ -1327,7 +1440,7 @@
    }
   },
   {
-   "id": 17,
+   "id": 19,
    "type": "MiniMaxH3ProEncodeFrames",
    "pos": [
     2625,
@@ -1351,13 +1464,13 @@
      "localized_name": "frames",
      "name": "frames",
      "type": "IMAGE",
-     "link": 6
+     "link": 12
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 7
+     "link": 13
     },
     {
      "localized_name": "strength",
@@ -1371,21 +1484,21 @@
      "name": "audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 8
+     "link": 14
     },
     {
      "localized_name": "audio_vae",
      "name": "audio_vae",
      "shape": 7,
      "type": "VAE",
-     "link": 9
+     "link": 15
     },
     {
      "localized_name": "fps",
      "name": "fps",
      "shape": 7,
      "type": "FLOAT",
-     "link": 10
+     "link": 16
     }
    ],
    "outputs": [
@@ -1394,7 +1507,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      12
+      18
      ]
     },
     {
@@ -1402,13 +1515,13 @@
      "name": "frame_count",
      "type": "INT",
      "links": [
-      41
+      44
      ]
     }
    ]
   },
   {
-   "id": 18,
+   "id": 20,
    "type": "LatentUpscaleModelLoader",
    "pos": [
     2625,
@@ -1419,7 +1532,7 @@
     75
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1450,7 +1563,7 @@
      "name": "LATENT_UPSCALE_MODEL",
      "type": "LATENT_UPSCALE_MODEL",
      "links": [
-      11
+      17
      ]
     }
    ],
@@ -1464,7 +1577,7 @@
    "bgcolor": "#000"
   },
   {
-   "id": 19,
+   "id": 21,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
     3100,
@@ -1487,13 +1600,13 @@
      "localized_name": "model",
      "name": "model",
      "type": "LATENT_UPSCALE_MODEL",
-     "link": 11
+     "link": 17
     },
     {
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 12
+     "link": 18
     },
     {
      "localized_name": "width",
@@ -1502,7 +1615,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 13
+     "link": 19
     },
     {
      "localized_name": "height",
@@ -1511,7 +1624,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 14
+     "link": 20
     }
    ],
    "outputs": [
@@ -1520,7 +1633,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      28
+      31
      ]
     }
    ],
@@ -1534,10 +1647,10 @@
    }
   },
   {
-   "id": 20,
+   "id": 22,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    6125,
+    6425,
     730
    ],
    "size": [
@@ -1545,7 +1658,7 @@
     275
    ],
    "flags": {},
-   "order": 21,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1558,19 +1671,19 @@
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 26
+     "link": 29
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 27
+     "link": 30
     },
     {
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 28
+     "link": 31
     },
     {
      "localized_name": "lock_first_frame",
@@ -1620,7 +1733,7 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      32
+      35
      ]
     },
     {
@@ -1628,7 +1741,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      37
+      40
      ]
     }
    ],
@@ -1644,10 +1757,10 @@
    }
   },
   {
-   "id": 21,
+   "id": 23,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    6125,
+    6425,
     280
    ],
    "size": [
@@ -1655,7 +1768,7 @@
     350
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1675,7 +1788,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 30
+     "link": 33
     },
     {
      "localized_name": "preset",
@@ -1738,7 +1851,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      31
+      34
      ]
     },
     {
@@ -1746,7 +1859,7 @@
      "name": "SAMPLER",
      "type": "SAMPLER",
      "links": [
-      35
+      38
      ]
     },
     {
@@ -1754,7 +1867,7 @@
      "name": "SIGMAS",
      "type": "SIGMAS",
      "links": [
-      36
+      39
      ]
     }
    ],
@@ -1777,10 +1890,10 @@
    }
   },
   {
-   "id": 22,
+   "id": 24,
    "type": "RandomNoise",
    "pos": [
-    6825,
+    7125,
     105
    ],
    "size": [
@@ -1788,7 +1901,7 @@
     100
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1812,7 +1925,7 @@
      "name": "NOISE",
      "type": "NOISE",
      "links": [
-      33
+      36
      ]
     }
    ],
@@ -1829,18 +1942,18 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 23,
+   "id": 25,
    "type": "BasicGuider",
    "pos": [
-    6825,
+    7125,
     305
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
-   "order": 22,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1852,13 +1965,13 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 31
+     "link": 34
     },
     {
      "localized_name": "conditioning",
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 32
+     "link": 35
     }
    ],
    "outputs": [
@@ -1867,25 +1980,25 @@
      "name": "GUIDER",
      "type": "GUIDER",
      "links": [
-      34
+      37
      ]
     }
    ],
    "title": "BasicGuider (H3 is CFG-distilled)"
   },
   {
-   "id": 24,
+   "id": 26,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    7300,
-    380
+    7600,
+    355
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 23,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1897,31 +2010,31 @@
      "localized_name": "noise",
      "name": "noise",
      "type": "NOISE",
-     "link": 33
+     "link": 36
     },
     {
      "localized_name": "guider",
      "name": "guider",
      "type": "GUIDER",
-     "link": 34
+     "link": 37
     },
     {
      "localized_name": "sampler",
      "name": "sampler",
      "type": "SAMPLER",
-     "link": 35
+     "link": 38
     },
     {
      "localized_name": "sigmas",
      "name": "sigmas",
      "type": "SIGMAS",
-     "link": 36
+     "link": 39
     },
     {
      "localized_name": "latent_image",
      "name": "latent_image",
      "type": "LATENT",
-     "link": 37
+     "link": 40
     }
    ],
    "outputs": [
@@ -1930,7 +2043,7 @@
      "name": "output",
      "type": "LATENT",
      "links": [
-      38
+      41
      ]
     },
     {
@@ -1945,18 +2058,18 @@
    "bgcolor": "#764723"
   },
   {
-   "id": 25,
+   "id": 27,
    "type": "VAEDecode",
    "pos": [
-    7850,
+    8150,
     105
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
-   "order": 24,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1968,13 +2081,13 @@
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 38
+     "link": 41
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 39
+     "link": 42
     }
    ],
    "outputs": [
@@ -1983,16 +2096,16 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      40
+      43
      ]
     }
    ]
   },
   {
-   "id": 26,
+   "id": 28,
    "type": "ImageFromBatch",
    "pos": [
-    8225,
+    8525,
     105
    ],
    "size": [
@@ -2000,7 +2113,7 @@
     125
    ],
    "flags": {},
-   "order": 25,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2012,7 +2125,7 @@
      "localized_name": "image",
      "name": "image",
      "type": "IMAGE",
-     "link": 40
+     "link": 43
     },
     {
      "localized_name": "batch_index",
@@ -2030,7 +2143,7 @@
      "widget": {
       "name": "length"
      },
-     "link": 41
+     "link": 44
     }
    ],
    "outputs": [
@@ -2039,7 +2152,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      42
+      45
      ]
     }
    ],
@@ -2054,18 +2167,18 @@
    }
   },
   {
-   "id": 27,
+   "id": 29,
    "type": "CreateVideo",
    "pos": [
-    8650,
+    8950,
     105
    ],
    "size": [
     300,
-    200
+    175
    ],
    "flags": {},
-   "order": 26,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2077,7 +2190,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 42
+     "link": 45
     },
     {
      "localized_name": "fps",
@@ -2093,7 +2206,7 @@
      "name": "audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 43
+     "link": 46
     },
     {
      "localized_name": "bit_depth",
@@ -2142,7 +2255,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      44
+      47
      ]
     }
    ],
@@ -2162,18 +2275,18 @@
    }
   },
   {
-   "id": 28,
+   "id": 30,
    "type": "SaveVideo",
    "pos": [
-    9075,
+    9375,
     105
    ],
    "size": [
     425,
-    150
+    125
    ],
    "flags": {},
-   "order": 27,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2184,7 +2297,7 @@
      "localized_name": "video",
      "name": "video",
      "type": "VIDEO",
-     "link": 44
+     "link": 47
     },
     {
      "localized_name": "filename_prefix",
@@ -2252,6 +2365,46 @@
  "links": [
   [
    1,
+   9,
+   0,
+   10,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   2,
+   7,
+   0,
+   10,
+   1,
+   "STRING"
+  ],
+  [
+   3,
+   12,
+   0,
+   10,
+   2,
+   "STRING"
+  ],
+  [
+   5,
+   10,
+   0,
+   11,
+   0,
+   "STRING"
+  ],
+  [
+   6,
+   10,
+   0,
+   18,
+   2,
+   "STRING"
+  ],
+  [
+   7,
    3,
    0,
    4,
@@ -2259,7 +2412,7 @@
    "VIDEO"
   ],
   [
-   2,
+   8,
    4,
    0,
    5,
@@ -2267,7 +2420,7 @@
    "IMAGE"
   ],
   [
-   3,
+   9,
    4,
    0,
    6,
@@ -2275,7 +2428,7 @@
    "IMAGE"
   ],
   [
-   4,
+   10,
    5,
    2,
    6,
@@ -2283,7 +2436,7 @@
    "INT"
   ],
   [
-   5,
+   11,
    5,
    3,
    6,
@@ -2291,314 +2444,298 @@
    "INT"
   ],
   [
-   6,
+   12,
    6,
    0,
-   17,
+   19,
    0,
    "IMAGE"
   ],
   [
-   7,
-   14,
+   13,
+   16,
    0,
-   17,
+   19,
    1,
    "VAE"
   ],
   [
-   8,
+   14,
    4,
    1,
-   17,
+   19,
    3,
    "AUDIO"
   ],
   [
-   9,
    15,
-   0,
    17,
+   0,
+   19,
    4,
    "VAE"
   ],
   [
-   10,
+   16,
    4,
    2,
-   17,
+   19,
    5,
    "FLOAT"
   ],
   [
-   11,
-   18,
+   17,
+   20,
    0,
-   19,
+   21,
    0,
    "LATENT_UPSCALE_MODEL"
   ],
   [
-   12,
-   17,
-   0,
+   18,
    19,
+   0,
+   21,
    1,
    "LATENT"
   ],
   [
-   13,
+   19,
    5,
    6,
-   19,
+   21,
    2,
    "INT"
-  ],
-  [
-   14,
-   5,
-   7,
-   19,
-   3,
-   "INT"
-  ],
-  [
-   19,
-   9,
-   0,
-   10,
-   0,
-   "STRING"
   ],
   [
    20,
-   13,
-   0,
-   16,
-   0,
-   "CLIP"
-  ],
-  [
-   21,
-   14,
-   0,
-   16,
-   1,
-   "VAE"
-  ],
-  [
-   22,
-   7,
-   0,
-   16,
-   2,
-   "STRING"
-  ],
-  [
-   23,
    5,
-   2,
-   16,
+   7,
+   21,
    3,
    "INT"
   ],
   [
    24,
-   5,
-   3,
-   16,
-   4,
-   "INT"
+   15,
+   0,
+   18,
+   0,
+   "CLIP"
   ],
   [
    25,
-   5,
-   4,
-   16,
-   5,
-   "INT"
-  ],
-  [
-   26,
    16,
    0,
-   20,
-   0,
-   "CONDITIONING"
-  ],
-  [
-   27,
-   14,
-   0,
-   20,
+   18,
    1,
    "VAE"
   ],
   [
-   28,
-   19,
-   0,
-   20,
+   26,
+   5,
    2,
-   "LATENT"
+   18,
+   3,
+   "INT"
+  ],
+  [
+   27,
+   5,
+   3,
+   18,
+   4,
+   "INT"
+  ],
+  [
+   28,
+   5,
+   4,
+   18,
+   5,
+   "INT"
   ],
   [
    29,
-   11,
+   18,
    0,
-   12,
+   22,
    0,
-   "MODEL"
+   "CONDITIONING"
   ],
   [
    30,
-   12,
+   16,
    0,
-   21,
-   0,
-   "MODEL"
+   22,
+   1,
+   "VAE"
   ],
   [
    31,
    21,
    0,
+   22,
+   2,
+   "LATENT"
+  ],
+  [
+   32,
+   13,
+   0,
+   14,
+   0,
+   "MODEL"
+  ],
+  [
+   33,
+   14,
+   0,
    23,
    0,
    "MODEL"
   ],
   [
-   32,
-   20,
-   0,
+   34,
    23,
+   0,
+   25,
+   0,
+   "MODEL"
+  ],
+  [
+   35,
+   22,
+   0,
+   25,
    1,
    "CONDITIONING"
   ],
   [
-   33,
-   22,
-   0,
+   36,
    24,
+   0,
+   26,
    0,
    "NOISE"
   ],
   [
-   34,
-   23,
+   37,
+   25,
    0,
-   24,
+   26,
    1,
    "GUIDER"
   ],
   [
-   35,
-   21,
+   38,
+   23,
    1,
-   24,
+   26,
    2,
    "SAMPLER"
   ],
   [
-   36,
-   21,
+   39,
+   23,
    2,
-   24,
+   26,
    3,
    "SIGMAS"
   ],
   [
-   37,
-   20,
+   40,
+   22,
    1,
-   24,
+   26,
    4,
    "LATENT"
   ],
   [
-   38,
-   24,
+   41,
+   26,
    0,
-   25,
+   27,
    0,
    "LATENT"
   ],
   [
-   39,
-   14,
+   42,
+   16,
    0,
-   25,
+   27,
    1,
    "VAE"
   ],
   [
-   40,
-   25,
+   43,
+   27,
    0,
-   26,
+   28,
    0,
    "IMAGE"
   ],
   [
-   41,
-   17,
+   44,
+   19,
    1,
-   26,
+   28,
    2,
    "INT"
   ],
   [
-   42,
-   26,
+   45,
+   28,
    0,
-   27,
+   29,
    0,
    "IMAGE"
   ],
   [
-   43,
+   46,
    4,
    1,
-   27,
+   29,
    2,
    "AUDIO"
   ],
   [
-   15,
+   21,
    5,
    2,
-   9,
+   12,
    1,
    "INT"
   ],
   [
-   16,
+   22,
    5,
    3,
-   9,
+   12,
    2,
    "INT"
   ],
   [
-   17,
+   23,
    5,
    4,
-   9,
+   12,
    3,
    "INT"
   ],
   [
-   18,
+   4,
    8,
    0,
-   9,
+   12,
    22,
    "CLIP"
   ],
   [
-   44,
-   27,
+   47,
+   29,
    0,
-   28,
+   30,
    0,
    "VIDEO"
   ]
@@ -2625,7 +2762,7 @@
     2750,
     900
    ],
-   "color": "#3f789e",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
@@ -2634,30 +2771,30 @@
    "bounding": [
     3625,
     0,
-    1875,
-    1550
+    2175,
+    1875
    ],
-   "color": "#a1309b",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 5,
    "title": "3. Hi-res refine",
    "bounding": [
-    5600,
+    5900,
     0,
     2100,
     1150
    ],
-   "color": "#8A8",
+   "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 4,
    "title": "Models",
    "bounding": [
-    5600,
-    1650,
+    5900,
+    1975,
     1600,
     875
    ],
@@ -2668,12 +2805,12 @@
    "id": 6,
    "title": "4. Decode, trim & save",
    "bounding": [
-    7800,
+    8100,
     0,
     1750,
-    700
+    675
    ],
-   "color": "#b06634",
+   "color": "#5b6b7d",
    "flags": {}
   }
  ],
@@ -2684,6 +2821,30 @@
    "offset": [
     60,
     60
+   ]
+  },
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeId": "3",
+     "widgetName": "file"
+    },
+    {
+     "nodeId": "5",
+     "widgetName": "seconds"
+    },
+    {
+     "nodeId": "9",
+     "widgetName": "value"
+    },
+    {
+     "nodeId": "7",
+     "widgetName": "value"
+    },
+    {
+     "nodeId": "24",
+     "widgetName": "noise_seed"
+    }
    ]
   }
  },
