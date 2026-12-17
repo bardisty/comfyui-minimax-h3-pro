@@ -1,10 +1,13 @@
 // Shows the text each MiniMax H3 Pro node returns when it runs (the canvas size and duration, the prompt report,
 // padding and preset notes) on the node itself, in the same text preview that Preview Any uses. The preview is added
 // the first time a node has text, so fresh nodes stay compact, and its text is never saved in the workflow.
-// Also tints the readout by outcome (green / amber / red) and labels multiline inputs on classic canvas.
+// Also tints the readout by outcome (green / amber / red) and labels multiline inputs on classic canvas. While a
+// long node runs, the same box shows the stage it is on (sent by minimax_h3_pro/progress.py) until its report arrives.
 import { app } from "../../scripts/app.js";
+import { api } from "../../scripts/api.js";
 
 const PREFIX = "MiniMaxH3Pro";
+const PROGRESS_EVENT = "minimax_h3_pro.progress"; // progress.EVENT in minimax_h3_pro/progress.py
 const LINE_HEIGHT = 15; // px per line of preview text at zoom 1
 const PADDING = 28; // the text box's padding and its margin inside the preview, top and bottom together
 const MAX_HEIGHT = 24 * LINE_HEIGHT + PADDING; // taller text scrolls inside the preview, with a visible scrollbar
@@ -32,7 +35,7 @@ const STATUS_STYLES = {
 const ERROR_RE =
   /^- (?:dialogue line \d+ (?:is missing or reworded|isn't in your text)|missing field\(s\)|fields out of order|\[Shot [^\]]+\] cut time)|identity vs photo:\s*(?:no face found|0\.[0-3]\d\d)\b/im;
 const WARN_RE =
-  /^- |^WARNING:|below H3's trained range|isn't in the Context-IR format|runs below the hi-res|lock_first_frame is on after a ref2va|turbo_lora (?:is set, but|is a 768p LoRA, but|isn't a 768p LoRA)|denoise 1\.0 redraws|reference generation is off|all three views are off|hi-res pass is off|off \(stock\)|not a MiniMax H3 model|Sol-Attn unavailable|identity vs photo:\s*0\.[45]\d\d\b/im;
+  /^- |^WARNING:|below H3's trained range|isn't in the Context-IR format|runs below the hi-res|lock_first_frame is on after a ref2va|turbo_lora (?:is set, but|is a 768p LoRA, but|isn't a 768p LoRA)|denoise 1\.0 redraws|reference generation is off|all three views are off|hi-res pass is off|writing is off|off \(stock\)|not a MiniMax H3 model|Sol-Attn unavailable|identity vs photo:\s*0\.[45]\d\d\b/im;
 
 function classifyStatus(text) {
   if (!text || !text.trim()) return null;
@@ -69,11 +72,11 @@ function findPreviewArea(node, text) {
 
 function stylePreviewArea(area, status) {
   if (!area) return;
+  // no status (a stage still running) clears the tint an earlier report left
   const st = STATUS_STYLES[status];
-  if (!st) return;
-  area.style.border = `1px solid ${st.border}`;
-  area.style.borderRadius = "6px";
-  area.style.backgroundColor = st.bg;
+  area.style.border = st ? `1px solid ${st.border}` : "";
+  area.style.borderRadius = st ? "6px" : "";
+  area.style.backgroundColor = st ? st.bg : "";
 }
 
 // On classic canvas, multiline text widgets drop their placeholder once they have text, leaving unlabeled boxes.
@@ -138,10 +141,11 @@ function fit(node, height) {
   node.setDirtyCanvas?.(true, true);
 }
 
-function showText(node, output) {
+// status: from the text for a report; null for a stage still running, which gets no color and no dot
+function showText(node, output, status) {
   const text = textOf(output);
   if (!text) return;
-  node._h3proStatus = classifyStatus(text);
+  node._h3proStatus = status === undefined ? classifyStatus(text) : status;
   const previews = window.comfyAPI?.textPreviewWidgets;
   if (!previews?.addTextPreviewWidgets) return; // a frontend without the shared text preview
   if (!node.widgets?.some((w) => w.name === "preview_text")) {
@@ -194,6 +198,13 @@ function measure(node) {
 
 app.registerExtension({
   name: "MiniMaxH3Pro.RunInfo",
+  setup() {
+    api.addEventListener(PROGRESS_EVENT, (event) => {
+      const { node: id, text } = event.detail ?? {};
+      const node = id == null ? null : app.graph?.getNodeById?.(id);
+      if (node?.type?.startsWith(PREFIX) && text) showText(node, { text: [text] }, null);
+    });
+  },
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (!nodeData.name.startsWith(PREFIX)) return;
     const onNodeCreated = nodeType.prototype.onNodeCreated;

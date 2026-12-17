@@ -19,8 +19,9 @@ from concurrent.futures import ThreadPoolExecutor
 import torch
 
 from comfy_api.latest import io, ui
+from comfy_execution.graph import ExecutionBlocker
 
-from . import ref_ir, remake
+from . import progress, ref_ir, remake
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = remake.FPS
@@ -33,6 +34,9 @@ SEPARATOR = "\n---\n"
 _TIME_RE = re.compile(r"\b(\d{2}):(\d{2}\.\d{3})\b")
 _DIM_RE = re.compile(r"\bdim(ly)?\b", re.IGNORECASE)
 _SPOKEN_RE = re.compile(r"<d>.*?</d>", re.DOTALL)
+# the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
+# passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
+_UNSET = object()
 TO_ASCII = str.maketrans({"—": "-", "–": "-", "‑": "-", "−": "-", "‘": "'", "’": "'",
                           "“": '"', "”": '"', "…": "...", "×": "x", " ": " ", "→": "->"})
 
@@ -263,7 +267,7 @@ class RemakePrompt(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         from . import llm_claude
-        from .nodes import PROVIDERS
+        from .nodes import PROVIDERS, WRITER_OFF_TOOLTIP
         return io.Schema(
             node_id="MiniMaxH3ProRemakePrompt",
             display_name="Remake Prompt (H3 Pro)",
@@ -272,6 +276,7 @@ class RemakePrompt(io.ComfyNode):
             description="Writes Viggle Remake's six-section prompt for every window of the shot, with Claude or a local "
                         "vision LLM looking at the painted pictures and a contact sheet of each window. Connect all of "
                         "its outputs to Remake Chunked Sampler, so the windows, pins and prompt always agree.",
+            hidden=[io.Hidden.unique_id],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="What changes, in your own words, e.g. 'the dancer becomes a man dressed as Santa Claus'. "
@@ -324,6 +329,8 @@ class RemakePrompt(io.ComfyNode):
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=3000, min=512, max=8192, advanced=True, tooltip="Local LLM only."),
                 io.Float.Input("fps", optional=True, force_input=True, tooltip=remake.FPS_TOOLTIP),
+                # last, so a workflow saved before it keeps its other widget values in place and loads it as on
+                io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="One part per window, for the sampler's prompt."),
                      io.String.Output(display_name="pins", tooltip="For the sampler's pins."),
@@ -335,16 +342,21 @@ class RemakePrompt(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=None, idea="", llm=None, **kwargs):
+    def check_lazy_status(cls, provider=None, idea="", llm=_UNSET, enabled=True, **kwargs):
         from .nodes import PROVIDERS
+        if not enabled:
+            return []
         wants_local = provider not in (None, PROVIDERS[0]) and "subject_definitions:" not in (idea or "")
         return ["llm"] if wants_local and llm is None else []
 
     @classmethod
     def execute(cls, idea, task, source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, provider, claude_model,
                 claude_effort, soundtrack, seed, ref_2=None, ref_3=None, ref_4=None, temperature=0.6, max_tokens=3000,
-                llm=None, fps=None) -> io.NodeOutput:
-        from .nodes import NO_LLM, PROVIDERS, _prompt_key, _recall, _remember
+                llm=None, fps=None, enabled=True) -> io.NodeOutput:
+        from .nodes import NO_LLM, PROVIDERS, WRITER_OFF, _prompt_key, _recall, _remember
+        if not enabled:
+            blocked = ExecutionBlocker(None)
+            return io.NodeOutput(blocked, blocked, blocked, blocked, blocked, blocked, ui=ui.PreviewText(WRITER_OFF))
         remake.check_fps(fps)
         total = int(source.shape[0])
         windows, _ = remake.plan_windows(total, int(chunk_frames), int(overlap_frames), int(hold_frames))
@@ -377,6 +389,8 @@ class RemakePrompt(io.ComfyNode):
                                   claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
                                   claude_effort, sheet, *refs)
                 jobs.append({"i": i, "user": user, "images": images, "key": key, "nf": nf})
+            progress.say(cls, "writing %d window prompt%s with %s" % (
+                len(jobs), "" if len(jobs) == 1 else "s", "Claude" if provider == PROVIDERS[0] else "the local LLM"))
             results = cls._write(jobs, task, provider, claude_model, claude_effort, llm, seed, temperature,
                                  max_tokens, _recall, _remember, system)
             parts, notes = [], []
@@ -430,6 +444,7 @@ class RemakePrompt(io.ComfyNode):
                     if temperature > 0 else {"sampling_mode": "off"})
         out = []
         for job in jobs:
+            progress.say(cls, "writing window %d of %d with the local LLM" % (job["i"] + 1, len(jobs)))
             reply = TextGenerateV2.execute(
                 clip=llm, prompt=job["user"], max_length=max_tokens, sampling_mode=sampling, thinking=False,
                 use_default_template=True, system_prompt=system,

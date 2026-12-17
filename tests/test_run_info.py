@@ -37,6 +37,7 @@ def test_report_warnings_show_amber():
         "1 window, 124 frames (5.2s) at 864x480, 17-frame latent hold at each join:\n#1: frames 0-123, seed 0, "
         "no hold, new from frame 0 [rendered]\n- Picture 1 is 1024x768, another shape than the 1280x720 shot",
         "A (stock): 8 steps in 1:32\n- B (H3 Pro): not timed (no sampler ran with this Stopwatch's model in this run)",
+        "writing is off, so the nodes after this one are skipped; turn enabled on to write the prompt and render",
     ]:
         assert classify(text) == "warn", text
 

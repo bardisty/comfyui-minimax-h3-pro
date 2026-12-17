@@ -514,7 +514,7 @@ Select a muted green player and press Ctrl+M to enable it.
 
 ## Nodes
 
-All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries.
+All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing.
 
 [Canvas and prompts](#canvas-and-prompts)&emsp;[Generation](#generation-and-character-references)&emsp;[Sampling and refinement](#sampling-hi-res-and-refinement)&emsp;[Long shots](#long-shots-viggle-remake)&emsp;[Benchmarking](#benchmarking)
 
@@ -538,12 +538,13 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 - **Provider.** Use your own Claude key or connect a local vision LLM. The local model loads only when `provider` is local. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
+- **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Example 02 wires it to **Render the video** so you can check the reference views first.
 - **Checks.** Review negative phrasing, unwanted music, missing or altered dialogue, short descriptions and cut timestamps beyond the end of the clip.
 
 <details>
 <summary>View the Context-IR Prompt node</summary>
 
-<img src="docs/images/nodes/context_ir_prompt.webp" width="444" alt="Context-IR Prompt node with its canvas, frame and llm inputs, the idea and dialogue boxes, and the provider, sound, music, camera, motion and enhance settings">
+<img src="docs/images/nodes/context_ir_prompt.webp" width="444" alt="Context-IR Prompt node with its canvas, frame and llm inputs, the idea and dialogue boxes, and the provider, sound, music, camera, motion and enhance settings, and the enabled switch">
 
 </details>
 
@@ -621,7 +622,7 @@ See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and 
 | Hi-res pass, Turbo LoRA | 4 | `res_multistep` | 12/3 | Yes | Fast second pass |
 | Hi-res pass, Euler | 12 | `euler` | 12/3 | No | Second pass without a LoRA |
 
-Leave `steps` or `denoise` at `0` to use the preset's value. Both hi-res presets default to denoise `0.3`. Released H3 weights are CFG-distilled, so use **BasicGuider** without a negative prompt. **Fast Sampling** can go before or after **Sampling Preset**.
+At `0`, `steps` and `denoise` use the preset's value, which their labels show as `0: preset`. Both hi-res presets default to denoise `0.3`. Released H3 weights are CFG-distilled, so use **BasicGuider** without a negative prompt. **Fast Sampling** can go before or after **Sampling Preset**.
 
 <details>
 <summary>View the Sampling Preset node</summary>
@@ -684,11 +685,12 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Validation.** The report flags missing sections or pictures, timestamps past the window's end and the word “dim”, which can darken the render.
 - **Sampler wiring.** Connect the prompt, `chunk_frames`, `overlap_frames`, `hold_frames` and `pins` to **Remake Chunked Sampler** so its windows match the text.
 - **Caching.** Claude Opus 5.5 writes windows in parallel. The 12-second example cost about 25 cents. Unchanged windows can reuse cached prompts.
+- **Off switch.** With `enabled` off, the node writes nothing and skips the sampler and everything after it, so a run stops after the repaint. Examples 07 and 11 wire it to **Render the video**.
 
 <details>
 <summary>View the Remake Prompt node</summary>
 
-<img src="docs/images/nodes/remake_prompt.webp" width="444" alt="Remake Prompt node with its source and picture inputs, the idea, task, pins and window settings, the provider and Claude settings, and outputs for the sampler">
+<img src="docs/images/nodes/remake_prompt.webp" width="444" alt="Remake Prompt node with its source and picture inputs, the idea, task, pins and window settings, the provider and Claude settings, the enabled switch, and outputs for the sampler">
 
 </details>
 

@@ -4,7 +4,7 @@ import types
 
 import torch
 
-from minimax_h3_pro import accelerate, encode, guides, llm_claude, nodes, refgen, remake, remake_prompt
+from minimax_h3_pro import accelerate, encode, guides, image_prompt, llm_claude, nodes, refgen, remake, remake_prompt
 
 
 def test_h3_canvas_native_and_capped():
@@ -20,8 +20,50 @@ def test_h3_canvas_native_and_capped():
 def test_hires_presets_default_to_partial_denoise():
     hires = {k: v for k, v in nodes.PRESETS.items() if k.startswith("Hi-res pass")}
     assert all(0 < v["denoise"] < 1 for v in hires.values())
-    euler = hires["Hi-res pass: Euler, 12 steps, denoise 0.3"]
+    euler = hires["Hi-res pass: Euler, 12 steps"]
     assert (euler["sampler"], euler["steps"], euler["lora"]) == ("euler", 12, False)
+    # the denoise widget can override the preset's, so a name that states one can contradict the node
+    assert not any("denoise" in name for name in nodes.PRESETS)
+
+
+def test_prompt_writers_stop_when_off():
+    local = nodes.PROVIDERS[1]
+    # on: a local writer asks for its llm; off: it asks for nothing, so no model loads and the run stops here
+    assert nodes.H3ProContextIR.check_lazy_status(provider=local, idea="a scene", llm=None) == ["llm"]
+    assert nodes.H3ProContextIR.check_lazy_status(provider=local, idea="a scene", llm=None, enabled=False) == []
+    assert remake_prompt.RemakePrompt.check_lazy_status(provider=local, idea="a swap", llm=None) == ["llm"]
+    assert remake_prompt.RemakePrompt.check_lazy_status(provider=local, idea="a swap", llm=None,
+                                                        enabled=False) == []
+    # a bypassed loader leaves llm unconnected: nothing is asked for, so execute stops with NO_LLM, which says to
+    # un-bypass it, instead of ComfyUI's "needs input llm"
+    assert nodes.H3ProContextIR.check_lazy_status(provider=local, idea="a scene") == []
+    assert remake_prompt.RemakePrompt.check_lazy_status(provider=local, idea="a swap") == []
+    assert image_prompt.H3ProImagePrompt.check_lazy_status(provider=local) == []
+    assert image_prompt.H3ProImagePrompt.check_lazy_status(provider=local, llm=None) == ["llm"]
+    # off returns before reading any input, so the inputs can be anything
+    nodes.ui.PreviewText.reset_mock()
+    nodes.H3ProContextIR.execute(*([None] * 14), enabled=False)
+    nodes.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)
+    remake_prompt.ui.PreviewText.reset_mock()
+    remake_prompt.RemakePrompt.execute(*([None] * 13), enabled=False)
+    remake_prompt.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)
+
+
+def test_progress_text_never_fails_a_run(monkeypatch):
+    from minimax_h3_pro import progress
+
+    class Node:
+        hidden = types.SimpleNamespace(unique_id="7")
+
+    progress.say(object(), "no node id: nothing to send")
+    monkeypatch.setitem(sys.modules, "server", None)   # no server to import, as in a test or a broken install
+    progress.say(Node, "nowhere to send it")
+    sent = []
+    server = types.SimpleNamespace(PromptServer=types.SimpleNamespace(
+        instance=types.SimpleNamespace(send_sync=lambda event, data: sent.append((event, data)))))
+    monkeypatch.setitem(sys.modules, "server", server)
+    progress.say(Node, "window 2 of 3: rendering frames 85-208")
+    assert sent == [(progress.EVENT, {"node": "7", "text": "window 2 of 3: rendering frames 85-208"})]
 
 
 def test_ordered_refs_and_names():

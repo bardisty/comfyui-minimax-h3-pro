@@ -591,6 +591,15 @@
      "link": null
     },
     {
+     "localized_name": "enabled",
+     "name": "enabled",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "enabled"
+     },
+     "link": null
+    },
+    {
      "localized_name": "first_frame",
      "name": "first_frame",
      "shape": 7,
@@ -658,7 +667,8 @@
     18900417,
     "fixed",
     0.6,
-    1400
+    1400,
+    true
    ],
    "widgets_values_named": {
     "idea": "A studio portrait from about 1890. The woman recites a poem aloud in a calm, warm voice, looking just past the camera. Her lips form each word; she blinks and her head moves a little as she speaks, and her eyes brighten on the last words. The picture stays black and white, with the soft vignette and paper texture of the cabinet card.",
@@ -676,7 +686,8 @@
     "seed": 18900417,
     "control_after_generate": "fixed",
     "temperature": 0.6,
-    "max_tokens": 1400
+    "max_tokens": 1400,
+    "enabled": true
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -1229,7 +1240,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -1238,7 +1249,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -1815,7 +1826,7 @@
      "link": null
     },
     {
-     "localized_name": "steps",
+     "localized_name": "steps (0: preset)",
      "name": "steps",
      "type": "INT",
      "widget": {
@@ -1824,7 +1835,7 @@
      "link": null
     },
     {
-     "localized_name": "denoise",
+     "localized_name": "denoise (0: preset)",
      "name": "denoise",
      "type": "FLOAT",
      "widget": {
@@ -1870,7 +1881,7 @@
    ],
    "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
+    "Hi-res pass: Turbo LoRA, 4 steps",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -1878,7 +1889,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
@@ -3137,7 +3148,7 @@
    4,
    0,
    7,
-   18,
+   19,
    "IMAGE"
   ],
   [
@@ -3145,7 +3156,7 @@
    6,
    0,
    7,
-   22,
+   23,
    "CLIP"
   ],
   [
