@@ -140,8 +140,9 @@ class H3ProCanvas(io.ComfyNode):
                              ui=ui.PreviewText(info))
 
 
-# web/claude_settings.js hides every claude_* widget unless provider is "claude", so a new Claude setting needs that
-# prefix, and a new node with a provider input goes in its NODES
+# web/claude_settings.js hides every claude_* widget unless provider is "claude", and temperature and max_tokens when it
+# is, so a new Claude setting needs that prefix, a new local-only one goes in its LOCAL, and a new node with a provider
+# input goes in its NODES
 PROVIDERS = ["claude", "local LLM (llm input)"]
 # the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
 # passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
@@ -363,9 +364,9 @@ class H3ProContextIR(io.ComfyNode):
                                      "and pays for a new prompt. With the same seed, idea, settings, canvas, length and "
                                      "images, the node reuses the prompt Claude already wrote (kept in ComfyUI/user/"
                                      "minimax_h3_pro/prompts/), also after a restart."),
-                io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01, advanced=True,
+                io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01,
                                tooltip="Local LLM only; 0 is greedy decoding."),
-                io.Int.Input("max_tokens", default=1400, min=256, max=8192, advanced=True, tooltip="Local LLM only."),
+                io.Int.Input("max_tokens", default=1400, min=256, max=8192, tooltip="Local LLM only."),
                 # last, so a workflow saved in the editor before it keeps its other widget values in place and loads
                 # it as on; an API-format prompt from before 0.9.0 lacks it and has to add enabled: true
                 io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),

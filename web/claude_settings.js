@@ -1,26 +1,32 @@
-// The prompt writers' Claude settings (claude_model, claude_effort) apply only when provider is claude. Hide them
-// otherwise, so a node on the local LLM doesn't look as if Claude were in use. Only the display changes: the inputs keep
-// their place in the schema, and a hidden widget is still saved with the workflow and sent with the prompt, so
-// workflows and API prompts saved before this load and run as they did. Spec-level advanced=True wouldn't do: the
-// classic canvas has no advanced section and shows those rows.
+// The prompt writers' settings for one provider are hidden while the other is selected: the Claude settings
+// (claude_model, claude_effort) unless provider is claude, and the local LLM's (temperature, max_tokens) when it is.
+// Otherwise a node on the local LLM looks as if Claude were in use, and a node on Claude looks as if temperature
+// applied to it. Only the display changes: the inputs keep their place in the schema, and a hidden widget is still
+// saved with the workflow and sent with the prompt, so workflows and API prompts saved before this load and run as
+// they did. Spec-level advanced=True wouldn't do: the classic canvas has no advanced section and shows those rows,
+// and on Nodes 2.0 it would leave an advanced section with nothing in it.
 import { app } from "../../scripts/app.js";
 
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
-const isClaude = (w) => w.name.startsWith("claude_");
+const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
+// the provider a widget belongs to, or null for one both use
+const owner = (w) => (w.name.startsWith("claude_") ? "claude" : LOCAL.has(w.name) ? "local" : null);
 
 const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
 
 function sync(node) {
   const provider = node.widgets?.find((w) => w.name === "provider");
   if (!provider) return;
-  // a provider fed by a link could be either, so its settings stay in view
-  const claude = provider.value === CLAUDE || linked(node, "provider");
+  // a provider fed by a link could be either, so both sets of settings stay in view
+  const active = linked(node, "provider") ? null : provider.value === CLAUDE ? "claude" : "local";
   let changed = false;
   let shown = false;
   for (const w of node.widgets) {
-    if (!isClaude(w)) continue;
-    const hide = !claude && !linked(node, w.name); // a linked setting keeps its row, which anchors the link
+    const of = owner(w);
+    if (!of) continue;
+    // a linked setting keeps its row, which anchors the link
+    const hide = active !== null && of !== active && !linked(node, w.name);
     if (w._h3proHidden === hide) continue;
     w._h3proHidden = hide;
     w.hidden = hide;

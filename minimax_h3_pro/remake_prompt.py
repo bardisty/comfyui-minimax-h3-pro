@@ -335,9 +335,9 @@ class RemakePrompt(io.ComfyNode):
                 io.Image.Input("ref_2", optional=True, tooltip="<Picture 2>, as on the sampler."),
                 io.Image.Input("ref_3", optional=True, tooltip="<Picture 3>, as on the sampler."),
                 io.Image.Input("ref_4", optional=True, tooltip="<Picture 4>, as on the sampler."),
-                io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01, advanced=True,
+                io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01,
                                tooltip="Local LLM only; 0 is greedy decoding."),
-                io.Int.Input("max_tokens", default=3000, min=512, max=8192, advanced=True, tooltip="Local LLM only."),
+                io.Int.Input("max_tokens", default=3000, min=512, max=8192, tooltip="Local LLM only."),
                 io.Float.Input("fps", optional=True, force_input=True, tooltip=remake.FPS_TOOLTIP),
                 # last, so a workflow saved in the editor before it keeps its other widget values in place and loads
                 # it as on; an API-format prompt from before 0.9.0 lacks it and has to add enabled: true
