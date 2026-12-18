@@ -15,9 +15,7 @@ const KEY = "minimax_h3_pro_samples";
 // the pack's folder under custom_nodes, as ComfyUI serves this script: minimax-h3-pro for a registry install,
 // comfyui-minimax-h3-pro for a clone
 const PACK = decodeURIComponent(import.meta.url.match(/\/extensions\/([^/?#]+)\//)?.[1] ?? "minimax-h3-pro");
-// input files found this session, so switching workflow tabs doesn't ask again (one deleted since comes back after a
-// page reload)
-const present = new Set();
+// samples whose copy failed this session, so the warning shows once per file
 const warned = new Set();
 
 // a relative path with forward slashes, inside its folder: workflows come from anywhere
@@ -25,7 +23,6 @@ const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
 
-// the widget's value as saved in the workflow, by name where the workflow has names
 function savedValue(node, widget, expected) {
   const named = node.widgets_values_named;
   if (named && typeof named === "object" && widget in named) return named[widget];
@@ -34,11 +31,10 @@ function savedValue(node, widget, expected) {
   return values && typeof values === "object" ? values[widget] : undefined;
 }
 
+// asked on every open, so a sample deleted while ComfyUI runs is copied again (switching tabs doesn't open a graph again)
 async function inInput(name) {
-  if (present.has(name)) return true;
   const q = `filename=${encodeURIComponent(name)}&type=input`;
   const r = await api.fetchApi(`/view?${q}`, { method: "HEAD", cache: "no-store", signal: timeout(15000) });
-  if (r.ok) present.add(name);
   return r.ok;
 }
 
@@ -53,7 +49,6 @@ async function copy(file) {
   // no overwrite: ComfyUI keeps an existing file and saves different bytes under a new name
   const up = await api.fetchApi("/upload/image", { method: "POST", body, signal: timeout(120000) });
   if (!up.ok) throw new Error(`upload refused (HTTP ${up.status})`);
-  present.add(baseName(file));
 }
 
 // Load Image, Load Video and Load Audio list the input files ComfyUI had when the page loaded, and the frontend calls
@@ -68,7 +63,14 @@ async function refreshInputLists() {
   }
 }
 
-// "a.jpg", "a.jpg and b.mp3", "3 files"
+// Whether the loader's list has the file. The list is what the input folder held when this page last loaded the node
+// types, so a file another page copied since is missing from it. A list this page can't read counts as having it.
+function onList(type, widget, name) {
+  const spec = globalThis.LiteGraph?.registered_node_types?.[type]?.nodeData?.input?.required?.[widget];
+  const options = Array.isArray(spec?.[0]) ? spec[0] : spec?.[1]?.options;
+  return !Array.isArray(options) || options.includes(name);
+}
+
 const describe = (names) => (names.length > 2 ? `${names.length} files` : names.join(" and "));
 
 async function prepareSamples(graph, samples) {
@@ -76,6 +78,7 @@ async function prepareSamples(graph, samples) {
   const failed = [];
   const jobs = [];
   const queued = new Set(); // two nodes can load the same file
+  let stale = false; // a sample is in the input folder but not on its loader's list yet
   for (const s of samples) {
     const node = (graph.nodes ?? []).find((n) => String(n?.id) === String(s?.nodeId));
     if (!node || !isRelative(s?.file)) continue;
@@ -85,7 +88,10 @@ async function prepareSamples(graph, samples) {
     queued.add(name);
     jobs.push((async () => {
       try {
-        if (await inInput(name)) return;
+        if (await inInput(name)) {
+          if (!onList(node.type, s.widget, name)) stale = true;
+          return;
+        }
         await copy(s.file);
         copied.push(name);
       } catch (err) {
@@ -96,7 +102,7 @@ async function prepareSamples(graph, samples) {
     })());
   }
   await Promise.all(jobs);
-  if (copied.length) await refreshInputLists();
+  if (copied.length || stale) await refreshInputLists();
   // name the files in the example's order, not the order their copies finished
   const inOrder = (names) => [...queued].filter((n) => names.includes(n));
   const toast = app.extensionManager?.toast;

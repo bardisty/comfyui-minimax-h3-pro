@@ -154,6 +154,21 @@ def test_a_sample_the_loader_no_longer_opens(tmp_path):
         "wf.json: node 3's file is 'my_clip.mp4', but its sample entry expects 'clip.mp4'"]
 
 
+def test_a_second_entry_for_one_loader(tmp_path):
+    wf = _sampled(tmp_path)
+    wf["extra"]["minimax_h3_pro_samples"].append({"nodeId": 3, "widget": "file", "file": "media/clip.mp4"})
+    assert ce.check_samples("wf.json", wf, tmp_path)[0] == ["wf.json: node 3 has a second sample entry; give each loader one"]
+
+
+def test_positional_value_that_disagrees_with_the_named_one(tmp_path):
+    wf = _sampled(tmp_path)
+    wf["nodes"][0]["widgets_values"] = ["clip.mp4", "image"]
+    assert ce.check_samples("wf.json", wf, tmp_path)[0] == []
+    wf["nodes"][0]["widgets_values"][0] = "other.mp4"
+    assert ce.check_samples("wf.json", wf, tmp_path)[0] == [
+        "wf.json: node 3's widgets_values[0] is 'other.mp4', but widgets_values_named.file is 'clip.mp4'"]
+
+
 def test_samples_outside_examples_media(tmp_path):
     wf = _sampled(tmp_path)
     for bad in ("media/missing.mp4", "media/../clip.mp4", "media/sub/clip.mp4", "clip.mp4"):

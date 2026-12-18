@@ -94,7 +94,7 @@ def main():
                 checked += 1
                 if name not in have:
                     problems.append(f"{rel}: imports {name} from {kind}/{path}.js, which no longer exports it")
-        uses = []  # (module, member)
+        uses = []
         aliases = {}
         for alias, mod in ALIAS_RE.findall(text):
             aliases.setdefault(mod, []).append(alias)

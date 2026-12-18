@@ -263,6 +263,16 @@ def lint(prompt, length, n_refs, task):
     return warnings
 
 
+def writing_stage(jobs, claude, recall):
+    """The stage Remake Prompt shows before writing with Claude: its windows come from the prompt cache when nothing
+    changed, so it counts only the ones Claude still writes, and shows none when all are cached. The local LLM names
+    each window as it writes it, so there is none for it either."""
+    todo = sum(recall(job["key"]) is None for job in jobs) if claude else 0
+    if not todo:
+        return None
+    return "writing %d window prompt%s with Claude" % (todo, "" if todo == 1 else "s")
+
+
 class RemakePrompt(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -276,7 +286,7 @@ class RemakePrompt(io.ComfyNode):
             description="Writes Viggle Remake's six-section prompt for every window of the shot, with Claude or a local "
                         "vision LLM looking at the painted pictures and a contact sheet of each window. Connect all of "
                         "its outputs to Remake Chunked Sampler, so the windows, pins and prompt always agree.",
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="What changes, in your own words, e.g. 'the dancer becomes a man dressed as Santa Claus'. "
@@ -329,7 +339,8 @@ class RemakePrompt(io.ComfyNode):
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=3000, min=512, max=8192, advanced=True, tooltip="Local LLM only."),
                 io.Float.Input("fps", optional=True, force_input=True, tooltip=remake.FPS_TOOLTIP),
-                # last, so a workflow saved before it keeps its other widget values in place and loads it as on
+                # last, so a workflow saved in the editor before it keeps its other widget values in place and loads
+                # it as on; an API-format prompt from before 0.9.0 lacks it and has to add enabled: true
                 io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="One part per window, for the sampler's prompt."),
@@ -353,6 +364,8 @@ class RemakePrompt(io.ComfyNode):
     def execute(cls, idea, task, source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, provider, claude_model,
                 claude_effort, soundtrack, seed, ref_2=None, ref_3=None, ref_4=None, temperature=0.6, max_tokens=3000,
                 llm=None, fps=None, enabled=True) -> io.NodeOutput:
+        # first, so a failure before the first real stage shows as one, not as the last run's report
+        progress.say(cls, "starting")
         from .nodes import NO_LLM, PROVIDERS, WRITER_OFF, _prompt_key, _recall, _remember
         if not enabled:
             blocked = ExecutionBlocker(None)
@@ -389,8 +402,9 @@ class RemakePrompt(io.ComfyNode):
                                   claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
                                   claude_effort, sheet, *refs)
                 jobs.append({"i": i, "user": user, "images": images, "key": key, "nf": nf})
-            progress.say(cls, "writing %d window prompt%s with %s" % (
-                len(jobs), "" if len(jobs) == 1 else "s", "Claude" if provider == PROVIDERS[0] else "the local LLM"))
+            stage = writing_stage(jobs, provider == PROVIDERS[0], _recall)
+            if stage:
+                progress.say(cls, stage)
             results = cls._write(jobs, task, provider, claude_model, claude_effort, llm, seed, temperature,
                                  max_tokens, _recall, _remember, system)
             parts, notes = [], []

@@ -33,11 +33,11 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 | Path | What's in it |
 | --- | --- |
-| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`). |
-| `web/` | Frontend ES modules. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
+| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), and `progress.py`, which sends the live stage text a long node shows while it runs. |
+| `web/` | Frontend ES modules. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, and while a long node runs, the stage it is on. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
 | `examples/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `examples/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |
-| `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the daily ComfyUI/frontend compatibility suite (`comfyui-compat/`). |
+| `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the ComfyUI/frontend compatibility suite (`comfyui-compat/`), which runs daily and on pushes that change code or examples. |
 
 ## Running checks
 
@@ -64,7 +64,7 @@ for f in web/*.js; do cp "$f" "/tmp/$(basename "$f" .js).mjs" && node --check "/
 Get-ChildItem web\*.js | ForEach-Object { $m = "$env:TEMP\$($_.BaseName).mjs"; Copy-Item $_.FullName $m; node --check $m }
 ```
 
-If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The daily compatibility job ([`.github/workflows/comfyui-compat.yml`](.github/workflows/comfyui-compat.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
+If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The compatibility job ([`.github/workflows/comfyui-compat.yml`](.github/workflows/comfyui-compat.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
 
 ## Conventions
 
@@ -88,7 +88,7 @@ Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untou
 
 ### Example workflows
 
-Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The daily ComfyUI compatibility job checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets.
+Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The ComfyUI compatibility job (daily, and on pushes that change code or examples) checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets. It also opens every example on both canvases and fails when a note's text overflows its box. Nodes 2.0 spaces markdown more loosely than the classic canvas, so size notes for Nodes 2.0.
 
 MiniMax Example 12 is the source for FilmComp Example 09. With the two repositories checked out side by side, run `python .github/scripts/sync_filmcomp_example.py` here after editing the workflow, thumbnail, dancer clip or review video. The command overwrites those four FilmComp files. Add `--check` to detect differences without writing or `--filmcomp PATH` to select another checkout. Review and commit the changes in each repository separately. Each README has its own guide.
 

@@ -21,7 +21,7 @@ from pathlib import Path
 
 FRONTEND_ONLY = {"Note", "MarkdownNote", "Reroute", "PrimitiveNode"}
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-VALUE_TYPES = {"INT", "FLOAT", "STRING", "BOOLEAN", "COMBO", "COMFY_DYNAMICCOMBO_V3"}  # widgets that save a value
+VALUE_TYPES = {"INT", "FLOAT", "STRING", "BOOLEAN", "COMBO", "COMFY_DYNAMICCOMBO_V3"}
 FRONTEND_WIDGETS = {"audioUI"}  # widgets the frontend adds beyond the schema (LoadAudio's player)
 
 
@@ -122,7 +122,6 @@ def main():
         fails.append(msg)
         print("FAIL:", msg, flush=True)
 
-    # 1. import
     if args.log and Path(args.log).exists():
         log = Path(args.log).read_text("utf8", "ignore")
         for line in log.splitlines():
@@ -132,7 +131,6 @@ def main():
         if m:
             fail(f"a traceback in the server log mentions the pack: {m.group(1)}")
 
-    # 2. registration
     _, body = get(url + "/object_info")
     info = json.loads(body)
     declared = set()
@@ -149,7 +147,6 @@ def main():
     if prefix and not any(k.startswith(prefix) for k in info):
         fail(f"no registered node starts with {prefix}")
 
-    # 3. example workflows
     external = set(cfg.get("external_nodes", []))
     ext_prefixes = tuple(cfg.get("external_prefixes", []))
     compared = 0
@@ -178,7 +175,6 @@ def main():
 
     print(f"{compared} example nodes compared with their schemas")
 
-    # 4. web scripts
     _, body = get(url + "/extensions")
     served = json.loads(body)
     web = cfg.get("web_dir")
@@ -194,7 +190,6 @@ def main():
                 fail(f"{hits[0]} answered {status}")
         print(f"{len(local)} web script(s) served")
 
-    # 5. smoke prompts
     for item in cfg.get("smoke_prompts", []):
         path = cfg_path.parent / item["file"]
         prompt = json.loads(path.read_text())

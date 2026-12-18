@@ -96,7 +96,7 @@ class H3ProImagePrompt(io.ComfyNode):
                         "expander instructions (MiniMax-H3-Image-PE, downloaded on first use) run on Claude or a local "
                         "LLM, and picks the aspect ratio. Gives the canvas for a draft and for a hi-res pass at that "
                         "ratio. Connect caption to MiniMax H3 Image Conditioning.",
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="The picture, in your own words. Put text that must appear in the image in "
@@ -153,6 +153,8 @@ class H3ProImagePrompt(io.ComfyNode):
     @classmethod
     def execute(cls, idea, aspect_ratio, megapixels, hires_scale, provider, claude_model, claude_effort, enhance, seed,
                 temperature=1.0, max_tokens=4096, llm=None) -> io.NodeOutput:
+        # first, so a failure before the first real stage shows as one, not as the last run's report
+        progress.say(cls, "starting")
         from .nodes import NO_LLM, _prompt_key, _recall, _remember
         if not idea.strip():
             raise ValueError("idea is empty: describe the picture")

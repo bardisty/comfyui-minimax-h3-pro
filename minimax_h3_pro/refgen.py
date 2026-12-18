@@ -435,7 +435,6 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
     # If Fast Sampling (H3 Pro) was wired upstream, strip it so batched multi-view sampling still takes the fast path.
     model, _ = accelerate.strip_h3_acceleration(model)
 
-    # Fall back to standard common_ksampler if custom wrappers/patches/CFG hooks are attached.
     opts = model.model_options
     if (opts.get("model_function_wrapper") is not None
             or opts.get("sampler_cfg_function") is not None
@@ -618,7 +617,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                         "MiniMax H3-Image edits: the same face, hair and clothing at new angles or expressions, on a plain "
                         "backdrop. Connect them to the picture_2, picture_3... slots of Context-IR Prompt and Image + "
                         "References to Video. With the Photo Finish pack installed, each view is scored for identity against the photo.",
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             inputs=[
                 io.Image.Input("image", tooltip="The photo of the person (restore or colorize it first if it needs it)."),
                 io.Model.Input("model", tooltip="minimax_h3_image_pruned_int8_convrot (UNETLoader)."),
@@ -664,6 +663,8 @@ class GenerateCharacterReferences(io.ComfyNode):
     @classmethod
     def execute(cls, image, model, clip, vae, enabled, subject, view_1, view_2, view_3, extra, seed,
                 steps=6, tone="auto") -> io.NodeOutput:
+        # first, so a failure before the first real stage shows as one, not as the last run's report
+        progress.say(cls, "starting")
         if not enabled:
             # refs stay None (the character_refs slots drop them); the contact sheet is blocked so its preview
             # node skips instead of crashing on an empty image
@@ -687,7 +688,6 @@ class GenerateCharacterReferences(io.ComfyNode):
             sizes.append(SIZES[kind])
             prompts.append(PROMPT.format(subject=subject_text, view=text, extra=extra_text))
 
-        # Stage 1: resize the source photo and VAE-encode it once (cached across multiple nodes on the same photo).
         progress.say(cls, "encoding the photo (VAE)")
         sw, sh = src.shape[2], src.shape[1]
         vision_img = _resize_to(src, _size_short_edge(sw, sh, _IMAGE_REF_SHORT_EDGE, _IMAGE_REF_SHORT_EDGE))
@@ -699,7 +699,6 @@ class GenerateCharacterReferences(io.ComfyNode):
             _cache_put(vae_key, ref_z)
         refs_block = [{"kind": "image", "latent_h": ref_z.shape[-2], "latent_w": ref_z.shape[-1], "latent": ref_z}]
 
-        # Stage 2: Qwen3-VL-32B conditioning once (single-pass prefix KV cache across all views).
         progress.say(cls, "encoding %d view prompt%s (Qwen3-VL-32B)" % (len(slots), "" if len(slots) == 1 else "s"))
         tokens_list = [clip.tokenize(p, images=[vision_img], picture_label="Picture %d: ") for p in prompts]
         conds = None
@@ -713,7 +712,6 @@ class GenerateCharacterReferences(io.ComfyNode):
             conds = [clip.encode_from_tokens_scheduled(toks) for toks in tokens_list]
         conds = [node_helpers.conditioning_set_values(c, {"minimax_refs": refs_block}) for c in conds]
 
-        # Stage 3: H3-Image DiT sampling once (batched across views per DiT block when eligible).
         progress.say(cls, "rendering %d view%s with H3-Image" % (len(slots), "" if len(slots) == 1 else "s"))
         latents = None
         if len(slots) >= 2:
@@ -735,7 +733,6 @@ class GenerateCharacterReferences(io.ComfyNode):
                 latents.append(out["samples"])
                 pbar.update(1)
 
-        # Stage 4: Image VAE decode once (batched when all views share a canvas size).
         progress.say(cls, "decoding the views (VAE)")
         refs = []
         if len(latents) > 1 and len({tuple(z.shape) for z in latents}) == 1:

@@ -262,12 +262,11 @@ def _as_written(warnings, enhance):
             for w in warnings]
 
 
-# the off switch on the prompt writers (Context-IR Prompt, Remake Prompt): a run stops before the paid or slow step,
-# for example to check the character references or the repainted frame first
 WRITER_OFF_TOOLTIP = ("Off: the prompt isn't written (no Claude call) and every node after this one is skipped, so a "
-                      "run stops here, for example to check the pictures this node would read first. On: write and "
-                      "render.")
-WRITER_OFF = "writing is off, so the nodes after this one are skipped; turn enabled on to write the prompt and render"
+                      "run stops here, for example to check the pictures this node would read first. Nodes that don't "
+                      "wait on this one, such as the model loaders, still run. On: write and render.")
+WRITER_OFF = ("writing is off (enabled, or the switch wired to it, is false), so the nodes after this one are skipped; "
+              "turn it on to write the prompt and render")
 
 NO_LLM = ("provider is local but nothing is connected to llm. If the loader is bypassed (purple), select it and press "
           "Ctrl+B.")
@@ -288,7 +287,7 @@ class H3ProContextIR(io.ComfyNode):
                         "the sound setting and lints it. Character references connect to picture_2, picture_3... and are "
                         "<Picture 2>, <Picture 3>... in the prompt; connect the same ones to the same slots on Image + "
                         "References to Video.",
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="What happens, in your own words. A finished Context-IR prompt passes through "
@@ -365,7 +364,8 @@ class H3ProContextIR(io.ComfyNode):
                 io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01, advanced=True,
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=1400, min=256, max=8192, advanced=True, tooltip="Local LLM only."),
-                # last, so a workflow saved before it keeps its other widget values in place and loads it as on
+                # last, so a workflow saved in the editor before it keeps its other widget values in place and loads
+                # it as on; an API-format prompt from before 0.9.0 lacks it and has to add enabled: true
                 io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="The finished Context-IR prompt, for Image to Video."),
@@ -387,6 +387,8 @@ class H3ProContextIR(io.ComfyNode):
     def execute(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
                 dialogue, enhance, seed, temperature=0.6, max_tokens=1400, first_frame=None, last_frame=None,
                 llm=None, character_refs=None, reference_notes="", prompt_format="auto", enabled=True) -> io.NodeOutput:
+        # first, so a failure before the first real stage shows as one, not as the last run's report
+        progress.say(cls, "starting")
         if not enabled:
             return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), ui=ui.PreviewText(WRITER_OFF))
         refs = _ordered_refs(character_refs)

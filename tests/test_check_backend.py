@@ -9,7 +9,6 @@ _spec = importlib.util.spec_from_file_location("check_backend", ROOT / ".github"
 cb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cb)
 
-# a cut-down KSampler as /object_info describes it
 KSAMPLER = {
     "input": {
         "required": {
