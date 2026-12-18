@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
   <a href="#speed"><strong>3.3x faster</strong> at 768p from text and <strong>5.8x faster</strong> on a 2K hi-res pass</a><br>
-  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM, compared with ComfyUI's default attention.<br>That's 1.1x to 1.3x faster than ComfyUI's own INT8 and sparse attention nodes.</sub>
+  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM, compared with ComfyUI's default attention.<br>ComfyUI's INT8 and sparse attention nodes reach 2.9x and 4.8x on the same runs.</sub>
 </p>
 
 <p align="center">
