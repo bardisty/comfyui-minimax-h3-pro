@@ -49,12 +49,12 @@ INT8 attention and Sol-Attn run on NVIDIA GPUs starting with the GTX 16 and RTX 
 
 ### Full RTX 5080 benchmarks
 
-The chart adds quality at 2K and timings for **Generate Character References**. Video rows show time per step after the first, as the median of up to four runs. The character reference rows show how long the whole node takes with the models already loaded.
+The chart adds quality at 2K. Its rows show time per step after the first, as the median of up to four runs.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
-  <img alt="On an RTX 5080 with ComfyUI 0.49.2, a 2K hi-res pass takes 104.3 s per step with stock attention, 21.8 s with stock's INT8 and sparse attention nodes and 17.9 s with Fast Sampling auto, 5.8x and 1.22x faster. Dense INT8 attention stays closest to stock detail. Three character views take 47.6 s as single runs or 29.4 s in one batch." src="docs/images/benchmarks_light.png">
+  <img alt="On an RTX 5080 with ComfyUI 0.49.2, a 2K hi-res pass takes 104.3 s per step with stock attention, 21.8 s with stock's INT8 and sparse attention nodes and 17.9 s with Fast Sampling auto, 5.8x and 1.22x faster. Dense INT8 attention stays closest to stock detail." src="docs/images/benchmarks_light.png">
 </picture>
 
 **What changes on screen?** At 2K, every setup keeps framing and motion. Dense INT8 attention stays closest to stock detail. Against the stock render, `dense int8`, stock's INT8 node and SageAttention all score SSIM 0.97. `auto` and stock's sparse node both score 0.88. Starting from noise at 768p can change poses and framing even with the same seed, and sparse attention also varies slightly from run to run.
