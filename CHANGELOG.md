@@ -2,6 +2,29 @@
 
 What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-minimax-h3-pro/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.8.2 are only on that page.
 
+## 0.9.0: Ready-to-run examples, stop switches and live progress
+
+### Before you update
+
+- Pick the preset again in any saved workflow that uses **Sampling Preset** for a hi-res pass. The two hi-res preset names no longer end in ", denoise 0.3". They are now "Hi-res pass: Turbo LoRA, 4 steps" and "Hi-res pass: Euler, 12 steps".
+- If you run API-format prompts saved before 0.9.0, add `enabled: true` to **Context-IR Prompt** and **Remake Prompt**. Both nodes have a new `enabled` input, and workflows saved in the ComfyUI editor load with it on.
+- Reload the examples to get the new switches, notes and sample media. Example 12 needs 0.9.0.
+- Registry installs are about 11 MB larger because the pack now includes `examples/media` for the example workflows.
+
+### New
+
+- **Examples** copy their sample images, videos and audio into `ComfyUI/input/` when you open them, so you don't have to download those files yourself. Files already in `ComfyUI/input/` are left untouched.
+- **Context-IR Prompt** and **Remake Prompt** have a new `enabled` switch. When it is off, the node writes no prompt, makes no Claude call and skips every node after it. Examples 02, 07 and 11 wire it to **Render the video**, so you can check reference views or a repainted frame before Claude runs and the video renders.
+- **Context-IR Prompt**, **H3-Image Prompt**, **Remake Prompt**, **Remake Chunked Sampler, latent hold** and **Generate Character References** show the current step while running, such as "window 2 of 3: rendering frames 85-208". The run report replaces that status when the node finishes. If a run stops or fails, the box says so.
+
+### Improved
+
+- **Context-IR Prompt**, **H3-Image Prompt** and **Remake Prompt** show only the settings for the selected `provider`: `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for a local LLM. If `provider` is local while the LLM loader is bypassed, they stop and tell you to select the loader and press `Ctrl+B`.
+- **Sampling Preset** labels `steps` and `denoise` as `steps (0: preset)` and `denoise (0: preset)`, so `0` no longer looks like zero steps or zero denoise.
+- **Examples** pre-fill the Parameters panel with the inputs to change first and mark editable nodes in blue with "Change:" titles. Examples 01 to 11 also start their **Read me** note with a "Before you run" checklist of input files, models, Claude or local LLM setup, cost and run time.
+- **Examples 03 and 06** switch between the finished prompt and **Context-IR Prompt** with one toggle, **Change: Write a new prompt**. **Context-IR Prompt** and its Claude call run only when that toggle is on.
+- **Examples 07 and 11** use one **Reference frame** number for both the repainted frame and **Remake Prompt**'s `pins`, so the two always match.
+
 ## 0.8.3: Faster sampling, staged Remake windows and refreshed examples
 
 ### Before you update
