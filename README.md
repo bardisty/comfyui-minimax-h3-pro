@@ -49,7 +49,7 @@ INT8 attention and Sol-Attn run on NVIDIA GPUs starting with the GTX 16 and RTX 
 
 ### Full RTX 5080 benchmarks
 
-The chart adds quality at 2K. Its rows show time per step after the first, as the median of up to four runs.
+The chart shows the same times as the table, each the median of up to four runs. It also compares each setup's 2K hi-res pass with the stock render, using PSNR and SSIM.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
