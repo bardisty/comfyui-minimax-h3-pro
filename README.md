@@ -16,10 +16,10 @@
   <a href="#credentials">Credentials</a>
 </p>
 
-[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 39 seconds and H3 Pro took 1 minute 23 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
+[![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 31 seconds and H3 Pro took 1 minute 20 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
 
 <p align="center">
-  <strong>7m 39s → 1m 23s</strong> for all four sampling steps, including the first, compared with ComfyUI's default attention.<br>
+  <strong>7m 31s → 1m 20s</strong> for all four sampling steps, including the first, compared with ComfyUI's default attention.<br>
   <a href="examples/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
   <a href="examples/10_race_a_hires_pass.json">Run the 2K benchmark</a>
 </p>
@@ -41,7 +41,7 @@ ComfyUI also ships the same INT8 and Sol-Attn kernels as two experimental nodes,
 
 `auto` runs 1.1x to 1.3x faster than stock's two nodes together, and it sets its own schedule. From noise, it uses full INT8 attention for the first steps and sparse attention after that. On a hi-res pass, every step uses sparse attention. `dense int8` matches stock's INT8 node from text and at 2K. With a pinned first frame, or with the reference video in Remake, it runs 1.17x faster. SageAttention 2.2 (`--use-sage-attention`) timed within 2% of stock's INT8 node.
 
-Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model. The race reports in Examples 09 and 10 come from earlier runs.
+Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
 
 ### GPU support
 
@@ -383,15 +383,15 @@ Run Example 03's five-second knight prompt twice with the same seed and `1344x76
 
 **Stopwatch** sits just before each guider and measures only the sampling call, excluding loaders and VAE decoding. The first branch still pays for loading weights onto the GPU during step 1. **Race Results** shows both totals, compares speed from step 2 onward and creates a labeled side-by-side video.
 
-**RTX 5080 results (stock ran first)**
+**RTX 5080 results (H3 Pro ran first)**
 
 ```text
-stock: 8 steps in 3:36 (first step 28.2 s, then 26.8 s/step)
-H3 Pro: 8 steps in 1:10 (first step 13.3 s, then 8.0 s/step)
-H3 Pro sampled 3.3x faster than stock per step after the first (3.1x in total)
+stock: 8 steps in 3:30 (first step 26.8 s, then 26.2 s/step)
+H3 Pro: 8 steps in 1:22 (first step 27.1 s, then 7.9 s/step)
+H3 Pro sampled 3.3x faster than stock per step after the first (2.6x in total)
 ```
 
-![Side-by-side 768p knight render: stock nodes in 3:36 on the left, H3 Pro in 1:10 on the right](docs/images/race.webp)
+![Side-by-side 768p knight render: stock nodes in 3:30 on the left, H3 Pro in 1:22 on the right](docs/images/race.webp)
 
 Even on the same seed, INT8 quantization and sparse attention nudge the 8 denoising steps onto a different trajectory from pure noise. Expect two distinct takes of the same shot with either `auto` or `dense int8`. Change the seed on **RandomNoise** whenever you want a fresh race. If you switch `speed` on **Fast Sampling** to `dense int8`, ComfyUI reuses the cached stock branch and only re-runs the H3 Pro side.
 
@@ -409,12 +409,12 @@ Sparse attention pays off most at higher resolutions, so this race benchmarks Ex
 **RTX 5080 results (H3 Pro ran first)**
 
 ```text
-stock: 4 steps in 7:39 (first step 1:55, then 114.8 s/step)
-H3 Pro: 4 steps in 1:23 (first step 24.7 s, then 19.4 s/step)
-H3 Pro sampled 5.9x faster than stock per step after the first (5.5x in total)
+stock: 4 steps in 7:31 (first step 1:53, then 112.7 s/step)
+H3 Pro: 4 steps in 1:20 (first step 23.2 s, then 19.0 s/step)
+H3 Pro sampled 5.9x faster than stock per step after the first (5.6x in total)
 ```
 
-![Side-by-side 2K hi-res pass: stock nodes in 7:39 on the left, H3 Pro in 1:23 on the right](docs/images/race_hires.webp)
+![Side-by-side 2K hi-res pass: stock nodes in 7:31 on the left, H3 Pro in 1:20 on the right](docs/images/race_hires.webp)
 
 Because the pass starts from an existing latent at denoise `0.3`, both renders keep the same framing and motion and differ only in fine surface detail. As in Example 09, switching `speed` on **Fast Sampling** lets you compare `dense int8` without re-running the stock branch.
 
