@@ -538,7 +538,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 - **Provider.** Use your own Claude key or connect a local vision LLM. The local model loads only when `provider` is local. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
-- **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Example 02 wires it to **Render the video** so you can check the reference views first.
+- **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.
 - **Checks.** Review negative phrasing, unwanted music, missing or altered dialogue, short descriptions and cut timestamps beyond the end of the clip.
 
 <details>
@@ -685,7 +685,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Validation.** The report flags missing sections or pictures, timestamps past the window's end and the word “dim”, which can darken the render.
 - **Sampler wiring.** Connect the prompt, `chunk_frames`, `overlap_frames`, `hold_frames` and `pins` to **Remake Chunked Sampler** so its windows match the text.
 - **Caching.** Claude Opus 5.5 writes windows in parallel. The 12-second example cost about 25 cents. Unchanged windows can reuse cached prompts.
-- **Off switch.** With `enabled` off, the node writes nothing and skips the sampler and everything after it, so a run stops after the repaint. Examples 07 and 11 wire it to **Render the video**.
+- **Off switch.** With `enabled` off, the node writes nothing and skips the sampler and everything after it, so a run stops after the repaint. The video model loaders still run, and the next run reuses what they loaded. Examples 07 and 11 wire it to **Render the video**.
 
 <details>
 <summary>View the Remake Prompt node</summary>

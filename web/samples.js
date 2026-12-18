@@ -15,9 +15,7 @@ const KEY = "minimax_h3_pro_samples";
 // the pack's folder under custom_nodes, as ComfyUI serves this script: minimax-h3-pro for a registry install,
 // comfyui-minimax-h3-pro for a clone
 const PACK = decodeURIComponent(import.meta.url.match(/\/extensions\/([^/?#]+)\//)?.[1] ?? "minimax-h3-pro");
-// input files found this session, so switching workflow tabs doesn't ask again (one deleted since comes back after a
-// page reload)
-const present = new Set();
+// samples whose copy failed this session, so the warning shows once per file
 const warned = new Set();
 
 // a relative path with forward slashes, inside its folder: workflows come from anywhere
@@ -34,11 +32,10 @@ function savedValue(node, widget, expected) {
   return values && typeof values === "object" ? values[widget] : undefined;
 }
 
+// asked on every open, so a sample deleted while ComfyUI runs is copied again (switching tabs doesn't open a graph again)
 async function inInput(name) {
-  if (present.has(name)) return true;
   const q = `filename=${encodeURIComponent(name)}&type=input`;
   const r = await api.fetchApi(`/view?${q}`, { method: "HEAD", cache: "no-store", signal: timeout(15000) });
-  if (r.ok) present.add(name);
   return r.ok;
 }
 
@@ -53,7 +50,6 @@ async function copy(file) {
   // no overwrite: ComfyUI keeps an existing file and saves different bytes under a new name
   const up = await api.fetchApi("/upload/image", { method: "POST", body, signal: timeout(120000) });
   if (!up.ok) throw new Error(`upload refused (HTTP ${up.status})`);
-  present.add(baseName(file));
 }
 
 // Load Image, Load Video and Load Audio list the input files ComfyUI had when the page loaded, and the frontend calls

@@ -340,8 +340,8 @@ app.registerExtension({
     const onExecuted = nodeType.prototype.onExecuted;
     nodeType.prototype.onExecuted = function (output) {
       onExecuted?.apply(this, arguments);
-      // ComfyUI hands a report only to a node of the open workflow, so this node's stage is the open one's
-      staged.delete(stageKey(app.rootGraph?.id, String(this.id)));
+      // keepReport forgets this node's stage: it reads the same report from the executed event, by the node's full
+      // path (a node inside a subgraph has its own id there, not its path) and the run's prompt id
       showText(this, output);
     };
   },

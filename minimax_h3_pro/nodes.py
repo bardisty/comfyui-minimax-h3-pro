@@ -265,8 +265,8 @@ def _as_written(warnings, enhance):
 # the off switch on the prompt writers (Context-IR Prompt, Remake Prompt): a run stops before the paid or slow step,
 # for example to check the character references or the repainted frame first
 WRITER_OFF_TOOLTIP = ("Off: the prompt isn't written (no Claude call) and every node after this one is skipped, so a "
-                      "run stops here, for example to check the pictures this node would read first. On: write and "
-                      "render.")
+                      "run stops here, for example to check the pictures this node would read first. Nodes that don't "
+                      "wait on this one, such as the model loaders, still run. On: write and render.")
 WRITER_OFF = ("writing is off (enabled, or the switch wired to it, is false), so the nodes after this one are skipped; "
               "turn it on to write the prompt and render")
 
