@@ -2,8 +2,8 @@
 
 <p align="center">
   <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
-  <a href="#speed"><strong>3.3x faster</strong> at 768p from text and <strong>5.9x faster</strong> on a 2K hi-res pass</a><br>
-  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM</sub>
+  <a href="#speed"><strong>3.3x faster</strong> at 768p from text and <strong>5.8x faster</strong> on a 2K hi-res pass</a><br>
+  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM, compared with ComfyUI's default attention.<br>Compared with ComfyUI's own INT8 and sparse attention nodes, 1.1x to 1.3x faster.</sub>
 </p>
 
 <p align="center">
@@ -19,23 +19,29 @@
 [![The same 2K hi-res pass side by side. Stock H3 took 7 minutes 39 seconds and H3 Pro took 1 minute 23 seconds.](docs/images/race_hires.webp)](#10-race-a-2k-hi-res-pass)
 
 <p align="center">
-  <strong>7m 39s → 1m 23s</strong> for all four sampling steps, including the first.<br>
+  <strong>7m 39s → 1m 23s</strong> for all four sampling steps, including the first, compared with ComfyUI's default attention.<br>
   <a href="examples/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
   <a href="examples/10_race_a_hires_pass.json">Run the 2K benchmark</a>
 </p>
 
 ## Speed
 
-Add **Fast Sampling (H3 Pro)** to the `MODEL` wire right after **Load Diffusion Model** (`UNETLoader`). Leave `speed` on `auto`. One node covers both passes and reduces peak VRAM use during hi-res sampling. It works with stock H3 templates, custom workflows, H3-Image and Viggle Remake.
+Add **Fast Sampling (H3 Pro)** to the `MODEL` wire right after **Load Diffusion Model** (`UNETLoader`). Leave `speed` on `auto`. One node covers both passes. It works with stock H3 templates, custom workflows, H3-Image and Viggle Remake.
 
-The table shows **average time per step on an RTX 5080**. We excluded the first step because it includes loading the model onto the GPU.
+The table shows **average time per step on an RTX 5080** with ComfyUI 0.49.2. We excluded the first step because it includes loading the model onto the GPU.
 
-| Benchmark | Stock | `dense int8` | `auto` (default) |
-| --- | ---: | ---: | ---: |
-| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 26.8 s | 12.9 s (2.1x) | 8.0 s (**3.3x**) |
-| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 114.8 s | 46.9 s (2.4x) | 19.4 s (**5.9x**) |
+ComfyUI also ships the same INT8 and Sol-Attn kernels as two experimental nodes: **Model Attention Backend** (set to `comfy kitchen attention`) and **Model Sparse Attention**. The table compares **Fast Sampling** with those nodes too.
 
-In both races, `dense int8` and `auto` shared the same stock branch. Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model.
+| Benchmark | Stock | Stock INT8 node | Stock INT8 + sparse nodes | `dense int8` | `auto` (default) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [768p from text](#09-race-stock-h3-against-h3-pro), 8 Turbo steps | 24.1 s | 12.0 s (2.0x) | 8.2 s (2.9x) | 12.1 s (2.0x) | 7.4 s (**3.3x**) |
+| 768p from a first frame, 8 Turbo steps | 29.0 s | 16.1 s (1.8x) | 9.6 s (3.0x) | 13.8 s (2.1x) | 8.7 s (**3.3x**) |
+| [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 104.3 s | 43.8 s (2.4x) | 21.8 s (4.8x) | 43.4 s (2.4x) | 17.9 s (**5.8x**) |
+| [Viggle Remake edit](#11-change-the-world-around-a-long-shot), 480p, 6 steps | 14.3 s | 9.0 s (1.6x) | 7.0 s (2.0x) | 7.7 s (1.9x) | 5.5 s (**2.6x**) |
+
+`auto` runs 1.1x to 1.3x faster than stock's two nodes together and sets its own schedule: full INT8 attention for the first steps from noise and sparse attention after that, or sparse attention on every step of a hi-res pass. `dense int8` matches stock's INT8 node from text and at 2K. With a pinned first frame or a Remake reference video, it runs 1.17x faster. SageAttention 2.2 (`--use-sage-attention`) timed within 2% of stock's INT8 node.
+
+Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model. The race reports in Examples 09 and 10 come from earlier runs.
 
 ### GPU support
 
@@ -43,15 +49,15 @@ INT8 attention and Sol-Attn run on NVIDIA GPUs starting with the GTX 16 and RTX 
 
 ### Full RTX 5080 benchmarks
 
-The chart covers video generation, hi-res refinement, Viggle Remake, quality metrics and character references. Totals for 2K and text to video match Examples 09 and 10; per-step and reference rows exclude model loading.
+The chart adds quality at 2K and character reference timings. Video rows show time per step after the first, the median of up to four runs. Character reference rows time the whole node with the models already loaded.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
-  <img alt="On an RTX 5080, Fast Sampling cuts a 2K pass from 7m 39s to 1m 23s in auto (5.53x total, 5.9x per step after step 1) or 3m 08s in dense int8 (2.44x). Dense int8 stays closer to stock detail. Three character views take 57.2s one by one, 30.2s batched or 25.2s with a cached photo." src="docs/images/benchmarks_light.png">
+  <img alt="On an RTX 5080 with ComfyUI 0.49.2, a 2K hi-res pass takes 104.3 s per step with stock attention, 21.8 s with stock's INT8 and sparse attention nodes and 17.9 s with Fast Sampling auto, 5.8x and 1.22x faster. Dense INT8 attention stays closest to stock detail. Three character views take 47.6 s as single runs or 29.4 s in one batch." src="docs/images/benchmarks_light.png">
 </picture>
 
-**What changes on screen?** At 2K, both modes preserve framing and motion. In this test, `dense int8` stayed closer to stock detail (SSIM 0.98 vs. 0.92 for `auto`). Starting from noise at 768p can change poses and framing even with the same seed.
+**What changes on screen?** At 2K, every setup keeps framing and motion. Dense INT8 attention stays closest to stock detail: SSIM 0.97 against the stock render for `dense int8`, stock's INT8 node and SageAttention. `auto` and stock's sparse node both score 0.88. Starting from noise at 768p can change poses and framing even with the same seed, and sparse attention also varies slightly from run to run.
 
 ## Install
 
@@ -598,10 +604,10 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 **Fast Sampling** (`MODEL → MODEL`) accelerates H3 sampling. Place it before or after LoRAs and **ModelSamplingMiniMaxH3**. It works with **Sampling Preset**, **KSampler**, **Remake Chunked Sampler** and stock ComfyUI workflows. A single node after `UNETLoader` reads each pass's sigma schedule when sampling starts.
 
 - `auto` (default). Early video steps from noise use full INT8 attention to establish layout and motion. Later steps and hi-res passes use sparse attention (Sol-Attn). Prompts, references and audio keep full attention. With a reference video, including Remake, only pictures and audio keep full attention. On H3-Image, it uses dense INT8 attention and fast blocks.
-- `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, with the same VRAM savings. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock without giving up most of the speedup.
+- `dense int8`. Turns off sparse attention and runs full INT8 attention on every step, plus the fast blocks. Switch here if `auto` softens detail on a tricky shot or you want a hi-res pass closer to stock.
 - `off (stock)`. Leaves ComfyUI's stock H3 model untouched, or removes an earlier patch from **Fast Sampling**. Handy for A/B tests or troubleshooting if something looks wrong on your GPU.
 
-See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling, and for which GPUs get the speedup. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the other speed and VRAM optimizations.
+See [Speed](#speed) for RTX 5080 benchmarks comparing `auto`, `dense int8`, and stock sampling, and for which GPUs get the speedup. If another node sets a custom attention backend upstream or downstream, **Fast Sampling** leaves it alone and only applies the fast blocks.
 
 <details>
 <summary>View the Fast Sampling node</summary>
