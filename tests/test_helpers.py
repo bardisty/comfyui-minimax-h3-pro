@@ -170,7 +170,7 @@ def test_with_masks_keeps_a_regional_strength_mask(monkeypatch):
 
     other = {"samples": latent["samples"], "noise_mask": _Nested((torch.zeros(1, 1, 3, 2, 2), audio))}
     out = nodes._with_masks(other, video, audio, None, False)
-    assert "noise_mask" not in out  # a mask at another size can't apply, as before
+    assert "noise_mask" not in out  # a mask at another size can't apply
 
     per_channel = region.expand(1, 24, 3, 4, 4).clone()  # e.g. ones_like(video) from another pack's node
     out = nodes._with_masks({"samples": latent["samples"], "noise_mask": _Nested((per_channel, audio))},
@@ -320,7 +320,6 @@ def test_remake_nodes_stop_on_another_frame_rate(monkeypatch):
 
 
 def test_mask_to_latent_grid_static_and_temporal():
-    # Static 1-frame mask with a bright bottom-right quadrant
     static = torch.zeros((1, 32, 32))
     static[0, 16:, 16:] = 1.0
     out = encode._mask_to_latent_grid(static, latent_t=7, lat_h=2, lat_w=2)
@@ -345,7 +344,6 @@ def test_rle_mod_segments():
     segs = [(0, 4, 0), (4, 10, row)]
     assert accelerate._rle_mod_segments(segs) == [(0, 4, 0), (4, 7, 2), (7, 9, 5), (9, 10, 1)]
 
-    # Exceeding max_runs leaves the tensor entry uncompressed
     alternating = torch.tensor([0, 1, 0, 1, 0, 1], dtype=torch.long)
     segs_many = [(0, 6, alternating)]
     assert accelerate._rle_mod_segments(segs_many, max_runs=3) is segs_many
@@ -361,11 +359,9 @@ def test_sigma_start_for_schedule():
 
 
 def test_color_score_and_retone():
-    # Pure monochrome gradient
     gray = torch.linspace(0.05, 0.95, 64 * 64).reshape(1, 64, 64, 1).expand(1, 64, 64, 3).clone()
     assert refgen._color_score(gray) < refgen.MAX_TONED_SCORE
 
-    # Sepia print (warm brown shadows to cream highlights)
     sepia = torch.stack([gray[..., 0] * 1.0, gray[..., 0] * 0.85, gray[..., 0] * 0.65], dim=-1)
     assert refgen._color_score(sepia) < refgen.MAX_TONED_SCORE
 
@@ -511,12 +507,10 @@ def test_llm_claude_fit_and_client_cache(tmp_path, monkeypatch):
     key_path = tmp_path / "anthropic_api_key.txt"
     monkeypatch.setattr(llm_claude, "key_file", lambda: str(key_path))
 
-    # Without key file: uses default client and caches it
     c1 = llm_claude._client()
     c2 = llm_claude._client()
     assert c1 is c2 and c1.api_key is None
 
-    # Adding key file rebuilds client
     key_path.write_text("file-key-1\n", encoding="utf-8")
     c3 = llm_claude._client()
     assert c3 is not c1 and c3.api_key == "file-key-1"
@@ -844,7 +838,6 @@ def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
     base = _FakeModelPatcher(FakeH3Video())
     base.set_model_patch_replace(upstream_patch, "dit", "double_block", 0)
 
-    # Apply auto -> sets INT8 override, dit patches, cleanup callback, and SAMPLER_SAMPLE wrapper
     fast = accelerate.apply_h3_acceleration(base, mode="auto")
     assert accelerate.get_acceleration_info(fast)["mode"] == "auto"
     assert accelerate.get_acceleration_info(fast)["enable_sparse"] is True
@@ -853,7 +846,6 @@ def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
     assert "h3pro_accel" in fast.wrappers["sampler_sample"]
     assert fast.model_options["transformer_options"]["patches_replace"]["dit"][("double_block", 0)]._h3pro_accel_prev is upstream_patch
 
-    # SAMPLER_SAMPLE wrapper updates sigma_start per run (full denoise vs hi-res refine)
     prep = fast.wrappers["sampler_sample"]["h3pro_accel"][0]
     sp = created_patches[-1]
     guider = types.SimpleNamespace(model_patcher=fast)
@@ -867,13 +859,11 @@ def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
     fast.callbacks["on_cleanup"]["h3pro_accel"][0](fast)
     assert abs(sp.sigma_start - 0.8) < 1e-6
 
-    # Chaining dense int8 cleanly replaces auto without double-wrapping upstream_patch
     dense = accelerate.apply_h3_acceleration(fast, mode="dense int8")
     assert accelerate.get_acceleration_info(dense)["mode"] == "dense int8"
     assert "sampler_sample" not in dense.wrappers
     assert dense.model_options["transformer_options"]["patches_replace"]["dit"][("double_block", 0)]._h3pro_accel_prev is upstream_patch
 
-    # Chaining off (stock) removes acceleration cleanly and restores upstream_patch
     off = accelerate.apply_h3_acceleration(dense, mode="off (stock)")
     assert accelerate.get_acceleration_info(off) is None
     assert off.callbacks == {}
@@ -881,7 +871,6 @@ def test_apply_strip_and_chaining_h3_acceleration(monkeypatch):
     assert "optimized_attention_override" not in off.model_options["transformer_options"]
     assert off.model_options["transformer_options"]["patches_replace"]["dit"] == {("double_block", 0): upstream_patch}
 
-    # Stripping a model with no upstream dit patches prunes patches_replace completely
     clean_base = _FakeModelPatcher(FakeH3Video())
     fast2 = accelerate.apply_h3_acceleration(clean_base, mode="auto")
     stripped, info = accelerate.strip_h3_acceleration(fast2)
@@ -922,24 +911,20 @@ def test_h3_image_disables_sparse_and_fast_sampling_node_readouts(monkeypatch):
     monkeypatch.setattr(accelerate, "_kitchen", lambda: FakeKitchen())
     monkeypatch.setattr(accelerate, "_dense_int8_attention", lambda device=None: (lambda *a, **k: None))
 
-    # H3-Image stays dense INT8 even in auto mode
     img_model = _FakeModelPatcher(FakeH3Image())
     (out_img,), kw_img = accelerate.H3ProFastSampling.execute(img_model, speed="auto")
     assert accelerate.get_acceleration_info(out_img)["enable_sparse"] is False
     assert "sampler_sample" not in out_img.wrappers
     assert kw_img["ui"] == ("preview", "auto (H3-Image): fast (INT8)")
 
-    # H3 video gets INT8 + Sol-Attn in auto mode
     vid_model = _FakeModelPatcher(FakeH3Video())
     (out_vid,), kw_vid = accelerate.H3ProFastSampling.execute(vid_model, speed="auto")
     assert kw_vid["ui"] == ("preview", "auto: fast (INT8 + Sol-Attn)")
 
-    # Turning off removes upstream acceleration cleanly
     (out_off,), kw_off = accelerate.H3ProFastSampling.execute(out_vid, speed="off (stock)")
     assert accelerate.get_acceleration_info(out_off) is None
     assert kw_off["ui"] == ("preview", "off (stock): removed upstream Fast Sampling")
 
-    # Non-H3 model passes through untouched with a warning readout
     other_model = _FakeModelPatcher(object())
     (out_other,), kw_other = accelerate.H3ProFastSampling.execute(other_model, speed="auto")
     assert out_other is other_model
@@ -962,7 +947,6 @@ def test_external_attention_override_distinguished_from_our_int8(monkeypatch):
     assert not accelerate._has_external_attn_override(t_opts)
     assert accelerate.describe_acceleration(fast, "dense int8") == ", fast (INT8)"
 
-    # Downstream custom attention override (e.g. SageAttention) replaces ours and is recognized as external
     downstream = fast.clone()
     downstream.model_options["transformer_options"]["optimized_attention_override"] = lambda *a, **k: None
     assert accelerate._has_external_attn_override(downstream.model_options["transformer_options"])
@@ -1121,10 +1105,8 @@ def test_plan_chunks_coalesces_small_segments_and_preserves_large_scalars():
         ("scalar", 18914, 20000, 0),
     ]
 
-    # Adjacent identical scalar segments merge cleanly, and a lone small scalar stays scalar
     assert accelerate._plan_chunks([(0, 100, 2), (100, 300, 2)], chunk_size=8192) == [("scalar", 0, 300, 2)]
 
-    # Tensor-indexed segments slice to chunk_size and coalesce with adjacent tiny scalars
     rows = torch.tensor([0, 1, 0, 1, 2, 2], dtype=torch.long)
     t_plan = accelerate._plan_chunks([(0, 4, 1), (4, 10, rows)], chunk_size=8)
     assert len(t_plan) == 2
@@ -1201,7 +1183,6 @@ def test_cast_linear_once_hoists_cast_and_respects_fallbacks(monkeypatch):
 
     x = torch.randn(6, 4)
 
-    # Plain Comfy Linear: casts once across multiple chunks, matches forward bit-exactly
     lin = FakePlainLinear(4, 3)
     with accelerate._cast_linear_once(lin, x) as prep:
         assert prep is not None
@@ -1210,7 +1191,6 @@ def test_cast_linear_once_hoists_cast_and_respects_fallbacks(monkeypatch):
     assert len(cast_calls) == 1
     assert torch.equal(torch.cat([y0, y1], dim=0), torch.nn.functional.linear(x, lin.weight, lin.bias))
 
-    # Quantized weight-only format (int8_tensorwise) hoists with want_requant=True; quantize_input=True falls back
     q_int8 = FakeMixedLinear(FakeQuantTensor(lin.weight.detach().clone()), lin.bias.detach().clone(), quant_format="int8_tensorwise")
     with accelerate._cast_linear_once(q_int8, x) as prep:
         assert prep is not None
@@ -1227,7 +1207,6 @@ def test_cast_linear_once_hoists_cast_and_respects_fallbacks(monkeypatch):
         assert prep is not None
         assert cast_calls[-1][1]["want_requant"] is False
 
-    # Fallbacks: plain nn.Linear, training mode, requires_grad, _full_precision_mm, unknown comfy_force_forward
     with accelerate._cast_linear_once(torch.nn.Linear(4, 3), x) as prep:
         assert prep is None
     with accelerate._cast_linear_once(lin, x.clone().requires_grad_(True)) as prep:
@@ -1335,12 +1314,10 @@ def test_seed_and_carry_sparse_pooled_statistics():
     v = torch.randn(32, 4, 128) * 2.0
     opts = {"sigmas": torch.tensor([0.95]), "uuids": ("a",)}
 
-    # Skips dense_blocks and sigmas <= sigma_start
     accelerate._seed_sparse_pooled(patch, 1, 32, opts, k, v)
     accelerate._seed_sparse_pooled(patch, 0, 32, {"sigmas": torch.tensor([0.7]), "uuids": ("a",)}, k, v)
     assert patch.pooled == {}
 
-    # Seeds exact kmean and vscale on an early dense step
     accelerate._seed_sparse_pooled(patch, 0, 32, opts, k, v)
     skey = (0, 32, ("a",))
     assert skey in patch.pooled
@@ -1376,7 +1353,6 @@ def test_remake_dedup_source_vae_encode_is_bit_exact():
                 blk = frames[i:i + 17]
                 if blk.shape[0] < 17:
                     blk = torch.cat([blk, blk[-1:].expand(17 - blk.shape[0], -1, -1, -1)], dim=0)
-                # Deterministic block transform -> [1, 24, 5, 2, 2]
                 z_blk = torch.stack([
                     blk[0:1].mean() + torch.zeros(24, 2, 2),
                     blk[1:5].mean() + torch.zeros(24, 2, 2),
@@ -1402,7 +1378,6 @@ def test_remake_dedup_source_vae_encode_is_bit_exact():
     for i in range(3):
         assert torch.equal(actual[i], expected[i])
 
-    # Seamless tiling or single-frame image VAEs disable dedup cleanly
     vae_dedup.seamless_tiling = (True, False)
     assert not remake._supports_dedup_h3_video_encode(vae_dedup)
     vae_dedup.seamless_tiling = (False, False)
@@ -1550,7 +1525,6 @@ def test_refgen_h3_image_block_views_matches_stock_per_view():
     vopts_ref = [{}, {}]
     vopts_new = [{}, {}]
 
-    # Stock per-view reference
     shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = blk.adaln_proj(None)
     for v in range(2):
         x = hs_ref[v]

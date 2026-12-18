@@ -23,7 +23,6 @@ const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
 
-// the widget's value as saved in the workflow, by name where the workflow has names
 function savedValue(node, widget, expected) {
   const named = node.widgets_values_named;
   if (named && typeof named === "object" && widget in named) return named[widget];
@@ -72,7 +71,6 @@ function onList(type, widget, name) {
   return !Array.isArray(options) || options.includes(name);
 }
 
-// "a.jpg", "a.jpg and b.mp3", "3 files"
 const describe = (names) => (names.length > 2 ? `${names.length} files` : names.join(" and "));
 
 async function prepareSamples(graph, samples) {

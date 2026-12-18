@@ -674,7 +674,6 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
     t_opts = m.model_options.get("transformer_options", {})
     has_user_attn = _has_external_attn_override(t_opts)
 
-    # Dense INT8 attention when no custom attention backend was set upstream
     if not has_user_attn:
         int8_fn = _dense_int8_attention(getattr(base_model, "load_device", None))
         if int8_fn is not None:
@@ -683,7 +682,6 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
             if override is not None:
                 override._h3pro_int8_attn = True
 
-    # Adaptive block-sparse attention (Sol-Attn) in `auto` mode on long video sequences
     sparse_patch = None
     h3_eligible_fn = None
     producer_chunk = 4096
@@ -837,7 +835,6 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                     x[a:b].addcmul_(attn_out[a:b], gt)
                 del attn_out
 
-            # Chunked MLP: fused rms_adaln + hoisted fc1/fc2 + fused swiglu+fc2+residual epilogue
             w2_f32 = mm.cast_to(block.norm2.weight, device=x.device).float() if use_fused else None
             sc2_fused, sc2_raw, sh2_tbl, gt2_tbl = _prep_mod_tables(w2_f32, scale_mlp, shift_mlp, gate_mlp, dtype)
             eps2 = block.norm2.eps

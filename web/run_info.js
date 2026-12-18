@@ -228,7 +228,6 @@ const ENDED = {
   done: ["Finished.", null], // a node whose report never reached this page
 };
 
-// how a stage's node ended: its report if this page kept one, or a note above the last stage
 function showEnded(node, stage) {
   if (stage.report) return showText(node, stage.report);
   const [head, status] = ENDED[stage.ended];
@@ -254,7 +253,6 @@ function keepReport({ node: nodeId, prompt_id: promptId, output } = {}) {
   }
 }
 
-// A tab that opens again shows the stage its run reached while it was in the background, or how its node ended.
 function reviveStages() {
   for (const [key, stage] of staged) {
     const node = stageNode(stage);

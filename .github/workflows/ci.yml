@@ -45,6 +45,6 @@ jobs:
           node-version: "22"
 
       - name: Frontend extension parses
-        # the file is an ES module that ComfyUI serves as-is
+        # the files are ES modules that ComfyUI serves as-is
         run: |
           for f in web/*.js; do cp "$f" "$RUNNER_TEMP/$(basename "$f" .js).mjs"; node --check "$RUNNER_TEMP/$(basename "$f" .js).mjs"; done

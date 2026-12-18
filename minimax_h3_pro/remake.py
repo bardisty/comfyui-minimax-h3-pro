@@ -289,7 +289,6 @@ def _encode_source_windows(vae, src, uncached):
         s_blk = a // 17
         e_blk = (a + nf - 5) // 17
         tail_start = a + nf - 5
-        # Fast zero-copy slice when the window sits cleanly at the end of one encoded run
         direct = None
         for (r_start, r_end), z_run in run_slices.items():
             if r_start <= s_blk and e_blk == r_end:
@@ -459,7 +458,6 @@ class RemakeHoldSampler(io.ComfyNode):
         prev_key = hashlib.sha1(repr(("remake_hold_v2", [id(o) for o in owners], content, total, w, h, hold,
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
 
-        # Precompute deterministic cache keys for all windows before loading any GPU model
         plan = []
         for i, (a, nf) in enumerate(windows):
             seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
@@ -480,7 +478,6 @@ class RemakeHoldSampler(io.ComfyNode):
         m = None
 
         if uncached:
-            # Stage 1: Video VAE once for references, needed pins, and deduplicated source windows
             progress.say(cls, "encoding the shot and the pictures (video VAE)")
             src = _resize(source[..., :3], w, h, "bicubic")
             if padded > total:
@@ -497,7 +494,6 @@ class RemakeHoldSampler(io.ComfyNode):
             z_by_window = _encode_source_windows(vae, src, uncached)
             del src
 
-            # Stage 2: Audio VAE once for all uncached windows (reuse identical silent length when audio is None)
             progress.say(cls, "encoding the soundtrack (audio VAE)")
             silent_cache = {}
             for item in uncached:
@@ -510,12 +506,10 @@ class RemakeHoldSampler(io.ComfyNode):
                     if audio is None:
                         silent_cache[nf] = za
 
-            # Stage 3: Qwen3-VL-32B CLIP once for all unique (prompt, nf) pairs across uncached windows
             unique_keys = list(dict.fromkeys((prompts[item["i"]], item["nf"]) for item in uncached))
             progress.say(cls, "encoding the prompt%s (Qwen3-VL-32B)" % ("" if len(unique_keys) == 1 else "s"))
             text_cache = _encode_unique_prompts(clip, unique_keys, len(refs))
 
-            # Stage 4: Clone H3 DiT once and sample all uncached windows back-to-back while hot in VRAM
             m = model.clone()
             m.add_wrapper_with_key(comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, "h3pro_remake_keyframe_until",
                                    _release_keyframes(float(keyframe_until)))
@@ -571,7 +565,6 @@ class RemakeHoldSampler(io.ComfyNode):
             pbar.update(1)
         lines += ["- " + x for x in warnings]
 
-        # Stage 5: Video VAE decode once for the assembled shot
         progress.say(cls, "decoding the shot (video VAE)")
         frames = vae.decode(master_v)
         if frames.dim() == 5:
