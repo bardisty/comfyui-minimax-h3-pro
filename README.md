@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Faster MiniMax H3 sampling in ComfyUI</strong><br>
   <a href="#speed"><strong>3.3x faster</strong> at 768p from text and <strong>5.8x faster</strong> on a 2K hi-res pass</a><br>
-  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM, compared with ComfyUI's default attention.<br>Compared with ComfyUI's own INT8 and sparse attention nodes, 1.1x to 1.3x faster.</sub>
+  <sub>Time per step after the first on an RTX 5080 with 16 GB VRAM, compared with ComfyUI's default attention.<br>That's 1.1x to 1.3x faster than ComfyUI's own INT8 and sparse attention nodes.</sub>
 </p>
 
 <p align="center">
@@ -28,9 +28,9 @@
 
 Add **Fast Sampling (H3 Pro)** to the `MODEL` wire right after **Load Diffusion Model** (`UNETLoader`). Leave `speed` on `auto`. One node covers both passes. It works with stock H3 templates, custom workflows, H3-Image and Viggle Remake.
 
-The table shows **average time per step on an RTX 5080** with ComfyUI 0.49.2. We excluded the first step because it includes loading the model onto the GPU.
+The table shows **average time per step on an RTX 5080** with ComfyUI 0.49.2. The times leave out the first step, because it also loads the model onto the GPU.
 
-ComfyUI also ships the same INT8 and Sol-Attn kernels as two experimental nodes: **Model Attention Backend** (set to `comfy kitchen attention`) and **Model Sparse Attention**. The table compares **Fast Sampling** with those nodes too.
+ComfyUI also ships the same INT8 and Sol-Attn kernels as two experimental nodes, **Model Attention Backend** (set to `comfy kitchen attention`) and **Model Sparse Attention**. The table compares **Fast Sampling** with those nodes too.
 
 | Benchmark | Stock | Stock INT8 node | Stock INT8 + sparse nodes | `dense int8` | `auto` (default) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -39,7 +39,7 @@ ComfyUI also ships the same INT8 and Sol-Attn kernels as two experimental nodes:
 | [2K hi-res pass](#10-race-a-2k-hi-res-pass), 4 Turbo steps | 104.3 s | 43.8 s (2.4x) | 21.8 s (4.8x) | 43.4 s (2.4x) | 17.9 s (**5.8x**) |
 | [Viggle Remake edit](#11-change-the-world-around-a-long-shot), 480p, 6 steps | 14.3 s | 9.0 s (1.6x) | 7.0 s (2.0x) | 7.7 s (1.9x) | 5.5 s (**2.6x**) |
 
-`auto` runs 1.1x to 1.3x faster than stock's two nodes together and sets its own schedule: full INT8 attention for the first steps from noise and sparse attention after that, or sparse attention on every step of a hi-res pass. `dense int8` matches stock's INT8 node from text and at 2K. With a pinned first frame or a Remake reference video, it runs 1.17x faster. SageAttention 2.2 (`--use-sage-attention`) timed within 2% of stock's INT8 node.
+`auto` runs 1.1x to 1.3x faster than stock's two nodes together, and it sets its own schedule. From noise, it uses full INT8 attention for the first steps and sparse attention after that. On a hi-res pass, every step uses sparse attention. `dense int8` matches stock's INT8 node from text and at 2K. With a pinned first frame, or with the reference video in Remake, it runs 1.17x faster. SageAttention 2.2 (`--use-sage-attention`) timed within 2% of stock's INT8 node.
 
 Try `dense int8` if fine detail looks soft, or `off (stock)` to compare with the original model. The race reports in Examples 09 and 10 come from earlier runs.
 
@@ -49,7 +49,7 @@ INT8 attention and Sol-Attn run on NVIDIA GPUs starting with the GTX 16 and RTX 
 
 ### Full RTX 5080 benchmarks
 
-The chart adds quality at 2K and character reference timings. Video rows show time per step after the first, the median of up to four runs. Character reference rows time the whole node with the models already loaded.
+The chart adds quality at 2K and timings for **Generate Character References**. Video rows show time per step after the first, as the median of up to four runs. The character reference rows show how long the whole node takes with the models already loaded.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks_dark.png">
@@ -57,7 +57,7 @@ The chart adds quality at 2K and character reference timings. Video rows show ti
   <img alt="On an RTX 5080 with ComfyUI 0.49.2, a 2K hi-res pass takes 104.3 s per step with stock attention, 21.8 s with stock's INT8 and sparse attention nodes and 17.9 s with Fast Sampling auto, 5.8x and 1.22x faster. Dense INT8 attention stays closest to stock detail. Three character views take 47.6 s as single runs or 29.4 s in one batch." src="docs/images/benchmarks_light.png">
 </picture>
 
-**What changes on screen?** At 2K, every setup keeps framing and motion. Dense INT8 attention stays closest to stock detail: SSIM 0.97 against the stock render for `dense int8`, stock's INT8 node and SageAttention. `auto` and stock's sparse node both score 0.88. Starting from noise at 768p can change poses and framing even with the same seed, and sparse attention also varies slightly from run to run.
+**What changes on screen?** At 2K, every setup keeps framing and motion. Dense INT8 attention stays closest to stock detail. Against the stock render, `dense int8`, stock's INT8 node and SageAttention all score SSIM 0.97. `auto` and stock's sparse node both score 0.88. Starting from noise at 768p can change poses and framing even with the same seed, and sparse attention also varies slightly from run to run.
 
 ## Install
 
