@@ -59,12 +59,45 @@ def test_progress_text_never_fails_a_run(monkeypatch):
     monkeypatch.setitem(sys.modules, "server", None)   # no server to import, as in a test or a broken install
     progress.say(Node, "nowhere to send it")
     sent = []
-    server = types.SimpleNamespace(PromptServer=types.SimpleNamespace(
-        instance=types.SimpleNamespace(send_sync=lambda event, data: sent.append((event, data)))))
-    monkeypatch.setitem(sys.modules, "server", server)
+    instance = types.SimpleNamespace(send_sync=lambda event, data, sid=None: sent.append((event, data, sid)))
+    monkeypatch.setitem(sys.modules, "server", types.SimpleNamespace(PromptServer=types.SimpleNamespace(instance=instance)))
+    # a prompt queued over the API has no browser to show it in, and must not reach every other browser
     progress.say(Node, "window 2 of 3: rendering frames 85-208")
-    assert sent == [(progress.EVENT, {"node": "7", "text": "window 2 of 3: rendering frames 85-208"})]
+    assert sent == []
+    instance.client_id = "browser-a"
+    progress.say(Node, "window 2 of 3: rendering frames 85-208")
+    assert sent == [(progress.EVENT, {"node": "7", "text": "window 2 of 3: rendering frames 85-208"}, "browser-a")]
 
+
+def test_progress_text_names_its_run_and_goes_to_its_browser(monkeypatch):
+    from minimax_h3_pro import progress
+
+    class Node:
+        hidden = types.SimpleNamespace(unique_id="28", extra_pnginfo={"workflow": {"id": "wf-07", "nodes": []}})
+
+    sent = []
+    instance = types.SimpleNamespace(send_sync=lambda event, data, sid=None: sent.append((event, data, sid)),
+                                     last_prompt_id="prompt-1", client_id="browser-a")
+    monkeypatch.setitem(sys.modules, "server", types.SimpleNamespace(PromptServer=types.SimpleNamespace(instance=instance)))
+    progress.say(Node, "decoding the shot (video VAE)")
+    assert sent == [(progress.EVENT, {"node": "28", "text": "decoding the shot (video VAE)", "prompt_id": "prompt-1",
+                                      "workflow_id": "wf-07"}, "browser-a")]
+    for odd in (None, "x", {"workflow": None}, {"workflow": {"id": 7}}, {"workflow": {"id": ""}}):
+        assert progress._workflow_id(odd) is None
+
+
+
+def test_remake_prompt_announces_only_the_windows_claude_writes():
+    jobs = [{"key": k} for k in ("a", "b", "c")]
+    cached = {"b": ("fields", "note")}
+    recall = cached.get
+    assert remake_prompt.writing_stage(jobs, True, recall) == "writing 2 window prompts with Claude"
+    cached.update(a=("f", "n"))
+    assert remake_prompt.writing_stage(jobs, True, recall) == "writing 1 window prompt with Claude"
+    cached.update(c=("f", "n"))
+    assert remake_prompt.writing_stage(jobs, True, recall) is None   # all cached: no stage flashes by
+    # the local LLM names each window as it writes it ("writing window 1 of 3 ..."), so it gets no count first
+    assert remake_prompt.writing_stage(jobs, False, recall) is None
 
 def test_ordered_refs_and_names():
     refs = {"picture_5": "e", "picture_2": "b", "picture_3": None, "picture_10": "j"}

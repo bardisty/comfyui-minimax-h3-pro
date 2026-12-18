@@ -32,6 +32,8 @@
       "MiniMaxH3Pro.Samples"
     ],
     "samples_key": "minimax_h3_pro_samples",
+    "notes_fit": true,
+    "stage_event": "minimax_h3_pro.progress",
     "report_widget": {
       "prefix": "MiniMaxH3Pro",
       "widget": "preview_text"

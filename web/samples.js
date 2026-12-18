@@ -68,6 +68,14 @@ async function refreshInputLists() {
   }
 }
 
+// Whether the loader's list has the file. The list is what the input folder held when this page last loaded the node
+// types, so a file another page copied since is missing from it. A list this page can't read counts as having it.
+function onList(type, widget, name) {
+  const spec = globalThis.LiteGraph?.registered_node_types?.[type]?.nodeData?.input?.required?.[widget];
+  const options = Array.isArray(spec?.[0]) ? spec[0] : spec?.[1]?.options;
+  return !Array.isArray(options) || options.includes(name);
+}
+
 // "a.jpg", "a.jpg and b.mp3", "3 files"
 const describe = (names) => (names.length > 2 ? `${names.length} files` : names.join(" and "));
 
@@ -76,6 +84,7 @@ async function prepareSamples(graph, samples) {
   const failed = [];
   const jobs = [];
   const queued = new Set(); // two nodes can load the same file
+  let stale = false; // a sample is in the input folder but not on its loader's list yet
   for (const s of samples) {
     const node = (graph.nodes ?? []).find((n) => String(n?.id) === String(s?.nodeId));
     if (!node || !isRelative(s?.file)) continue;
@@ -85,7 +94,10 @@ async function prepareSamples(graph, samples) {
     queued.add(name);
     jobs.push((async () => {
       try {
-        if (await inInput(name)) return;
+        if (await inInput(name)) {
+          if (!onList(node.type, s.widget, name)) stale = true;
+          return;
+        }
         await copy(s.file);
         copied.push(name);
       } catch (err) {
@@ -96,7 +108,7 @@ async function prepareSamples(graph, samples) {
     })());
   }
   await Promise.all(jobs);
-  if (copied.length) await refreshInputLists();
+  if (copied.length || stale) await refreshInputLists();
   // name the files in the example's order, not the order their copies finished
   const inOrder = (names) => [...queued].filter((n) => names.includes(n));
   const toast = app.extensionManager?.toast;

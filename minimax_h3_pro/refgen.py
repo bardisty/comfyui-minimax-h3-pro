@@ -618,7 +618,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                         "MiniMax H3-Image edits: the same face, hair and clothing at new angles or expressions, on a plain "
                         "backdrop. Connect them to the picture_2, picture_3... slots of Context-IR Prompt and Image + "
                         "References to Video. With the Photo Finish pack installed, each view is scored for identity against the photo.",
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             inputs=[
                 io.Image.Input("image", tooltip="The photo of the person (restore or colorize it first if it needs it)."),
                 io.Model.Input("model", tooltip="minimax_h3_image_pruned_int8_convrot (UNETLoader)."),
@@ -664,6 +664,8 @@ class GenerateCharacterReferences(io.ComfyNode):
     @classmethod
     def execute(cls, image, model, clip, vae, enabled, subject, view_1, view_2, view_3, extra, seed,
                 steps=6, tone="auto") -> io.NodeOutput:
+        # first, so a failure before the first real stage shows as one, not as the last run's report
+        progress.say(cls, "starting")
         if not enabled:
             # refs stay None (the character_refs slots drop them); the contact sheet is blocked so its preview
             # node skips instead of crashing on an empty image

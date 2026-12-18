@@ -2,7 +2,8 @@
 // padding and preset notes) on the node itself, in the same text preview that Preview Any uses. The preview is added
 // the first time a node has text, so fresh nodes stay compact, and its text is never saved in the workflow.
 // Also tints the readout by outcome (green / amber / red) and labels multiline inputs on classic canvas. While a
-// long node runs, the same box shows the stage it is on (sent by minimax_h3_pro/progress.py) until its report arrives.
+// long node runs, the same box shows the stage it is on (sent by minimax_h3_pro/progress.py) until its report arrives,
+// or until the run is stopped or fails, when it says so above the last stage.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -196,14 +197,109 @@ function measure(node) {
   });
 }
 
+// Stages no report has replaced yet, by "<workflow id> <node id>". A stage names the workflow that queued its run, so
+// it only ever touches a node of that workflow while it is the one open, never a same-numbered node in another tab.
+const staged = new Map();
+const stageKey = (workflowId, nodeId) => `${workflowId} ${nodeId}`;
+
+// the stage's node, while its workflow is the one open; the server names a node inside a subgraph by its path, "12:2"
+function stageNode(stage) {
+  if (!stage.workflowId || stage.workflowId !== app.rootGraph?.id) return null;
+  let graph = app.rootGraph;
+  let node = null;
+  for (const id of stage.nodeId.split(":")) {
+    node = graph?.getNodeById?.(id);
+    graph = node?.subgraph;
+  }
+  return node?.type?.startsWith(PREFIX) ? node : null;
+}
+
+function showStage({ node: nodeId, text, prompt_id: promptId, workflow_id: workflowId } = {}) {
+  if (nodeId == null || !text) return;
+  const stage = { workflowId: workflowId || app.rootGraph?.id, nodeId: String(nodeId), text, promptId };
+  staged.set(stageKey(stage.workflowId, stage.nodeId), stage);
+  const node = stageNode(stage);
+  if (node) showText(node, { text: [text] }, null);
+}
+
+const ENDED = {
+  stopped: ["Run stopped.", "warn"],
+  failed: ["Run failed.", "error"],
+  done: ["Finished.", null], // a node whose report never reached this page
+};
+
+// how a stage's node ended: its report if this page kept one, or a note above the last stage
+function showEnded(node, stage) {
+  if (stage.report) return showText(node, stage.report);
+  const [head, status] = ENDED[stage.ended];
+  showText(node, { text: [`${head}\nLast stage: ${stage.text}`] }, status);
+}
+
+// ComfyUI keeps a tab's nodes, text and all, while another tab is open, but hands a node its report only while its
+// workflow is the one open, and only in the tab that queued the run. The report reaches this page either way, so it
+// is kept for a staged node in the background and shown when that tab opens again. An open node shows it at once:
+// ComfyUI does too when this is the tab that queued the run, but not in a copy of the workflow opened since.
+function keepReport({ node: nodeId, prompt_id: promptId, output } = {}) {
+  if (nodeId == null || !promptId || !textOf(output)) return;
+  for (const [key, stage] of staged) {
+    if (stage.ended || stage.nodeId !== String(nodeId) || stage.promptId !== promptId) continue;
+    const node = stageNode(stage);
+    if (node) {
+      staged.delete(key);
+      showText(node, output);
+      continue;
+    }
+    stage.ended = "done";
+    stage.report = output;
+  }
+}
+
+// A tab that opens again shows the stage its run reached while it was in the background, or how its node ended.
+function reviveStages() {
+  for (const [key, stage] of staged) {
+    const node = stageNode(stage);
+    if (!node) continue;
+    if (!stage.ended) {
+      showText(node, { text: [stage.text] }, null);
+      continue;
+    }
+    staged.delete(key);
+    showEnded(node, stage);
+  }
+}
+
+// A run that stops or fails sends no report, so a stage would read as if its node were still at work. A node that has
+// reported is left alone. In a background tab the outcome waits for the tab to open again.
+function endStages(detail, outcome) {
+  for (const [key, stage] of staged) {
+    if (stage.ended || (detail?.prompt_id && stage.promptId && stage.promptId !== detail.prompt_id)) continue;
+    stage.ended = outcome;
+    const node = stageNode(stage);
+    if (!node) continue;
+    staged.delete(key);
+    showEnded(node, stage);
+  }
+}
+
 app.registerExtension({
   name: "MiniMaxH3Pro.RunInfo",
   setup() {
-    api.addEventListener(PROGRESS_EVENT, (event) => {
-      const { node: id, text } = event.detail ?? {};
-      const node = id == null ? null : app.graph?.getNodeById?.(id);
-      if (node?.type?.startsWith(PREFIX) && text) showText(node, { text: [text] }, null);
-    });
+    api.addEventListener(PROGRESS_EVENT, (event) => showStage(event.detail ?? {}));
+    api.addEventListener("executed", (event) => keepReport(event.detail ?? {}));
+    api.addEventListener("execution_interrupted", (event) => endStages(event.detail, "stopped"));
+    api.addEventListener("execution_error", (event) => endStages(event.detail, "failed"));
+    api.addEventListener("execution_success", (event) => endStages(event.detail, "done"));
+    // switching workflow tabs swaps in that tab's graph without configuring it again
+    app.canvas?.canvas?.addEventListener("litegraph:set-graph", () => requestAnimationFrame(reviveStages));
+  },
+  // A workflow loaded afresh (an example opened again, which keeps its id) is a new copy: an earlier copy's run that
+  // already ended doesn't belong on it, while a run still going does. A frontend that rebuilds a tab's graph when the
+  // tab opens also lands here.
+  afterConfigureGraph() {
+    for (const [key, stage] of staged) {
+      if (stage.ended && stage.workflowId === app.rootGraph?.id) staged.delete(key);
+    }
+    reviveStages();
   },
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (!nodeData.name.startsWith(PREFIX)) return;
@@ -244,6 +340,8 @@ app.registerExtension({
     const onExecuted = nodeType.prototype.onExecuted;
     nodeType.prototype.onExecuted = function (output) {
       onExecuted?.apply(this, arguments);
+      // ComfyUI hands a report only to a node of the open workflow, so this node's stage is the open one's
+      staged.delete(stageKey(app.rootGraph?.id, String(this.id)));
       showText(this, output);
     };
   },

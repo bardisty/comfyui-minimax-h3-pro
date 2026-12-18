@@ -19,10 +19,16 @@ on:
         description: "Run even if these versions already passed"
         type: boolean
         default: true
+  # also on a push (any branch, so a pull request's too) that changes the code or an example, not just the next day
   push:
     paths:
       - ".github/comfyui-compat/**"
       - ".github/workflows/comfyui-compat.yml"
+      - "__init__.py"
+      - "minimax_h3_pro/**"
+      - "web/**"
+      - "examples/**"
+      - "requirements.txt"
 
 permissions:
   contents: read
@@ -31,8 +37,10 @@ defaults:
   run:
     shell: bash # also on a Windows runner of your own, through Git Bash
 
+# Scheduled and manual runs share one group; each pushed branch gets its own, so a push never displaces a pending
+# scheduled run (a group keeps one pending run).
 concurrency:
-  group: comfyui-compat
+  group: comfyui-compat-${{ github.event_name == 'push' && github.ref || 'scheduled' }}
   cancel-in-progress: false
 
 jobs:
@@ -66,7 +74,7 @@ jobs:
 
       - name: Name this combination of versions and code
         env:
-          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/examples/*.json', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
+          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/examples/*.json', 'pack/examples/media/**', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
         run: echo "PASS_KEY=compat-pass-${{ matrix.lane }}-${{ matrix.comfyui_label }}-${{ matrix.frontend }}-$CODE" >> "$GITHUB_ENV"
 
       # skip when these exact versions and this exact code already passed

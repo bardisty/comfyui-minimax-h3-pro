@@ -121,6 +121,9 @@ def check_samples(where, wf, media):
         if SAMPLE_WIDGET.get(node["type"]) != widget:
             found.append("%s: node %s (%s) has a sample entry for widget %r" % (where, node["id"], node["type"], widget))
             continue
+        if str(node["id"]) in covered:
+            found.append("%s: node %s has a second sample entry; give each loader one" % (where, node["id"]))
+            continue
         covered.add(str(node["id"]))
         name = f.rpartition("/")[2] if isinstance(f, str) else None
         if isinstance(f, str) and f == "media/" + name and name not in ("", ".", "..") and (media / name).is_file():
@@ -130,6 +133,11 @@ def check_samples(where, wf, media):
         value = (node.get("widgets_values_named") or {}).get(widget)
         if value != name:
             found.append("%s: node %s's %s is %r, but its sample entry expects %r" % (where, node["id"], widget, value, name))
+        # the frontend loads the positional values; the file is the first value on all three loaders
+        values = node.get("widgets_values")
+        if isinstance(values, list) and values and values[0] != value:
+            found.append("%s: node %s's widgets_values[0] is %r, but widgets_values_named.%s is %r"
+                         % (where, node["id"], values[0], widget, value))
     for node in wf.get("nodes", []):
         if node["type"] in SAMPLE_WIDGET and str(node["id"]) not in covered:
             found.append("%s: node %s (%s) has no sample in extra.%s" % (where, node["id"], node["type"], SAMPLES))

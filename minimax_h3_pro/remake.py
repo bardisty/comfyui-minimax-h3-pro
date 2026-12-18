@@ -369,7 +369,7 @@ class RemakeHoldSampler(io.ComfyNode):
                         "of chunk_frames, each starting from a held 17-frame cycle of the previous window's raw "
                         "latent, so the joins don't jump. The pictures set the new look, pins place them as "
                         "keyframes, and the source soundtrack is kept.",
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             inputs=[
                 io.Model.Input("model", tooltip="MiniMax H3 fl2va with a Viggle Remake LoRA (swap or edit) from Load "
                                                 "LoRA (Bypass, Model Only). Fast Sampling may sit anywhere on this wire."),
@@ -431,6 +431,8 @@ class RemakeHoldSampler(io.ComfyNode):
     def execute(cls, model, clip, vae, audio_vae, source, prompt, ref_1, pins, short_edge, chunk_frames,
                 overlap_frames, hold_frames, keyframe_until, sampler, sigmas, seed, rerender_window, rerender_seed,
                 audio=None, ref_2=None, ref_3=None, ref_4=None, fps=None) -> io.NodeOutput:
+        # first, so a failure before the first real stage shows as one, not as the last run's report
+        progress.say(cls, "starting")
         from comfy_extras.nodes_custom_sampler import Guider_Basic
         import latent_preview
 

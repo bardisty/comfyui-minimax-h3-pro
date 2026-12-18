@@ -7,8 +7,13 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
      report through onExecuted, the way ComfyUI does after a run, then checks the report shows on the node (except
      for the node types in report_widget.skip, which show their reports another way)
   4. opens every example workflow and checks none of the pack's nodes come up missing, and, with samples_key set,
-     that each sample file the examples list under extra.<samples_key> is in ComfyUI's input folder afterwards
-  5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show
+     that each sample file the examples list under extra.<samples_key> is in ComfyUI's input folder afterwards. With
+     notes_fit set, it also checks every note's text fits its box, at 100% zoom, since Nodes 2.0 spaces markdown
+     more loosely than the classic canvas
+  5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show. Each
+     smoke run starts with ComfyUI's cache cleared (check_backend.py ran the same prompt), and every node its
+     expect_text lists must report. With stage_event set, the run also starts by sending that event (the pack's live
+     stage text) to the pack's nodes, which must show it, and each node's report must then replace it
 Any uncaught error from one of the pack's scripts fails the run.
 
 usage: python check_frontend.py --url http://127.0.0.1:8188 --pack-dir PATH --config compat.json [--shots DIR]
@@ -25,6 +30,30 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 MARK = "compat check: report line"
+STAGE_MARK = "compat check: stage text"
+
+# Each note at 100% zoom (the classic canvas hides note text when zoomed out), and how far its text overflows the
+# box. A Markdown note's textarea is its hidden source editor, so only the rendered text counts there.
+NOTE_FIT_JS = """async () => {
+  const c = window.app.canvas, over = [];
+  for (const n of window.app.rootGraph.nodes) {
+    if (n.type !== 'MarkdownNote' && n.type !== 'Note') continue;
+    c.ds.scale = 1; c.ds.offset = [40 - n.pos[0], 80 - n.pos[1]]; c.setDirty(true, true);
+    await new Promise(r => setTimeout(r, 300));
+    const root = document.querySelector(`[data-node-id="${n.id}"]`) ?? n.widgets?.[0]?.element;
+    const boxes = root ? [root, ...root.querySelectorAll('*')].filter(e => getComputedStyle(e).overflowY !== 'visible'
+      && e.clientHeight > 0 && (n.type === 'Note' || e.tagName !== 'TEXTAREA')) : [];
+    if (!boxes.length) { over.push([n.title || n.type, n.id, null]); continue; }
+    const px = Math.max(...boxes.map(e => e.scrollHeight - e.clientHeight));
+    if (px > 2) over.push([n.title || n.type, n.id, px]);
+  }
+  return over;
+}"""
+
+
+def post_json(url, data):
+    req = urllib.request.Request(url, json.dumps(data).encode(), {"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=30).read()
 
 
 def post_setting(url, key, value):
@@ -170,7 +199,7 @@ class Run:
         prefix = self.cfg.get("node_prefix", "\0")
         samples = set()
         for wf in sorted((self.pack / self.cfg.get("examples_dir", "examples")).glob("*.json")):
-            data = json.loads(wf.read_text())
+            data = json.loads(wf.read_text(encoding="utf-8"))
             for s in (data.get("extra") or {}).get(self.fe.get("samples_key", "\0")) or []:
                 samples.add((wf.name, s["file"].rpartition("/")[2]))
             try:
@@ -187,6 +216,10 @@ class Run:
             page.keyboard.press("Escape")
             for t in sorted(set(missing)):
                 self.fail(mode, f"{wf.name} opens with {t} missing")
+            if self.fe.get("notes_fit"):
+                for title, node_id, px in page.evaluate(NOTE_FIT_JS):
+                    self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
+                              ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
         placed = 0
         for example, name in sorted(samples):
             if self.in_input(name):
@@ -233,11 +266,38 @@ class Run:
         page.wait_for_timeout(1000)  # let the executed messages reach the nodes
         return entry
 
-    def check_reports_after_run(self, page, mode, label, entry):
-        report = self.fe.get("report_widget") or {}
+    def arm_stage(self, page):
+        """as the next run starts, send the pack's stage event to each of its nodes, the way a long node does"""
+        if not self.fe.get("stage_event"):
+            return
+        page.evaluate(
+            """({event, prefix, mark, widget}) => {
+              const api = window.comfyAPI.api.api;
+              window.__compatStage = {};  // node id -> whether its box showed the stage it was sent
+              const start = (e) => {
+                api.removeEventListener('execution_start', start);
+                const graph = window.app.rootGraph;
+                for (const node of graph.nodes) {
+                  if (!node.type?.startsWith(prefix)) continue;
+                  api.dispatchCustomEvent(event, {node: String(node.id), text: mark, prompt_id: e.detail?.prompt_id, workflow_id: graph.id});
+                  window.__compatStage[String(node.id)] = String(node.widgets?.find(w => w.name === widget)?.value ?? '').includes(mark);
+                }
+              };
+              api.addEventListener('execution_start', start);
+            }""", {"event": self.fe["stage_event"], "prefix": self.cfg.get("node_prefix", "\0"), "mark": STAGE_MARK,
+                   "widget": (self.fe.get("report_widget") or {}).get("widget", "preview_text")})
+
+    def check_reports_after_run(self, page, mode, label, entry, expect=()):
+        report = dict(self.fe.get("report_widget") or {})
         if not report.get("prefix"):
             return
+        if self.fe.get("stage_event"):
+            report["stageMark"] = STAGE_MARK
         texty = [nid for nid, o in entry.get("outputs", {}).items() if o.get("text")]
+        # a node served from ComfyUI's cache sends no report, and a check of no nodes would pass
+        for nid in expect:
+            if str(nid) not in texty:
+                self.fail(mode, f"{label}: node {nid} returned no report text, so its report couldn't be checked")
         problems = page.evaluate(
             """({ids, report}) => {
               const out = [];
@@ -248,6 +308,8 @@ class Run:
                 if (!w) { out.push(`${node.type} (#${id}) shows no ${report.widget} after the run`); continue; }
                 const v = (w.value != null ? String(w.value) : "") + (w.element?.textContent ?? "") + (w.element?.querySelector?.("textarea")?.value ?? "");
                 if (!v.trim()) out.push(`${node.type} (#${id}) has an empty ${report.widget} after the run`);
+                else if (report.stageMark && v.includes(report.stageMark)) out.push(`${node.type} (#${id}) still shows its stage text after its report`);
+                if (report.stageMark && window.__compatStage?.[String(id)] !== true) out.push(`${node.type} (#${id}) never showed the stage text it was sent`);
               }
               return out;
             }""", {"ids": texty, "report": report})
@@ -284,18 +346,22 @@ class Run:
     def run_graphs(self, page, mode):
         if self.fe.get("run_smoke_prompts"):
             for item in self.cfg.get("smoke_prompts", []):
-                prompt = json.loads((self.cfg_dir / item["file"]).read_text())
+                prompt = json.loads((self.cfg_dir / item["file"]).read_text(encoding="utf-8"))
                 page.evaluate("async ({p, n}) => { await window.app.loadApiJson(p, n); }", {"p": prompt, "n": item["file"]})
                 page.keyboard.press("Escape")
+                # check_backend.py (and the other canvas's pass) ran this prompt already; a cached run reports nothing
+                post_json(self.url + "/free", {"free_memory": True})
+                time.sleep(1)
+                self.arm_stage(page)
                 entry = self.queue_current(page, mode, item["file"], item.get("timeout", 300))
                 if entry:
-                    self.check_reports_after_run(page, mode, item["file"], entry)
+                    self.check_reports_after_run(page, mode, item["file"], entry, item.get("expect_text", []))
                     self.shot(page, f"{mode}-{Path(item['file']).stem}")
                     print(f"[{mode}] {item['file']} ran through the frontend")
         for name in self.fe.get("run_examples", []):
             wf = self.pack / self.cfg.get("examples_dir", "examples") / name
             page.evaluate("async ({d, n}) => { await window.app.loadGraphData(d, true, true, n); }",
-                          {"d": json.loads(wf.read_text()), "n": wf.stem})
+                          {"d": json.loads(wf.read_text(encoding="utf-8")), "n": wf.stem})
             page.keyboard.press("Escape")
             entry = self.queue_current(page, mode, name, 600)
             if entry:
@@ -350,4 +416,4 @@ if __name__ == "__main__":
     ap.add_argument("--shots")
     ap.add_argument("--pack-name", help="folder name under custom_nodes, if it differs from --pack-dir")
     a = ap.parse_args()
-    Run(a, json.loads(Path(a.config).read_text())).main()
+    Run(a, json.loads(Path(a.config).read_text(encoding="utf-8"))).main()

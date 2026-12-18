@@ -120,7 +120,7 @@ For other workflows, check the model notes on the canvas before downloading weig
 
 MiniMax H3 Pro builds on ComfyUI's native H3 nodes. Fit a photo without stretching it, lock the first frame, and refine the shot at 2K without changing the audio. Bring a finished prompt or have Claude or a local vision model write one from your idea and keyframes.
 
-Select a thumbnail for the walkthrough or **JSON** for the workflow. Each example copies its [sample media](examples/media) into `ComfyUI/input/` as it opens, from the template browser or a dragged-in JSON. A file that's already there is left as it is.
+Select a thumbnail for the walkthrough or **JSON** for the workflow. Each example copies its [sample media](examples/media) into `ComfyUI/input/` as it opens, from the template browser or a dragged-in JSON. A file that's already there is left as it is. The template browser opens an example zoomed out to show the whole graph, so zoom in on the note at its top left (**Read me**, or **Start here** in Example 12) first: it lists the files, models and settings the example needs.
 
 <table>
   <tr>
@@ -445,7 +445,7 @@ Keep the dancer’s original surroundings while replacing her with Santa. FilmCo
 
 Opening the example copies `dancer_1949.mp4` into `ComfyUI/input/`. Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) with frame holdouts and monochrome print matching, plus [KJNodes](https://github.com/kijai/ComfyUI-KJNodes). The [FilmComp Example 09 guide](https://github.com/bardisty/comfyui-filmcomp#09-advanced-character-replacement-with-minimax-h3) explains the matte and shadow choices.
 
-Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.8.0 or later. Restart ComfyUI after updating. Check for the `cleanup` output on Temporal Clean Plate in 08 and the `face_mask` input on Detail Composite in 13.
+Use FilmComp 0.4.0 or later and MiniMax H3 Pro 0.9.0 or later. Restart ComfyUI after updating. Check for the `cleanup` output on Temporal Clean Plate in 08 and the `face_mask` input on Detail Composite in 13.
 
 <details>
 <summary><strong>Adapt the workflow to your own footage and choose an export resolution</strong></summary>
