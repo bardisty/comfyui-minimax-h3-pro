@@ -535,7 +535,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. You can also paste a finished prompt for validation.
 
-- **Provider.** Use your own Claude key or connect a local vision LLM. The local model loads only when `provider` is local. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** Use your own Claude key or connect a local vision LLM. The local model loads only when `provider` is local, and the node shows only that provider's settings: `claude_model` and `claude_effort` for `claude`, `temperature` and `max_tokens` for local. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
 - **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.
@@ -718,7 +718,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 
 Keys stay out of workflow JSON, prompt caches and node reports.
 
-To use a **local vision model**, set `provider` to `local LLM (llm input)` on each prompt writer. Connect a vision model such as [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) to `llm`. If the example already has a bypassed local loader, select it and press <kbd>Ctrl</kbd>+<kbd>B</kbd> to enable it. Check the node report for missing dialogue or unwanted cuts before rendering.
+To use a **local vision model**, set `provider` to `local LLM (llm input)` on each prompt writer. Connect a vision model such as [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) to `llm`. The node then hides `claude_model` and `claude_effort` and shows `temperature` and `max_tokens`. If the example already has a bypassed local loader, select it and press <kbd>Ctrl</kbd>+<kbd>B</kbd> to enable it. Check the node report for missing dialogue or unwanted cuts before rendering.
 
 ## Prompt guides and caching
 

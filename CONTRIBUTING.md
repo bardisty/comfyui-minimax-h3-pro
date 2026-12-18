@@ -34,7 +34,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 | Path | What's in it |
 | --- | --- |
 | `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), and `progress.py`, which sends the live stage text a long node shows while it runs. |
-| `web/` | Frontend ES modules. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, and while a long node runs, the stage it is on. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
+| `web/` | Frontend ES modules. `claude_settings.js` shows only the selected provider's settings on the prompt writers: `claude_*` when `provider` is `claude`, `temperature` and `max_tokens` when it is local. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, and while a long node runs, the stage it is on. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
 | `examples/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `examples/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |
 | `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the ComfyUI/frontend compatibility suite (`comfyui-compat/`), which runs daily and on pushes that change code or examples. |

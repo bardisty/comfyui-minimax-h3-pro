@@ -17,6 +17,7 @@ CATEGORY = "MiniMax H3 Pro"
 GRID = 32  # H3-Image's canvas multiple (CANVAS_MULTIPLE in comfy_extras.nodes_minimax_h3)
 RATIOS = ["1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:5", "3:4", "2:3", "9:16"]
 AUTO = "auto (the LLM picks)"
+# web/claude_settings.js shows only the selected provider's settings; see PROVIDERS in nodes.py
 PROVIDERS = ["claude", "local LLM (llm input)"]
 # the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
 # passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
@@ -133,9 +134,9 @@ class H3ProImagePrompt(io.ComfyNode):
                              tooltip="Change it for a different caption. With the same seed, idea and settings the node "
                                      "reuses the caption Claude already wrote (kept in ComfyUI/user/minimax_h3_pro/"
                                      "prompts/), also after a restart."),
-                io.Float.Input("temperature", default=1.0, min=0.0, max=2.0, step=0.01, advanced=True,
+                io.Float.Input("temperature", default=1.0, min=0.0, max=2.0, step=0.01,
                                tooltip="Local LLM only; MiniMax samples its expander at 1.0. 0 is greedy decoding."),
-                io.Int.Input("max_tokens", default=4096, min=512, max=16384, advanced=True, tooltip="Local LLM only."),
+                io.Int.Input("max_tokens", default=4096, min=512, max=16384, tooltip="Local LLM only."),
             ],
             outputs=[io.String.Output(display_name="caption", tooltip="For the prompt of MiniMax H3 Image Conditioning."),
                      io.Int.Output(display_name="width", tooltip="The draft's width, at megapixels."),
