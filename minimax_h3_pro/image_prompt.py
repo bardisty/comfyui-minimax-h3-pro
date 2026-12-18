@@ -17,6 +17,7 @@ CATEGORY = "MiniMax H3 Pro"
 GRID = 32  # H3-Image's canvas multiple (CANVAS_MULTIPLE in comfy_extras.nodes_minimax_h3)
 RATIOS = ["1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:5", "3:4", "2:3", "9:16"]
 AUTO = "auto (the LLM picks)"
+# web/claude_settings.js hides every claude_* widget unless provider is "claude"; see PROVIDERS in nodes.py
 PROVIDERS = ["claude", "local LLM (llm input)"]
 # the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
 # passes None for a connected one that hasn't run yet, so only a connected input is worth asking for

@@ -140,6 +140,8 @@ class H3ProCanvas(io.ComfyNode):
                              ui=ui.PreviewText(info))
 
 
+# web/claude_settings.js hides every claude_* widget unless provider is "claude", so a new Claude setting needs that
+# prefix, and a new node with a provider input goes in its NODES
 PROVIDERS = ["claude", "local LLM (llm input)"]
 # the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
 # passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
