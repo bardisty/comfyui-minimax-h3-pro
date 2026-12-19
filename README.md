@@ -42,10 +42,10 @@ In [Example 01](#01-animate-an-old-photo), you give **Context-IR Prompt** [a pho
 
 From those inputs, Claude wrote about 500 words of direction for H3. It picked out the man's pipe and the woman's pearls from the photo, chose a slow camera move toward the couple and described the creak of the bench over the hum of the ship's engines.
 
+**Try it without an API key.** Once you have the [models for Example 01](#downloads-and-render-times), open [the workflow](examples/01_animate_an_old_photo.json) and queue it. The short idea and dialogue stay visible in **Context-IR Prompt**. The green **Prompt** preview shows the full prompt included with the example.
+
 <details>
 <summary>See the full prompt Claude wrote for this clip</summary>
-
-To run [Example 01](examples/01_animate_an_old_photo.json) without a writer, replace the text in `idea` with the entire prompt below. Leave `enabled` on. The node recognizes the finished prompt and skips the writer.
 
 ```text
 For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.
@@ -59,9 +59,9 @@ non_diegetic_music: N/A
 
 </details>
 
-**You can start with just a photo.** In [Example 01](examples/01_animate_an_old_photo.json), load your photo, clear `idea` and `dialogue` and leave `enhance` on. The writer suggests natural motion from the picture. Add a line of dialogue if you want someone to speak.
+**You can start with just a photo.** In Example 01, change `provider` from `included example prompt` to [Claude](#claude) or a [local vision model](#local-prompt-writing). Load your photo, clear `idea` and `dialogue` and leave `enhance` on. The writer suggests natural motion from the picture. Add a line of dialogue if you want someone to speak.
 
-[Choose a writer](#credentials) before you queue. With Claude (the default), the node sends your photo and text to Anthropic. This example's prompt cost about $0.07. A [local vision model](#local-prompt-writing) keeps your photo and text on your machine.
+Claude sends your photo and text to Anthropic. Writing the original prompt cost about $0.07. A local writer keeps your photo and text on your machine.
 
 ## Where to start
 
@@ -96,9 +96,9 @@ Whether a clip fits in memory also depends on its size, duration and the models 
 
 | How you get the prompt | What leaves your ComfyUI machine for prompt writing | API cost |
 | --- | --- | --- |
-| Finished prompt, including the defaults in **03, 06, 09 and 10** | Nothing | None |
+| Included or finished prompt, the default in **01, 03, 06, 09 and 10** | Nothing | None |
 | [Local vision model](#local-prompt-writing) | Nothing | None. The optional 8B model adds 10.59 GB. |
-| [Claude](#claude), the default writer in the other examples | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 for Example 01 and $0.25 for Example 07 in the sample runs. Costs vary. |
+| [Claude](#claude), the default writer in the other examples | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
 
 For private footage, choose a finished prompt or set **every** writer to local before queueing. Examples 08 and 12 each have two writers. To work offline, download the models first and check which [prompt guides](#prompt-guides-and-caching) you need.
 
@@ -154,13 +154,13 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Examples
 
-Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **03, 06, 09 and 10** run as supplied without a writer. The other eight default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
+Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01, 03, 06, 09 and 10** run as supplied without a writer. The other seven default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
 
 <table>
   <tr>
     <td align="center" width="33%">
       <a href="#01-animate-an-old-photo"><img src="examples/01_animate_an_old_photo.jpg" alt="Animate a photo"><br><strong>01. Animate a photo</strong></a><br>
-      <a href="docs/images/ship_deck.mp4">Watch</a> &nbsp; <a href="examples/01_animate_an_old_photo.json">JSON</a>
+      <a href="docs/images/ship_deck.mp4">Watch</a> &nbsp; <a href="examples/01_animate_an_old_photo.json">JSON</a> &nbsp; <sub>No key needed</sub>
     </td>
     <td align="center" width="33%">
       <a href="#02-keep-faces-through-a-cut"><img src="examples/02_keep_faces_through_a_cut.jpg" alt="Keep faces through a cut"><br><strong>02. Keep faces through a cut</strong></a><br>
@@ -378,7 +378,7 @@ To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.
 
 [Choose Claude or a local vision model](#credentials) before you queue. Open **Context-IR Prompt** and leave `enabled` and `enhance` on.
 
-- **With a photo**, the writer can see the people and the setting. In [Example 01](examples/01_animate_an_old_photo.json), keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
+- **With a photo**, the writer can see the people and the setting. In [Example 01](examples/01_animate_an_old_photo.json), set `provider` to your writer. Keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
 - **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and turn on **Write a new prompt**. Replace or clear the sample `dialogue` and `music`. Give `idea` a setting, a subject and an action, such as “At sunrise in a roadside diner on Mars, a tired astronaut taps her empty coffee cup on the counter.”
 
 The **Prompt** preview shows the full text H3 uses. To change the action, edit your short idea and queue again. To keep the script and get a different take, change only the **RandomNoise** seed.
@@ -409,7 +409,7 @@ Queue once to read the prompt and check the writer's report for warnings. Claude
 
 ## Credentials
 
-Skip this section for the default runs of **03, 06, 09 and 10**. To have the pack write a prompt, choose one of the following options.
+Skip this section for the default runs of **01, 03, 06, 09 and 10**. To have the pack write a prompt, choose one of the following options.
 
 ### Local prompt writing
 
@@ -429,7 +429,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, the finished prompts in 03, 06, 09 and 10 work once you have the required weights. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
+For **offline use**, 01, 03, 06, 09 and 10 work as supplied once you have the required weights. The prompt for 01 ships with the pack and stays available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -457,6 +457,7 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Select the file in its loader if you keep it in a subfolder. |
 | A sample image, recording or video is missing | Copy it from [examples/media](examples/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
+| Example 01 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the example for the original scene. If the photo still fails, check that the file in `ComfyUI/input/` matches [the ship photo](examples/media/ship_deck_couple_1930s.jpg). |
 | I changed the idea but got the knight again | Check **Write a new prompt**. With it off, edit **Finished prompt** directly. [Preview the active text](#check-a-prompt-before-rendering). |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
@@ -489,9 +490,13 @@ If sampling fails, set **Fast Sampling** to `off (stock)` and try again. Include
 
 [Workflow JSON](examples/01_animate_an_old_photo.json)&emsp;[Ship deck](examples/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
 
-[Watch with sound](docs/images/ship_deck.mp4) or [see the original idea beside the animation](#from-an-idea-to-a-talking-photograph). To run the sample without a writer, expand the full prompt below the animation and paste it into `idea`.
+[Watch with sound](docs/images/ship_deck.mp4) or [see the original idea beside the animation](#from-an-idea-to-a-talking-photograph).
 
-**Canvas & Timing** fits the photograph to `960x768` and snaps 5 seconds to 124 frames. On **Context-IR Prompt**, `camera` is `auto`, `motion` is `natural` and `sound` is `effects & ambience, no music`. When writing a new prompt, try changing just `camera` to `static` and [preview the new prompt](#check-a-prompt-before-rendering) before rendering.
+1. **Run the sample.** Leave `provider` on `included example prompt` and queue. You can [preview the prompt alone](#check-a-prompt-before-rendering) first. Older copies of the workflow still use their saved provider. Reopen the updated template to get the included prompt.
+2. **Try another take.** Change the **RandomNoise** seed, resolution, sampling preset or **Run hi-res pass**. These reuse the included prompt.
+3. **Change the scene.** [Select a writer](#credentials) to change the photo, action, dialogue, camera, motion, sound or duration. If you leave the included prompt selected, the node stops before sampling and tells you what changed. It never switches to a paid writer automatically.
+
+**Canvas & Timing** fits the photograph to `960x768` and snaps 5 seconds to 124 frames. On **Context-IR Prompt**, `camera` is `auto`, `motion` is `natural` and `sound` is `effects & ambience, no music`.
 
 **Image to Video** locks frame 0 to the original photograph so the clip opens on the couple exactly as framed on the canvas. Pass 1 renders in 30 steps at 768p, then **Hi-Res Pass** refines the video at `1440x1152` in 4 Turbo steps while keeping pass 1's audio untouched.
 
@@ -780,7 +785,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. With a first frame connected and `enhance` on, you can leave `idea` blank to let the writer suggest motion. Text-to-video needs an idea. You can also paste a finished prompt for validation.
 
-- **Provider.** Use your own Claude key or connect a local vision LLM. The local model loads only when `provider` is local, and the node shows only that provider's settings: `claude_model` and `claude_effort` for `claude`, `temperature` and `max_tokens` for local. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** [Example 01](#01-animate-an-old-photo) opens with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
 - **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.

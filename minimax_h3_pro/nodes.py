@@ -21,7 +21,7 @@ from comfy_api.latest import ComfyExtension, io, ui
 from comfy_execution.graph import ExecutionBlocker
 from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageToVideo, MiniMaxH3SigmaShift, align_frame_count
 
-from . import context_ir, progress
+from . import context_ir, example_prompt, progress
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = 24
@@ -140,9 +140,8 @@ class H3ProCanvas(io.ComfyNode):
                              ui=ui.PreviewText(info))
 
 
-# web/claude_settings.js hides every claude_* widget unless provider is "claude", and temperature and max_tokens when it
-# is, so a new Claude setting needs that prefix, a new local-only one goes in its LOCAL, and a new node with a provider
-# input goes in its NODES
+# The two writers are shared with Remake. Only Context-IR has an included prompt. web/claude_settings.js
+# shows claude_* widgets for Claude and the widgets in LOCAL for the local writer.
 PROVIDERS = ["claude", "local LLM (llm input)"]
 # the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
 # passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
@@ -314,11 +313,13 @@ class H3ProContextIR(io.ComfyNode):
                                                         "switch the prompt to the ref2va format; connect the same ones "
                                                         "to the same slots on Image + References to Video."),
                     names=CHARACTER_SLOTS, min=0)),
-                io.Combo.Input("provider", options=PROVIDERS, default=PROVIDERS[0],
+                io.Combo.Input("provider", options=[*PROVIDERS, example_prompt.PROVIDER], default=PROVIDERS[0],
+                               extra_dict={"h3pro_example": example_prompt.SCENE},
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
                                        "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
-                                       "local: the vision LLM connected to llm (only loaded when this is selected)."),
+                                       "local: the vision LLM connected to llm (only loaded when this is selected). "
+                                       "Example 01 also includes its original prompt. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),
@@ -383,7 +384,7 @@ class H3ProContextIR(io.ComfyNode):
             return []
         # a finished prompt in either format needs no LLM: it passes through, or execute stops on the wrong format
         finished = _finished(idea, False) or _finished(idea, True)
-        wants_local = provider != PROVIDERS[0] and enhance and not finished
+        wants_local = provider == PROVIDERS[1] and enhance and not finished
         return ["llm"] if wants_local and llm is None else []
 
     @classmethod
@@ -395,6 +396,13 @@ class H3ProContextIR(io.ComfyNode):
         if not enabled:
             return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), ui=ui.PreviewText(WRITER_OFF))
         refs = _ordered_refs(character_refs)
+        # A pasted prompt or enhance off still uses the user's own text, regardless of the selected provider.
+        included = provider == example_prompt.PROVIDER and enhance and not (_finished(idea, False) or _finished(idea, True))
+        if included:
+            progress.say(cls, "checking the photo and scene against Example 01")
+            prompt = example_prompt.read(first_frame, last_frame, refs, length, idea=idea, dialogue=dialogue,
+                                         camera=camera, motion=motion, sound=sound, music=music,
+                                         reference_notes=reference_notes, prompt_format=prompt_format)
         if refs or prompt_format == "ref2va":
             return cls._execute_ref(idea, width, height, length, provider, claude_model, claude_effort, sound, music,
                                     camera, motion, dialogue, enhance, seed, temperature, max_tokens, first_frame, llm,
@@ -410,7 +418,10 @@ class H3ProContextIR(io.ComfyNode):
             raise ValueError("idea is empty: write the scene, or paste a finished prompt")
         if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
             notes.append("- music is set, but sound is '%s', so it isn't used" % sound)
-        if _finished(idea, False) or not enhance:
+        if included:
+            fields = context_ir.parse_fields(prompt)
+            notes.append("Used the included example prompt. No API call or local LLM needed.")
+        elif _finished(idea, False) or not enhance:
             fields = context_ir.parse_fields(idea)
             notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
                          "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
