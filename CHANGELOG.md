@@ -4,6 +4,8 @@ What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHu
 
 ## 0.9.0: Ready-to-run examples, stop switches and live progress
 
+The example workflows are ready to run, the prompt writers have stop switches, and nodes show live progress. Opening an example copies its sample images, videos and audio into ComfyUI/input/. If a saved workflow uses Sampling Preset for a hi-res pass, pick the preset again, because both hi-res presets were renamed. API-format prompts saved before 0.9.0 need enabled: true on Context-IR Prompt and Remake Prompt.
+
 ### Before you update
 
 - Pick the preset again in any saved workflow that uses **Sampling Preset** for a hi-res pass. The two hi-res preset names no longer end in ", denoise 0.3". They are now "Hi-res pass: Turbo LoRA, 4 steps" and "Hi-res pass: Euler, 12 steps".
@@ -27,6 +29,8 @@ What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHu
 
 ## 0.8.3: Faster sampling, staged Remake windows and refreshed examples
 
+Fast Sampling is faster at 768p and 2K. On an RTX 5080, auto runs a 5-second 768p Turbo render 3.3x faster than stock and a 2K hi-res pass 5.9x faster. Remake Chunked Sampler keeps its models loaded across windows instead of swapping them on every window. Generate Character References uses less VRAM when it makes several views. Examples 03, 06, 09 and 10 have a new demo scene, and examples 06 and 10 now need knight_turbo.mp4 in ComfyUI/input/. Saved workflows load and run as before.
+
 ### Before you update
 
 - Saved workflows load and run as before.
@@ -40,6 +44,8 @@ What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHu
 - **Examples 03, 06, 09 and 10** replace the dark French bakery scene with a bright sunlit medieval knight ice cream parlor scene so fine detail and speedups are easier to compare. Examples 03 and 06 wire a ready-to-run multiline prompt node straight into **Image to Video** (no API key required) with **Context-IR Prompt** pre-filled and bypassed beside it.
 
 ## 0.8.2: Fixes for Claude prompt caching, Hi-Res Pass and Remake
+
+Fixes for Claude prompt caching, Hi-Res Pass and Remake. The prompt nodes no longer return a cached prompt written under older rules, so the first run of each one calls Claude again. Hi-Res Pass keeps a strength mask that is already on the latent. Remake Chunked Sampler and Remake Prompt take an optional fps and stop on footage that isn't 24 fps. Fast Sampling uses INT8 attention and Sol-Attn only on devices that can run them. Load the new copies of examples 07 and 11.
 
 ### Before you update
 

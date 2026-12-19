@@ -115,12 +115,14 @@ The GitHub release folds a list of the titles of the PRs merged since the last r
 
 ## Releases
 
-A release is its own pull request, titled `chore: release vX.Y.Z`. It bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. Merging creates the GitHub release, whose notes are the section with GitHub's list of merged pull requests folded under it. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only.
+A release is its own pull request, titled `chore: release vX.Y.Z`. It bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. Merging creates the GitHub release, whose notes are the section with GitHub's list of merged pull requests folded under it. The Comfy Registry gets only the section's summary paragraph, followed by a link to the GitHub release. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only. The registry doesn't follow: after a version is published, its registry changelog can only be changed through the registry API.
 
 Write the section for people updating the pack: what they'll notice and what they have to do. Work from the bodies of the pull requests merged since the last release, `git diff --stat vPREVIOUS..HEAD`, and the example workflows that changed. Check the code when a pull request body and the code disagree. Don't copy pull request titles; GitHub's list already has them.
 
 ```markdown
 ## X.Y.Z: A few words on the main change
+
+A short summary in plain text: the main change first, then anything people have to do when they update.
 
 ### Before you update
 
@@ -136,6 +138,7 @@ Write the section for people updating the pack: what they'll notice and what the
 - **Node Name** no longer does the wrong thing.
 ```
 
+- The summary paragraph is required. It's the version's changelog on the Comfy Registry, which shows it as plain text in one paragraph and cuts it to about two lines in its version list. So put the main change in the first sentence, use at most 500 characters, and leave out Markdown: write node and input names without bold, code font or links. The check fails on a missing summary, Markdown, a second paragraph, or more than 500 characters.
 - `### Before you update` is required, and the check fails without it. Leave out New or Fixed when there's nothing to put in it.
 - Start each bullet with the node's name in bold, without "(H3 Pro)". Say what users see, not how the code changed.
 - One bullet per node or feature, however many pull requests touched it.

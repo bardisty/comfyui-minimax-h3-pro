@@ -19,7 +19,6 @@ jobs:
     if: ${{ github.repository_owner == 'bardisty' }}
     steps:
       - name: Checkout
-        if: ${{ github.event_name == 'push' }}
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -47,8 +46,22 @@ jobs:
               out.write(f"changed={'true' if changed else 'false'}\n")
           PY
 
+      # The registry shows a version's changelog as plain text in one paragraph, so it gets the short summary at the
+      # top of the version's CHANGELOG.md section, not the whole section. Fails when that summary is missing.
+      - name: Prepare the registry changelog
+        id: notes
+        if: ${{ github.event_name == 'workflow_dispatch' || steps.check.outputs.changed == 'true' }}
+        run: |
+          python3 .github/scripts/release_notes.py registry --out "$RUNNER_TEMP/changelog.txt"
+          changelog=$(cat "$RUNNER_TEMP/changelog.txt")
+          test -n "$changelog"
+          printf 'changelog=%s\n' "$changelog" >> "$GITHUB_OUTPUT"
+
       - name: Publish Custom Node
         if: ${{ github.event_name == 'workflow_dispatch' || steps.check.outputs.changed == 'true' }}
+        env:
+          # comfy-cli 1.32.0+ sends this as the version's changelog; the action installs the latest comfy-cli
+          COMFY_NODE_CHANGELOG: ${{ steps.notes.outputs.changelog }}
         uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9 # main (2025-05-10)
         with:
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
