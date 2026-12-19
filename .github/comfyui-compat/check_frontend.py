@@ -220,8 +220,8 @@ class Run:
                 for title, node_id, px in page.evaluate(NOTE_FIT_JS):
                     self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
-            if wf.name == "01_animate_an_old_photo.json":
-                self.check_included_prompt(page, mode, wf.name)
+            if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json"):
+                self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
             if self.in_input(name):
@@ -230,8 +230,8 @@ class Run:
                 self.fail(mode, f"{example} opened, but its sample {name} is not in ComfyUI's input folder")
         print(f"[{mode}] example workflows opened" + (f", {placed} of {len(samples)} samples in place" if samples else ""))
 
-    def check_included_prompt(self, page, mode, label):
-        """Run the actual photo through the preview path on CPU. Never queue a writer or a video output."""
+    def check_included_prompt(self, page, mode, wf):
+        """Run the template through its prompt preview on CPU, without a writer or a video output."""
         problem = page.evaluate("""async () => {
           const graph = window.app.rootGraph;
           const writer = graph.nodes.find(n => n.type === "MiniMaxH3ProContextIR");
@@ -241,12 +241,17 @@ class Run:
           if (widget(fresh, "provider").options.values.includes(included)) return "ordinary nodes offer the sample";
           const report = () => widget(writer, "preview_text")?.value ?? "";
           if (!report().includes("Ready to render")) return "no ready message on the prompt writer";
-          const idea = widget(writer, "idea"), original = idea.value;
-          idea.value = "She waves.";
-          idea.callback?.(idea.value);
-          if (!report().includes("inputs have changed")) return "editing the idea left the example marked ready";
-          idea.value = original;
-          idea.callback?.(original);
+          const canvas = graph.nodes.find(n => n.type === "MiniMaxH3ProCanvas");
+          for (const [w, edit] of [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"],
+                                  [widget(canvas, "seconds"), 8]]) {
+            const original = w.value;
+            w.value = edit;
+            w.callback?.(edit);
+            if (!report().includes("inputs have changed")) return "no warning after editing " + w.name;
+            w.value = original;
+            w.callback?.(original);
+            if (!report().includes("Ready to render")) return "no ready message after restoring " + w.name;
+          }
           for (const n of graph.nodes) if (n.type === "SaveVideo") n.mode = 2;
           const { output } = await window.app.graphToPrompt();
           if (output[writer.id]?.inputs.provider !== included || Object.values(output).some(n => n.class_type === "SaveVideo"))
@@ -254,13 +259,14 @@ class Run:
           return null;
         }""")
         if problem:
-            self.fail(mode, f"{label}: {problem}")
+            self.fail(mode, f"{wf.name}: {problem}")
             return
-        entry = self.queue_current(page, mode, label, 120)
+        entry = self.queue_current(page, mode, wf.name, 120)
         if entry:
-            expected = (self.pack / "minimax_h3_pro/example_01.txt").read_text(encoding="utf-8").strip()
+            number = wf.stem.split("_")[0]
+            expected = (self.pack / f"minimax_h3_pro/example_{number}.txt").read_text(encoding="utf-8").strip()
             if not any(expected in output.get("text", []) for output in entry["outputs"].values()):
-                self.fail(mode, f"{label}: the prompt preview did not return the included text")
+                self.fail(mode, f"{wf.name}: the prompt preview did not return the included text")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(

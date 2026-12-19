@@ -19,10 +19,17 @@ function configureExample(node) {
   const provider = widget(node, "provider");
   const spec = node.constructor.nodeData?.input?.required?.provider?.[1];
   if (!provider?.options || !spec?.options?.includes(INCLUDED)) return;
-  const example = spec.h3pro_example;
-  const available = (example && node.properties?.h3pro_example === example.id) || provider.value === INCLUDED;
+  const examples = spec.h3pro_examples ?? {};
+  const id = node.properties?.h3pro_example;
+  const included = provider.value === INCLUDED;
+  // API-format exports lack node properties. Match their original idea the same way as the server.
+  let example = Object.hasOwn(examples, id) ? examples[id] : null;
+  if (!example && included) {
+    example = Object.values(examples).find((s) => s.inputs.idea === widget(node, "idea")?.value);
+  }
+  const available = example || included;
   provider.options.values = spec.options.filter((v) => available || v !== INCLUDED);
-  node._h3proExample = available ? example : null;
+  node._h3proExample = example;
 }
 
 function sceneStatus(node, scene) {
@@ -32,14 +39,19 @@ function sceneStatus(node, scene) {
     return "Using the text in idea as written. No API call.";
   }
   if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
-  if (value("provider") === CLAUDE) return "Claude receives your photo and text. A new prompt uses API credit.";
+  const firstFrame = source(node, "first_frame");
+  if (value("provider") === CLAUDE) {
+    return firstFrame ? "Claude receives your photo and text. A new prompt uses API credit."
+      : "Claude receives your text. A new prompt uses API credit.";
+  }
   if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
-  const canvas = source(node, "first_frame");
-  const photo = source(canvas, "first_frame");
+  const canvas = source(node, "length");
+  const photo = source(firstFrame, "first_frame");
   const seconds = widget(canvas, "seconds")?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
   const changed = Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)
-    || widget(photo, "image")?.value !== scene.photo || frames !== scene.length
+    || (scene.photo ? widget(photo, "image")?.value !== scene.photo : !!firstFrame)
+    || frames !== scene.length
     || node.inputs?.some((i) => i.link != null && (i.name === "last_frame" || i.name.startsWith("character_refs.")));
   return changed ? CHANGED : "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
 }
@@ -54,8 +66,8 @@ function updateExample(node) {
 
 // Multiline edits call the widget callback even when the frontend sends no graph change event.
 function watchExample(node) {
-  const canvas = source(node, "first_frame");
-  const photo = source(canvas, "first_frame");
+  const canvas = source(node, "length");
+  const photo = source(source(node, "first_frame"), "first_frame");
   const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
   for (const w of [...inputs.map((name) => widget(node, name)), widget(canvas, "seconds"), widget(photo, "image")]) {
     if (!w || w._h3proWatching) continue;

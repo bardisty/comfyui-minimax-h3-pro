@@ -314,12 +314,12 @@ class H3ProContextIR(io.ComfyNode):
                                                         "to the same slots on Image + References to Video."),
                     names=CHARACTER_SLOTS, min=0)),
                 io.Combo.Input("provider", options=[*PROVIDERS, example_prompt.PROVIDER], default=PROVIDERS[0],
-                               extra_dict={"h3pro_example": example_prompt.SCENE},
+                               extra_dict={"h3pro_examples": example_prompt.SCENES},
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
                                        "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected). "
-                                       "Example 01 also includes its original prompt. Select a writer to change the scene."),
+                                       "Examples 01 and 03 include their original prompts. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),
@@ -399,7 +399,7 @@ class H3ProContextIR(io.ComfyNode):
         # A pasted prompt or enhance off still uses the user's own text, regardless of the selected provider.
         included = provider == example_prompt.PROVIDER and enhance and not (_finished(idea, False) or _finished(idea, True))
         if included:
-            progress.say(cls, "checking the photo and scene against Example 01")
+            progress.say(cls, "checking the scene against the included prompt")
             prompt = example_prompt.read(first_frame, last_frame, refs, length, idea=idea, dialogue=dialogue,
                                          camera=camera, motion=motion, sound=sound, music=music,
                                          reference_notes=reference_notes, prompt_format=prompt_format)

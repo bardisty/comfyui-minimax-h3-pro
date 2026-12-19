@@ -135,7 +135,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 1. In **Workflow > Browse Templates**, look for `minimax-h3-pro` and open **03. Make a scene from text**. Alternatively, open [the workflow JSON](examples/03_make_a_scene_from_text.json) on GitHub, select **Download raw file** and drag the saved file onto the canvas.
 2. Download any missing files from the table into the listed folders under `ComfyUI/models/`. If ComfyUI offers the optional **Qwen3-VL 8B** writer, skip it. The **32B** encoder is required even with a finished prompt.
-3. Leave **Write a new prompt** off, **Local prompt LLM** bypassed and **Sampling Preset** on **Turbo LoRA 768p**. Queue the workflow.
+3. Leave `provider` on `included example prompt` and queue the workflow. In group 2, compare the three sentences, two lines of dialogue and music cue in **Context-IR Prompt** with the full text in the green **Prompt** preview. That's what H3 reads.
 4. Look for a file starting with `knight` in `ComfyUI/output/h3_pro_examples/`. The result is **1344x768, 124 frames at 24 fps** ([5.167 seconds](#frequently-asked-questions)). The sample took about two minutes on the RTX 5080 with models loaded.
 
 | Folder | Download for Example 03 | GB |
@@ -148,9 +148,9 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ### Make it your own
 
-- **Start with your own idea.** The **Context-IR Prompt** node shows the three sentences, dialogue and music direction used for the knight scene. [Choose a writer](#credentials), turn on **Write a new prompt** and replace those inputs with yours. [Preview the result](#check-a-prompt-before-rendering) in **Prompt (the one the video uses)**.
-- **Change a line without a writer.** On the canvas, find **Finished prompt (no API key)**. Replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding `<d>[English]` and `</d>` tags. Leave **Write a new prompt** off and queue again.
-- **Try another take.** Pick a new value on the **RandomNoise** node labeled **Change: seed**. Keep the writer's seed and inputs fixed to reuse the prompt. When you like a take, load that video and its prompt in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video). The only extra model is the [0.69 GB latent upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors).
+- **Start with one sentence.** On **Context-IR Prompt**, set `provider` to [Claude or a local model](#credentials). Clear `dialogue` and `music`, then replace `idea` with “A tired astronaut at a roadside diner on Mars taps her empty cup on the counter.” [Preview the prompt](#check-a-prompt-before-rendering) before rendering.
+- **Change a line without a writer.** Copy the full text from **Prompt** or [the included knight prompt](minimax_h3_pro/example_03.txt) into `idea`. Clear the separate `dialogue` and `music` fields. In the pasted text, replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding `<d>[English]` and `</d>` tags. The node recognizes a finished prompt and skips the writer.
+- **Try another take.** Change only the **RandomNoise** seed in group 3 to reuse the same prompt. When you like a take, load that video and its prompt in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video). The only extra model is the [0.69 GB latent upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors).
 
 ## Examples
 
@@ -379,7 +379,7 @@ To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.
 [Choose Claude or a local vision model](#credentials) before you queue. Open **Context-IR Prompt** and leave `enabled` and `enhance` on.
 
 - **With a photo**, the writer can see the people and the setting. In [Example 01](examples/01_animate_an_old_photo.json), set `provider` to your writer. Keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
-- **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and turn on **Write a new prompt**. Replace or clear the sample `dialogue` and `music`. Give `idea` a setting, a subject and an action, such as “At sunrise in a roadside diner on Mars, a tired astronaut taps her empty coffee cup on the counter.”
+- **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and set `provider` to your writer. Give `idea` a setting, a subject and an action. Replace or clear the sample `dialogue` and `music`. For the [astronaut scene](#make-it-your-own), try adding `astronaut: [English] Another cup, please.` to `dialogue`.
 
 The **Prompt** preview shows the full text H3 uses. To change the action, edit your short idea and queue again. To keep the script and get a different take, change only the **RandomNoise** seed.
 
@@ -395,13 +395,14 @@ The **Prompt** preview shows the full text H3 uses. To change the action, edit y
 Keep the green prompt preview active and mute the red video outputs with <kbd>Ctrl</kbd>+<kbd>M</kbd>.
 
 - In [01](#01-animate-an-old-photo), mute **Save pass 1** and **Save hi-res video**. Look for the fitted photo and **Prompt**.
-- In [03](#03-make-a-scene-from-text) or [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt (the one the video uses)**.
+- In [03](#03-make-a-scene-from-text), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt**.
+- In [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt (the one the video uses)**.
 
-Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing the prompt. To edit the text directly, paste it into `idea` in 01, or into **Finished prompt** with **Write a new prompt** off in 03 or 06. Unmute the video outputs and queue again to render.
+Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste it into `idea` in 01 or 03. In 06, paste it into **Finished prompt** with **Write a new prompt** off. Unmute the video outputs and queue again to render.
 
 | Control | What happens when you turn it off |
 | --- | --- |
-| **Write a new prompt** in 03 and 06 | The workflow uses the **Finished prompt** box. Edits to the writer have no effect. |
+| **Write a new prompt** in 06 | The workflow uses the **Finished prompt** box. Edits to the writer have no effect. |
 | `enhance` on **Context-IR Prompt** | The node formats and checks the text in `idea` without calling a writer. Include dialogue and music in the text itself. The `sound` setting still applies. |
 | `enabled` on **Context-IR Prompt** or **Remake Prompt** | The writer and the nodes that depend on it stop. Independent branches, including some loaders, can still run. |
 | **Render the video** in 02, 07 and 11 | Stops at the reference views or repaint so you can check them before prompt writing and sampling. |
@@ -429,7 +430,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, 01, 03, 06, 09 and 10 work as supplied once you have the required weights. The prompt for 01 ships with the pack and stays available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
+For **offline use**, 01, 03, 06, 09 and 10 work as supplied once you have the required weights. The prompts for 01 and 03 ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -457,8 +458,8 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Select the file in its loader if you keep it in a subfolder. |
 | A sample image, recording or video is missing | Copy it from [examples/media](examples/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
-| Example 01 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the example for the original scene. If the photo still fails, check that the file in `ComfyUI/input/` matches [the ship photo](examples/media/ship_deck_couple_1930s.jpg). |
-| I changed the idea but got the knight again | Check **Write a new prompt**. With it off, edit **Finished prompt** directly. [Preview the active text](#check-a-prompt-before-rendering). |
+| Example 01 or 03 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the example for the original scene. If the photo in 01 still fails, check that the file in `ComfyUI/input/` matches [the ship photo](examples/media/ship_deck_couple_1930s.jpg). |
+| I changed the idea but got the knight again | In 06 and older copies of 03, turn on **Write a new prompt** to use your chosen writer. To use the updated 03, reopen it from **Browse Templates**. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
 | My video plays at the wrong speed or the node reports an fps error | Supply 24 fps footage to **Frames to AV Latent** and Remake. Connect the source `fps` so the nodes can check it. |
@@ -522,13 +523,15 @@ Cutting from a two-shot to a close-up forces H3 to invent facial detail from ang
 
 [Workflow JSON](examples/03_make_a_scene_from_text.json)&emsp;[All examples](#examples)
 
-A stern medieval knight orders cotton-candy ice cream at a sunlit retro parlor. H3 generates both voices, the clinking armor, the parlor ambience and the pizzicato strings. With no input image connected, **Canvas & Timing** creates a `16:9` 768p canvas. **Finished prompt (no API key)** feeds the structured prompt straight into **Image to Video**, so you can queue immediately without an API key or prompt LLM. Rendering uses the Turbo preset (Turbo LoRA, 8 steps). Dropping to 4 steps cuts render time further, though speech starts to slur.
+Open **Context-IR Prompt** in group 2 to see what went into the shot. Claude used the three-sentence idea, two lines of dialogue and a music cue to write the [full knight prompt](minimax_h3_pro/example_03.txt). Leave `provider` on `included example prompt` to run it without an API key or local writer. The green **Prompt** preview shows exactly what **Image to Video** receives.
 
 ![A scoop-shop worker offers a cotton-candy ice cream cone to a stern medieval knight in plate armor across a sunlit mint-tiled parlor counter](docs/images/knight.webp)
 
 [Watch with sound](docs/images/knight.mp4). The worker asks, "Want rainbow sprinkles on the cotton candy?" and the knight answers, "Obviously. I am not a barbarian."
 
-Beside the finished prompt box sits a **Context-IR Prompt** node already filled in with the three-sentence idea, two dialogue lines and music note that Claude used to write this prompt. It runs only when **Write a new prompt** is true. To build your own scene, edit those fields and set **Write a new prompt** to true. In testing, Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. [Check the prompt before rendering](#check-a-prompt-before-rendering).
+With no image connected, **Canvas & Timing** creates a `16:9` 768p canvas. The Turbo preset uses 8 steps. At 4 steps, the speech started to slur. You can try a different preset or seed with the included prompt.
+
+To [make your own scene](#make-it-your-own), select a writer before changing the idea, dialogue, music or duration. If you keep the included prompt selected, the node stops before sampling and explains what changed. In testing, Qwen3-VL 8B and Qwen3.5 9B sometimes added unrequested cuts or dropped dialogue lines. [Check the prompt before rendering](#check-a-prompt-before-rendering).
 
 ### 04. Fill the gap between two frames
 
@@ -785,7 +788,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. With a first frame connected and `enhance` on, you can leave `idea` blank to let the writer suggest motion. Text-to-video needs an idea. You can also paste a finished prompt for validation.
 
-- **Provider.** [Example 01](#01-animate-an-old-photo) opens with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** [Example 01](#01-animate-an-old-photo) and [Example 03](#03-make-a-scene-from-text) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
 - **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.
