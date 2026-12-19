@@ -9,7 +9,8 @@ PROVIDER = "included example prompt"
 # server identifies the scene by its original idea and verifies the other inputs before reading any prompt.
 SCENES = {
     "01": {
-        "photo": "ship_deck_couple_1930s.jpg",
+        "first_frame": "ship_deck_couple_1930s.jpg",
+        "last_frame": None,
         "length": 124,
         "inputs": {
             "idea": "On the deck of an ocean liner. The man turns his head toward the woman and speaks to her quietly. "
@@ -26,7 +27,8 @@ SCENES = {
         },
     },
     "03": {
-        "photo": None,
+        "first_frame": None,
+        "last_frame": None,
         "length": 124,
         "inputs": {
             "idea": "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor "
@@ -47,13 +49,32 @@ SCENES = {
             "prompt_format": "auto",
         },
     },
+    "04": {
+        "first_frame": "paris_carriage_1950_first.jpg",
+        "last_frame": "paris_carriage_1950_last.jpg",
+        "length": 124,
+        "inputs": {
+            "idea": "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks "
+                    "out at the street, then turns to him and laughs at something he says, and by the end she looks out "
+                    "at the street again while he keeps smiling. The street, the cars and the people on the pavement "
+                    "slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges "
+                    "of the film frame.",
+            "dialogue": "",
+            "camera": "auto",
+            "motion": "natural",
+            "sound": "effects & ambience, no music",
+            "music": "",
+            "reference_notes": "",
+            "prompt_format": "auto",
+        },
+    },
 }
 
 
 def _matches_photo(frame, filename):
     if filename is None:
         return frame is None
-    if frame is None:
+    if frame is None or frame.ndim != 4:
         return False
 
     from comfy_api.latest import InputImpl
@@ -78,10 +99,13 @@ def read(first_frame, last_frame, refs, length, **inputs):
     changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
     if length != scene["length"]:
         changed.append("duration")
-    if last_frame is not None or refs:
+    if refs:
         changed.append("additional images")
-    if not changed and not _matches_photo(first_frame, scene["photo"]):
-        changed.append("photo")
+    if not changed:
+        if not _matches_photo(first_frame, scene["first_frame"]):
+            changed.append("first frame" if scene["last_frame"] else "photo")
+        if not _matches_photo(last_frame, scene["last_frame"]):
+            changed.append("last frame")
     if changed:
         raise _mismatch(", ".join(changed))
     return Path(__file__).with_name(f"example_{number}.txt").read_text(encoding="utf-8").strip()

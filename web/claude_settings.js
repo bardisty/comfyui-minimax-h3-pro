@@ -5,12 +5,14 @@ import { showText } from "./run_info.js";
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
 const INCLUDED = "included example prompt";
+const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
 const CHANGED = "Your inputs have changed.\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
 const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
 
 const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
 const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
 const source = (node, name) => node?.getInputNode?.(node.findInputSlot(name));
+const frameWidget = (node, name) => widget(source(source(node, name), name), "image");
 
 // The schema accepts the option for API runs. Offer it in the editor only on a writer from the example,
 // including after it was saved with another provider. Never modify the shared list of combo choices.
@@ -39,20 +41,24 @@ function sceneStatus(node, scene) {
     return "Using the text in idea as written. No API call.";
   }
   if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
-  const firstFrame = source(node, "first_frame");
   if (value("provider") === CLAUDE) {
-    return firstFrame ? "Claude receives your photo and text. A new prompt uses API credit."
-      : "Claude receives your text. A new prompt uses API credit.";
+    const count = FRAMES.filter((name) => source(node, name)).length;
+    const inputs = ["your text", "your photo and text", "both frames and your text"][count];
+    return `Claude receives ${inputs}. A new prompt uses API credit.`;
   }
   if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
   const canvas = source(node, "length");
-  const photo = source(firstFrame, "first_frame");
+  const frameChanged = FRAMES.some((name, slot) => {
+    if (!scene[name]) return !!source(node, name);
+    // Swapping the two canvas outputs keeps the same image filenames upstream.
+    const link = node.getInputLink?.(node.findInputSlot(name));
+    return (link && link.origin_slot !== slot) || frameWidget(node, name)?.value !== scene[name];
+  });
   const seconds = widget(canvas, "seconds")?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
   const changed = Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)
-    || (scene.photo ? widget(photo, "image")?.value !== scene.photo : !!firstFrame)
-    || frames !== scene.length
-    || node.inputs?.some((i) => i.link != null && (i.name === "last_frame" || i.name.startsWith("character_refs.")));
+    || frameChanged || frames !== scene.length
+    || node.inputs?.some((i) => i.link != null && i.name.startsWith("character_refs."));
   return changed ? CHANGED : "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
 }
 
@@ -67,9 +73,9 @@ function updateExample(node) {
 // Multiline edits call the widget callback even when the frontend sends no graph change event.
 function watchExample(node) {
   const canvas = source(node, "length");
-  const photo = source(source(node, "first_frame"), "first_frame");
+  const images = FRAMES.map((name) => frameWidget(node, name));
   const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
-  for (const w of [...inputs.map((name) => widget(node, name)), widget(canvas, "seconds"), widget(photo, "image")]) {
+  for (const w of [...inputs.map((name) => widget(node, name)), widget(canvas, "seconds"), ...images]) {
     if (!w || w._h3proWatching) continue;
     w._h3proWatching = true;
     const callback = w.callback;
