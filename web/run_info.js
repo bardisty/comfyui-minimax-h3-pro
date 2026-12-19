@@ -143,7 +143,7 @@ function fit(node, height) {
 }
 
 // status: from the text for a report; null for a stage still running, which gets no color and no dot
-function showText(node, output, status) {
+export function showText(node, output, status) {
   const text = textOf(output);
   if (!text) return;
   node._h3proStatus = status === undefined ? classifyStatus(text) : status;

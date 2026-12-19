@@ -1,32 +1,90 @@
-// The prompt writers' settings for one provider are hidden while the other is selected: the Claude settings
-// (claude_model, claude_effort) unless provider is claude, and the local LLM's (temperature, max_tokens) when it is.
-// Otherwise a node on the local LLM looks as if Claude were in use, and a node on Claude looks as if temperature
-// applied to it. Only the display changes: the inputs keep their place in the schema, and a hidden widget is still
-// saved with the workflow and sent with the prompt, so workflows and API prompts saved before this load and run as
-// they did. Spec-level advanced=True wouldn't do: the classic canvas has no advanced section and shows those rows,
-// and on Nodes 2.0 it would leave an advanced section with nothing in it.
+// Show only the selected writer's settings. A hidden widget still saves and queues in its original position.
 import { app } from "../../scripts/app.js";
+import { showText } from "./run_info.js";
 
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
+const INCLUDED = "included example prompt";
+const CHANGED = "Your inputs have changed.\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
 const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
-// the provider a widget belongs to, or null for one both use
-const owner = (w) => (w.name.startsWith("claude_") ? "claude" : LOCAL.has(w.name) ? "local" : null);
 
 const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
+const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
+const source = (node, name) => node?.getInputNode?.(node.findInputSlot(name));
+
+// The schema accepts the option for API runs. Offer it in the editor only on a writer from the example,
+// including after it was saved with another provider. Never modify the shared list of combo choices.
+function configureExample(node) {
+  if (node.comfyClass !== "MiniMaxH3ProContextIR") return;
+  const provider = widget(node, "provider");
+  const spec = node.constructor.nodeData?.input?.required?.provider?.[1];
+  if (!provider?.options || !spec?.options?.includes(INCLUDED)) return;
+  const example = spec.h3pro_example;
+  const available = (example && node.properties?.h3pro_example === example.id) || provider.value === INCLUDED;
+  provider.options.values = spec.options.filter((v) => available || v !== INCLUDED);
+  node._h3proExample = available ? example : null;
+}
+
+function sceneStatus(node, scene) {
+  const value = (name) => widget(node, name)?.value;
+  if (!value("enabled")) return "Writing is off. Turn on enabled to render.";
+  if (!value("enhance") || /integrated_multimodal_description:|subject_definitions:/.test(value("idea"))) {
+    return "Using the text in idea as written. No API call.";
+  }
+  if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
+  if (value("provider") === CLAUDE) return "Claude receives your photo and text. A new prompt uses API credit.";
+  if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
+  const canvas = source(node, "first_frame");
+  const photo = source(canvas, "first_frame");
+  const seconds = widget(canvas, "seconds")?.value;
+  const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
+  const changed = Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)
+    || widget(photo, "image")?.value !== scene.photo || frames !== scene.length
+    || node.inputs?.some((i) => i.link != null && (i.name === "last_frame" || i.name.startsWith("character_refs.")));
+  return changed ? CHANGED : "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
+}
+
+function updateExample(node) {
+  if (!node._h3proExample) return;
+  const text = sceneStatus(node, node._h3proExample);
+  if (text === node._h3proHint) return; // leave the last run report in place until the state changes
+  node._h3proHint = text;
+  showText(node, { text: [text] }, text === CHANGED ? "warn" : undefined);
+}
+
+// Multiline edits call the widget callback even when the frontend sends no graph change event.
+function watchExample(node) {
+  const canvas = source(node, "first_frame");
+  const photo = source(canvas, "first_frame");
+  const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
+  for (const w of [...inputs.map((name) => widget(node, name)), widget(canvas, "seconds"), widget(photo, "image")]) {
+    if (!w || w._h3proWatching) continue;
+    w._h3proWatching = true;
+    const callback = w.callback;
+    w.callback = function () {
+      const r = callback?.apply(this, arguments);
+      updateExample(node);
+      return r;
+    };
+  }
+  updateExample(node);
+}
 
 function sync(node) {
-  const provider = node.widgets?.find((w) => w.name === "provider");
+  const provider = widget(node, "provider");
   if (!provider) return;
   // a provider fed by a link could be either, so both sets of settings stay in view
-  const active = linked(node, "provider") ? null : provider.value === CLAUDE ? "claude" : "local";
+  const active = linked(node, "provider") ? null : provider.value;
   let changed = false;
   let shown = false;
   for (const w of node.widgets) {
-    const of = owner(w);
-    if (!of) continue;
+    let visible;
+    if (w.name.startsWith("claude_")) visible = active === CLAUDE;
+    else if (LOCAL.has(w.name)) visible = active !== CLAUDE && active !== INCLUDED;
+    else if (node._h3proExample && (w.name === "seed" || w.name === "control_after_generate")) visible = active !== INCLUDED;
+    else continue;
     // a linked setting keeps its row, which anchors the link
-    const hide = active !== null && of !== active && !linked(node, w.name);
+    const hide = active !== null && !visible && !linked(node, w.name);
     if (w._h3proHidden === hide) continue;
     w._h3proHidden = hide;
     w.hidden = hide;
@@ -41,11 +99,21 @@ function sync(node) {
 
 app.registerExtension({
   name: "MiniMaxH3Pro.ClaudeSettings",
+  refreshComboInNodes() {
+    // A model refresh restores the full schema list on every combo, including ordinary Context-IR nodes.
+    for (const node of app.rootGraph?.nodes ?? []) configureExample(node);
+  },
+  afterConfigureGraph() {
+    for (const node of app.rootGraph?.nodes ?? []) {
+      if (node._h3proExample) watchExample(node);
+    }
+  },
   beforeRegisterNodeDef(nodeType, nodeData) {
     if (!NODES.has(nodeData.name)) return;
     const onConfigure = nodeType.prototype.onConfigure;
     nodeType.prototype.onConfigure = function () {
       const r = onConfigure?.apply(this, arguments);
+      configureExample(this);
       sync(this); // the saved provider is in place by now
       return r;
     };
@@ -53,17 +121,20 @@ app.registerExtension({
     nodeType.prototype.onConnectionsChange = function () {
       const r = onConnectionsChange?.apply(this, arguments);
       sync(this);
+      if (this._h3proExample && !app.configuringGraph) watchExample(this);
       return r;
     };
   },
   nodeCreated(node) {
     if (!NODES.has(node.comfyClass)) return;
-    const provider = node.widgets?.find((w) => w.name === "provider");
+    configureExample(node);
+    const provider = widget(node, "provider");
     if (provider) {
       const callback = provider.callback;
       provider.callback = function () {
         const r = callback?.apply(this, arguments);
         sync(node);
+        updateExample(node);
         return r;
       };
     }

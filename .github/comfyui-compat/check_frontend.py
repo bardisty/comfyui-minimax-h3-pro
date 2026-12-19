@@ -220,6 +220,8 @@ class Run:
                 for title, node_id, px in page.evaluate(NOTE_FIT_JS):
                     self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
+            if wf.name == "01_animate_an_old_photo.json":
+                self.check_included_prompt(page, mode, wf.name)
         placed = 0
         for example, name in sorted(samples):
             if self.in_input(name):
@@ -227,6 +229,38 @@ class Run:
             else:
                 self.fail(mode, f"{example} opened, but its sample {name} is not in ComfyUI's input folder")
         print(f"[{mode}] example workflows opened" + (f", {placed} of {len(samples)} samples in place" if samples else ""))
+
+    def check_included_prompt(self, page, mode, label):
+        """Run the actual photo through the preview path on CPU. Never queue a writer or a video output."""
+        problem = page.evaluate("""async () => {
+          const graph = window.app.rootGraph;
+          const writer = graph.nodes.find(n => n.type === "MiniMaxH3ProContextIR");
+          const widget = (n, name) => n.widgets.find(w => w.name === name);
+          const included = "included example prompt";
+          const fresh = window.LiteGraph.createNode(writer.type);
+          if (widget(fresh, "provider").options.values.includes(included)) return "ordinary nodes offer the sample";
+          const report = () => widget(writer, "preview_text")?.value ?? "";
+          if (!report().includes("Ready to render")) return "no ready message on the prompt writer";
+          const idea = widget(writer, "idea"), original = idea.value;
+          idea.value = "She waves.";
+          idea.callback?.(idea.value);
+          if (!report().includes("inputs have changed")) return "editing the idea left the example marked ready";
+          idea.value = original;
+          idea.callback?.(original);
+          for (const n of graph.nodes) if (n.type === "SaveVideo") n.mode = 2;
+          const { output } = await window.app.graphToPrompt();
+          if (output[writer.id]?.inputs.provider !== included || Object.values(output).some(n => n.class_type === "SaveVideo"))
+            return "could not isolate the included prompt and previews";
+          return null;
+        }""")
+        if problem:
+            self.fail(mode, f"{label}: {problem}")
+            return
+        entry = self.queue_current(page, mode, label, 120)
+        if entry:
+            expected = (self.pack / "minimax_h3_pro/example_01.txt").read_text(encoding="utf-8").strip()
+            if not any(expected in output.get("text", []) for output in entry["outputs"].values()):
+                self.fail(mode, f"{label}: the prompt preview did not return the included text")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(
