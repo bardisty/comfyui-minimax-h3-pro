@@ -319,7 +319,7 @@ class H3ProContextIR(io.ComfyNode):
                                        "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected). "
-                                       "Examples 01 and 03 include their original prompts. Select a writer to change the scene."),
+                                       "Examples 01, 03 and 04 include their original prompts. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),

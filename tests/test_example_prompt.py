@@ -18,7 +18,7 @@ def workflow(number):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.fixture(params=["01", "03"])
+@pytest.fixture(params=["01", "03", "04"])
 def example(request):
     return request.param
 
@@ -34,8 +34,8 @@ def scene(example, monkeypatch):
         monkeypatch.setattr(nodes.H3ProContextIR, attr, unexpected)
     monkeypatch.setattr(context_ir, "system_prompt", unexpected)
 
-    graph = {node["type"]: node for node in workflow(example)["nodes"]}
-    writer = graph["MiniMaxH3ProContextIR"]
+    graph = workflow(example)["nodes"]
+    writer = next(n for n in graph if n["type"] == "MiniMaxH3ProContextIR")
     assert writer["properties"]["h3pro_example"] == example
     assert writer["widgets_values"] == list(writer["widgets_values_named"].values())
     args = dict(writer["widgets_values_named"])
@@ -45,15 +45,23 @@ def scene(example, monkeypatch):
         monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=unexpected))
         return dict(args, first_frame=None, width=1344, height=768, length=124)
 
-    # At this draft size fit_image needs no ComfyUI resizer. Stub only the decoder.
-    photo = torch.zeros(1, 480, 608, 3)
+    # At these draft sizes fit_image needs no ComfyUI resizer. Distinct pixels catch swapped frames.
+    width = 608 if example == "01" else 640
+    canvas = next(n for n in graph if n["type"] == "MiniMaxH3ProCanvas")
+    loaders = {link: n["widgets_values_named"]["image"] for n in graph if n["type"] == "LoadImage"
+               for link in n["outputs"][0]["links"]}
+    photos = {}
+    for slot in canvas["inputs"]:
+        if slot["name"] in ("first_frame", "last_frame") and slot["link"] is not None:
+            photo = torch.full((1, 480, width, 3), 0.0 if slot["name"] == "first_frame" else 1.0)
+            photos[ROOT / "examples/media" / loaders[slot["link"]]] = photo
+            args[slot["name"]] = photo.clone()
 
     def decode(path):
-        assert Path(path) == ROOT / "examples/media" / graph["LoadImage"]["widgets_values_named"]["image"]
-        return SimpleNamespace(get_components=lambda: SimpleNamespace(images=photo))
+        return SimpleNamespace(get_components=lambda: SimpleNamespace(images=photos[Path(path)]))
 
     monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=decode))
-    return dict(args, first_frame=photo.clone(), width=608, height=480, length=124)
+    return dict(args, width=width, height=480, length=124)
 
 
 def run(scene, **overrides):
@@ -67,14 +75,19 @@ def test_included_prompt_matches_the_workflow(example, scene):
     prompt, report = run(scene)
     assert "included example prompt" in report
     assert "integrated_multimodal_description:" in prompt
-    assert prompt == (ROOT / f"minimax_h3_pro/example_{example}.txt").read_text(encoding="utf-8").strip()
+    expected = (ROOT / f"minimax_h3_pro/example_{example}.txt").read_text(encoding="utf-8").strip()
+    mode = {"01": "i2va", "03": "t2va", "04": "fl2va"}[example]
+    if example == "04":
+        # The node adds the timing line to the three fields from the original Paris render.
+        expected = context_ir.alignment_line(mode, 124 / 24) + "\n\n" + expected
+        assert "Picture 2 (from Shot 1) aligns with the 5.17-second mark" in prompt
+    assert prompt == expected
     if example == "01":
         assert prompt in (ROOT / "README.md").read_text(encoding="utf-8")
-    else:
+    elif example == "03":
         # The original Turbo render and the benchmark use the same knight prompt.
         assert any(prompt in (n.get("widgets_values") or []) for n in workflow("09")["nodes"])
         assert run(scene, width=864, height=480)[0] == prompt
-    mode = "i2va" if example == "01" else "t2va"
     assert not context_ir.lint(prompt, mode, 124 / 24, scene["sound"], context_ir.parse_dialogue(scene["dialogue"]))
     assert run(scene, seed=42, claude_model="unused", temperature=0)[0] == prompt
 
@@ -93,7 +106,7 @@ def test_same_prompt_goes_to_preview_and_video(example):
 
 
 @pytest.mark.parametrize("changes", [
-    {"idea": ""}, {"dialogue": ""}, {"sound": "silent"}, {"camera": "static"}, {"motion": "subtle"},
+    {"idea": ""}, {"dialogue": "Hello!"}, {"sound": "silent"}, {"camera": "static"}, {"motion": "subtle"},
     {"music": "piano"}, {"length": 141}, {"last_frame": torch.zeros(1)},
     {"character_refs": {"picture_2": torch.zeros(1)}}, {"prompt_format": "ref2va"}, {"reference_notes": "Alice"},
 ])
@@ -103,15 +116,23 @@ def test_changed_scene_requires_an_explicit_writer(scene, changes):
 
 
 def test_adding_or_removing_a_first_frame_stops_the_run(scene):
-    with pytest.raises(ValueError, match="photo"):
+    with pytest.raises(ValueError, match="photo|first frame"):
         run(scene, first_frame=None if scene["first_frame"] is not None else torch.zeros(1, 64, 64, 3))
 
 
-@pytest.mark.parametrize("example", ["01"])
-def test_changed_pixels_under_the_same_filename_stop_the_run(scene):
-    scene["first_frame"][0, 0, 0, 0] = 1
-    with pytest.raises(ValueError, match="photo"):
+@pytest.mark.parametrize("example, frame", [("01", "first_frame"), ("04", "first_frame"), ("04", "last_frame")])
+def test_changed_pixels_under_the_same_filename_stop_the_run(scene, frame):
+    scene[frame][0, 0, 0, 0] = 0.5
+    with pytest.raises(ValueError, match="photo|first frame|last frame"):
         run(scene)
+
+
+@pytest.mark.parametrize("example", ["04"])
+def test_paris_requires_both_frames_in_order(scene):
+    with pytest.raises(ValueError, match="last frame"):
+        run(scene, last_frame=None)
+    with pytest.raises(ValueError, match="first frame, last frame"):
+        run(scene, first_frame=scene["last_frame"], last_frame=scene["first_frame"])
 
 
 @pytest.mark.parametrize("example", ["03"])
@@ -128,6 +149,6 @@ def test_manual_and_disabled_modes_never_use_the_example_text(scene):
     prompt, report = run(scene, idea="A dog runs.", enhance=False)
     assert "A dog runs." in prompt and "included example prompt" not in report
     assert "enhance is off" in report
-    assert run(scene, idea=prompt, first_frame=None)[0].startswith("integrated_multimodal_description:")
+    assert run(scene, idea=prompt, first_frame=None, last_frame=None)[0].startswith("integrated_multimodal_description:")
     run(scene, enabled=False, first_frame=None)
     nodes.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)

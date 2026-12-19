@@ -220,7 +220,8 @@ class Run:
                 for title, node_id, px in page.evaluate(NOTE_FIT_JS):
                     self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
-            if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json"):
+            if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
+                           "04_fill_the_gap_between_frames.json"):
                 self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
@@ -242,8 +243,11 @@ class Run:
           const report = () => widget(writer, "preview_text")?.value ?? "";
           if (!report().includes("Ready to render")) return "no ready message on the prompt writer";
           const canvas = graph.nodes.find(n => n.type === "MiniMaxH3ProCanvas");
-          for (const [w, edit] of [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"],
-                                  [widget(canvas, "seconds"), 8]]) {
+          const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"],
+                         [widget(canvas, "seconds"), 8]];
+          const images = graph.nodes.filter(n => n.type === "LoadImage").map(n => widget(n, "image"));
+          if (images.length === 2) edits.push([images[0], images[1].value], [images[1], images[0].value]);
+          for (const [w, edit] of edits) {
             const original = w.value;
             w.value = edit;
             w.callback?.(edit);
@@ -265,7 +269,11 @@ class Run:
         if entry:
             number = wf.stem.split("_")[0]
             expected = (self.pack / f"minimax_h3_pro/example_{number}.txt").read_text(encoding="utf-8").strip()
-            if not any(expected in output.get("text", []) for output in entry["outputs"].values()):
+            texts = [s for output in entry["outputs"].values() for s in output.get("text", [])]
+            if number == "04":
+                # Context-IR adds the two-frame timing line when it assembles the Paris prompt.
+                texts = [s.partition("\n\n")[2] for s in texts if "Picture 2 (from Shot 1)" in s.split("\n", 1)[0]]
+            if expected not in texts:
                 self.fail(mode, f"{wf.name}: the prompt preview did not return the included text")
 
     def queue_current(self, page, mode, label, timeout):

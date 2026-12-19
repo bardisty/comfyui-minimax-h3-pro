@@ -96,7 +96,7 @@ Whether a clip fits in memory also depends on its size, duration and the models 
 
 | How you get the prompt | What leaves your ComfyUI machine for prompt writing | API cost |
 | --- | --- | --- |
-| Included or finished prompt, the default in **01, 03, 06, 09 and 10** | Nothing | None |
+| Included or finished prompt, the default in **01, 03, 04, 06, 09 and 10** | Nothing | None |
 | [Local vision model](#local-prompt-writing) | Nothing | None. The optional 8B model adds 10.59 GB. |
 | [Claude](#claude), the default writer in the other examples | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
 
@@ -154,7 +154,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Examples
 
-Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01, 03, 06, 09 and 10** run as supplied without a writer. The other seven default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
+Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01, 03, 04, 06, 09 and 10** run as supplied without a writer. The other six default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
 
 <table>
   <tr>
@@ -380,6 +380,7 @@ To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.
 
 - **With a photo**, the writer can see the people and the setting. In [Example 01](examples/01_animate_an_old_photo.json), set `provider` to your writer. Keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
 - **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and set `provider` to your writer. Give `idea` a setting, a subject and an action. Replace or clear the sample `dialogue` and `music`. For the [astronaut scene](#make-it-your-own), try adding `astronaut: [English] Another cup, please.` to `dialogue`.
+- **With two frames**, open [Example 04](examples/04_fill_the_gap_between_frames.json) and set `provider` to your writer. The pictures already show how the shot starts and ends. Use `idea` to describe what happens in between, such as “She gives him a quick sideways glance, then goes back to watching the passing cars.”
 
 The **Prompt** preview shows the full text H3 uses. To change the action, edit your short idea and queue again. To keep the script and get a different take, change only the **RandomNoise** seed.
 
@@ -394,11 +395,11 @@ The **Prompt** preview shows the full text H3 uses. To change the action, edit y
 
 Keep the green prompt preview active and mute the red video outputs with <kbd>Ctrl</kbd>+<kbd>M</kbd>.
 
-- In [01](#01-animate-an-old-photo), mute **Save pass 1** and **Save hi-res video**. Look for the fitted photo and **Prompt**.
+- In [01](#01-animate-an-old-photo) and [04](#04-fill-the-gap-between-two-frames), mute **Save pass 1** and **Save hi-res video**. Look for the fitted frames in group 1 and **Prompt** in group 2.
 - In [03](#03-make-a-scene-from-text), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt**.
 - In [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt (the one the video uses)**.
 
-Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste it into `idea` in 01 or 03. In 06, paste it into **Finished prompt** with **Write a new prompt** off. Unmute the video outputs and queue again to render.
+The green **Prompt** preview starts blank. Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste it into `idea` in 01, 03 or 04. In 06, paste it into **Finished prompt** with **Write a new prompt** off. Unmute the video outputs and queue again to render.
 
 | Control | What happens when you turn it off |
 | --- | --- |
@@ -410,7 +411,7 @@ Queue once to read the prompt and check the writer's report for warnings. Claude
 
 ## Credentials
 
-Skip this section for the default runs of **01, 03, 06, 09 and 10**. To have the pack write a prompt, choose one of the following options.
+Skip this section for the default runs of **01, 03, 04, 06, 09 and 10**. To have the pack write a prompt, choose one of the following options.
 
 ### Local prompt writing
 
@@ -430,7 +431,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, 01, 03, 06, 09 and 10 work as supplied once you have the required weights. The prompts for 01 and 03 ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
+For **offline use**, 01, 03, 04, 06, 09 and 10 work as supplied once you have the required weights. The prompts for 01, 03 and 04 ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -458,7 +459,7 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Select the file in its loader if you keep it in a subfolder. |
 | A sample image, recording or video is missing | Copy it from [examples/media](examples/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
-| Example 01 or 03 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the example for the original scene. If the photo in 01 still fails, check that the file in `ComfyUI/input/` matches [the ship photo](examples/media/ship_deck_couple_1930s.jpg). |
+| Example 01, 03 or 04 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the example for the original scene. Check that the images in `ComfyUI/input/` match [the samples](examples/media). In 04, check that the first and last frames are in the right order. |
 | I changed the idea but got the knight again | In 06 and older copies of 03, turn on **Write a new prompt** to use your chosen writer. To use the updated 03, reopen it from **Browse Templates**. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
@@ -537,13 +538,19 @@ To [make your own scene](#make-it-your-own), select a writer before changing the
 
 [Workflow JSON](examples/04_fill_the_gap_between_frames.json)&emsp;[First frame](examples/media/paris_carriage_1950_first.jpg)&emsp;[Last frame](examples/media/paris_carriage_1950_last.jpg)&emsp;[All examples](#examples)
 
-Give H3 the first and last frames of a 1950 clip to guide a 124-frame shot. The couple rides through Paris in an open car. In the original footage, she looks out at the street, turns to laugh with him, and looks away again.
+In the first and last frames of this 1950 clip, a woman looks out at a Paris street from an open car. To recreate the laugh in the middle, we gave Claude both pictures and four sentences. Here's the one that describes the action.
 
-**Context-IR Prompt** sees both frames and has Claude write an `fl2va` prompt describing how the scene gets from the first frame to the last (about 8 cents). **Image to Video** locks frame 0 to the first frame. The last frame guides the ending, which can differ slightly from the original. **Hi-Res Pass** re-applies both frames at the larger canvas size.
+> She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling.
+
+Open **Context-IR Prompt** in group 2 to see all four sentences. Leave `provider` on `included example prompt` to run without an API key or local writer. The green **Prompt** preview starts blank. Queue once to see [Claude's description and sound cues](minimax_h3_pro/example_04.txt) with a timing line that places the two frames at the start and end of the 124-frame shot.
 
 ![H3's video from the two frames, next to the real 1950 shot](docs/images/example_gap.webp)
 
 [Watch H3's version with sound](docs/images/paris_carriage.mp4). H3 generates the audio too, including the car engine, street ambience, and her laugh. The original 1950 shot is in [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s examples, where Example 05 replaces the young man with an older one.
+
+**Image to Video** locks the first frame. The last frame guides the ending, so details can vary. **Hi-Res Pass** uses both frames again at 1536x1152. For another take, change only the **RandomNoise** seed in group 3.
+
+[Choose a writer](#write-your-own-scene) before changing the action, either frame or the duration. Claude receives both frames and your text. The original prompt cost about $0.08. A [local writer](#local-prompt-writing) keeps both frames on your machine. [Check the fitted frames and prompt](#check-a-prompt-before-rendering) before rendering.
 
 ### 05. Make a photo speak a recording
 
@@ -788,7 +795,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. With a first frame connected and `enhance` on, you can leave `idea` blank to let the writer suggest motion. Text-to-video needs an idea. You can also paste a finished prompt for validation.
 
-- **Provider.** [Example 01](#01-animate-an-old-photo) and [Example 03](#03-make-a-scene-from-text) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** Examples [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text) and [04](#04-fill-the-gap-between-two-frames) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
 - **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.
