@@ -96,7 +96,7 @@ Whether a clip fits in memory also depends on its size, duration and the models 
 
 | How you get the prompt | What leaves your ComfyUI machine for prompt writing | API cost |
 | --- | --- | --- |
-| Included or finished prompt, the default in **01 and 03 through 10** | Nothing | None |
+| Included or finished prompt, the default in **01 and 03 through 11** | Nothing | None |
 | [Local vision model](#local-prompt-writing) | Nothing | None. The optional 8B model adds 10.59 GB. |
 | [Claude](#claude), the default writer in the other examples | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
 
@@ -154,7 +154,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Examples
 
-Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01 and 03 through 10** run as supplied without a writer. **02, 11 and 12** default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
+Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01 and 03 through 11** run as supplied without a writer. **02 and 12** default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
 
 <table>
   <tr>
@@ -260,7 +260,7 @@ All examples now use **Fast Sampling** on `auto`. The recorded times include old
 
 - **01, 02, 04 and 05** predate `auto` acceleration.
 - **03 and 06** ran on `auto`.
-- **07 and 11** include a cold start on `auto` and about a minute for Claude to write the prompts. Example 07 now ships with those prompts and skips that step by default.
+- **07 and 11** include a cold start on `auto` and about a minute for Claude to write the prompts. Both examples now include the prompts and skip that step by default.
 - **08** ran at `dense int8` speed. Time spent reviewing the keyframe is extra.
 - **09 and 10** include both stock and `auto` runs.
 
@@ -400,7 +400,7 @@ Keep the green prompt preview active and mute the red video outputs with <kbd>Ct
 - In [01](#01-animate-an-old-photo) and [04](#04-fill-the-gap-between-two-frames), mute **Save pass 1** and **Save hi-res video**. Look for the fitted frames in group 1 and **Prompt** in group 2.
 - In [03](#03-make-a-scene-from-text) and [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt** in group 2.
 - In [05](#05-make-a-photo-speak-a-recording), mute **Save pass 1** and **Save hi-res video**. Play **Trimmed recording** in group 1 and compare it with the words in **Prompt** in group 2.
-- In [07](#07-animate-a-new-character-through-a-long-shot), leave **Render the video** on and mute **Save video**. Compare the original frame and repaint in group 2, then read all three window prompts in group 3. Turn **Render the video** off to check only the repaint.
+- In [07](#07-animate-a-new-character-through-a-long-shot) and [11](#11-change-the-world-around-a-long-shot), leave **Render the video** on and mute **Save video**. Compare the original frame and repaint in group 2, then read all three window prompts in group 3. Turn **Render the video** off to check only the repaint.
 - In [08](#08-make-a-film-shot-from-text), mute **Save the finished 2K shot** and **Write the ProRes master**. Leave **Before the 2K pass** muted. Queue to read **Keyframe caption** in group 1. Approve the still in group 3 to save it and see **Video prompt** in group 4. For the caption alone, also mute **Save the keyframe** and **Video prompt** before queueing.
 
 Green text previews start blank. After you queue, check each writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste the full prompt into `idea` and make your changes there. Unmute the video outputs and queue again to render.
@@ -414,7 +414,7 @@ Green text previews start blank. After you queue, check each writer's report for
 
 ## Credentials
 
-Skip this section for the default runs of **01 and 03 through 10**. To have the pack write a prompt, choose one of the following options.
+Skip this section for the default runs of **01 and 03 through 11**. To have the pack write a prompt, choose one of the following options.
 
 ### Local prompt writing
 
@@ -434,7 +434,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, 01 and 03 through 10 work as supplied once you have the required weights. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. To write your own captions offline, run **H3-Image Prompt** once while online with the local writer selected and `enhance` on. This caches its two reference files. The included caption in 08 skips this download.
+For **offline use**, 01 and 03 through 11 work as supplied once you have the required weights. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. To write your own captions offline, run **H3-Image Prompt** once while online with the local writer selected and `enhance` on. This caches its two reference files. The included caption in 08 skips this download.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -449,7 +449,7 @@ Claude prompts and captions are cached in `ComfyUI/user/minimax_h3_pro/prompts/`
 2. **Reduce the canvas.** For a non-Turbo pass, try `640p` on **Canvas & Timing**. For `544p` Turbo, change the canvas, preset and LoRA together. The 768p LoRA in 03 belongs to the 768p preset.
 3. **Shorten the shot.** Try five seconds before attempting a longer clip. Motion can suffer below about 4.5 seconds.
 4. **Reduce other work.** Mute unneeded preview players with <kbd>Ctrl</kbd>+<kbd>M</kbd>. A finished prompt lets you bypass the optional local writer. Keep the H3 text encoder enabled.
-5. **For Remake**, keep `short_edge` at `480` and try `chunk_frames` of `107` or `90` with `overlap_frames` of `39` and `hold_frames` of `17`. Change the window size on **Remake Prompt** if it supplies the sampler. In Example 07 this changes three windows to four or five. [Choose a writer](#credentials) for the new windows. Claude charges for new prompts.
+5. **For Remake**, keep `short_edge` at `480` and try `chunk_frames` of `107` or `90` with `overlap_frames` of `39` and `hold_frames` of `17`. Change the window size on **Remake Prompt** if it supplies the sampler. In Examples 07 and 11 this changes three windows to four or five. [Choose a writer](#credentials) for the new windows. Claude charges for new prompts.
 
 ### Is Fast Sampling working?
 
@@ -464,7 +464,7 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
 | Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](examples/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
 | Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](examples/media/knight_turbo.mp4). |
-| Example 07 says the included prompt no longer matches | The three prompts depend on the dancer clip, frame 72, the Santa repaint instructions, the idea and the window settings. [Choose a writer](#credentials) for your changes or reopen the example to restore the sample. |
+| Example 07 or 11 says the included prompt no longer matches | Check the source and reference frame (dancer at 72 in 07, Santa at 84 in 11). The task, repaint instructions, idea, soundtrack and window settings must also match. [Choose a writer](#credentials) for your changes or reopen the example to restore the sample. |
 | Example 08 stops at the still or video prompt | At **QA Gate**, click **Approve & continue**. If a prompt no longer matches, [choose a writer](#credentials) in group 4 for new action or dialogue. For a new keyframe idea or aspect ratio, change the writer in both groups 1 and 4. |
 | I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or reopen the updated example from **Browse Templates**. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
@@ -731,24 +731,27 @@ The **5.9x** figure compares the average time for steps 2 through 4. The **5.6x*
 
 [Workflow JSON](examples/11_change_the_world_around_a_shot.json)&emsp;[Santa clip](examples/media/santa_1949.mp4)&emsp;[All examples](#examples)
 
-To change the setting, edit both the H3-Image repaint prompt and `idea` on **Remake Prompt**. Turn **Render the video** off to check the repaint, then turn it back on to render the shot.
+**Queue the example as supplied to turn a summer afternoon into a snowy winter evening.** The Santa clip and prompts are included, so you can skip [Example 07](#07-animate-a-new-character-through-a-long-shot). You need the [H3, H3-Image and Remake edit models](#downloads-and-render-times). No API key, local writer or other node pack is required.
 
-Here, Santa keeps his performance as the summer lawn becomes a snowy winter evening. Snow covers the lawn, hedges and roof, and warm light fills the windows under a gray sky.
+In group 2, **Repaint instructions** tell H3-Image how to change one frame. Frame 84 shows Santa with his arms spread wide. Compare **Original frame** and **Repainted frame** side by side. Look for snow on the hedges and light in the windows. Santa's pose should match.
 
-- **Source.** Opening the example copies the linked Santa clip into `ComfyUI/input/`, so you can skip running Example 07.
-- **Edit.** Use Viggle Remake's edit LoRA and describe the setting, weather, lighting or objects you want to change. Keep `task` set to `edit (objects, setting, weather, light)`.
+In group 3, these two sentences are the entire `idea` on **Remake Prompt**.
 
-**How the shot is built**
+> The summer afternoon becomes a snowy winter evening after a snowfall: deep snow on the lawn, on top of the hedges and along the roof, a soft gray evening sky and bright lamplight in every window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands and legs stay clearly visible against the snow in every frame.
 
-1. H3-Image repaints frame 84 as the snowy evening. Santa faces the camera with his arms spread wide in this frame. A blurred mid-swing reference can lead to distorted arms.
-2. **Remake Prompt** writes each window's prompt from a one-line idea using Claude or a local vision LLM (about 25 cents with Claude). With `task` set to edit, the old setting is marked replaced and the new one is defined from the repaint.
-3. **Remake Chunked Sampler** renders the three overlapping windows with the edit LoRA and its own 6-step schedule.
-
-Because Remake copies the motion from the source shot, it changes static elements best. Things that move on their own, like falling snow, come out faint.
+Claude used the idea, the repaint and frames from the clip to write **over 3,200 words** across [three prompts](minimax_h3_pro/example_11.txt). Leave `provider` on `included example prompt` to reuse them. The green **Prompt** preview starts blank. After you queue, it shows the full text for three overlapping parts of the shot, called windows. Frame 84 sets the pose in the first window and serves as a visual reference in the other two.
 
 ![Example 07's Santa on the summer lawn next to the same shot as a snowy winter evening](docs/images/example_snow.webp)
 
-[Watch with sound](docs/images/snow.mp4).
+[Watch with sound](docs/images/snow.mp4). Remake follows the motion in the source clip and keeps its audio. Falling snow came out faint, so this scene shows the lawn just after a snowfall.
+
+**Try autumn instead**
+
+1. Turn **Render the video** off. Replace **Repaint instructions** with “Edit `<Picture 1>`. Cover the lawn with dry autumn leaves. Keep Santa, his pose, the house and the black-and-white film grain unchanged.” Queue and compare the two frames.
+2. Set `idea` to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Keep `task` on `edit (objects, setting, weather, light)` and [choose Claude or a local vision model](#credentials) in `provider`. Writing the three winter prompts with Claude cost about $0.27.
+3. Turn **Render the video** on. To [check the prompts before sampling](#check-a-prompt-before-rendering), mute **Save video** and queue. Unmute it and queue again to render.
+
+For your own 24 fps clip, pick a clear **Reference frame** in group 1, counting from zero. Update both text fields and choose a writer. To edit the prompts by hand, paste all three parts from **Prompt** into `idea` and keep the `---` lines between them.
 
 ### 12. Composite Santa back into the film
 
@@ -1000,7 +1003,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 
 **Remake Prompt** writes a six-section prompt for each window from one description of the change, such as “the dancer becomes a man dressed as Santa Claus”.
 
-- **Included prompts.** [Example 07](#07-animate-a-new-character-through-a-long-shot) checks the source clip and H3-Image instructions locally through `example_video` and `example_edit`. Choose a writer before changing the shot, repaint, idea or windows.
+- **Included prompts.** Examples [07](#07-animate-a-new-character-through-a-long-shot) and [11](#11-change-the-world-around-a-long-shot) check the source clip and H3-Image instructions locally through `example_video` and `example_edit`. Choose a writer before changing the shot, repaint, idea or windows.
 - **Input.** Set `task` for a character swap or scene edit. Paste a finished prompt into `idea` to check it without rewriting it.
 - **Visual references.** For each window, Claude or a local vision LLM receives the repaints, a timestamped contact sheet sampled every half second and any detected cuts. The writer distinguishes pinned pictures from look references.
 - **Sound.** Remake keeps the original audio. The LLM can't hear it, so describe it in `soundtrack` if you want it mentioned.
