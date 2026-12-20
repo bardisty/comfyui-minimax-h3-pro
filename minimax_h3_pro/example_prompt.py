@@ -9,6 +9,17 @@ PROVIDER = "included example prompt"
 MEDIA = Path(__file__).resolve().parents[1] / "examples" / "media"
 # The editor uses the example number for immediate feedback. API runs can omit workflow metadata, so the
 # server identifies the scene by its original idea and media before reading any prompt.
+IMAGE_SCENES = {
+    "08": {
+        "inputs": {
+            "idea": "A street-food cook in her fifties glances at the camera mid-toss, noodles in the air above a "
+                    "blackened wok. Her sleeves are rolled up and a cloth holds back her hair. Waist-up film still "
+                    "at a busy night market, with flames under the wok and steam rising through warm lantern light.",
+            "aspect_ratio": "16:9",
+        },
+    },
+}
+
 SCENES = {
     "01": {
         "first_frame": "ship_deck_couple_1930s.jpg",
@@ -84,6 +95,23 @@ SCENES = {
                         "without the words",
             "camera": "static",
             "motion": "subtle",
+            "sound": "effects & ambience, no music",
+            "music": "",
+            "reference_notes": "",
+            "prompt_format": "auto",
+        },
+    },
+    "08": {
+        "caption": "08",
+        "last_frame": None,
+        "length": 124,
+        "inputs": {
+            "idea": "She tosses the noodles high in the wok and flames flare up around the pan, then she looks up at "
+                    "the camera with a sly smile and speaks. Steam drifts through the lantern light, and out-of-focus "
+                    "customers move past the stalls behind her. The camera holds still.",
+            "dialogue": 'The cook, with a sly smile: "Thirty seconds on the fire. Any longer and they go soft."',
+            "camera": "static",
+            "motion": "natural",
             "sound": "effects & ambience, no music",
             "music": "",
             "reference_notes": "",
@@ -182,7 +210,20 @@ def read_remake(video, edit, length, pins, n_refs, **inputs):
     return Path(__file__).with_name("example_07.txt").read_text(encoding="utf-8").strip()
 
 
-def read(first_frame, last_frame, refs, length, example_audio=None, example_video=None, **inputs):
+def _caption(number):
+    return Path(__file__).with_name(f"example_{number}_caption.txt").read_text(encoding="utf-8").strip()
+
+
+def read_caption(idea, aspect_ratio):
+    inputs = IMAGE_SCENES["08"]["inputs"]
+    if idea != inputs["idea"]:
+        raise _mismatch("keyframe idea")
+    if aspect_ratio != inputs["aspect_ratio"]:
+        raise _mismatch("keyframe aspect ratio")
+    return _caption("08")
+
+
+def read(first_frame, last_frame, refs, length, example_audio=None, example_video=None, example_caption=None, **inputs):
     number = next((key for key, scene in SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]
                    and ("video" in scene) == (example_video is not None)), None)
     if number is None:
@@ -198,7 +239,13 @@ def read(first_frame, last_frame, refs, length, example_audio=None, example_vide
     if refs:
         changed.append("additional images")
     if not changed:
-        if not _matches_photo(first_frame, scene["first_frame"]):
+        if "caption" in scene:
+            # The cook's keyframe is generated. Let QA Gate reroll the still without tying it to exact pixels.
+            if first_frame is None:
+                changed.append("first frame")
+            if example_caption != _caption(scene["caption"]):
+                changed.append("keyframe caption")
+        elif not _matches_photo(first_frame, scene["first_frame"]):
             changed.append("first frame" if scene["last_frame"] else "photo")
         if not _matches_photo(last_frame, scene["last_frame"]):
             changed.append("last frame")
@@ -213,4 +260,4 @@ def read(first_frame, last_frame, refs, length, example_audio=None, example_vide
 def _mismatch(changed):
     return ValueError("The included example prompt no longer matches your %s. Choose claude or local LLM (llm input) "
                       "in provider to write a new prompt, or reopen the example to restore the sample. "
-                      "No API call was made." % changed)
+                      "This node made no API call." % changed)

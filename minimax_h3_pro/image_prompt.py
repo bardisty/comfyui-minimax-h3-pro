@@ -11,7 +11,7 @@ import re
 
 from comfy_api.latest import io, ui
 
-from . import guides, progress
+from . import example_prompt, guides, progress
 
 CATEGORY = "MiniMax H3 Pro"
 GRID = 32  # H3-Image's canvas multiple (CANVAS_MULTIPLE in comfy_extras.nodes_minimax_h3)
@@ -114,10 +114,11 @@ class H3ProImagePrompt(io.ComfyNode):
                                tooltip="hires_width and hires_height are the draft's size times this: 2.0 takes a "
                                        "4 MP draft to H3-Image's native 16 MP. Past 20 MP is outside what the model "
                                        "was made for."),
-                io.Combo.Input("provider", options=PROVIDERS, default=PROVIDERS[0],
+                io.Combo.Input("provider", options=[*PROVIDERS, example_prompt.PROVIDER], default=PROVIDERS[0],
+                               extra_dict={"h3pro_examples": example_prompt.IMAGE_SCENES},
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
                                        "ANTHROPIC_API_KEY, or ant auth login). local: the LLM connected to llm (only "
-                                       "loaded when this is selected)."),
+                                       "loaded when this is selected). Example 08 includes a caption for its 16:9 still."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="An LLM from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b (type: "
                                       "stable_diffusion). Only loaded when provider is local."),
@@ -149,7 +150,7 @@ class H3ProImagePrompt(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, llm=_UNSET, **kwargs):
-        return ["llm"] if provider != PROVIDERS[0] and enhance and llm is None else []
+        return ["llm"] if provider == PROVIDERS[1] and enhance and llm is None else []
 
     @classmethod
     def execute(cls, idea, aspect_ratio, megapixels, hires_scale, provider, claude_model, claude_effort, enhance, seed,
@@ -166,6 +167,9 @@ class H3ProImagePrompt(io.ComfyNode):
                 ratio = "1:1"
                 notes.append("- enhance is off and aspect_ratio is auto, so the canvas is 1:1; set aspect_ratio")
             notes.append("enhance is off: used your text as the caption, word for word")
+        elif provider == example_prompt.PROVIDER:
+            caption, ratio = example_prompt.read_caption(idea, aspect_ratio), aspect_ratio
+            notes.append("Used the included example prompt for the keyframe. No API call or local LLM needed.")
         else:
             claude = provider == PROVIDERS[0]
             # the request itself is part of the key, so a cached caption goes stale when the request changes

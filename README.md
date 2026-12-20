@@ -96,11 +96,11 @@ Whether a clip fits in memory also depends on its size, duration and the models 
 
 | How you get the prompt | What leaves your ComfyUI machine for prompt writing | API cost |
 | --- | --- | --- |
-| Included or finished prompt, the default in **01, 03, 04, 05, 06, 07, 09 and 10** | Nothing | None |
+| Included or finished prompt, the default in **01 and 03 through 10** | Nothing | None |
 | [Local vision model](#local-prompt-writing) | Nothing | None. The optional 8B model adds 10.59 GB. |
 | [Claude](#claude), the default writer in the other examples | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
 
-For private footage, choose a finished prompt or set **every** writer to local before queueing. Examples 08 and 12 each have two writers. To work offline, download the models first and check which [prompt guides](#prompt-guides-and-caching) you need.
+For private footage, use finished prompts or set **every** writer to local before queueing. In 08 and 12, check both `provider` menus. To work offline, download the models first and check which [prompt guides](#prompt-guides-and-caching) you need.
 
 ## Install
 
@@ -154,7 +154,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Examples
 
-Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01, 03, 04, 05, 06, 07, 09 and 10** run as supplied without a writer. **02, 08, 11 and 12** default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
+Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01 and 03 through 10** run as supplied without a writer. **02, 11 and 12** default to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
 
 <table>
   <tr>
@@ -401,8 +401,9 @@ Keep the green prompt preview active and mute the red video outputs with <kbd>Ct
 - In [03](#03-make-a-scene-from-text) and [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt** in group 2.
 - In [05](#05-make-a-photo-speak-a-recording), mute **Save pass 1** and **Save hi-res video**. Play **Trimmed recording** in group 1 and compare it with the words in **Prompt** in group 2.
 - In [07](#07-animate-a-new-character-through-a-long-shot), leave **Render the video** on and mute **Save video**. Compare the original frame and repaint in group 2, then read all three window prompts in group 3. Turn **Render the video** off to check only the repaint.
+- In [08](#08-make-a-film-shot-from-text), mute **Save the finished 2K shot** and **Write the ProRes master**. Leave **Before the 2K pass** muted. Queue to read **Keyframe caption** in group 1. Approve the still in group 3 to save it and see **Video prompt** in group 4. For the caption alone, also mute **Save the keyframe** and **Video prompt** before queueing.
 
-The green **Prompt** preview starts blank. Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste the full prompt into `idea` and make your changes there. Unmute the video outputs and queue again to render.
+Green text previews start blank. After you queue, check each writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste the full prompt into `idea` and make your changes there. Unmute the video outputs and queue again to render.
 
 | Control | What happens when you turn it off |
 | --- | --- |
@@ -413,7 +414,7 @@ The green **Prompt** preview starts blank. Queue once to read the prompt and che
 
 ## Credentials
 
-Skip this section for the default runs of **01, 03, 04, 05, 06, 07, 09 and 10**. To have the pack write a prompt, choose one of the following options.
+Skip this section for the default runs of **01 and 03 through 10**. To have the pack write a prompt, choose one of the following options.
 
 ### Local prompt writing
 
@@ -433,7 +434,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, 01, 03, 04, 05, 06, 07, 09 and 10 work as supplied once you have the required weights. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
+For **offline use**, 01 and 03 through 10 work as supplied once you have the required weights. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. To write your own captions offline, run **H3-Image Prompt** once while online with the local writer selected and `enhance` on. This caches its two reference files. The included caption in 08 skips this download.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -464,6 +465,7 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](examples/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
 | Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](examples/media/knight_turbo.mp4). |
 | Example 07 says the included prompt no longer matches | The three prompts depend on the dancer clip, frame 72, the Santa repaint instructions, the idea and the window settings. [Choose a writer](#credentials) for your changes or reopen the example to restore the sample. |
+| Example 08 stops at the still or video prompt | At **QA Gate**, click **Approve & continue**. If a prompt no longer matches, [choose a writer](#credentials) in group 4 for new action or dialogue. For a new keyframe idea or aspect ratio, change the writer in both groups 1 and 4. |
 | I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or reopen the updated example from **Browse Templates**. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
@@ -636,17 +638,29 @@ To edit a window by hand, copy all three parts from **Prompt** into `idea`. Keep
 
 [Workflow JSON](examples/08_make_a_film_shot_from_text.json)&emsp;[All examples](#examples)
 
-Two lines describe the opening frame and what happens next. Approving the still first lets you settle the composition and likeness before spending time on video generation.
+Start with a still, then decide what happens in the next five seconds. Here's the entire idea for the opening frame in **H3-Image Prompt**.
 
-1. **Generate the keyframe.** **H3-Image Prompt** expands the still caption. H3-Image renders it at native 16 MP (`5344x3008`) in under a minute on the test machine. This avoids the synthetic eyes and hard sharpening seen in 4 MP drafts.
-2. **Review the still.** [Photo Finish](https://github.com/bardisty/comfyui-photo-finish)'s **QA Gate** pauses the run. Try new seeds until the face and framing look right, then approve the image.
-3. **Render the shot.** **Context-IR Prompt** reads the keyframe and writes the prompt with the spoken line. **Image to Video** locks frame 0 to the keyframe and renders five seconds of video with sound at 768p using Quality (30 steps).
-4. **Refine at 2K.** **Hi-Res Pass** uses the base `fl2va` model at `2016x1152` with 12 `euler` steps, denoise `0.45` and no Turbo LoRA. It preserves the full-resolution keyframe and first-pass audio. Here, `euler` avoids the sharpening halos seen with `res_multistep` while preserving skin texture and motion.
-5. **Export.** [FilmComp](https://github.com/bardisty/comfyui-filmcomp)'s **Write Video** saves a 10-bit ProRes 422 HQ master alongside the MP4.
+> A street-food cook in her fifties glances at the camera mid-toss, noodles in the air above a blackened wok. Her sleeves are rolled up and a cloth holds back her hair. Waist-up film still at a busy night market, with flames under the wok and steam rising through warm lantern light.
+
+Leave both `provider` menus on `included example prompt`. You'll need [seven models](#downloads-and-render-times), [Photo Finish](https://github.com/bardisty/comfyui-photo-finish) and [FilmComp](https://github.com/bardisty/comfyui-filmcomp). No input media, API key or local prompt writer needed.
+
+1. **Queue the workflow.** Both green previews start blank. In group 1, compare the idea with the [full keyframe caption](minimax_h3_pro/example_08_caption.txt) beside it. H3-Image renders that caption at 16 MP (`5344x3008`). This took under a minute on the test machine and gave more natural eyes than the 4 MP drafts.
+2. **Choose the opening frame.** The run pauses at **QA Gate** in group 3. Click **New seed & run** to try another composition with the same caption. Click **Approve & continue** when you like the framing and expression.
+3. **Check the action and dialogue.** In group 4, compare the three sentences and spoken line in **Context-IR Prompt** with the [full video prompt](minimax_h3_pro/example_08.txt). The included text stays fixed across takes. You can [check both prompts before rendering video](#check-a-prompt-before-rendering).
 
 ![A street-food cook tosses noodles in a flaring wok at a night market, then looks up at the camera and speaks](docs/images/wok.webp)
 
-[Watch with sound](docs/images/wok.mp4). She says, "Thirty seconds on the fire. Any longer and they go soft."
+[Watch the earlier render with sound](docs/images/wok.mp4). The new sample prompts describe the same setup and keep her line, “Thirty seconds on the fire. Any longer and they go soft.”
+
+**Try one change**
+
+- **Keep the still and change her line.** [Choose a writer](#credentials) in group 4 only. Replace `dialogue` with `cook: [English] Hungry? Grab a bowl.` The writer sees your approved frame and text.
+- **Direct a new shot.** Choose a writer in both groups. In group 1, try “A baker holds up a fresh loaf in the morning light.” In group 4, try “She breaks it in half and smiles as steam rises.” Clear the cook's dialogue. If you select Claude for both, Anthropic receives the still idea first, then the approved frame and video instructions.
+- **Edit the text yourself.** Paste the caption into `idea` in group 1 and turn off `enhance` there. Paste the full video prompt into `idea` in group 4 and clear `dialogue`. Edit the words inside the `<d>` tags to change what she says.
+
+**How the two passes work**
+
+**Image to Video** locks the approved still to frame 0 and renders at 768p with sound using Quality (30 steps). **Hi-Res Pass** uses the base `fl2va` model at `2016x1152` with 12 `euler` steps, denoise `0.45` and no Turbo LoRA. Here, `euler` avoided the sharpening halos seen with `res_multistep`. The second pass uses the original still for the larger first frame and keeps the first pass's audio. FilmComp saves a 10-bit ProRes 422 HQ master alongside the MP4.
 
 To inspect the first pass, select **Before the 2K pass** and press <kbd>Ctrl</kbd>+<kbd>M</kbd>. It starts muted to skip the extra decode.
 
@@ -824,7 +838,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. With a first frame connected and `enhance` on, you can leave `idea` blank to let the writer suggest motion. Text-to-video needs an idea. You can also paste a finished prompt for validation.
 
-- **Provider.** Examples [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text), [04](#04-fill-the-gap-between-two-frames), [05](#05-make-a-photo-speak-a-recording) and [06](#06-add-a-hi-res-pass-to-a-finished-video) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** Examples [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text), [04](#04-fill-the-gap-between-two-frames), [05](#05-make-a-photo-speak-a-recording), [06](#06-add-a-hi-res-pass-to-a-finished-video) and [08](#08-make-a-film-shot-from-text) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Recording.** The optional `example_audio` input checks the trimmed recording locally in Example 05. For lip sync in your own workflow, connect audio to `drive_audio` on **Image to Video**. The prompt writer uses the words you enter in `dialogue`.
 - **Video.** The optional `example_video` input checks the file locally before reusing the knight prompt in Example 06. Neither writer receives video through this input.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
@@ -840,6 +854,8 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 </details>
 
 **H3-Image Prompt** expands a short idea into the long caption H3-Image was trained on by running MiniMax's own prompt expander instructions (`MiniMax-H3-Image-PE`) on Claude or a local LLM. Keeps quoted text, names, counts, and stated styles intact, picks one of H3-Image's aspect ratios unless you set one yourself, and outputs canvas dimensions for a draft (4 MP by default) and a hi-res pass (2x width and height, H3-Image's native 16 MP).
+
+[Example 08](#08-make-a-film-shot-from-text) opens with an included 16:9 caption. Select a writer to expand a different idea, or turn off `enhance` and set `aspect_ratio` to use your own text word for word.
 
 <details>
 <summary>View the H3-Image Prompt node</summary>

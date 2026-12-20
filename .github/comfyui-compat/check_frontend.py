@@ -222,7 +222,8 @@ class Run:
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
             if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
                            "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json",
-                           "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json"):
+                           "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json",
+                           "08_make_a_film_shot_from_text.json"):
                 self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
@@ -249,6 +250,7 @@ class Run:
           const length = canvas?.getInputNode(canvas.findInputSlot("seconds"));
           const trim = find("TrimAudioDuration");
           const video = find("LoadVideo");
+          const still = find("MiniMaxH3ProImagePrompt");
           const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, remake ? "soundtrack" : "music"), "Piano"]];
           if (remake) {
             edits.push([widget(video, "file"), "knight_turbo.mp4"], [widget(find("PrimitiveInt"), "value"), 84],
@@ -269,6 +271,22 @@ class Run:
             edits.push([widget(video, "file"), "dancer_1949.mp4"], [widget(length, "expression"), "a / 12"]);
           } else {
             edits.push([length ? widget(length, "value") : widget(canvas, "seconds"), 8]);
+          }
+          if (still) {
+            const freshStill = window.LiteGraph.createNode(still.type);
+            if (widget(freshStill, "provider").options.values.includes(included)) return "ordinary caption nodes offer the sample";
+            if (!widget(still, "preview_text")?.value.includes("Ready to render")) return "missing caption notice";
+            edits.push([widget(still, "idea"), "A lighthouse."], [widget(still, "aspect_ratio"), "1:1"],
+                       [widget(still, "provider"), "claude"], [widget(still, "enhance"), false]);
+            // Keep both writers and previews. Stand in for the approved still on CPU without the external packs.
+            for (const n of [...graph.nodes]) {
+              if (![still, canvas, writer].includes(n) && n.type !== "PreviewAny") graph.remove(n);
+            }
+            const frame = window.LiteGraph.createNode("EmptyImage");
+            graph.add(frame);
+            widget(frame, "width").value = 1344;
+            widget(frame, "height").value = 768;
+            frame.connect(0, canvas, canvas.findInputSlot("first_frame"));
           }
           if (trim) {
             const duration = widget(length, "value");
@@ -313,6 +331,10 @@ class Run:
                 self.fail(mode, f"{wf.name}: the saved clip did not set the expected duration and hi-res size")
             if number == "07" and not any(out.get("images") for out in entry["outputs"].values()):
                 self.fail(mode, f"{wf.name}: the original frame did not reach the image preview")
+            if number == "08":
+                caption = (self.pack / "minimax_h3_pro/example_08_caption.txt").read_text(encoding="utf-8").strip()
+                if caption not in texts:
+                    self.fail(mode, f"{wf.name}: the keyframe caption did not reach its preview")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(
