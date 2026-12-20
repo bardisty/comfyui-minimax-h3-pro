@@ -70,7 +70,7 @@ If you change a script in `web/`, test it in ComfyUI under both the classic canv
 
 ### Nodes
 
-Nodes use ComfyUI's V3 API (`io.ComfyNode` from `comfy_api.latest`), belong to the `MiniMax H3 Pro` category, and register in `MiniMaxH3ProExtension.get_node_list()` in `minimax_h3_pro/nodes.py`. Give every node a `node_id` starting with `MiniMaxH3Pro` and a `display_name` ending in `(H3 Pro)`. Both `web/run_info.js` and `check_examples.py` match nodes on the `MiniMaxH3Pro` prefix.
+Nodes use ComfyUI's V3 API (`io.ComfyNode` from `comfy_api.latest`), belong to the `MiniMax H3 Pro` category, and register in `MiniMaxH3ProExtension.get_node_list()` in `minimax_h3_pro/nodes.py`. Give every node a `node_id` starting with `MiniMaxH3Pro` and a `display_name` ending in `(H3 Pro)`. The report extension checks both the category and the ID prefix because KJNodes' `MiniMaxH3PromptWeight` shares that prefix.
 
 ComfyUI stores widget values by position in saved workflows, so append new widgets at the end of `inputs` with defaults (and `advanced=True` when they rarely need changing) instead of inserting them in the middle. If a breaking schema change is unavoidable, call it out in the pull request.
 

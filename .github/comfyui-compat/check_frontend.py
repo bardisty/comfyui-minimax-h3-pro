@@ -15,6 +15,7 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
      smoke run starts with ComfyUI's cache cleared (check_backend.py ran the same prompt), and every node its
      expect_text lists must report. With stage_event set, the run also starts by sending that event (the pack's live
      stage text) to the pack's nodes, which must show it, and each node's report must then replace it
+  6. switches tabs while a simulated run is in progress and checks reports, interruptions and errors
 Any uncaught error from one of the pack's scripts fails the run.
 
 usage: python check_frontend.py --url http://127.0.0.1:8188 --pack-dir PATH --config compat.json [--shots DIR]
@@ -29,6 +30,8 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+from check_interactions import check_registration, check_saved_provider, check_workflow_tabs
 
 MARK = "compat check: report line"
 STAGE_MARK = "compat check: stage text"
@@ -54,11 +57,6 @@ NOTE_FIT_JS = """async () => {
 
 def post_json(url, data):
     req = urllib.request.Request(url, json.dumps(data).encode(), {"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=30).read()
-
-
-def post_setting(url, key, value):
-    req = urllib.request.Request(f"{url}/settings/{key}", json.dumps(value).encode(), {"Content-Type": "application/json"})
     urllib.request.urlopen(req, timeout=30).read()
 
 
@@ -97,9 +95,20 @@ class Run:
         return mine
 
     def open(self, browser, mode):
-        post_setting(self.url, "Comfy.TutorialCompleted", True)
-        post_setting(self.url, "Comfy.VueNodes.Enabled", mode == "nodes2")
         page = browser.new_page(viewport={"width": 1600, "height": 1000})
+
+        # Keep each layout and popup preference local to the test page, including on failure.
+        def browser_settings(route):
+            if route.request.method != "GET":
+                return route.continue_()
+            response = route.fetch()
+            settings = response.json()
+            settings["Comfy.TutorialCompleted"] = True
+            settings["Comfy.VueNodes.Enabled"] = mode == "nodes2"
+            settings["Comfy.Notification.ShowVersionUpdates"] = False
+            route.fulfill(response=response, json=settings)
+
+        page.route("**/api/settings", browser_settings)
         page.on("pageerror", lambda e: self.errors.append((mode, f"page error: {e}\n{getattr(e, 'stack', '')}")))
         page.on("console", lambda m: m.type == "error" and self.errors.append(
             (mode, f"console error: {m.text} @ {m.location.get('url', '')}")))
@@ -113,6 +122,8 @@ class Run:
             arg=first, timeout=180_000)
         page.wait_for_timeout(1500)
         page.keyboard.press("Escape")
+        if page.evaluate("app.ui.settings.getSettingValue('Comfy.VueNodes.Enabled')") != (mode == "nodes2"):
+            self.fail(mode, "ComfyUI did not apply the requested node layout")
         # note which nodes the server's "executed" messages reach, to explain a missing report
         page.evaluate("""() => {
           window.__compat = { executed: {} };
@@ -130,6 +141,8 @@ class Run:
                 self.fail(mode, f"extension {want} did not register")
         if "MiniMaxH3Pro.Samples" in names:
             self.check_sample_links(page, mode)
+        if "MiniMaxH3Pro.RunInfo" in names:
+            check_registration(page)
 
     def check_sample_links(self, page, mode):
         """Older MiniMax and FilmComp copies link to the dancer under the former template folder."""
@@ -217,7 +230,6 @@ class Run:
             return False
 
     def check_examples_load(self, page, mode):
-        prefix = self.cfg.get("node_prefix", "\0")
         samples = set()
         for wf in sorted((self.pack / self.cfg.get("examples_dir", "example_workflows")).glob("*.json")):
             data = json.loads(wf.read_text(encoding="utf-8"))
@@ -225,12 +237,12 @@ class Run:
                 samples.add((wf.name, s["file"].rpartition("/")[2]))
             try:
                 missing = page.evaluate(
-                    """async ({data, name, prefix}) => {
+                    """async ({data, name, nodes}) => {
                       await window.app.loadGraphData(data, true, true, name);
                       await new Promise(r => setTimeout(r, 300));
                       const reg = window.LiteGraph.registered_node_types;
-                      return window.app.rootGraph.nodes.filter(n => n.type?.startsWith(prefix) && !reg[n.type]).map(n => n.type);
-                    }""", {"data": data, "name": wf.stem, "prefix": prefix})
+                      return window.app.rootGraph.nodes.filter(n => nodes.includes(n.type) && !reg[n.type]).map(n => n.type);
+                    }""", {"data": data, "name": wf.stem, "nodes": self.nodes})
             except Exception as e:  # noqa: BLE001
                 self.fail(mode, f"{wf.name} did not open: {e}")
                 continue
@@ -309,6 +321,8 @@ class Run:
         }""", wf.stem.split("_")[0])
         if problem:
             self.fail(mode, f"{wf.name}: API import: {problem}")
+        elif wf.name.startswith("03_"):
+            check_saved_provider(page)
 
     def check_included_prompt(self, page, mode, wf):
         """Check prompt controls and run previews that don't need model weights on CPU."""
@@ -598,26 +612,27 @@ class Run:
         if not self.fe.get("stage_event"):
             return
         page.evaluate(
-            """({event, prefix, mark, widget}) => {
+            """({event, nodes, mark, widget}) => {
               const api = window.comfyAPI.api.api;
               window.__compatStage = {};  // node id -> whether its box showed the stage it was sent
               const start = (e) => {
                 api.removeEventListener('execution_start', start);
                 const graph = window.app.rootGraph;
                 for (const node of graph.nodes) {
-                  if (!node.type?.startsWith(prefix)) continue;
+                  if (!nodes.includes(node.type)) continue;
                   api.dispatchCustomEvent(event, {node: String(node.id), text: mark, prompt_id: e.detail?.prompt_id, workflow_id: graph.id});
                   window.__compatStage[String(node.id)] = String(node.widgets?.find(w => w.name === widget)?.value ?? '').includes(mark);
                 }
               };
               api.addEventListener('execution_start', start);
-            }""", {"event": self.fe["stage_event"], "prefix": self.cfg.get("node_prefix", "\0"), "mark": STAGE_MARK,
+            }""", {"event": self.fe["stage_event"], "nodes": self.nodes, "mark": STAGE_MARK,
                    "widget": (self.fe.get("report_widget") or {}).get("widget", "preview_text")})
 
     def check_reports_after_run(self, page, mode, label, entry, expect=()):
         report = dict(self.fe.get("report_widget") or {})
         if not report.get("prefix"):
             return
+        report["nodes"] = self.nodes
         if self.fe.get("stage_event"):
             report["stageMark"] = STAGE_MARK
         texty = [nid for nid, o in entry.get("outputs", {}).items() if o.get("text")]
@@ -630,7 +645,7 @@ class Run:
               const out = [];
               for (const id of ids) {
                 const node = window.app.rootGraph.getNodeById(isNaN(+id) ? id : +id);
-                if (!node || !node.type?.startsWith(report.prefix) || (report.skip || []).includes(node.type)) continue;
+                if (!node || !report.nodes.includes(node.type) || (report.skip || []).includes(node.type)) continue;
                 const w = node.widgets?.find(w => w.name === report.widget);
                 if (!w) { out.push(`${node.type} (#${id}) shows no ${report.widget} after the run`); continue; }
                 const v = (w.value != null ? String(w.value) : "") + (w.element?.textContent ?? "") + (w.element?.querySelector?.("textarea")?.value ?? "");
@@ -653,7 +668,7 @@ class Run:
               const out = [];
               for (const [id, output] of Object.entries(outputs)) {
                 const node = window.app.rootGraph.getNodeById(isNaN(+id) ? id : +id);
-                if (!node || !node.type?.startsWith(report.prefix) || (report.skip || []).includes(node.type)) continue;
+                if (!node || !report.nodes.includes(node.type) || (report.skip || []).includes(node.type)) continue;
                 const seen = window.__compat?.executed?.[id];
                 let manual;
                 try {
@@ -696,11 +711,17 @@ class Run:
                 self.shot(page, f"{mode}-{wf.stem}")
                 print(f"[{mode}] {name} ran")
 
+    def check_progress(self, page, mode):
+        if self.fe.get("stage_event"):
+            check_workflow_tabs(page, self.fe["stage_event"])
+            print(f"[{mode}] workflow tabs, interruption and failure reports passed")
+
     def main(self):
         with urllib.request.urlopen(self.url + "/object_info", timeout=60) as r:
             info = json.loads(r.read())
         prefix = self.cfg["node_prefix"]
-        self.nodes = sorted(k for k in info if k.startswith(prefix))
+        self.nodes = sorted(k for k, v in info.items()
+                            if k.startswith(prefix) and v.get("python_module") == f"custom_nodes.{self.name}")
         if not self.nodes:
             sys.exit(f"no {prefix} nodes are registered; run check_backend.py first")
         modes = self.fe.get("modes", ["classic", "nodes2"])
@@ -713,7 +734,8 @@ class Run:
                 except Exception as e:  # noqa: BLE001
                     self.fail(mode, f"ComfyUI did not finish loading in the browser: {e}")
                     continue
-                for step in (self.check_extensions, self.check_nodes, self.check_examples_load, self.run_graphs):
+                for step in (self.check_extensions, self.check_nodes, self.check_examples_load,
+                             self.run_graphs, self.check_progress):
                     try:
                         step(page, mode)
                     except Exception as e:  # noqa: BLE001
@@ -728,7 +750,6 @@ class Run:
             print(f"{len(others)} other console error(s) from the page (not failing the run):")
             for t in others[:20]:
                 print("  ", t[:300])
-        post_setting(self.url, "Comfy.VueNodes.Enabled", False)
         if self.fails:
             print(f"{len(self.fails)} problem(s)")
             sys.exit(1)
