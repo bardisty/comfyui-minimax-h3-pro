@@ -2,6 +2,30 @@
 
 What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-minimax-h3-pro/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.8.2 are only on that page.
 
+## 0.10.0: Included prompts for all 12 examples
+
+All 12 examples now run without an API key or a local prompt writer. Open a fresh copy from Browse Templates to see how a short idea became the full prompt. Saved workflows keep their original provider, so older copies can still use Claude credit.
+
+### Before you update
+
+- **Workflows saved in 0.9.0** need no changes. To try the included prompts, open the updated examples from **Workflow > Browse Templates**. You still need the models and any other node packs listed in each example.
+- **Template files** moved from `examples/` to `example_workflows/`. Update any scripts or bookmarks that use the old path. ComfyUI still lists the same 12 templates.
+
+### New
+
+- **Context-IR Prompt**, **H3-Image Prompt** and **Remake Prompt** start with `provider` set to `included example prompt` in the updated examples. The green previews start blank and fill in as each prompt node runs. If you change the scene, the node explains what changed and how to choose a writer. It never switches to Claude automatically.
+- **Example 03** shows the three sentences, two lines of dialogue and music cue behind the knight ordering ice cream. Queue it to see the full prompt. To write your own scene, choose Claude or a local model and start with one sentence. To edit the prompt by hand, paste the full text into `idea` and clear `dialogue` and `music`.
+- **Example 05** adds a **Trimmed recording** player so you can hear the 6.45-second excerpt used for lip sync and adjust the trim before rendering.
+- **Example 08** includes both the keyframe caption and the video prompt. You can try different seeds for the still with the same caption. The video prompt appears after you approve the still in **QA Gate**.
+
+### Improved
+
+- **Example 02** labels the four portraits by picture number so you can see which views keep each face consistent across the cut. You can change either person's seed and preview the new portraits before rendering the video.
+- **Examples 06 and 10** count the frames in your 24 fps clip to set the duration of the hi-res pass. Both trim any padding before saving.
+- **Examples 07, 11 and 12** show the original frame beside the repaint so you can check the pose and framing before rendering. Example 12 includes all three swap prompts and the face prompt.
+- **Examples 09 and 10** show the short inputs beside the full prompt shared by both benchmark runs. The notes explain how loading the model on the first step can affect the timing comparison.
+- **Sample media** links in older workflow notes update when you open the workflow, including FilmComp Example 09. If you replaced a sample with your own file of the same name, rename your copy in `ComfyUI/input/` and reopen the template to restore the original.
+
 ## 0.9.0: Ready-to-run examples, stop switches and live progress
 
 The example workflows are ready to run, the prompt writers have stop switches, and nodes show live progress. Opening an example copies its sample images, videos and audio into ComfyUI/input/. If a saved workflow uses Sampling Preset for a hi-res pass, pick the preset again, because both hi-res presets were renamed. API-format prompts saved before 0.9.0 need enabled: true on Context-IR Prompt and Remake Prompt.
