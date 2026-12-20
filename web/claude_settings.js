@@ -105,6 +105,22 @@ function matchesRemake(node, scene, controls) {
     && !["ref_2", "ref_3", "ref_4"].some((name) => source(node, name));
 }
 
+// Example 02 assigns two consecutive picture slots to each person. Seeds can change freely.
+function matchesPortraits(node, portraits) {
+  const photo = source(source(node, "first_frame"), "first_frame");
+  const refs = node.inputs.filter((i) => i.link != null && i.name.startsWith("character_refs."));
+  if (refs.length !== 2 * portraits.length) return false;
+  return portraits.every((expected, index) => {
+    const front = "character_refs.picture_" + (2 + index * 2);
+    const side = "character_refs.picture_" + (3 + index * 2);
+    const generator = source(node, front);
+    return generator?.comfyClass === "MiniMaxH3ProGenerateReferences" && source(generator, "image") === photo
+      && source(node, side) === generator && node.getInputLink(node.findInputSlot(front))?.origin_slot === 0
+      && node.getInputLink(node.findInputSlot(side))?.origin_slot === 1
+      && Object.entries(expected).every(([key, v]) => !linked(generator, key) && widget(generator, key)?.value === v);
+  });
+}
+
 function sceneStatus(node, scene) {
   const value = (name) => name === "idea" ? inputText(node, name) : widget(node, name)?.value;
   const image = node.comfyClass === IMAGE;
@@ -117,7 +133,10 @@ function sceneStatus(node, scene) {
   const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
   if (remake && !remake.render?.value) return film ? "Repaint only. Turn on enabled to run the swap."
     : "Repaint only. Turn on Render the video to use the window prompts.";
-  if (!image && !remake && !value("enabled")) return "Writing is off. Turn on enabled to render.";
+  if (scene.portraits && !(widget(source(node, "enabled"), "value")?.value ?? value("enabled"))) {
+    return "Reference views only. Turn on Render the video to use the prompt.";
+  }
+  if (!image && !remake && !scene.portraits && !value("enabled")) return "Writing is off. Turn on enabled to render.";
   const finished = remake ? /subject_definitions:/ : /integrated_multimodal_description:|subject_definitions:/;
   if ((!remake && !value("enhance")) || (!image && finished.test(value("idea")))) {
     return "Using the text in idea as written. No API call.";
@@ -125,6 +144,7 @@ function sceneStatus(node, scene) {
   if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
   if (value("provider") === CLAUDE) {
     if (image) return "Claude receives your keyframe idea. A new caption uses API credit.";
+    if (scene.portraits) return "Claude receives your photo, connected reference views and text. A new prompt uses API credit.";
     if (scene.caption) return "Claude receives your keyframe and text. A new video prompt uses API credit.";
     if (scene.swap) return "Claude receives your text, the head crop and the full repaint. A new face prompt uses API credit.";
     if (remake) return "Claude receives your text, the repaint and a contact sheet for each window. New prompts use API credit.";
@@ -185,9 +205,10 @@ function sceneStatus(node, scene) {
   // The server checks the clip and counts its decoded frames when duration is automatic.
   const seconds = scene.video && timing.expression ? scene.length / 24 : timing.seconds?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
-  const canvasChanged = frameChanged || frames !== scene.length
-    || node.inputs?.some((i) => i.link != null && i.name.startsWith("character_refs."));
-  if (canvasChanged) return CHOOSE_WRITER;
+  if (frameChanged || frames !== scene.length) return CHOOSE_WRITER;
+  if (scene.portraits) {
+    if (!matchesPortraits(node, scene.portraits)) return CHOOSE_WRITER + "\nCheck the picture order in reference_notes.";
+  } else if (node.inputs?.some((i) => i.link != null && i.name.startsWith("character_refs."))) return CHOOSE_WRITER;
   return "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
 }
 
@@ -208,6 +229,13 @@ function watchExample(node) {
     Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
   }
   const upstream = Object.values(textWidgets(node, "idea"));
+  if (node._h3proExample.portraits) {
+    upstream.push(widget(source(node, "enabled"), "value"));
+    node._h3proExample.portraits.forEach((expected, index) => {
+      const generator = source(node, "character_refs.picture_" + (2 + index * 2));
+      upstream.push(...Object.keys(expected).map((key) => widget(generator, key)));
+    });
+  }
   if (node._h3proExample.swap) upstream.push(faceSwitch(node));
   if (!remake) upstream.push(...FRAMES.map((name) => frameWidget(node, name)));
   const swap = source(node, "example_swap");

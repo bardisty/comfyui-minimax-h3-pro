@@ -40,6 +40,30 @@ SCENES = {
             "prompt_format": "auto",
         },
     },
+    "02": {
+        "first_frame": "ship_deck_couple_1930s.jpg",
+        "last_frame": None,
+        "length": 158,
+        "portraits": [
+            {"subject": "the man in round glasses", "view_1": "front portrait", "view_2": "three-quarter right",
+             "enabled": True, "extra": "", "tone": "auto"},
+            {"subject": "the woman in the dark hat", "view_1": "front portrait", "view_2": "three-quarter left",
+             "enabled": True, "extra": "", "tone": "auto"},
+        ],
+        "inputs": {
+            "idea": "On the deck of an ocean liner. The man turns to the woman and speaks to her quietly. Then cut "
+                    "to a close-up of the woman from the front: she turns toward him, her face lighting up in a smile, "
+                    "the pearls catching the light. The picture stays black and white, like the photo.",
+            "dialogue": 'The man, softly: "We\'ll see the harbor lights tonight."',
+            "camera": "auto",
+            "motion": "natural",
+            "sound": "effects & ambience, no music",
+            "music": "",
+            "reference_notes": "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, "
+                               "made from the photo.",
+            "prompt_format": "ref2va",
+        },
+    },
     "03": {
         "first_frame": None,
         "last_frame": None,
@@ -224,6 +248,32 @@ def _matches_photo(frame, filename):
     return any(torch.equal(actual, fit_image(photo, width, height, fit)) for fit in FITS)
 
 
+def _matches_portraits(hidden, ref_names, portraits):
+    # Example 02 lets users reroll either person's views. Check the source and wiring of the views
+    # in the queued graph, since comparing generated pixels would tie the prompt to one seed and GPU.
+    graph = getattr(hidden, "prompt", None) or {}
+    writer = graph.get(str(getattr(hidden, "unique_id", "")), {}).get("inputs", {})
+    slots = [f"picture_{i}" for i in range(2, 2 + 2 * len(portraits))]
+    if ref_names != slots:
+        return False
+    first = writer.get("first_frame")
+    if not first or first[1] != 0:
+        return False
+    photo = graph.get(first[0], {}).get("inputs", {}).get("first_frame")
+    for i, expected in enumerate(portraits):
+        front = writer.get("character_refs." + slots[2 * i])
+        side = writer.get("character_refs." + slots[2 * i + 1])
+        if not front or front[1] != 0 or side != [front[0], 1]:
+            return False
+        generator = graph.get(front[0], {})
+        inputs = generator.get("inputs", {})
+        if generator.get("class_type") != "MiniMaxH3ProGenerateReferences" or not photo or inputs.get("image") != photo:
+            return False
+        if any(inputs.get(name) != value for name, value in expected.items()):
+            return False
+    return True
+
+
 def _matches_audio(audio, sample):
     if sample is None:
         return audio is None
@@ -289,7 +339,7 @@ def read_caption(idea, aspect_ratio):
 
 
 def read(first_frame, last_frame, ref_names, length, example_audio=None, example_video=None, example_caption=None,
-         example_swap=None, **inputs):
+         example_swap=None, hidden=None, **inputs):
     number = next((key for key, scene in SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]
                    and ("video" in scene) == (example_video is not None)), None)
     if number is None:
@@ -312,7 +362,10 @@ def read(first_frame, last_frame, ref_names, length, example_audio=None, example
         if changed:
             raise _mismatch(", ".join(changed))
         return _prompt(scene["prompt"])
-    if ref_names:
+    if "portraits" in scene:
+        if not _matches_portraits(hidden, ref_names, scene["portraits"]):
+            changed.append("character references or picture order")
+    elif ref_names:
         changed.append("additional images")
     if not changed:
         if "caption" in scene:

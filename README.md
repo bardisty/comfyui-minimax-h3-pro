@@ -19,7 +19,7 @@
   <a href="#nodes">Nodes</a>
 </p>
 
-MiniMax H3 Pro is a free, open-source community project independent of MiniMax. Its [15 nodes](#nodes) and [12 workflows](#examples) extend ComfyUI's built-in H3 support. You can [make your first video](#quick-start) without an account, subscription or API key.
+MiniMax H3 Pro is a free, open-source community project independent of MiniMax. Its [15 nodes](#nodes) and [12 workflows](#examples) extend ComfyUI's built-in H3 support. Every example includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
 
 ## From an idea to a talking photograph
 
@@ -96,9 +96,9 @@ Whether a clip fits in memory also depends on its size, duration and the models 
 
 | How you get the prompt | What leaves your ComfyUI machine for prompt writing | API cost |
 | --- | --- | --- |
-| Included or finished prompt, the default in **01 and 03 through 12** | Nothing | None |
+| Included or finished prompt, the default in **all 12 examples** | Nothing | None |
 | [Local vision model](#local-prompt-writing) | Nothing | None. The optional 8B model adds 10.59 GB. |
-| [Claude](#claude), the default writer in Example 02 | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
+| [Claude](#claude) for a new prompt | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
 
 For private footage, use finished prompts or set **every** writer to local before queueing. In 08 and 12, check both `provider` menus. To work offline, download the models first and check which [prompt guides](#prompt-guides-and-caching) you need.
 
@@ -154,7 +154,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Examples
 
-Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. **01 and 03 through 12** run as supplied without a writer. Only **02** defaults to Claude. [Switch to local writing](#local-prompt-writing) before queueing if you want to keep your prompts and pictures on your machine.
+Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. All 12 examples include the prompts they need. To change a scene, [choose a writer](#credentials) or edit the full prompt yourself.
 
 <table>
   <tr>
@@ -215,7 +215,7 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
   </tr>
 </table>
 
-Opening a template or dragging in its JSON copies the required [sample media](examples/media) into `ComfyUI/input/`. Existing files stay untouched. Zoom in on **Read me** at the top left (**Start here** in 12). In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
+Opening a template or dragging in its JSON copies the required [sample media](examples/media) into `ComfyUI/input/`. Existing files stay untouched. Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
 
 <details>
 <summary>Node colors and keyboard shortcuts</summary>
@@ -379,6 +379,7 @@ To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.
 [Choose Claude or a local vision model](#credentials) before you queue. Open **Context-IR Prompt** and leave `enabled` and `enhance` on.
 
 - **With a photo**, the writer can see the people and the setting. In [Example 01](examples/01_animate_an_old_photo.json), set `provider` to your writer. Keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
+- **With a cut**, describe what the next shot shows. In [Example 02](#02-keep-faces-through-a-cut), try “She points out to sea. Cut to the man in close-up as he lowers his pipe and follows her gaze.” Clear `dialogue` and keep the four reference views.
 - **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and set `provider` to your writer. Give `idea` a setting, a subject and an action. Replace or clear the sample `dialogue` and `music`. For the [astronaut scene](#make-it-your-own), try adding `astronaut: [English] Another cup, please.` to `dialogue`.
 - **With two frames**, open [Example 04](examples/04_fill_the_gap_between_frames.json) and set `provider` to your writer. The pictures already show how the shot starts and ends. Use `idea` to describe what happens in between, such as “She gives him a quick sideways glance, then goes back to watching the passing cars.”
 - **With a recording**, open [Example 05](examples/05_make_a_photo_speak.json) and set `provider` to your writer. Keep the recording and `dialogue` together. Change just `idea` to “She looks into the camera and smiles as she finishes speaking.”
@@ -398,6 +399,7 @@ The **Prompt** preview shows the full text H3 uses. To change the action, edit y
 Keep the green prompt preview active and mute the red video outputs with <kbd>Ctrl</kbd>+<kbd>M</kbd>.
 
 - In [01](#01-animate-an-old-photo) and [04](#04-fill-the-gap-between-two-frames), mute **Save pass 1** and **Save hi-res video**. Look for the fitted frames in group 1 and **Prompt** in group 2.
+- In [02](#02-keep-faces-through-a-cut), mute **Save pass 1** and **Save hi-res video**. Leave **Render the video** on to see the four portraits in group 2 and **Prompt** in group 3. Turn it off to check just the portraits.
 - In [03](#03-make-a-scene-from-text) and [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt** in group 2.
 - In [05](#05-make-a-photo-speak-a-recording), mute **Save pass 1** and **Save hi-res video**. Play **Trimmed recording** in group 1 and compare it with the words in **Prompt** in group 2.
 - In [07](#07-animate-a-new-character-through-a-long-shot) and [11](#11-change-the-world-around-a-long-shot), leave **Render the video** on and mute **Save video**. Compare the original frame and repaint in group 2, then read all three window prompts in group 3. Turn **Render the video** off to check only the repaint.
@@ -415,7 +417,7 @@ Green text previews start blank. After you queue, check each writer's report for
 
 ## Credentials
 
-Skip this section for the default runs of **01 and 03 through 12**. To have the pack write a prompt, choose one of the following options.
+You can skip this section for all 12 examples as supplied. To write a new prompt from a short idea, choose a local model or Claude.
 
 ### Local prompt writing
 
@@ -425,7 +427,7 @@ Skip this section for the default runs of **01 and 03 through 12**. To have the 
 
 ### Claude
 
-Claude is the default provider for automatic writing. [Review what gets sent](#privacy-and-cost) before queueing. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
+New prompt nodes default to Claude. The example workflows open with their included prompts. [Review what gets sent](#privacy-and-cost) before queueing with Claude. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
 
 1. `ComfyUI/user/anthropic_api_key.txt` (read only by ComfyUI, handy if you want a dedicated key separate from your shell).
 2. The `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` environment variable. ComfyUI only sees variables set before it starts, so restart ComfyUI after adding one.
@@ -435,7 +437,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, 01 and 03 through 12 work as supplied once you have the required weights. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. To write your own captions offline, run **H3-Image Prompt** once while online with the local writer selected and `enhance` on. This caches its two reference files. The included caption in 08 skips this download.
+For **offline use**, all 12 examples work as supplied once you have the required models and node packs. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. To write your own captions offline, run **H3-Image Prompt** once while online with the local writer selected and `enhance` on. This caches its two reference files. The included caption in 08 skips this download.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -464,6 +466,7 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | A sample image, recording or video is missing | Copy it from [examples/media](examples/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
 | Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](examples/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
+| Example 02 stops after the portraits | Turn on **Render the video** in group 2. If the prompt no longer matches, check the ship photo and [picture order](#02-keep-faces-through-a-cut). Choose a writer for changed subjects, views or dialogue. |
 | Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](examples/media/knight_turbo.mp4). |
 | Example 07 or 11 says the included prompt no longer matches | Check the source and reference frame (dancer at 72 in 07, Santa at 84 in 11). The task, repaint instructions, idea, soundtrack and window settings must also match. [Choose a writer](#credentials) for your changes or reopen the example to restore the sample. |
 | Example 08 stops at the still or video prompt | At **QA Gate**, click **Approve & continue**. If a prompt no longer matches, [choose a writer](#credentials) in group 4 for new action or dialogue. For a new keyframe idea or aspect ratio, change the writer in both groups 1 and 4. |
@@ -518,15 +521,43 @@ If sampling fails, set **Fast Sampling** to `off (stock)` and try again. Include
 
 [Workflow JSON](examples/02_keep_faces_through_a_cut.json)&emsp;[Ship deck](examples/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
 
-Cutting from a two-shot to a close-up forces H3 to invent facial detail from angles the source photo doesn't show. This 6.6-second workflow generates reference portraits first. **Generate Character References** uses H3-Image to render front and three-quarter views of both people on a plain backdrop, and tones them black and white automatically so `ref2va` doesn't inject color into the close-up.
+**Queue the example as supplied to cut from the couple on deck to the woman smiling in close-up.** The photo and prompt are included. You need the [eight models for Example 02](#downloads-and-render-times). No API key, local writer or other node pack is required.
 
-**Image + References to Video** feeds the `ref2va` model the source photo as `<Picture 1>` and the four generated views as `<Picture 2>` through `<Picture 5>`. **Context-IR Prompt** switches to `ref2va`'s multi-reference format so the prompt cites each reference by number.
+The photo shows the woman looking down. To help H3 recognize her from the front, **Generate Character References** in group 2 makes two portraits of each person. It matches the photo's black-and-white tones so color stays consistent across the cut.
+
+| Picture | What H3 sees |
+| --- | --- |
+| 1 | The ship photo, fitted to the first frame |
+| 2 and 3 | The man in round glasses, from the front and at a three-quarter angle |
+| 4 and 5 | The woman in the dark hat, from the front and at a three-quarter angle |
 
 ![Front and three-quarter views of the man and the woman, with their identity scores](docs/images/references.jpg)
 
+The scores shown here come from [Photo Finish](https://github.com/bardisty/comfyui-photo-finish), which is optional. To check the portraits first, turn **Render the video** off and queue. Change either person's `seed` to try new views, then turn **Render the video** back on.
+
+**What went into the prompt?**
+
+Group 3 keeps the short `idea` and `dialogue` visible on **Context-IR Prompt**.
+
+> On the deck of an ocean liner. The man turns to the woman and speaks to her quietly. Then cut to a close-up of the woman from the front: she turns toward him, her face lighting up in a smile, the pearls catching the light. The picture stays black and white, like the photo.
+
+> The man, softly: "We'll see the harbor lights tonight."
+
+The `reference_notes` field tells the writer which pictures belong to each person. Claude used those inputs and the five pictures to write the [994-word prompt](minimax_h3_pro/example_02.txt), including a cut at 3.5 seconds.
+
+Leave `provider` on `included example prompt`. If an older copy still shows `claude`, reopen the updated template before queueing. The green **Prompt** preview starts blank and fills after you queue. You can [preview it without rendering video](#check-a-prompt-before-rendering).
+
 ![The couple on the deck, then a cut to a close-up of the woman smiling](docs/images/example_cut.webp)
 
-[Watch with sound](docs/images/ship_deck_cut.mp4).
+[Watch an earlier take with sound](docs/images/ship_deck_cut.mp4). The included prompt comes from a later run of the same scene.
+
+**Try a close-up of the man**
+
+1. Keep the four portraits. [Choose Claude or a local vision model](#credentials) in `provider`. Claude receives your text, the photo and the connected portraits. Writing the included prompt cost about $0.18.
+2. Clear `dialogue` and replace `idea` with “She points out to sea. Cut to the man in close-up as he lowers his pipe and follows her gaze.”
+3. Queue the workflow. Turn off **Run hi-res pass** in group 1 to save just the first pass.
+
+For your own photo, change `subject` on each reference node. Connect each view to the same numbered slot on **Context-IR Prompt** and **Image + References to Video**. H3 numbers the active views consecutively. If you turn one off, update `reference_notes` to match the new numbers.
 
 ### 03. Make a scene from text
 
@@ -875,7 +906,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. With a first frame connected and `enhance` on, you can leave `idea` blank to let the writer suggest motion. Text-to-video needs an idea. You can also paste a finished prompt for validation.
 
-- **Provider.** Examples [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text), [04](#04-fill-the-gap-between-two-frames), [05](#05-make-a-photo-speak-a-recording), [06](#06-add-a-hi-res-pass-to-a-finished-video), [08](#08-make-a-film-shot-from-text) and [12](#12-composite-santa-back-into-the-film) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** The **Context-IR Prompt** nodes in the supplied workflows open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Recording.** The optional `example_audio` input checks the trimmed recording locally in Example 05. For lip sync in your own workflow, connect audio to `drive_audio` on **Image to Video**. The prompt writer uses the words you enter in `dialogue`.
 - **Video.** The optional `example_video` input checks the file locally before reusing the knight prompt in Example 06. Neither writer receives video through this input. In Example 12, `example_swap` checks the three swap prompts before reusing the face prompt.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
