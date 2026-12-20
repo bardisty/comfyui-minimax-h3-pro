@@ -31,6 +31,9 @@ class VideoFile:
     def get_active_crop_rect(self):
         return self.crop
 
+    def get_dimensions(self):
+        return self.crop[2:] if self.crop else (1344, 768)
+
 
 @pytest.fixture(params=["01", "02", "03", "04", "05", "06", "08"])
 def example(request):
@@ -59,6 +62,16 @@ def scene(example, monkeypatch):
     args = dict(writer["widgets_values_named"])
     args.pop("control_after_generate")
     assert args["provider"] == example_prompt.PROVIDER
+    if example in ("02", "03", "06"):
+        # Preserve the actual connections in the queued API graph, without editor metadata.
+        queued = {str(n["id"]): {"class_type": n["type"], "inputs": dict(n.get("widgets_values_named", {}))}
+                  for n in graph}
+        by_id = {n["id"]: n for n in graph}
+        for _, src, output, dst, slot, _ in wf["links"]:
+            key = by_id[dst]["inputs"][slot]["name"]
+            queued[str(dst)]["inputs"][key] = [str(src), output]
+        hidden = SimpleNamespace(unique_id=str(writer["id"]), prompt=queued)
+        monkeypatch.setattr(nodes.H3ProContextIR, "hidden", hidden, raising=False)
     if example == "08":
         caption, width, height, *_, report = cook_caption()
         assert (width, height) == (5344, 3008)
@@ -92,16 +105,7 @@ def scene(example, monkeypatch):
 
     monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=decode))
     if example == "02":
-        # ComfyUI exposes the queued API graph to the node. Preserve the workflow's actual links
-        # and use small CPU tensors for the four H3-Image outputs.
-        queued = {str(n["id"]): {"class_type": n["type"], "inputs": dict(n.get("widgets_values_named", {}))}
-                  for n in graph}
-        by_id = {n["id"]: n for n in graph}
-        for _, src, output, dst, slot, _ in wf["links"]:
-            key = by_id[dst]["inputs"][slot]["name"]
-            queued[str(dst)]["inputs"][key] = [str(src), output]
-        hidden = SimpleNamespace(unique_id=str(writer["id"]), prompt=queued)
-        monkeypatch.setattr(nodes.H3ProContextIR, "hidden", hidden, raising=False)
+        # Stand in for the four H3-Image outputs with small CPU tensors.
         args["character_refs"] = {f"picture_{i}": torch.full((1, 4, 4, 3), i / 5) for i in range(2, 6)}
     if example == "05":
         # Keep the real trim boundaries but stand in for the MP3 decoder, as for the JPEG above.
@@ -271,6 +275,44 @@ def test_only_the_included_prompt_requests_the_sample_media(scene, media):
     prompt, _ = run(scene)
     assert lazy(**dict(args, idea=prompt)) == []
     assert run(scene, idea=prompt, **{media: None})[0] == prompt
+
+
+@pytest.mark.parametrize("example", ["06"])
+def test_refine_cannot_fall_back_to_the_text_example(scene):
+    prompt, _ = run(scene)
+    hidden = nodes.H3ProContextIR.hidden
+    writer = hidden.prompt[hidden.unique_id]["inputs"]
+    # A different loader still supplying the original knight clip must not validate another video.
+    hidden.prompt["other"] = {"class_type": "LoadVideo", "inputs": {"file": "another.mp4"}}
+    components = next(n for n in hidden.prompt.values() if n["class_type"] == "GetVideoComponents")
+    components["inputs"]["video"] = ["other", 0]
+    with pytest.raises(ValueError, match="example_video"):
+        run(scene)
+    del writer["example_video"]
+    del scene["example_video"]
+    with pytest.raises(ValueError, match="example_video"):
+        run(scene)
+    assert run(scene, idea=prompt)[0] == prompt
+    assert "enhance is off" in run(scene, enhance=False)[1]
+
+
+@pytest.mark.parametrize("example", ["03"])
+def test_text_example_ignores_an_unrelated_video(scene):
+    hidden = nodes.H3ProContextIR.hidden
+    hidden.prompt["other"] = {"class_type": "GetVideoComponents", "inputs": {"video": ["loader", 0]}}
+    assert "included example prompt" in run(scene)[1]
+
+
+@pytest.mark.parametrize("example", ["06"])
+def test_refine_without_crop_getter_still_checks_crop_trim_and_file(scene, monkeypatch, tmp_path):
+    monkeypatch.delattr(VideoFile, "get_active_crop_rect")
+    assert "included example prompt" in run(scene)[1]
+    sample = scene["example_video"].path
+    changed = tmp_path / sample.name
+    changed.write_bytes(b"another video")
+    for video in (VideoFile(sample, crop=(0, 0, 320, 240)), VideoFile(sample, trim=(1, 5)), VideoFile(changed)):
+        with pytest.raises(ValueError, match="original knight video"):
+            run(scene, example_video=video)
 
 
 @pytest.mark.parametrize("example", ["06"])
@@ -492,6 +534,11 @@ def shot(monkeypatch, remake_example):
 def run_remake(shot, **changes):
     remake_prompt.RemakePrompt.execute(**(shot | changes))
     return nodes.io.NodeOutput.call_args.args
+
+
+def test_remake_without_crop_getter(shot, remake_example, monkeypatch):
+    monkeypatch.delattr(VideoFile, "get_active_crop_rect")
+    assert run_remake(shot)[0] == (ROOT / f"minimax_h3_pro/example_{remake_example}.txt").read_text(encoding="utf-8").strip()
 
 
 def test_remake_includes_all_three_window_prompts(shot, remake_example):

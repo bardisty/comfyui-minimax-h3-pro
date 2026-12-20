@@ -255,6 +255,41 @@ class Run:
           const still = find("MiniMaxH3ProImagePrompt");
           const portraits = graph.nodes.filter(n => n.type === "MiniMaxH3ProGenerateReferences");
           const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, remake ? "soundtrack" : "music"), "Piano"]];
+          if (still || ["01", "03"].includes(writer.properties.h3pro_example)) {
+            // Check the notice only. Restore the included provider before any prompt is queued.
+            const target = still ?? writer;
+            const notice = () => widget(target, "preview_text").value;
+            const set = (w, value) => { w.value = value; w.callback?.(value); };
+            const control = window.LiteGraph.createNode("PrimitiveBoolean");
+            const upstream = window.LiteGraph.createNode("PrimitiveBoolean");
+            graph.add(control);
+            graph.add(upstream);
+            set(widget(upstream, "value"), true);
+            set(widget(target, "provider"), "claude");
+            for (const name of still ? ["enhance"] : ["enhance", "enabled"]) {
+              const local = widget(target, name);
+              const off = name === "enhance" ? "No API call" : "Writing is off";
+              set(local, false);
+              if (!notice().includes(off)) return "incorrect notice with " + name + " off";
+              set(widget(control, "value"), true);
+              control.connect(0, target, target.findInputSlot(name));
+              if (!notice().includes("API credit")) return "missing Claude notice for linked " + name;
+              set(widget(control, "value"), false);
+              if (!notice().includes(off)) return "stale notice after toggling linked " + name;
+              upstream.connect(0, control, control.findInputSlot("value"));
+              if (!notice().includes("API credit")) return "misleading notice for computed " + name;
+              control.disconnectInput(control.findInputSlot("value"));
+              if (!notice().includes(off)) return "stale notice after restoring the Boolean for " + name;
+              set(widget(control, "value"), true);
+              if (!notice().includes("API credit")) return "missing Claude notice after toggling " + name;
+              target.disconnectInput(target.findInputSlot(name));
+              if (!notice().includes(off)) return "stale notice after disconnecting " + name;
+              set(local, true);
+            }
+            graph.remove(control);
+            graph.remove(upstream);
+            set(widget(target, "provider"), included);
+          }
           if (portraits.length) {
             const render = widget(writer.getInputNode(writer.findInputSlot("enabled")), "value");
             render.value = false;
@@ -291,6 +326,13 @@ class Run:
               if (n.type === "PreviewImage" && n.getInputNode(0)?.type === "VAEDecode") n.mode = 2;
             }
           } else if (video) {
+            for (const [target, name] of [[writer, "example_video"], [find("GetVideoComponents"), "video"]]) {
+              const slot = target.findInputSlot(name);
+              target.disconnectInput(slot);
+              if (!report().includes("example_video")) return "missing notice after disconnecting " + name;
+              video.connect(0, target, slot);
+              if (!report().includes("Ready to render")) return "no ready message after reconnecting " + name;
+            }
             edits.push([widget(video, "file"), "dancer_1949.mp4"], [widget(length, "expression"), "a / 12"]);
           } else {
             edits.push([length ? widget(length, "value") : widget(canvas, "seconds"), 8]);
@@ -330,7 +372,8 @@ class Run:
           }
           for (const n of graph.nodes) if (n.type === "SaveVideo") n.mode = 2;
           const { output } = await window.app.graphToPrompt();
-          if (output[writer.id]?.inputs.provider !== included || Object.values(output).some(n => n.class_type === "SaveVideo"))
+          if (output[writer.id]?.inputs.provider !== included || (still && output[still.id]?.inputs.provider !== included)
+              || Object.values(output).some(n => n.class_type === "SaveVideo"))
             return "could not isolate the included prompt and previews";
           if (portraits.length) {
             const inputs = output[writer.id].inputs;

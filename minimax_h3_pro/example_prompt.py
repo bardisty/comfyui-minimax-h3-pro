@@ -248,11 +248,15 @@ def _matches_photo(frame, filename):
     return any(torch.equal(actual, fit_image(photo, width, height, fit)) for fit in FITS)
 
 
+def _queued_writer(hidden):
+    graph = getattr(hidden, "prompt", None) or {}
+    return graph, graph.get(str(getattr(hidden, "unique_id", "")), {}).get("inputs", {})
+
+
 def _matches_portraits(hidden, ref_names, portraits):
     # Example 02 lets users reroll either person's views. Check the source and wiring of the views
     # in the queued graph, since comparing generated pixels would tie the prompt to one seed and GPU.
-    graph = getattr(hidden, "prompt", None) or {}
-    writer = graph.get(str(getattr(hidden, "unique_id", "")), {}).get("inputs", {})
+    graph, writer = _queued_writer(hidden)
     slots = [f"picture_{i}" for i in range(2, 2 + 2 * len(portraits))]
     if ref_names != slots:
         return False
@@ -290,6 +294,24 @@ def _matches_audio(audio, sample):
     return audio["sample_rate"] == rate and torch.equal(audio["waveform"].cpu(), waveform[None, :, start:end])
 
 
+def _check_refine_source(hidden, video):
+    # Examples 03 and 06 share the knight prompt and duration. Follow this writer's canvas
+    # in the queued graph so disconnecting example_video cannot turn 06 into 03, even in API exports.
+    graph, writer = _queued_writer(hidden)
+
+    def upstream(link, kind):
+        if not isinstance(link, (list, tuple)) or len(link) != 2:
+            return {}
+        node = graph.get(link[0], {})
+        return node.get("inputs", {}) if node.get("class_type") == kind else {}
+
+    canvas = upstream(writer.get("length"), "MiniMaxH3ProCanvas")
+    clip = upstream(canvas.get("first_frame"), "GetVideoComponents").get("video")
+    if clip and (video is None or writer.get("example_video") != clip):
+        raise ValueError("Example 06 needs the same Finished video connected to example_video and Get Video Components. "
+                         "Reconnect it, paste your clip's full prompt into idea, or select a writer. No API call was made.")
+
+
 def _matches_video(video, filename):
     if video is None:
         return False
@@ -299,8 +321,14 @@ def _matches_video(video, filename):
     if not isinstance(video, InputImpl.VideoFromFile):
         return False
     source = video.get_stream_source()
-    return (isinstance(source, str) and video.get_active_trim_window() == (0, 0)
-            and video.get_active_crop_rect() is None and filecmp.cmp(source, MEDIA / filename, shallow=False))
+    if not isinstance(source, str) or video.get_active_trim_window() != (0, 0):
+        return False
+    if not filecmp.cmp(source, MEDIA / filename, shallow=False):
+        return False
+    if hasattr(video, "get_active_crop_rect"):
+        return video.get_active_crop_rect() is None
+    # Before ComfyUI 0.46.2 a crop only shows up in the reported dimensions.
+    return video.get_dimensions() == InputImpl.VideoFromFile(source).get_dimensions()
 
 
 def _prompt(number):
@@ -345,6 +373,8 @@ def read(first_frame, last_frame, ref_names, length, example_audio=None, example
     if number is None:
         raise _mismatch("idea")
     scene = SCENES[number]
+    if number in ("03", "06"):
+        _check_refine_source(hidden, example_video)
     if example_video is not None and not _matches_video(example_video, scene["video"]):
         raise ValueError("The included example prompt is for the original knight video. Paste your clip's full prompt "
                          "into idea, or describe the shot and select claude or local LLM (llm input) in provider. "
