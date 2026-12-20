@@ -23,23 +23,6 @@ const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
 
-// Older examples and FilmComp 09 link to the former examples/media folder on main.
-// Repair just those Markdown links in the loaded notes, in both saved widget formats.
-function repairSampleLinks(graph, samples) {
-  const old = "https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/";
-  const pinned = "https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/";
-  const files = samples.map((s) => s?.file).filter((file) => typeof file === "string" && /^media\/[\w.-]+$/.test(file));
-  for (const node of graph.nodes ?? []) {
-    if (node.type !== "MarkdownNote") continue;
-    for (const values of [node.widgets_values, node.widgets_values_named]) {
-      const key = Array.isArray(values) ? 0 : "text";
-      const text = values?.[key];
-      if (typeof text !== "string" || !text.includes(old)) continue;
-      for (const file of files) values[key] = values[key].replaceAll(`](${old}${file})`, `](${pinned}${file})`);
-    }
-  }
-}
-
 function savedValue(node, widget, expected) {
   const named = node.widgets_values_named;
   if (named && typeof named === "object" && widget in named) return named[widget];
@@ -142,7 +125,6 @@ app.registerExtension({
     if (!Array.isArray(samples) || !samples.length) return;
     try {
       await prepareSamples(graph, samples);
-      repairSampleLinks(graph, samples);
     } catch (err) {
       console.warn("[MiniMaxH3Pro] sample media:", err);
     }
