@@ -14,6 +14,22 @@ const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
 const source = (node, name) => node?.getInputNode?.(node.findInputSlot(name));
 const frameWidget = (node, name) => widget(source(source(node, name), name), "image");
 
+// In Example 05 a single Length (seconds) control feeds both the canvas and the audio trim.
+function timingWidgets(node) {
+  const canvas = source(node, "length");
+  const trim = source(node, "example_audio");
+  const number = (n, name) => {
+    const control = source(n, name);
+    return control ? widget(control, "value") : widget(n, name);
+  };
+  return {
+    seconds: number(canvas, "seconds"),
+    recording: widget(source(trim, "audio"), "audio"),
+    start: number(trim, "start_index"),
+    duration: number(trim, "duration"),
+  };
+}
+
 // The schema accepts the option for API runs. Offer it in the editor only on a writer from the example,
 // including after it was saved with another provider. Never modify the shared list of combo choices.
 function configureExample(node) {
@@ -44,17 +60,21 @@ function sceneStatus(node, scene) {
   if (value("provider") === CLAUDE) {
     const count = FRAMES.filter((name) => source(node, name)).length;
     const inputs = ["your text", "your photo and text", "both frames and your text"][count];
-    return `Claude receives ${inputs}. A new prompt uses API credit.`;
+    const audio = scene.audio ? " The recording stays on your machine." : "";
+    return `Claude receives ${inputs}.${audio} A new prompt uses API credit.`;
   }
   if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
-  const canvas = source(node, "length");
+  const timing = timingWidgets(node);
+  const audioChanged = scene.audio && (timing.recording?.value !== scene.audio.file
+    || timing.start?.value !== scene.audio.start_index || timing.duration?.value !== scene.audio.duration);
+  if (audioChanged) return CHANGED + "\nPlay Trimmed recording and update dialogue to match the words you hear.";
   const frameChanged = FRAMES.some((name, slot) => {
     if (!scene[name]) return !!source(node, name);
     // Swapping the two canvas outputs keeps the same image filenames upstream.
     const link = node.getInputLink?.(node.findInputSlot(name));
     return (link && link.origin_slot !== slot) || frameWidget(node, name)?.value !== scene[name];
   });
-  const seconds = widget(canvas, "seconds")?.value;
+  const seconds = timing.seconds?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
   const changed = Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)
     || frameChanged || frames !== scene.length
@@ -67,15 +87,19 @@ function updateExample(node) {
   const text = sceneStatus(node, node._h3proExample);
   if (text === node._h3proHint) return; // leave the last run report in place until the state changes
   node._h3proHint = text;
-  showText(node, { text: [text] }, text === CHANGED ? "warn" : undefined);
+  showText(node, { text: [text] }, text.startsWith(CHANGED) ? "warn" : undefined);
 }
 
 // Multiline edits call the widget callback even when the frontend sends no graph change event.
 function watchExample(node) {
-  const canvas = source(node, "length");
+  const timing = timingWidgets(node);
+  // PrimitiveFloat normally shows 6.45 as 6.5. Match Trim Audio Duration's hundredths.
+  if (node._h3proExample.audio && timing.seconds?.options && timing.seconds === timing.duration) {
+    Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
+  }
   const images = FRAMES.map((name) => frameWidget(node, name));
   const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
-  for (const w of [...inputs.map((name) => widget(node, name)), widget(canvas, "seconds"), ...images]) {
+  for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...images]) {
     if (!w || w._h3proWatching) continue;
     w._h3proWatching = true;
     const callback = w.callback;

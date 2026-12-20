@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 
 PROVIDER = "included example prompt"
+MEDIA = Path(__file__).resolve().parents[1] / "examples" / "media"
 # The editor uses the example number for immediate feedback. API runs can omit workflow metadata, so the
 # server identifies the scene by its original idea and verifies the other inputs before reading any prompt.
 SCENES = {
@@ -68,6 +69,26 @@ SCENES = {
             "prompt_format": "auto",
         },
     },
+    "05": {
+        "first_frame": "cabinet_card_woman_1890.jpg",
+        "last_frame": None,
+        "length": 158,
+        "audio": {"file": "hope_is_the_thing_librivox.mp3", "start_index": 13.55, "duration": 6.45},
+        "inputs": {
+            "idea": "A studio portrait from about 1890. The woman recites a poem aloud in a calm, warm voice, looking "
+                    "just past the camera. Her lips form each word; she blinks and her head moves a little as she speaks, "
+                    "and her eyes brighten on the last words. The picture stays black and white, with the soft vignette "
+                    "and paper texture of the cabinet card.",
+            "dialogue": "woman: [English] Hope is the thing with feathers that perches in the soul, and sings the tune "
+                        "without the words",
+            "camera": "static",
+            "motion": "subtle",
+            "sound": "effects & ambience, no music",
+            "music": "",
+            "reference_notes": "",
+            "prompt_format": "auto",
+        },
+    },
 }
 
 
@@ -82,7 +103,7 @@ def _matches_photo(frame, filename):
 
     # Decode the pack's own JPEG the same way as Load Image, then fit it like Canvas & Timing. This allows draft
     # resolutions and both fit settings without hardcoding pixel hashes tied to a particular JPEG decoder.
-    path = Path(__file__).resolve().parents[1] / "examples" / "media" / filename
+    path = MEDIA / filename
     photo = InputImpl.VideoFromFile(str(path)).get_components().images.to(dtype=frame.dtype, device="cpu")
     height, width = frame.shape[1:3]
     if (width, height) not in {h3_canvas(photo.shape[2], photo.shape[1], edge) for edge in RESOLUTIONS.values()}:
@@ -91,7 +112,23 @@ def _matches_photo(frame, filename):
     return any(torch.equal(actual, fit_image(photo, width, height, fit)) for fit in FITS)
 
 
-def read(first_frame, last_frame, refs, length, **inputs):
+def _matches_audio(audio, sample):
+    if sample is None:
+        return audio is None
+    if audio is None:
+        return False
+
+    # Use Load Audio's decoder and Trim Audio Duration's sample boundaries. The canvas rounds
+    # to whole frame groups, so two different excerpts can have the same video length.
+    from comfy_extras.nodes_audio import load
+
+    waveform, rate = load(str(MEDIA / sample["file"]))
+    start = round(sample["start_index"] * rate)
+    end = start + round(sample["duration"] * rate)
+    return audio["sample_rate"] == rate and torch.equal(audio["waveform"].cpu(), waveform[None, :, start:end])
+
+
+def read(first_frame, last_frame, refs, length, example_audio=None, **inputs):
     number = next((key for key, scene in SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]), None)
     if number is None:
         raise _mismatch("idea")
@@ -106,6 +143,8 @@ def read(first_frame, last_frame, refs, length, **inputs):
             changed.append("first frame" if scene["last_frame"] else "photo")
         if not _matches_photo(last_frame, scene["last_frame"]):
             changed.append("last frame")
+        if not _matches_audio(example_audio, scene.get("audio")):
+            changed.append("recording or trim")
     if changed:
         raise _mismatch(", ".join(changed))
     return Path(__file__).with_name(f"example_{number}.txt").read_text(encoding="utf-8").strip()

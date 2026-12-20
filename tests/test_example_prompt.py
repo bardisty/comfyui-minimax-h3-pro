@@ -18,7 +18,7 @@ def workflow(number):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.fixture(params=["01", "03", "04"])
+@pytest.fixture(params=["01", "03", "04", "05"])
 def example(request):
     return request.param
 
@@ -46,14 +46,14 @@ def scene(example, monkeypatch):
         return dict(args, first_frame=None, width=1344, height=768, length=124)
 
     # At these draft sizes fit_image needs no ComfyUI resizer. Distinct pixels catch swapped frames.
-    width = 608 if example == "01" else 640
+    width, height = {"01": (608, 480), "04": (640, 480), "05": (480, 608)}[example]
     canvas = next(n for n in graph if n["type"] == "MiniMaxH3ProCanvas")
     loaders = {link: n["widgets_values_named"]["image"] for n in graph if n["type"] == "LoadImage"
                for link in n["outputs"][0]["links"]}
     photos = {}
     for slot in canvas["inputs"]:
         if slot["name"] in ("first_frame", "last_frame") and slot["link"] is not None:
-            photo = torch.full((1, 480, width, 3), 0.0 if slot["name"] == "first_frame" else 1.0)
+            photo = torch.full((1, height, width, 3), 0.0 if slot["name"] == "first_frame" else 1.0)
             photos[ROOT / "examples/media" / loaders[slot["link"]]] = photo
             args[slot["name"]] = photo.clone()
 
@@ -61,7 +61,17 @@ def scene(example, monkeypatch):
         return SimpleNamespace(get_components=lambda: SimpleNamespace(images=photos[Path(path)]))
 
     monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=decode))
-    return dict(args, width=width, height=480, length=124)
+    if example == "05":
+        # Keep the real trim boundaries but stand in for the MP3 decoder, as for the JPEG above.
+        track = torch.arange(2500, dtype=torch.float32).reshape(1, -1) / 2500
+
+        def load(path):
+            assert Path(path) == ROOT / "examples/media/hope_is_the_thing_librivox.mp3"
+            return track, 100
+
+        monkeypatch.setitem(sys.modules, "comfy_extras.nodes_audio", SimpleNamespace(load=load))
+        args["example_audio"] = {"sample_rate": 100, "waveform": track[None, :, 1355:2000].clone()}
+    return dict(args, width=width, height=height, length=158 if example == "05" else 124)
 
 
 def run(scene, **overrides):
@@ -76,7 +86,7 @@ def test_included_prompt_matches_the_workflow(example, scene):
     assert "included example prompt" in report
     assert "integrated_multimodal_description:" in prompt
     expected = (ROOT / f"minimax_h3_pro/example_{example}.txt").read_text(encoding="utf-8").strip()
-    mode = {"01": "i2va", "03": "t2va", "04": "fl2va"}[example]
+    mode = {"01": "i2va", "03": "t2va", "04": "fl2va", "05": "i2va"}[example]
     if example == "04":
         # The node adds the timing line to the three fields from the original Paris render.
         expected = context_ir.alignment_line(mode, 124 / 24) + "\n\n" + expected
@@ -88,7 +98,7 @@ def test_included_prompt_matches_the_workflow(example, scene):
         # The original Turbo render and the benchmark use the same knight prompt.
         assert any(prompt in (n.get("widgets_values") or []) for n in workflow("09")["nodes"])
         assert run(scene, width=864, height=480)[0] == prompt
-    assert not context_ir.lint(prompt, mode, 124 / 24, scene["sound"], context_ir.parse_dialogue(scene["dialogue"]))
+    assert not context_ir.lint(prompt, mode, scene["length"] / 24, scene["sound"], context_ir.parse_dialogue(scene["dialogue"]))
     assert run(scene, seed=42, claude_model="unused", temperature=0)[0] == prompt
 
 
@@ -106,7 +116,7 @@ def test_same_prompt_goes_to_preview_and_video(example):
 
 
 @pytest.mark.parametrize("changes", [
-    {"idea": ""}, {"dialogue": "Hello!"}, {"sound": "silent"}, {"camera": "static"}, {"motion": "subtle"},
+    {"idea": ""}, {"dialogue": "Hello!"}, {"sound": "silent"}, {"camera": "pan left"}, {"motion": "dynamic"},
     {"music": "piano"}, {"length": 141}, {"last_frame": torch.zeros(1)},
     {"character_refs": {"picture_2": torch.zeros(1)}}, {"prompt_format": "ref2va"}, {"reference_notes": "Alice"},
 ])
@@ -120,7 +130,8 @@ def test_adding_or_removing_a_first_frame_stops_the_run(scene):
         run(scene, first_frame=None if scene["first_frame"] is not None else torch.zeros(1, 64, 64, 3))
 
 
-@pytest.mark.parametrize("example, frame", [("01", "first_frame"), ("04", "first_frame"), ("04", "last_frame")])
+@pytest.mark.parametrize("example, frame", [("01", "first_frame"), ("04", "first_frame"), ("04", "last_frame"),
+                                           ("05", "first_frame")])
 def test_changed_pixels_under_the_same_filename_stop_the_run(scene, frame):
     scene[frame][0, 0, 0, 0] = 0.5
     with pytest.raises(ValueError, match="photo|first frame|last frame"):
@@ -133,6 +144,45 @@ def test_paris_requires_both_frames_in_order(scene):
         run(scene, last_frame=None)
     with pytest.raises(ValueError, match="first frame, last frame"):
         run(scene, first_frame=scene["last_frame"], last_frame=scene["first_frame"])
+
+
+def test_portrait_uses_the_same_excerpt_for_preview_lip_sync_and_both_saves():
+    graph = workflow("05")["nodes"]
+    trim = next(n for n in graph if n["type"] == "TrimAudioDuration")
+    length = next(n for n in graph if n["type"] == "PrimitiveFloat")
+    assert trim["widgets_values_named"]["start_index"] == 13.55
+    assert length["widgets_values_named"]["value"] == 6.45
+    receivers = {(n["type"], slot["name"]) for n in graph for slot in n["inputs"]
+                 if slot["link"] in length["outputs"][0]["links"]}
+    assert receivers == {("TrimAudioDuration", "duration"), ("MiniMaxH3ProCanvas", "seconds")}
+    receivers = sorted((n["type"], slot["name"]) for n in graph for slot in n["inputs"]
+                       if slot["link"] in trim["outputs"][0]["links"])
+    assert receivers == sorted([("MiniMaxH3ProContextIR", "example_audio"), ("MiniMaxH3ProImageToVideo", "drive_audio"),
+                                ("PreviewAudio", "audio"), ("CreateVideo", "audio"), ("CreateVideo", "audio")])
+
+
+@pytest.mark.parametrize("example", ["05"])
+def test_included_prompt_checks_the_recording_and_exact_trim(scene):
+    audio = scene["example_audio"]
+    waveform = audio["waveform"]
+    for other in (None, dict(audio, sample_rate=200), dict(audio, waveform=waveform[..., 1:]),
+                  dict(audio, waveform=waveform.roll(1, -1))):
+        with pytest.raises(ValueError, match="recording or trim"):
+            run(scene, example_audio=other)
+
+
+@pytest.mark.parametrize("example", ["05"])
+def test_only_the_included_prompt_requests_the_audio(scene):
+    lazy = nodes.H3ProContextIR.check_lazy_status
+    args = dict(scene, example_audio=None, llm=None)
+    assert lazy(**args) == ["example_audio"]
+    assert lazy(**dict(args, provider="claude")) == []
+    assert lazy(**dict(args, provider=nodes.PROVIDERS[1])) == ["llm"]
+    assert lazy(**dict(args, enabled=False)) == []
+    assert lazy(**dict(args, enhance=False)) == []
+    prompt, _ = run(scene)
+    assert lazy(**dict(args, idea=prompt)) == []
+    assert run(scene, idea=prompt, example_audio=None)[0] == prompt
 
 
 @pytest.mark.parametrize("example", ["03"])
