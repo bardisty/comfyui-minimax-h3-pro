@@ -186,10 +186,20 @@ def test_adding_or_removing_a_first_frame_stops_the_run(scene):
 @pytest.mark.parametrize("example, frame", [("01", "first_frame"), ("02", "first_frame"),
                                            ("04", "first_frame"), ("04", "last_frame"),
                                            ("05", "first_frame")])
-def test_changed_pixels_under_the_same_filename_stop_the_run(scene, frame):
+def test_changed_pixels_under_the_same_filename_stop_the_run(example, scene, frame):
     scene[frame][0, 0, 0, 0] = 0.5
-    with pytest.raises(ValueError, match="photo|first frame|last frame"):
+    with pytest.raises(ValueError, match="photo|first frame|last frame") as error:
         run(scene)
+    message = str(error.value)
+    assert example_prompt.SCENES[example][frame] in message
+    assert "ComfyUI/input/" in message and "rename" in message
+
+
+@pytest.mark.parametrize("example", ["03"])
+def test_text_only_mismatch_explains_how_to_reset_settings(scene):
+    with pytest.raises(ValueError, match="original template") as error:
+        run(scene, idea="A different scene.")
+    assert "ComfyUI/input/" not in str(error.value)
 
 
 @pytest.mark.parametrize("example", ["02"])
@@ -259,8 +269,9 @@ def test_included_prompt_checks_the_recording_and_exact_trim(scene):
     waveform = audio["waveform"]
     for other in (None, dict(audio, sample_rate=200), dict(audio, waveform=waveform[..., 1:]),
                   dict(audio, waveform=waveform.roll(1, -1))):
-        with pytest.raises(ValueError, match="recording or trim"):
+        with pytest.raises(ValueError, match="recording or trim") as error:
             run(scene, example_audio=other)
+        assert "hope_is_the_thing_librivox.mp3" in str(error.value)
 
 
 @pytest.mark.parametrize("example, media", [("05", "example_audio"), ("06", "example_video"), ("08", "example_caption")])
@@ -326,8 +337,9 @@ def test_refine_checks_the_saved_clip_even_under_the_same_name(scene, tmp_path):
     changed.parent.mkdir()
     changed.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
     for video in (VideoFile(changed), VideoFile(path, trim=(0, 5)), VideoFile(path, crop=(0, 0, 320, 240)), object()):
-        with pytest.raises(ValueError, match="Paste your clip's full prompt"):
+        with pytest.raises(ValueError, match="Paste your clip's full prompt") as error:
             run(scene, example_video=video)
+        assert sample.name in str(error.value) and "rename" in str(error.value)
     edited = prompt.replace("medieval knight", "medieval rider")
     assert edited != prompt
     assert run(scene, example_video=VideoFile(changed), idea=edited, dialogue="", music="")[0] == edited
@@ -571,8 +583,9 @@ def test_changed_remake_requires_an_explicit_writer(shot, changes):
 
 def test_remake_rejects_mixed_sample_clips_and_tasks(shot, remake_example):
     other = example_prompt.REMAKE_SCENES["07" if remake_example == "11" else "11"]
-    with pytest.raises(ValueError, match="source clip"):
+    with pytest.raises(ValueError, match="source clip") as error:
         run_remake(shot, example_video=VideoFile(ROOT / "example_workflows/media" / other["video"]))
+    assert shot["example_video"].path.name in str(error.value) and "rename" in str(error.value)
     with pytest.raises(ValueError, match="task"):
         run_remake(shot, task=other["inputs"]["task"])
 

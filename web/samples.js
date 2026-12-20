@@ -5,7 +5,7 @@
 //   {"nodeId": 3, "widget": "file", "file": "media/knight_turbo.mp4"}
 // The file goes straight into input/, and the widget holds its name. An entry is skipped once its widget names
 // another file, so a saved copy of an example that loads your own media never gets the samples back. A file already
-// in the input folder is left as it is: nothing is replaced, and the workflow itself isn't changed. ComfyUI's own
+// in the input folder is left as it is. Copying samples never changes the loader's selection. ComfyUI's own
 // templates fetch their inputs the same way, from GitHub; this reads them from the installed pack, offline.
 // Adapted from Photo Finish's js/samples.js.
 import { app } from "../../scripts/app.js";
@@ -22,6 +22,23 @@ const warned = new Set();
 const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$)|^\/|\\|:/.test(p);
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
+
+// Older examples and FilmComp 09 link to the former examples/media folder on main.
+// Repair just those Markdown links in the loaded notes, in both saved widget formats.
+function repairSampleLinks(graph, samples) {
+  const old = "https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/";
+  const pinned = "https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/";
+  const files = samples.map((s) => s?.file).filter((file) => typeof file === "string" && /^media\/[\w.-]+$/.test(file));
+  for (const node of graph.nodes ?? []) {
+    if (node.type !== "MarkdownNote") continue;
+    for (const values of [node.widgets_values, node.widgets_values_named]) {
+      const key = Array.isArray(values) ? 0 : "text";
+      const text = values?.[key];
+      if (typeof text !== "string" || !text.includes(old)) continue;
+      for (const file of files) values[key] = values[key].replaceAll(`](${old}${file})`, `](${pinned}${file})`);
+    }
+  }
+}
 
 function savedValue(node, widget, expected) {
   const named = node.widgets_values_named;
@@ -125,6 +142,7 @@ app.registerExtension({
     if (!Array.isArray(samples) || !samples.length) return;
     try {
       await prepareSamples(graph, samples);
+      repairSampleLinks(graph, samples);
     } catch (err) {
       console.warn("[MiniMaxH3Pro] sample media:", err);
     }

@@ -341,7 +341,8 @@ def read_remake(video, edit, length, pins, n_refs, **inputs):
         raise _mismatch("idea")
     scene = REMAKE_SCENES[number]
     changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
-    if length != scene["length"] or not _matches_video(video, scene["video"]):
+    clip_changed = length != scene["length"] or not _matches_video(video, scene["video"])
+    if clip_changed:
         changed.append("source clip")
     if pins != scene["pins"] or n_refs != len(scene["pins"]):
         changed.append("reference frame")
@@ -349,7 +350,7 @@ def read_remake(video, edit, length, pins, n_refs, **inputs):
     if edit != scene["edit"]:
         changed.append("repaint instructions")
     if changed:
-        raise _mismatch(", ".join(changed))
+        raise _mismatch(", ".join(changed), scene["video"] if clip_changed else None)
     return _prompt(number)
 
 
@@ -378,6 +379,7 @@ def read(first_frame, last_frame, ref_names, length, example_audio=None, example
     if example_video is not None and not _matches_video(example_video, scene["video"]):
         raise ValueError("The included example prompt is for the original knight video. Paste your clip's full prompt "
                          "into idea, or describe the shot and select claude or local LLM (llm input) in provider. "
+                         f"{_restore(scene['video'])} "
                          "No API call was made.")
     changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
     if length != scene["length"]:
@@ -397,6 +399,7 @@ def read(first_frame, last_frame, ref_names, length, example_audio=None, example
             changed.append("character references or picture order")
     elif ref_names:
         changed.append("additional images")
+    samples = []
     if not changed:
         if "caption" in scene:
             # The cook's keyframe is generated. Let QA Gate reroll the still without tying it to exact pixels.
@@ -406,16 +409,26 @@ def read(first_frame, last_frame, ref_names, length, example_audio=None, example
                 changed.append("keyframe caption")
         elif not _matches_photo(first_frame, scene["first_frame"]):
             changed.append("first frame" if scene["last_frame"] else "photo")
+            samples.append(scene["first_frame"])
         if not _matches_photo(last_frame, scene["last_frame"]):
             changed.append("last frame")
+            samples.append(scene["last_frame"])
         if not _matches_audio(example_audio, scene.get("audio")):
             changed.append("recording or trim")
+            samples.append(scene.get("audio", {}).get("file"))
     if changed:
-        raise _mismatch(", ".join(changed))
+        raise _mismatch(", ".join(changed), *samples)
     return _prompt(scene.get("prompt", number))
 
 
-def _mismatch(changed):
-    return ValueError("The included example prompt no longer matches your %s. Choose claude or local LLM (llm input) "
-                      "in provider to write a new prompt, or reopen the example to restore the sample. "
-                      "This node made no API call." % changed)
+def _restore(*samples):
+    files = " or ".join(name for name in samples if name)
+    if files:
+        return (f"If you replaced {files} in ComfyUI/input/, rename your copy first. "
+                "Open the original template to copy any missing samples.")
+    return "Open the original template to reset the settings."
+
+
+def _mismatch(changed, *samples):
+    return ValueError(f"The included example prompt no longer matches your {changed}. Choose claude or local LLM "
+                      f"(llm input) in provider to write a new prompt. {_restore(*samples)} This node made no API call.")

@@ -154,13 +154,15 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Examples
 
-Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow. All 12 examples include the prompts they need. To change a scene, [choose a writer](#credentials) or edit the full prompt yourself.
+**All 12 examples run without an API key or a local prompt writer.** To change a scene, [choose a writer](#credentials) or edit a copy of the full prompt.
+
+Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSON** for the workflow.
 
 <table>
   <tr>
     <td align="center" width="33%">
       <a href="#01-animate-an-old-photo"><img src="example_workflows/01_animate_an_old_photo.jpg" alt="Animate a photo"><br><strong>01. Animate a photo</strong></a><br>
-      <a href="docs/images/ship_deck.mp4">Watch</a> &nbsp; <a href="example_workflows/01_animate_an_old_photo.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="docs/images/ship_deck.mp4">Watch</a> &nbsp; <a href="example_workflows/01_animate_an_old_photo.json">JSON</a>
     </td>
     <td align="center" width="33%">
       <a href="#02-keep-faces-through-a-cut"><img src="example_workflows/02_keep_faces_through_a_cut.jpg" alt="Keep faces through a cut"><br><strong>02. Keep faces through a cut</strong></a><br>
@@ -168,7 +170,7 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
     </td>
     <td align="center" width="33%">
       <a href="#03-make-a-scene-from-text"><img src="example_workflows/03_make_a_scene_from_text.jpg" alt="Make a scene from text"><br><strong>03. Make a scene from text</strong></a><br>
-      <a href="docs/images/knight.mp4">Watch</a> &nbsp; <a href="example_workflows/03_make_a_scene_from_text.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="docs/images/knight.mp4">Watch</a> &nbsp; <a href="example_workflows/03_make_a_scene_from_text.json">JSON</a>
     </td>
   </tr>
   <tr>
@@ -188,7 +190,7 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
   <tr>
     <td align="center" width="33%">
       <a href="#07-animate-a-new-character-through-a-long-shot"><img src="example_workflows/07_new_character_long_shot.jpg" alt="Replace a character"><br><strong>07. Replace a character</strong></a><br>
-      <a href="docs/images/santa.mp4">Watch</a> &nbsp; <a href="example_workflows/07_new_character_long_shot.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="docs/images/santa.mp4">Watch</a> &nbsp; <a href="example_workflows/07_new_character_long_shot.json">JSON</a>
     </td>
     <td align="center" width="33%">
       <a href="#08-make-a-film-shot-from-text"><img src="example_workflows/08_make_a_film_shot_from_text.jpg" alt="From keyframe to 2K"><br><strong>08. From keyframe to 2K</strong></a><br>
@@ -196,13 +198,13 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
     </td>
     <td align="center" width="33%">
       <a href="#09-race-stock-h3-against-h3-pro"><img src="example_workflows/09_race_stock_against_pro.jpg" alt="Benchmark 768p"><br><strong>09. Benchmark 768p</strong></a><br>
-      <a href="example_workflows/09_race_stock_against_pro.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="example_workflows/09_race_stock_against_pro.json">JSON</a>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <a href="#10-race-a-2k-hi-res-pass"><img src="example_workflows/10_race_a_hires_pass.jpg" alt="Benchmark a 2K pass"><br><strong>10. Benchmark a 2K pass</strong></a><br>
-      <a href="example_workflows/10_race_a_hires_pass.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="example_workflows/10_race_a_hires_pass.json">JSON</a>
     </td>
     <td align="center" width="33%">
       <a href="#11-change-the-world-around-a-long-shot"><img src="example_workflows/11_change_the_world_around_a_shot.jpg" alt="Change the setting"><br><strong>11. Change the setting</strong></a><br>
@@ -215,7 +217,9 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
   </tr>
 </table>
 
-Opening a template or dragging in its JSON copies the required [sample media](example_workflows/media) into `ComfyUI/input/`. Existing files stay untouched. Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
+Opening a template or dragging in its JSON copies any missing [sample media](example_workflows/media) into `ComfyUI/input/`. If you see the wrong file in a preview, [restore the original sample](#restore-a-sample).
+
+Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
 
 <details>
 <summary>Node colors and keyboard shortcuts</summary>
@@ -458,19 +462,29 @@ Claude prompts and captions are cached in `ComfyUI/user/minimax_h3_pro/prompts/`
 
 Read the report on **Fast Sampling** after running. On H3 video with `auto`, `INT8 + Sol-Attn` means both optimizations are available. `INT8` alone is expected for H3-Image or `dense int8`. If you see only `fast blocks`, check [GPU support](#gpu-support), ComfyUI's `comfy_kitchen` package and any other node that selects an attention backend. [Example 09](#09-race-stock-h3-against-h3-pro) measures your own speedup.
 
+### Restore a sample
+
+Opening the original template resets its settings and copies missing files. **The pack never overwrites a file in `ComfyUI/input/`.**
+
+1. If you replaced a sample with your own file under the same name, rename your copy in `ComfyUI/input/` first. For example, rename your version of `knight_turbo.mp4` to `my_knight.mp4`.
+2. Open the original example from **Workflow > Browse Templates**. Switching back to an open tab skips the copy.
+3. If the file is still missing, copy it from the pack's [example_workflows/media](example_workflows/media) folder into `ComfyUI/input/` under its original name. Open the template again.
+
+When you open an older workflow, including FilmComp Example 09, the pack updates sample links in its notes. If a saved link to the old `examples/media/` folder returns 404, [find the file here](example_workflows/media).
+
 ### Common problems
 
 | Symptom | What to try |
 | --- | --- |
 | A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Select the file in its loader if you keep it in a subfolder. |
-| A sample image, recording or video is missing | Copy it from [example_workflows/media](example_workflows/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
+| A sample is missing or the preview shows the wrong file | [Restore the original sample](#restore-a-sample). Rename any different file with the same name first. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
-| Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](example_workflows/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
+| Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original template to reset the settings. If you replaced a photo or recording, [restore the sample](#restore-a-sample). In 04, check the frame order. In 05, check the start time (13.55) and length (6.45). |
 | Example 02 stops after the portraits | Turn on **Render the video** in group 2. If the prompt no longer matches, check the ship photo and [picture order](#02-keep-faces-through-a-cut). Choose a writer for changed subjects, views or dialogue. |
-| Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](example_workflows/media/knight_turbo.mp4). |
-| Example 07 or 11 says the included prompt no longer matches | Check the source and reference frame (dancer at 72 in 07, Santa at 84 in 11). The task, repaint instructions, idea, soundtrack and window settings must also match. [Choose a writer](#credentials) for your changes or reopen the example to restore the sample. |
+| Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. To use the included prompt, [restore](#restore-a-sample) the original [knight video](example_workflows/media/knight_turbo.mp4). |
+| Example 07 or 11 says the included prompt no longer matches | Check the source and reference frame (dancer at 72 in 07, Santa at 84 in 11). The task, repaint instructions, idea, soundtrack and window settings must also match. [Choose a writer](#credentials) for your changes or [restore the original clip and settings](#restore-a-sample). |
 | Example 08 stops at the still or video prompt | At **QA Gate**, click **Approve & continue**. If a prompt no longer matches, [choose a writer](#credentials) in group 4 for new action or dialogue. For a new keyframe idea or aspect ratio, change the writer in both groups 1 and 4. |
-| Example 12 stops after I change the character | [Choose a writer](#credentials) on **Remake Prompt** in 05 and **Context-IR Prompt** in 11. If you turn off **Refine face** in 01, only 05 needs a writer. Reopen the example to restore the dancer, frame 72 and the included Santa prompts. |
+| Example 12 stops after I change the character | [Choose a writer](#credentials) on **Remake Prompt** in 05 and **Context-IR Prompt** in 11. If you turn off **Refine face** in 01, only 05 needs a writer. The included Santa prompts use frame 72 of the [original dancer clip](example_workflows/media/dancer_1949.mp4). [Restore the sample](#restore-a-sample) to try it again. |
 | I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or reopen the updated example from **Browse Templates**. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
