@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
   <title id="title">MiniMax H3 Pro</title>
-  <desc id="desc">A black H points into a 3 on a yellow square.</desc>
+  <desc id="desc">Black H3 lettering on a yellow square with rounded corners.</desc>
   <rect x="0" y="0" width="400" height="400" rx="86" fill="#ffd400"/>
-  <g transform="translate(52 98) scale(1.75 2.04)" id="h3">
-    <path fill="#101111" d="M0 0H25V38H51V0H76V28L104 50L76 72V100H51V62H25V100H0Z
-        M92 28C94 9 110 -2 131 -2C153 -2 168 9 168 25C168 37 162 44 152 48C164 51 171 59 171 72C171 90 154 102 130 102C108 102 92 90 91 72H117C118 78 123 81 130 81C138 81 144 77 144 70C144 63 139 59 129 59H110L121.5 50L110 41H128C137 41 142 37 142 30C142 24 137 19 130 19C123 19 118 23 117 28Z"/>
+  <g transform="translate(58.25 98) scale(1.75 2.04)" id="h3">
+    <path fill="#101111" d="M0 0H26V38H52V0H78V100H52V62H26V100H0Z
+        M85 0H157V20L135 38C174 43 166 102 123 102Q87 102 85 67H111C114 84 136 82 136 68C136 56 124 54 112 58L101 42L125 22H85Z"/>
   </g>
 </svg>

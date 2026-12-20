@@ -1,4 +1,4 @@
-<h1 id="top" align="center"><img src="docs/images/banner.png" alt="MiniMax H3 Pro. Video nodes for ComfyUI." width="100%"></h1>
+<h1 id="top" align="center"><img src="docs/images/banner.png" alt="MiniMax H3 Pro" width="100%"></h1>
 
 <p align="center">
   <strong>Turn a photo or a few lines of text into a scene with synchronized sound.</strong>
