@@ -25,7 +25,7 @@ jobs:
       changelog: ${{ steps.notes.outputs.changelog }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -57,7 +57,7 @@ jobs:
     if: needs.check.outputs.publish == 'true' && needs.tests.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Publish Custom Node
         env:
           # comfy-cli 1.32.0+ sends this as the version's changelog; the action installs the latest comfy-cli

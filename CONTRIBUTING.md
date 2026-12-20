@@ -66,6 +66,10 @@ Get-ChildItem web\*.js | ForEach-Object { $m = "$env:TEMP\$($_.BaseName).mjs"; C
 
 If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The compatibility job ([`.github/workflows/comfyui-compat.yml`](.github/workflows/comfyui-compat.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
 
+Compatibility checks run on pushes that change the pack, examples, dependencies or compatibility checks themselves. For forks, GitHub runs the same checks on the pull request using a GitHub-hosted runner. A new commit cancels an older run on that branch or pull request. Only scheduled and manual runs open or close compatibility issues.
+
+Pin external GitHub Actions to full commit SHAs with the release tag in a comment. Dependabot checks for updates weekly.
+
 ## Conventions
 
 ### Nodes
