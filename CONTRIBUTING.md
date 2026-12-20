@@ -20,11 +20,11 @@ pip install -r requirements.txt
 
 The pack needs Python 3.10 or newer. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
 
-You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules that the node files import, so CPU `torch`, `numpy`, `pytest`, and `ruff` are enough:
+You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. On Python 3.10, the release-note tests use `tomli` to read the project version.
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install numpy pytest ruff
+python -m pip install numpy pillow pytest ruff "tomli; python_version < '3.11'"
 ```
 
 Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.*`, and `tools/` are in `.gitignore`, and the Claude nodes read keys from `ComfyUI/user/anthropic_api_key.txt` or `ANTHROPIC_API_KEY`.
@@ -41,7 +41,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 ## Running checks
 
-CI runs these Python checks on every pull request (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 and 3.13 alongside the validation steps on Python 3.12. The required `checks` job waits for all three to pass.
 
 ```bash
 python -m compileall -q __init__.py minimax_h3_pro tests

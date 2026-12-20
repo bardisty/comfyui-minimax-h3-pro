@@ -32,9 +32,13 @@ import argparse
 import os
 import re
 import sys
-import tomllib
 from pathlib import Path
 from typing import NamedTuple
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION_HEADING = re.compile(r"^##\s+v?(\d+\.\d+\.\d+)\s*(?::\s*(.*?))?\s*$")
