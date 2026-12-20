@@ -32,7 +32,7 @@ class VideoFile:
         return self.crop
 
 
-@pytest.fixture(params=["01", "03", "04", "05", "06", "08"])
+@pytest.fixture(params=["01", "02", "03", "04", "05", "06", "08"])
 def example(request):
     return request.param
 
@@ -49,8 +49,10 @@ def scene(example, monkeypatch):
         monkeypatch.setattr(image_prompt.H3ProImagePrompt, attr, unexpected)
     monkeypatch.setattr(image_prompt.guides, "load_image_pe", unexpected)
     monkeypatch.setattr(context_ir, "system_prompt", unexpected)
+    monkeypatch.setattr(ref_ir, "system_prompt", unexpected)
 
-    graph = workflow(example)["nodes"]
+    wf = workflow(example)
+    graph = wf["nodes"]
     writer = next(n for n in graph if n["type"] == "MiniMaxH3ProContextIR")
     assert writer["properties"]["h3pro_example"] == example
     assert writer["widgets_values"] == list(writer["widgets_values_named"].values())
@@ -74,7 +76,7 @@ def scene(example, monkeypatch):
         return dict(args, first_frame=None, width=1344, height=768, length=124)
 
     # At these draft sizes fit_image needs no ComfyUI resizer. Distinct pixels catch swapped frames.
-    width, height = {"01": (608, 480), "04": (640, 480), "05": (480, 608)}[example]
+    width, height = {"01": (608, 480), "02": (608, 480), "04": (640, 480), "05": (480, 608)}[example]
     canvas = next(n for n in graph if n["type"] == "MiniMaxH3ProCanvas")
     loaders = {link: n["widgets_values_named"]["image"] for n in graph if n["type"] == "LoadImage"
                for link in n["outputs"][0]["links"]}
@@ -89,6 +91,18 @@ def scene(example, monkeypatch):
         return SimpleNamespace(get_components=lambda: SimpleNamespace(images=photos[Path(path)]))
 
     monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=decode))
+    if example == "02":
+        # ComfyUI exposes the queued API graph to the node. Preserve the workflow's actual links
+        # and use small CPU tensors for the four H3-Image outputs.
+        queued = {str(n["id"]): {"class_type": n["type"], "inputs": dict(n.get("widgets_values_named", {}))}
+                  for n in graph}
+        by_id = {n["id"]: n for n in graph}
+        for _, src, output, dst, slot, _ in wf["links"]:
+            key = by_id[dst]["inputs"][slot]["name"]
+            queued[str(dst)]["inputs"][key] = [str(src), output]
+        hidden = SimpleNamespace(unique_id=str(writer["id"]), prompt=queued)
+        monkeypatch.setattr(nodes.H3ProContextIR, "hidden", hidden, raising=False)
+        args["character_refs"] = {f"picture_{i}": torch.full((1, 4, 4, 3), i / 5) for i in range(2, 6)}
     if example == "05":
         # Keep the real trim boundaries but stand in for the MP3 decoder, as for the JPEG above.
         track = torch.arange(2500, dtype=torch.float32).reshape(1, -1) / 2500
@@ -99,7 +113,7 @@ def scene(example, monkeypatch):
 
         monkeypatch.setitem(sys.modules, "comfy_extras.nodes_audio", SimpleNamespace(load=load))
         args["example_audio"] = {"sample_rate": 100, "waveform": track[None, :, 1355:2000].clone()}
-    return dict(args, width=width, height=height, length=158 if example == "05" else 124)
+    return dict(args, width=width, height=height, length=158 if example in ("02", "05") else 124)
 
 
 def run(scene, **overrides):
@@ -112,9 +126,14 @@ def test_included_prompt_matches_the_workflow(example, scene):
     assert nodes.H3ProContextIR.check_lazy_status(**scene, llm=None) == []
     prompt, report = run(scene)
     assert "included example prompt" in report
-    assert "integrated_multimodal_description:" in prompt
     original = "03" if example == "06" else example
     expected = (ROOT / f"minimax_h3_pro/example_{original}.txt").read_text(encoding="utf-8").strip()
+    if example == "02":
+        assert prompt == expected and "ref2va" in report
+        assert "[Shot 2]" in prompt and "We'll see the harbor lights tonight." in prompt
+        assert not ref_ir.lint(prompt, 158 / 24, 4, scene["sound"], context_ir.parse_dialogue(scene["dialogue"]))
+        return
+    assert "integrated_multimodal_description:" in prompt
     mode = {"01": "i2va", "03": "t2va", "04": "fl2va", "05": "i2va", "06": "t2va", "08": "i2va"}[example]
     if example == "04":
         # The node adds the timing line to the three fields from the original Paris render.
@@ -134,7 +153,8 @@ def test_same_prompt_goes_to_preview_and_video(example):
     graph = {n["type"]: n for n in wf["nodes"]}
     assert "ComfySwitchNode" not in graph and "PrimitiveStringMultiline" not in graph
     output = graph["MiniMaxH3ProContextIR"]["outputs"][0]
-    for node_type, name in (("PreviewAny", "source"), ("MiniMaxH3ProImageToVideo", "prompt")):
+    video = "MiniMaxH3ProReferenceImageToVideo" if example == "02" else "MiniMaxH3ProImageToVideo"
+    for node_type, name in (("PreviewAny", "source"), (video, "prompt")):
         assert any(i["link"] in output["links"] for n in wf["nodes"] if n["type"] == node_type
                    for i in n["inputs"] if i["name"] == name)
     for favorite in wf["extra"]["favoritedWidgets"]["favorites"]:
@@ -148,6 +168,8 @@ def test_same_prompt_goes_to_preview_and_video(example):
     {"character_refs": {"picture_2": torch.zeros(1)}}, {"prompt_format": "ref2va"}, {"reference_notes": "Alice"},
 ])
 def test_changed_scene_requires_an_explicit_writer(scene, changes):
+    if changes.get("prompt_format") == scene["prompt_format"]:
+        changes = {"prompt_format": "auto"}
     with pytest.raises(ValueError, match="Choose claude or local LLM"):
         run(scene, **changes)
 
@@ -157,12 +179,51 @@ def test_adding_or_removing_a_first_frame_stops_the_run(scene):
         run(scene, first_frame=None if scene["first_frame"] is not None else torch.zeros(1, 64, 64, 3))
 
 
-@pytest.mark.parametrize("example, frame", [("01", "first_frame"), ("04", "first_frame"), ("04", "last_frame"),
+@pytest.mark.parametrize("example, frame", [("01", "first_frame"), ("02", "first_frame"),
+                                           ("04", "first_frame"), ("04", "last_frame"),
                                            ("05", "first_frame")])
 def test_changed_pixels_under_the_same_filename_stop_the_run(scene, frame):
     scene[frame][0, 0, 0, 0] = 0.5
     with pytest.raises(ValueError, match="photo|first frame|last frame"):
         run(scene)
+
+
+@pytest.mark.parametrize("example", ["02"])
+def test_cut_shares_the_portraits_and_allows_new_seeds(scene):
+    graph = nodes.H3ProContextIR.hidden.prompt
+    writer = graph["7"]["inputs"]
+    video = graph["14"]["inputs"]
+    assert writer["enabled"] == ["40", 0] and graph["40"]["inputs"]["value"] is True
+    assert writer["first_frame"] == video["first_frame"] == ["4", 0]
+    for i, source in enumerate((["36", 0], ["36", 1], ["38", 0], ["38", 1]), 2):
+        slot = f"character_refs.picture_{i}"
+        assert writer[slot] == video[slot] == source
+    original = run(scene)[0]
+    graph["38"]["inputs"]["seed"] += 1
+    refs = dict(scene["character_refs"], picture_4=torch.ones(1, 4, 4, 3))
+    assert run(scene, character_refs=refs, seed=42)[0] == original
+
+
+@pytest.mark.parametrize("example", ["02"])
+@pytest.mark.parametrize("node, changes", [
+    ("36", {"subject": "the woman"}), ("38", {"view_2": "front portrait"}),
+    ("36", {"image": ["5", 0]}), ("38", {"extra": "wearing glasses"}), ("38", {"tone": "color"}),
+    ("7", {"character_refs.picture_3": ["36", 0]}), ("7", {"character_refs.picture_4": ["36", 0]}),
+])
+def test_cut_requires_the_original_subjects_and_picture_order(scene, node, changes):
+    nodes.H3ProContextIR.hidden.prompt[node]["inputs"].update(changes)
+    with pytest.raises(ValueError, match="character references"):
+        run(scene)
+
+
+@pytest.mark.parametrize("example", ["02"])
+def test_cut_rejects_missing_and_extra_views_but_accepts_a_pasted_prompt(scene):
+    edited = run(scene)[0].replace("harbor lights", "city lights")
+    for change in (dict(picture_2=None), dict(picture_6=torch.zeros(1, 4, 4, 3))):
+        refs = scene["character_refs"] | change
+        with pytest.raises(ValueError, match="character references"):
+            run(scene, character_refs=refs)
+        assert run(scene, character_refs=refs, idea=edited, dialogue="")[0] == edited
 
 
 @pytest.mark.parametrize("example", ["04"])
@@ -329,11 +390,14 @@ def test_knight_benchmark_shares_the_sampler_inputs_and_times_the_matching_frame
     assert source(source(stock, "sigmas"), "model") is shifted
 
 
-def test_manual_and_disabled_modes_never_use_the_example_text(scene):
+def test_manual_and_disabled_modes_never_use_the_example_text(scene, example):
     prompt, report = run(scene, idea="A dog runs.", enhance=False)
     assert "A dog runs." in prompt and "included example prompt" not in report
     assert "enhance is off" in report
-    assert run(scene, idea=prompt, first_frame=None, last_frame=None)[0].startswith("integrated_multimodal_description:")
+    if example == "02":
+        assert run(scene, idea=prompt)[0] == prompt
+    else:
+        assert run(scene, idea=prompt, first_frame=None, last_frame=None)[0].startswith("integrated_multimodal_description:")
     run(scene, enabled=False, first_frame=None)
     nodes.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)
 

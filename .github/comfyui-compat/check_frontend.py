@@ -220,7 +220,7 @@ class Run:
                 for title, node_id, px in page.evaluate(NOTE_FIT_JS):
                     self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
-            if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
+            if wf.name in ("01_animate_an_old_photo.json", "02_keep_faces_through_a_cut.json", "03_make_a_scene_from_text.json",
                            "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json",
                            "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json",
                            "08_make_a_film_shot_from_text.json", "11_change_the_world_around_a_shot.json"):
@@ -236,7 +236,7 @@ class Run:
         print(f"[{mode}] example workflows opened" + (f", {placed} of {len(samples)} samples in place" if samples else ""))
 
     def check_included_prompt(self, page, mode, wf):
-        """Run the template through its prompt preview on CPU, without a writer or a video output."""
+        """Check prompt controls and run previews that don't need model weights on CPU."""
         problem = page.evaluate("""async () => {
           const graph = window.app.rootGraph;
           const find = type => graph.nodes.find(n => n.type === type);
@@ -253,7 +253,25 @@ class Run:
           const trim = find("TrimAudioDuration");
           const video = find("LoadVideo");
           const still = find("MiniMaxH3ProImagePrompt");
+          const portraits = graph.nodes.filter(n => n.type === "MiniMaxH3ProGenerateReferences");
           const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, remake ? "soundtrack" : "music"), "Piano"]];
+          if (portraits.length) {
+            const render = widget(writer.getInputNode(writer.findInputSlot("enabled")), "value");
+            render.value = false;
+            render.callback?.(false);
+            if (!report().includes("Reference views only")) return "missing reference-only notice";
+            render.value = true;
+            render.callback?.(true);
+            for (const person of portraits) {
+              const seed = widget(person, "seed");
+              seed.value++;
+              seed.callback?.(seed.value);
+              if (!report().includes("Ready to render")) return "new portrait seed invalidated the sample";
+              edits.push([widget(person, "subject"), "A sailor"], [widget(person, "view_2"), "off"],
+                         [widget(person, "extra"), "A new hat"], [widget(person, "enabled"), false]);
+            }
+            edits.push([widget(writer, "reference_notes"), "Reversed."]);
+          }
           if (remake) {
             const frame = widget(find("PrimitiveInt"), "value");
             const task = widget(writer, "task");
@@ -314,10 +332,23 @@ class Run:
           const { output } = await window.app.graphToPrompt();
           if (output[writer.id]?.inputs.provider !== included || Object.values(output).some(n => n.class_type === "SaveVideo"))
             return "could not isolate the included prompt and previews";
+          if (portraits.length) {
+            const inputs = output[writer.id].inputs;
+            for (const [i, person] of portraits.entries()) {
+              for (const view of [0, 1]) {
+                const link = inputs["character_refs.picture_" + (2 + 2 * i + view)];
+                if (link?.[0] !== String(person.id) || link[1] !== view) return "incorrect portrait order";
+              }
+            }
+          }
           return null;
         }""")
         if problem:
             self.fail(mode, f"{wf.name}: {problem}")
+            return
+        if wf.name.startswith("02_"):
+            # The included prompt checks the actual H3-Image connections. CPU tests cover
+            # execution with stand-in tensors and the queued graph in test_example_prompt.py.
             return
         entry = self.queue_current(page, mode, wf.name, 120)
         if entry:

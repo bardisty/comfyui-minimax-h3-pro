@@ -289,7 +289,7 @@ class H3ProContextIR(io.ComfyNode):
                         "the sound setting and lints it. Character references connect to picture_2, picture_3... and are "
                         "<Picture 2>, <Picture 3>... in the prompt; connect the same ones to the same slots on Image + "
                         "References to Video.",
-            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo, io.Hidden.prompt],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="What happens, in your own words. A finished Context-IR prompt passes through "
@@ -319,7 +319,7 @@ class H3ProContextIR(io.ComfyNode):
                                        "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected). "
-                                       "Examples 01, 03, 04, 05, 06, 08 and 12 include prompts. Select a writer to change the scene."),
+                                       "Examples 01 through 06, 08 and 12 include prompts. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),
@@ -422,7 +422,7 @@ class H3ProContextIR(io.ComfyNode):
             progress.say(cls, "checking the scene against the included prompt")
             prompt = example_prompt.read(first_frame, last_frame, ref_names, length, example_audio=example_audio,
                                          example_video=example_video, example_caption=example_caption, example_swap=example_swap,
-                                         idea=idea, dialogue=dialogue,
+                                         hidden=getattr(cls, "hidden", None), idea=idea, dialogue=dialogue,
                                          camera=camera, motion=motion, sound=sound, music=music,
                                          reference_notes=reference_notes, prompt_format=prompt_format)
         if refs or prompt_format == "ref2va":
