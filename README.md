@@ -1,17 +1,15 @@
-<h1 id="top" align="center"><img src="docs/images/banner.png" alt="MiniMax H3 Pro" width="76%"></h1>
+<h1 id="top" align="center"><img src="docs/images/banner.png" alt="MiniMax H3 Pro. Video nodes for ComfyUI." width="100%"></h1>
 
 <p align="center">
-  <strong>Generate and edit video with synchronized sound in ComfyUI</strong><br>
-  <a href="#from-an-idea-to-a-talking-photograph"><strong>Context-IR Prompt</strong> turns a few sentences into a full H3 prompt.</a><br>
-  <a href="#speed"><strong>Fast Sampling</strong> runs 3.3x faster at 768p from text and 5.8x faster on a 2K hi-res pass.</a><br>
-  <sub>Time per sampling step after the first on an RTX 5080, compared with ComfyUI's default attention.</sub>
+  <strong>Turn a photo or a few lines of text into a scene with synchronized sound.</strong>
 </p>
 
 <p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a>&emsp;
   <a href="#requirements">Requirements</a>&emsp;
   <a href="#install">Install</a>&emsp;
-  <a href="#quick-start"><strong>Quick start</strong></a>&emsp;
   <a href="#examples">Examples</a>&emsp;
+  <a href="#speed">Speed</a>&emsp;
   <a href="#models">Models</a>&emsp;
   <a href="#prompting">Prompting</a>&emsp;
   <a href="#credentials">Credentials</a>&emsp;
@@ -19,11 +17,13 @@
   <a href="#nodes">Nodes</a>
 </p>
 
-MiniMax H3 Pro is a free, open-source community project independent of MiniMax. Its [15 nodes](#nodes) and [12 workflows](#examples) extend ComfyUI's built-in H3 support. Every example includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
+**MiniMax H3 Pro** is a free, open-source community project independent of MiniMax. Its [15 nodes](#nodes) extend ComfyUI's built-in H3 support for generating, editing and refining video. Each of the [12 workflows](#examples) includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
+
+On an RTX 5080, [Fast Sampling](#speed) ran **3.3x faster** at 768p from text and **5.8x faster** on a 2K hi-res pass. We compared time per step with ComfyUI's default attention, excluding the first step.
 
 ## From an idea to a talking photograph
 
-In [Example 01](#01-animate-an-old-photo), you give **Context-IR Prompt** [a photograph](example_workflows/media/ship_deck_couple_1930s.jpg), a short description and one line of dialogue.
+In [Example 01](#01-animate-an-old-photo), **Context-IR Prompt** turns [a photograph](example_workflows/media/ship_deck_couple_1930s.jpg), a short description and one line of dialogue into a full H3 prompt.
 
 <table>
   <tr>

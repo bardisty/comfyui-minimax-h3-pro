@@ -1,24 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-<title>MiniMax H3 Pro — ComfyUI nodes for video and image generation</title>
-<defs>
-<linearGradient id="back" x2="1" y2="1"><stop offset="0.000" stop-color="#0955ff"/><stop offset="0.500" stop-color="#4321b4"/><stop offset="1.000" stop-color="#171556"/></linearGradient>
-<linearGradient id="mid" x2="1" y2="1"><stop offset="0.000" stop-color="#43faff"/><stop offset="0.500" stop-color="#008afa"/><stop offset="1.000" stop-color="#3428dd"/></linearGradient>
-<linearGradient id="face" x2="1" y2="1"><stop offset="0.000" stop-color="#c2ffed"/><stop offset="0.333" stop-color="#37ffd2"/><stop offset="0.667" stop-color="#00cbe6"/><stop offset="1.000" stop-color="#1465ff"/></linearGradient>
-<linearGradient id="wave" x2="1" y2="1"><stop offset="0.000" stop-color="#00d2bb"/><stop offset="0.500" stop-color="#0084e8"/><stop offset="1.000" stop-color="#3b18cf"/></linearGradient>
-<linearGradient id="deep" x2="1" y2="1"><stop offset="0.000" stop-color="#1467ee"/><stop offset="0.500" stop-color="#2913ab"/><stop offset="1.000" stop-color="#0a154c"/></linearGradient>
-<radialGradient id="light" cx=".76" cy=".44" r=".58"><stop stop-color="#11356a"/><stop offset="1" stop-color="#070c1c"/></radialGradient>
-<clipPath id="screen"><rect x="94" y="123" width="260" height="208" rx="39"/></clipPath>
-</defs>
-<rect width="400" height="400" rx="84" fill="url(#light)"/>
-<g transform="translate(0 0) scale(1)">
- <rect x="46" y="69" width="260" height="208" rx="39" fill="url(#back)" stroke="#6962ff" stroke-width="2" transform="rotate(-13 176 173)"/>
- <rect x="70" y="96" width="260" height="208" rx="39" fill="url(#mid)" stroke="#62deff" stroke-width="2" transform="rotate(-7 200 200)"/>
- <g clip-path="url(#screen)">
-  <rect x="94" y="123" width="260" height="208" fill="url(#face)"/>
-  <path d="M94 272C195 271 210 152 360 171V340H94Z" fill="url(#wave)"/>
-  <path d="M94 283C193 224 273 324 354 202V336H94Z" fill="url(#deep)"/>
- </g>
- <rect x="94" y="123" width="260" height="208" rx="39" fill="none" stroke="#daffff" stroke-opacity=".48" stroke-width="2"/>
- <path fill="white" d="M188 181Q188 164 203 172L284 218Q299 227 284 236L203 282Q188 290 188 273Z"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">MiniMax H3 Pro</title>
+  <desc id="desc">A black H points into a 3 on a yellow square.</desc>
+  <rect x="0" y="0" width="400" height="400" rx="86" fill="#ffd400"/>
+  <g transform="translate(52 98) scale(1.75 2.04)" id="h3">
+    <path fill="#101111" d="M0 0H25V38H51V0H76V28L104 50L76 72V100H51V62H25V100H0Z
+        M92 28C94 9 110 -2 131 -2C153 -2 168 9 168 25C168 37 162 44 152 48C164 51 171 59 171 72C171 90 154 102 130 102C108 102 92 90 91 72H117C118 78 123 81 130 81C138 81 144 77 144 70C144 63 139 59 129 59H110L121.5 50L110 41H128C137 41 142 37 142 30C142 24 137 19 130 19C123 19 118 23 117 28Z"/>
+  </g>
 </svg>
