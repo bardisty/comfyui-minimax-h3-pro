@@ -19,7 +19,7 @@
 
 **MiniMax H3 Pro** is a free, open-source community project independent of MiniMax. Its [15 nodes](#nodes) extend ComfyUI's built-in H3 support for generating, editing and refining video. Each of the [12 workflows](#examples) includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
 
-On an RTX 5080, [Fast Sampling](#speed) ran **3.3x faster** at 768p from text and **5.8x faster** on a 2K hi-res pass. We compared time per step with ComfyUI's default attention, excluding the first step.
+On an RTX 5080, [Fast Sampling](#speed) ran **3.3x faster** at 768p from text and **5.8x faster** on a 2K hi-res pass. I compared time per step with ComfyUI's default attention, excluding the first step.
 
 ## From an idea to a talking photograph
 
@@ -591,7 +591,7 @@ To [make your own scene](#make-it-your-own), select a writer before changing the
 
 [Workflow JSON](example_workflows/04_fill_the_gap_between_frames.json)&emsp;[First frame](example_workflows/media/paris_carriage_1950_first.jpg)&emsp;[Last frame](example_workflows/media/paris_carriage_1950_last.jpg)&emsp;[All examples](#examples)
 
-In the first and last frames of this 1950 clip, a woman looks out at a Paris street from an open car. To recreate the laugh in the middle, we gave Claude both pictures and four sentences. Here's the one that describes the action.
+In the first and last frames of this 1950 clip, a woman looks out at a Paris street from an open car. To recreate the laugh in the middle, I gave Claude both pictures and four sentences. Here's the one that describes the action.
 
 > She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling.
 
@@ -609,7 +609,7 @@ Open **Context-IR Prompt** in group 2 to see all four sentences. Leave `provider
 
 [Workflow JSON](example_workflows/05_make_a_photo_speak.json)&emsp;[Portrait](example_workflows/media/cabinet_card_woman_1890.jpg)&emsp;[Recording](example_workflows/media/hope_is_the_thing_librivox.mp3)&emsp;[All examples](#examples)
 
-An 1890 portrait recites the opening of Emily Dickinson's “Hope is the Thing with Feathers.” The voice comes from Becky Miller's LibriVox recording. We gave Claude the portrait, a short description of the performance and the exact words in `dialogue`.
+An 1890 portrait recites the opening of Emily Dickinson's “Hope is the Thing with Feathers.” The voice comes from Becky Miller's LibriVox recording. I gave Claude the portrait, a short description of the performance and the exact words in `dialogue`.
 
 > woman: [English] Hope is the thing with feathers that perches in the soul, and sings the tune without the words
 
