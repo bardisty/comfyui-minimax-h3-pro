@@ -90,9 +90,17 @@ Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untou
 
 Every workflow in `example_workflows/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The ComfyUI compatibility job (daily, and on pushes that change code or examples) checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets. It also opens every example on both canvases and fails when a note's text overflows its box. Nodes 2.0 spaces markdown more loosely than the classic canvas, so size notes for Nodes 2.0.
 
-[MiniMax Example 12](example_workflows/12_santa_swap_and_film_composite.json) is the source for FilmComp Example 09. With the two repositories checked out side by side, run `python .github/scripts/sync_filmcomp_example.py` here after editing the workflow, thumbnail, dancer clip or review video. The command overwrites those four FilmComp files. Add `--check` to detect differences without writing or `--filmcomp PATH` to select another checkout.
+#### Sync FilmComp Example 09
 
-Review and commit the changes in each repository separately. Before shipping the copy in FilmComp, check that the released MiniMax pack supports the workflow's inputs and that FilmComp's contributor guide links to the source under `example_workflows/`.
+[MiniMax Example 12](example_workflows/12_santa_swap_and_film_composite.json) is the source for FilmComp Example 09. The sync script copies the workflow and thumbnail to FilmComp's `example_workflows/` folder as `09_advanced_character_replacement_with_minimax_h3.json` and the matching `.jpg`. Both packs use the same paths for the dancer clip (`example_workflows/media/dancer_1949.mp4`) and review video (`docs/images/santa_filmcomp.mp4`).
+
+Run `python .github/scripts/sync_filmcomp_example.py --check` from this repository to list missing or different files without writing. The script looks for a sibling `comfyui-filmcomp` checkout by default. Use `--filmcomp PATH` to select another checkout.
+
+Review any FilmComp edits you want to keep before running the command without `--check`. It **overwrites differing files** and copies missing ones.
+
+Commit changes in each repository separately. Before shipping the copy in FilmComp, check that the released MiniMax pack supports the workflow's inputs and that FilmComp's contributor guide links to the source under `example_workflows/`.
+
+#### Sample media
 
 Sample media goes directly in `example_workflows/media/` and ships in the registry package. List the file each **Load Image**, **Load Video** or **Load Audio** node opens with in the example's `extra.minimax_h3_pro_samples`, and `web/samples.js` copies it into `ComfyUI/input/` when the example opens:
 
