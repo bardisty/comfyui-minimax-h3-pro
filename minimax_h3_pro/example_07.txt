@@ -1,0 +1,71 @@
+subject_definitions:
+<Video 1> is the source video for the editing task: a black-and-white film shot of a lone dancer on a front lawn before a white house, kicking, spinning and stretching her arms wide.
+<Picture 1> is a frame of the target video, from [Shot 1].
+<Subject 1> is the man dressed as Santa Claus in <Picture 1>: a long full white beard and white moustache, a dark Santa hat with a thick white fur band and a white pompom hanging at the left side, a dark long-sleeved Santa jacket with white fur trim down the front, at the cuffs and around the hem, a black belt with a square buckle, dark gloves, loose dark trousers with wide white fur cuffs around the shins, and black leather shoes. He replaces the young woman with short dark curled hair, a light short-sleeved blouse, dark shorts and bare feet who dances on the lawn in <Video 1>.
+
+summary:
+[video editing + character replacement] The target video is an edited version of <Video 1> in which the barefoot young dancer on the lawn becomes <Subject 1>, a man in a full Santa Claus suit with a long white beard. The white house, the shrubs, the lawn, the black-and-white film look and the soundtrack are unchanged; the single shot, camera, motion and timing of <Video 1> are kept.
+
+retention_analysis:
+<Video 1> (source video editing): fully_preserved - one continuous shot with no cuts from 00:00.000 to 00:05.125, the static wide framing with its small pans that follow the dancer, the white clapboard house with its central door, paned windows, wall lamp and dark shrubs, the grass lawn, the black-and-white film grain and sunlight, and the motion and timing of every kick, lunge, turn and arm stretch.
+<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. <Subject 1>, his beard, hat, suit, belt, gloves, trousers and shoes, and the house, lawn, framing and lighting are taken from <Picture 1>.
+<Subject 1> (appears in [Shot 1]): fully_preserved - the white beard and moustache, the fur-trimmed Santa hat with pompom, the fur-trimmed jacket, black belt, dark gloves, fur-cuffed dark trousers and black shoes stay identical in every frame.
+
+detailed_description:
+A realistic black-and-white 1950s film look with visible grain, bright midday sunlight, crisp shadows on the grass and a static wide camera that pans slightly to follow the performer.
+[Shot 1] A wide shot of a sunny front lawn before a white clapboard house with a central paneled door, paned windows, a wall lamp and dark rounded shrubs. At 00:00.000 <Subject 1>, the man in the Santa suit with the long white beard, fur-trimmed hat and black belt, stands at the left of frame on his left leg with his right leg kicked high out to the side and one arm raised above his head. By 00:00.500 he lands near the center, feet apart, facing the camera with his gloved arms spread. Around 00:01.000 he lunges toward the right, arms stretched wide, and at 00:01.500 he stands in a wide stance right of the door with both arms out to the sides. Around 00:02.000 the camera eases left as he turns his back to the camera at the left of frame and swings one leg out high to the left; at 00:02.500 he pivots back toward the camera, the leg still extended low to the left, the white fur cuffs of his trousers flying. At 00:03.000 he stands facing the camera left of the door, feet apart and arms spread wide, matching <Picture 1>. At 00:03.500 he holds a wide open stance with arms outstretched. Around 00:04.000 he turns away again and kicks his right leg out to the right; at 00:04.500 he faces the camera on one leg, the other leg kicked high to the right and both arms raised. At 00:05.000 he lands with feet apart, arms out, in front of the door, his shadow stretched across the grass.
+In every frame <Subject 1> looks exactly as in <Picture 1>: long white beard and moustache, dark Santa hat with white fur band and pompom, dark fur-trimmed jacket, black buckled belt, dark gloves, fur-cuffed dark trousers and black shoes. No trace of the source dancer ever shows: no curled dark hair, no light blouse, no shorts, no bare legs or bare feet, no female face. The house, shrubs, lawn, lighting, camera and timing stay as in <Video 1>.
+
+overall_soundscape:
+The source soundtrack of <Video 1> continues unchanged, with the outdoor ambience of the lawn and the soft thuds of the performer's steps and landings.
+
+non_diegetic_music:
+N/A
+---
+subject_definitions:
+<Video 1> is the source video for the editing task: a continuous black-and-white take of a barefoot dancer performing turns, kicks and a leap on a sunny lawn in front of a white single-story house.
+<Picture 1> is a frame of the same continuous shot, outside this window, showing <Subject 1>.
+<Subject 1> is the Santa Claus man in <Picture 1>: a man with a full, long, fluffy white beard and white moustache covering his chin and chest, a pointed dark Santa hat with a wide white fur brim and a white pom-pom hanging at the left side, a dark plush Santa jacket with a white fur strip down the front, wide white fur cuffs at the wrists and a white fur hem, a wide black belt with a square buckle, dark gloves, loose dark trousers, wide white fur cuffs around the shins, and black shoes. He replaces the young woman with short dark curled hair, a light short-sleeved blouse, dark shorts and bare legs and feet in <Video 1>.
+
+summary:
+[video editing + character replacement] The target video is an edited version of <Video 1> in which the barefoot young woman dancing on the lawn becomes <Subject 1>, a man dressed as Santa Claus, who performs her exact turns, kicks, leap and landings. The house, lawn, shrubs, sunlight and soundtrack are unchanged; the single continuous shot, camera, motion and timing of <Video 1> are kept.
+
+retention_analysis:
+<Video 1> (source video editing): fully_preserved - one continuous shot with no cuts from 00:00.000 to 00:05.125, the static wide frontal camera framing, the white single-story house with its paired multi-pane windows, white shutters, central door and wall lantern, the dark shrubs, the sunlit lawn and shadows, and the motion and timing of every step, turn, kick, leap and landing of the performance.
+<Picture 1> (reference only): reference - the look of <Subject 1>, his white beard, Santa hat, fur-trimmed suit, belt, gloves and shoes, and the black-and-white film tone and lighting are taken from <Picture 1>.
+<Subject 1> (appears in [Shot 1]): fully_preserved - the white beard, pom-pom Santa hat, dark fur-trimmed Santa jacket, black belt, dark gloves, dark trousers with white fur shin cuffs and black shoes stay identical in every frame.
+
+detailed_description:
+A vintage black-and-white 1950s film look with grain, bright midday sunlight, crisp shadows on the grass and a static locked-off wide camera.
+[Shot 1] A wide frontal shot of a sunlit lawn in front of a white clapboard single-story house with two pairs of multi-pane windows framed by white shutters, a white central door with a lantern beside it, and dark rounded shrubs along the wall, continuing the same take. At 00:00.000, <Subject 1>, the man with the long white beard, pointed dark Santa hat with white fur brim and pom-pom, dark fur-trimmed Santa jacket with black belt, dark gloves, dark trousers with white fur shin cuffs and black shoes, stands left of center with feet apart and both arms stretched straight out to the sides. At about 00:00.500 he spins away so his back faces the camera and swings his right leg out low to the right side. At about 00:01.000 he has come round to face the camera in front of the door and kicks one leg high out to the side, his arms flung up and back, his beard lifting. At about 00:01.500 he lands and stands in a wide stance with his arms bent in front of his chest, turned slightly to the right. At about 00:02.000 he steps back to the left of frame and opens his arms wide in a lunge. At about 00:02.500 he turns in profile and steps forward toward the right, arms low. At about 00:03.000 he springs into a high leap in front of the door, both arms raised overhead and one leg stretched out to the left, his shadow on the grass below. At about 00:03.500 he lands in a wide stance to the right of the door with arms spread to the sides. At about 00:04.000 he stands left of center again, arms out, feet planted wide. At about 00:04.500 he lunges toward the right with arms extended. At about 00:05.000 he hops on one foot near the door, one arm raised high and the other leg kicked out to the right, as the window ends at 00:05.125.
+In every frame <Subject 1> looks exactly as in <Picture 1>: the full white beard and moustache, the pointed Santa hat with white fur brim and pom-pom, the dark Santa jacket with white fur trim, the black belt, dark gloves, dark trousers with white fur cuffs and black shoes; no bare legs, bare feet, dark shorts, light blouse, curled dark hair or woman's face ever show. Everything else, the house, shrubs, lawn, sunlight, shadows and the static camera, stays as in <Video 1>.
+
+overall_soundscape:
+The source soundtrack of <Video 1> continues unchanged, with outdoor ambience and soft footfalls on the grass.
+
+non_diegetic_music:
+N/A
+---
+subject_definitions:
+<Video 1> is the source video for the editing task: one continuous black-and-white wide shot of a young woman dancing barefoot on a lawn in front of a white clapboard house, with turns, a high leap, kicks and open-armed poses.
+<Picture 1> is a frame of the same continuous shot, outside this window, showing <Subject 1>.
+<Subject 1> is the man dressed as Santa Claus in <Picture 1>: a full, long white curly beard and white moustache, a dark Santa hat with a thick white fur brim and a white pompom hanging at his right side, a dark long-sleeved fur-trimmed Santa jacket with a white fur strip down the front, white fur cuffs and a wide white fur hem, a black belt with a square buckle at the waist, dark loose trousers with wide white fur cuffs at the shins, and black leather shoes; stocky build. He replaces the young woman with short dark curled hair, a light short-sleeved blouse and dark high-waisted shorts, dancing barefoot, in <Video 1>.
+
+summary:
+[video editing + character replacement] The target video is an edited version of <Video 1> in which the barefoot young woman dancing on the lawn becomes <Subject 1>, a bearded man in a full Santa Claus suit, who performs her exact dance. The house, lawn, bushes, black-and-white film look and the soundtrack are unchanged; the single continuous shot, camera, motion and timing of <Video 1> are kept, continuing the previous window without a break.
+
+retention_analysis:
+<Video 1> (source video editing): fully_preserved - the single continuous shot from 00:00.000 to 00:05.125 with no cuts, the wide framing and the slight following pans of the camera, the white clapboard house with its paned windows, central door and wall lamp, the dark bushes and the lawn, and the motion and timing of every step, turn, leap and kick of the dance.
+<Picture 1> (reference only): reference - the look of <Subject 1>, his white beard, Santa hat, fur-trimmed suit, belt, trousers and black shoes, and the black-and-white film rendering are taken from <Picture 1>.
+<Subject 1> (appears in [Shot 1]): fully_preserved - the white beard, the fur-trimmed Santa hat with pompom, the dark Santa jacket with white fur trim and black belt, the fur-cuffed dark trousers and black shoes stay identical in every frame.
+
+detailed_description:
+A realistic vintage black-and-white 16mm film look with bright midday sunlight, soft grain, crisp shadows on the grass and a static tripod camera that pans slightly to follow the dancer.
+[Shot 1] The take continues from the previous window: a wide shot of a sunny lawn in front of a white clapboard house with two paned windows on each side, a central white door with a wall lamp beside it and dark bushes along the wall. At 00:00.000, <Subject 1>, the bearded man in the dark fur-trimmed Santa suit, Santa hat with white pompom, black belt and black shoes, stands left of center with his legs wide apart and both arms stretched out to the sides. At about 00:00.500 he turns toward the right, arms still spread, one foot pointed out to the side. At about 00:01.000 he lunges toward the right, arms extended. At about 00:01.500 he leaps high into the air near the door, one arm raised overhead and his legs split, the camera panning slightly with him. By 00:02.000 he has landed at the left of frame, standing with arms spread wide and feet apart. At about 00:02.500 he steps toward the center, one knee bent, arms reaching out, and at about 00:03.000 he steps right with both arms opened wide. At about 00:03.500 he turns away toward the right side of the frame and swings one leg out low to the left. At about 00:04.000 he throws a high side kick toward the left, leaning his body back, his beard and pompom swinging. At about 00:04.500 he stands at the center facing the camera, feet apart and arms open, and at 00:05.000 he holds a pose with arms extended to the left and one foot pointed, through the end of the window at 00:05.125. His short shadow follows him across the grass.
+In every frame <Subject 1> looks exactly as in <Picture 1>: full white beard, fur-trimmed Santa hat with pompom, dark Santa jacket with white fur front, cuffs and hem, black belt, fur-cuffed dark trousers and black shoes; the young woman's face, curled dark hair, light blouse, dark shorts and bare legs and feet never show. The house, bushes, lawn, lighting, camera and timing stay exactly as in <Video 1>.
+
+overall_soundscape:
+The source soundtrack of <Video 1> continues unchanged, with outdoor ambience and soft footfalls on the grass.
+
+non_diegetic_music:
+N/A

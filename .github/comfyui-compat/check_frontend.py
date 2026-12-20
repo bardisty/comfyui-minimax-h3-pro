@@ -222,7 +222,7 @@ class Run:
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
             if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
                            "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json",
-                           "06_hires_pass_on_a_video.json"):
+                           "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json"):
                 self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
@@ -236,19 +236,36 @@ class Run:
         """Run the template through its prompt preview on CPU, without a writer or a video output."""
         problem = page.evaluate("""async () => {
           const graph = window.app.rootGraph;
-          const writer = graph.nodes.find(n => n.type === "MiniMaxH3ProContextIR");
+          const find = type => graph.nodes.find(n => n.type === type);
+          const remake = find("MiniMaxH3ProRemakePrompt");
+          const writer = remake ?? find("MiniMaxH3ProContextIR");
           const widget = (n, name) => n.widgets.find(w => w.name === name);
           const included = "included example prompt";
           const fresh = window.LiteGraph.createNode(writer.type);
           if (widget(fresh, "provider").options.values.includes(included)) return "ordinary nodes offer the sample";
           const report = () => widget(writer, "preview_text")?.value ?? "";
           if (!report().includes("Ready to render")) return "no ready message on the prompt writer";
-          const canvas = graph.nodes.find(n => n.type === "MiniMaxH3ProCanvas");
-          const length = canvas.getInputNode(canvas.findInputSlot("seconds"));
-          const trim = graph.nodes.find(n => n.type === "TrimAudioDuration");
-          const video = graph.nodes.find(n => n.type === "LoadVideo");
-          const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"]];
-          if (video) {
+          const canvas = find("MiniMaxH3ProCanvas");
+          const length = canvas?.getInputNode(canvas.findInputSlot("seconds"));
+          const trim = find("TrimAudioDuration");
+          const video = find("LoadVideo");
+          const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, remake ? "soundtrack" : "music"), "Piano"]];
+          if (remake) {
+            edits.push([widget(video, "file"), "knight_turbo.mp4"], [widget(find("PrimitiveInt"), "value"), 84],
+                       [widget(find("PrimitiveStringMultiline"), "value"), "A sailor."], [widget(writer, "chunk_frames"), 107]);
+            const render = widget(find("PrimitiveBoolean"), "value");
+            render.value = false;
+            render.callback?.(false);
+            if (!report().includes("Repaint only")) return "missing repaint-only notice";
+            render.value = true;
+            render.callback?.(true);
+            // The CPU job has no H3-Image weights. Stand in for the repaint with the selected frame.
+            // Keep the actual video, reference control, edit text, pins and prompt preview in the test.
+            find("ImageFromBatch").connect(0, writer, writer.findInputSlot("ref_1"));
+            for (const n of graph.nodes) {
+              if (n.type === "PreviewImage" && n.getInputNode(0)?.type === "VAEDecode") n.mode = 2;
+            }
+          } else if (video) {
             edits.push([widget(video, "file"), "dancer_1949.mp4"], [widget(length, "expression"), "a / 12"]);
           } else {
             edits.push([length ? widget(length, "value") : widget(canvas, "seconds"), 8]);
@@ -294,6 +311,8 @@ class Run:
                 self.fail(mode, f"{wf.name}: the trimmed recording did not reach the audio preview")
             if number == "06" and not any("124 frames" in s and "2016x1152" in s for s in texts):
                 self.fail(mode, f"{wf.name}: the saved clip did not set the expected duration and hi-res size")
+            if number == "07" and not any(out.get("images") for out in entry["outputs"].values()):
+                self.fail(mode, f"{wf.name}: the original frame did not reach the image preview")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(

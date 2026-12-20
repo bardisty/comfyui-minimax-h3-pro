@@ -5,6 +5,7 @@ import { showText } from "./run_info.js";
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
 const INCLUDED = "included example prompt";
+const REMAKE = "MiniMaxH3ProRemakePrompt";
 const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
 const CHANGED = "Your inputs have changed.";
 const CHOOSE_WRITER = CHANGED + "\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
@@ -33,10 +34,21 @@ function timingWidgets(node) {
   };
 }
 
+function remakeWidgets(node) {
+  const pins = source(node, "pins");
+  return {
+    render: widget(source(node, "enabled"), "value") ?? widget(node, "enabled"),
+    video: widget(source(node, "example_video"), "file"),
+    edit: widget(source(node, "example_edit"), "value"),
+    frame: widget(source(pins, "values.a"), "value"),
+    format: widget(pins, "f_string"),
+  };
+}
+
 // The schema accepts the option for API runs. Offer it in the editor only on a writer from the example,
 // including after it was saved with another provider. Never modify the shared list of combo choices.
 function configureExample(node) {
-  if (node.comfyClass !== "MiniMaxH3ProContextIR") return;
+  if (node.comfyClass !== "MiniMaxH3ProContextIR" && node.comfyClass !== REMAKE) return;
   const provider = widget(node, "provider");
   const spec = node.constructor.nodeData?.input?.required?.provider?.[1];
   if (!provider?.options || !spec?.options?.includes(INCLUDED)) return;
@@ -56,12 +68,16 @@ function configureExample(node) {
 
 function sceneStatus(node, scene) {
   const value = (name) => widget(node, name)?.value;
-  if (!value("enabled")) return "Writing is off. Turn on enabled to render.";
-  if (!value("enhance") || /integrated_multimodal_description:|subject_definitions:/.test(value("idea"))) {
+  const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
+  if (remake && !remake.render?.value) return "Repaint only. Turn on Render the video to use the window prompts.";
+  if (!remake && !value("enabled")) return "Writing is off. Turn on enabled to render.";
+  const finished = remake ? /subject_definitions:/ : /integrated_multimodal_description:|subject_definitions:/;
+  if ((!remake && !value("enhance")) || finished.test(value("idea"))) {
     return "Using the text in idea as written. No API call.";
   }
   if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
   if (value("provider") === CLAUDE) {
+    if (remake) return "Claude receives your text, the repaint and a contact sheet for each window. New prompts use API credit.";
     const count = FRAMES.filter((name) => source(node, name)).length;
     const inputs = ["your text", "your photo and text", "both frames and your text"][count];
     const media = scene.audio ? "recording" : scene.video ? "video" : "";
@@ -69,6 +85,13 @@ function sceneStatus(node, scene) {
     return `Claude receives ${inputs}.${privacy} A new prompt uses API credit.`;
   }
   if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
+  if (Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)) return CHOOSE_WRITER;
+  if (remake) {
+    if (remake.video?.value !== scene.video || remake.edit?.value !== scene.edit
+        || remake.frame?.value !== scene.pins[0] || remake.format?.value !== "{a}"
+        || ["ref_2", "ref_3", "ref_4"].some((name) => source(node, name))) return CHOOSE_WRITER;
+    return "Using the three included window prompts.\nReady to render. No API key or local LLM needed.";
+  }
   const timing = timingWidgets(node);
   if (scene.video && timing.video?.value !== scene.video) {
     return CHANGED + "\nPaste your clip's full prompt into idea, or describe the shot and select a writer.";
@@ -88,8 +111,7 @@ function sceneStatus(node, scene) {
   // The server checks the clip and counts its decoded frames when duration is automatic.
   const seconds = scene.video && timing.expression ? scene.length / 24 : timing.seconds?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
-  const changed = Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)
-    || frameChanged || frames !== scene.length
+  const changed = frameChanged || frames !== scene.length
     || node.inputs?.some((i) => i.link != null && i.name.startsWith("character_refs."));
   if (changed) return CHOOSE_WRITER;
   return "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
@@ -105,12 +127,13 @@ function updateExample(node) {
 
 // Multiline edits call the widget callback even when the frontend sends no graph change event.
 function watchExample(node) {
-  const timing = timingWidgets(node);
+  const remake = node.comfyClass === REMAKE;
+  const timing = remake ? remakeWidgets(node) : timingWidgets(node);
   // PrimitiveFloat normally shows 6.45 as 6.5. Match Trim Audio Duration's hundredths.
   if (node._h3proExample.audio && timing.seconds?.options && timing.seconds === timing.duration) {
     Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
   }
-  const images = FRAMES.map((name) => frameWidget(node, name));
+  const images = remake ? [] : FRAMES.map((name) => frameWidget(node, name));
   const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
   for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...images]) {
     if (!w || w._h3proWatching) continue;

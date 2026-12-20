@@ -1,8 +1,8 @@
 {
  "id": "e36b9a98-63ed-4386-89e3-703dc75e8557",
  "revision": 0,
- "last_node_id": 30,
- "last_link_id": 43,
+ "last_node_id": 32,
+ "last_link_id": 47,
  "nodes": [
   {
    "id": 1,
@@ -12,8 +12,8 @@
     105
    ],
    "size": [
-    575,
-    1100
+    625,
+    1050
    ],
    "flags": {},
    "order": 0,
@@ -22,12 +22,12 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Start here",
    "widgets_values": [
-    "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a man dressed as Santa Claus. You describe the change in one line, Remake Prompt writes each window's prompt, and Viggle Remake renders the shot in three overlapping windows that join without a visible jump.**\n\n### Before you run\n\n- **Input files:** opening the example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** Claude writes the window prompts, so the request to Anthropic includes the repaint and a contact sheet of each window. Put an API key in `ComfyUI/user/anthropic_api_key.txt` (about 25 cents for the three windows). With no key, set `provider` to the local LLM and un-bypass **Local prompt LLM** (select it and press Ctrl+B); the **Models** note says what to download.\n- **Other node packs:** none.\n- **Time:** about 5 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Load Video** loads the source shot (294 frames at 24 fps).\n2. **Reference frame** picks frame 72, and **H3-Image** repaints it with Santa in the dancer's pose. Every window uses this repaint as its reference, so look at it in **Check: the repainted frame (the reference)**. To check it before the rest runs, set **Render the video** to false and run: the run stops after the repaint, before Remake Prompt and the render. The video models still load, and the next run reuses them.\n3. **Remake Prompt (H3 Pro)** writes one six-section prompt per window because Remake's timestamps count from each window's start. It splits the shot into 124-frame windows with 39 frames of overlap, reads your one-line `idea` and `pins`, which **Reference frame** sets to 72, and sends Claude (or a local vision LLM) the repaint and a contact sheet for each window. **Prompt** shows the three parts separated by divider lines. The node's report gives the cost (about 25 cents with Claude) and flags anything Remake's guide warns about.\n4. **Remake Chunked Sampler, latent hold (H3 Pro)** takes the prompt, window settings, and `pins` from **Remake Prompt** so both nodes stay in sync. It renders the shot at 640×480 in 6 steps per window, starting each window from the previous window's raw latent so the picture doesn't jump at joins. The repaint acts as a keyframe at frame 72 in window 1 and as a look reference in the other windows. The node's report lists every window and where it joins.\n5. The finished video is saved with the shot's original sound.\n\nRemake copies the motion, camera, and background from the source shot and takes the new look from the repaint. To swap in a different character, edit the prompt on **Change: who he becomes (H3-Image edit)**, check the repaint with **Render the video** set to false, and update `idea` on **Remake Prompt**. To repaint a different frame, change **Reference frame**; it sets both the frame H3-Image repaints and `pins`.\n\nWhen `idea`, `seed`, and the pictures stay the same, **Remake Prompt** reuses its cached Claude prompts; change `seed` for new ones. To edit a prompt by hand, paste the text from **Prompt** into `idea`, where a finished prompt passes through unchanged.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Replace a dancer with Santa\n\n**Queue the example as it is.** The clip, repaint instructions and three video prompts are included. You need the seven files in **Models** between groups 3 and 4. No API key, local prompt writer or other node pack is required.\n\n### One frame sets the look\n\nGroup 1 picks frame 72 of the 1949 film. In group 2, **Repaint instructions** tell H3-Image who to put in the dancer's place. Compare **Original frame** and **Repainted frame**. The pose, size and background should match.\n\n### One sentence guides the video\n\nIn group 3, **idea** on **Remake Prompt** says “The dancer becomes a man dressed as Santa Claus.” Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** After you queue, it shows the full text for three overlapping parts of the shot, called windows. A line with three hyphens separates the prompts. Timestamps start at zero in each window.\n\n### Try a different character\n\n1. Turn **Render the video** off. In **Repaint instructions**, replace “a man dressed as Santa Claus” with “a sailor in a white uniform and cap”. Queue and check the two frames. This skips prompt writing and video sampling.\n2. Set **idea** to “The dancer becomes a sailor in a white uniform and cap.” Choose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup.\n3. Turn **Render the video** on. To check the prompts first, mute **Save video** with **Ctrl+M** and queue. Claude can charge for this step. Unmute the save and queue again to render.\n\nFor your own 24 fps clip, pick a clear **Reference frame** in group 1 and describe the person and surroundings in **Repaint instructions**. Frame numbers start at zero. The video keeps your original audio.\n\nOpening this example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`. The clip is from [Exercise and Health](https://archive.org/details/Exercise1949), Coronet Instructional Films, 1949. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Animate a new character through a long shot\n\n**This turns a dancer in a 12-second shot from 1949 into a man dressed as Santa Claus. You describe the change in one line, Remake Prompt writes each window's prompt, and Viggle Remake renders the shot in three overlapping windows that join without a visible jump.**\n\n### Before you run\n\n- **Input files:** opening the example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** Claude writes the window prompts, so the request to Anthropic includes the repaint and a contact sheet of each window. Put an API key in `ComfyUI/user/anthropic_api_key.txt` (about 25 cents for the three windows). With no key, set `provider` to the local LLM and un-bypass **Local prompt LLM** (select it and press Ctrl+B); the **Models** note says what to download.\n- **Other node packs:** none.\n- **Time:** about 5 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Load Video** loads the source shot (294 frames at 24 fps).\n2. **Reference frame** picks frame 72, and **H3-Image** repaints it with Santa in the dancer's pose. Every window uses this repaint as its reference, so look at it in **Check: the repainted frame (the reference)**. To check it before the rest runs, set **Render the video** to false and run: the run stops after the repaint, before Remake Prompt and the render. The video models still load, and the next run reuses them.\n3. **Remake Prompt (H3 Pro)** writes one six-section prompt per window because Remake's timestamps count from each window's start. It splits the shot into 124-frame windows with 39 frames of overlap, reads your one-line `idea` and `pins`, which **Reference frame** sets to 72, and sends Claude (or a local vision LLM) the repaint and a contact sheet for each window. **Prompt** shows the three parts separated by divider lines. The node's report gives the cost (about 25 cents with Claude) and flags anything Remake's guide warns about.\n4. **Remake Chunked Sampler, latent hold (H3 Pro)** takes the prompt, window settings, and `pins` from **Remake Prompt** so both nodes stay in sync. It renders the shot at 640×480 in 6 steps per window, starting each window from the previous window's raw latent so the picture doesn't jump at joins. The repaint acts as a keyframe at frame 72 in window 1 and as a look reference in the other windows. The node's report lists every window and where it joins.\n5. The finished video is saved with the shot's original sound.\n\nRemake copies the motion, camera, and background from the source shot and takes the new look from the repaint. To swap in a different character, edit the prompt on **Change: who he becomes (H3-Image edit)**, check the repaint with **Render the video** set to false, and update `idea` on **Remake Prompt**. To repaint a different frame, change **Reference frame**; it sets both the frame H3-Image repaints and `pins`.\n\nWhen `idea`, `seed`, and the pictures stay the same, **Remake Prompt** reuses its cached Claude prompts; change `seed` for new ones. To edit a prompt by hand, paste the text from **Prompt** into `idea`, where a finished prompt passes through unchanged.\n\nThe shot is from *Exercise and Health* (Coronet Instructional Films, 1949), a public-domain film in the Prelinger Archives (https://archive.org/details/Exercise1949), starting at 281.3 s. The archive's copy is a 29.97 fps telecine, so the duplicate frames were dropped to get back the film's own 24 frames a second.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Replace a dancer with Santa\n\n**Queue the example as it is.** The clip, repaint instructions and three video prompts are included. You need the seven files in **Models** between groups 3 and 4. No API key, local prompt writer or other node pack is required.\n\n### One frame sets the look\n\nGroup 1 picks frame 72 of the 1949 film. In group 2, **Repaint instructions** tell H3-Image who to put in the dancer's place. Compare **Original frame** and **Repainted frame**. The pose, size and background should match.\n\n### One sentence guides the video\n\nIn group 3, **idea** on **Remake Prompt** says “The dancer becomes a man dressed as Santa Claus.” Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** After you queue, it shows the full text for three overlapping parts of the shot, called windows. A line with three hyphens separates the prompts. Timestamps start at zero in each window.\n\n### Try a different character\n\n1. Turn **Render the video** off. In **Repaint instructions**, replace “a man dressed as Santa Claus” with “a sailor in a white uniform and cap”. Queue and check the two frames. This skips prompt writing and video sampling.\n2. Set **idea** to “The dancer becomes a sailor in a white uniform and cap.” Choose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup.\n3. Turn **Render the video** on. To check the prompts first, mute **Save video** with **Ctrl+M** and queue. Claude can charge for this step. Unmute the save and queue again to render.\n\nFor your own 24 fps clip, pick a clear **Reference frame** in group 1 and describe the person and surroundings in **Repaint instructions**. Frame numbers start at zero. The video keeps your original audio.\n\nOpening this example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`. The clip is from [Exercise and Health](https://archive.org/details/Exercise1949), Coronet Instructional Films, 1949. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -36,12 +36,12 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    7300,
+    7400,
     105
    ],
    "size": [
     575,
-    500
+    775
    ],
    "flags": {},
    "order": 1,
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nViggle Remake needs viggle_remake_swap_comfyui in `loras/`, from the `comfyui/` folder of [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake). The LoRA loads with **Load LoRA (Bypass, Model Only)**, as Viggle recommends, because the stock loader merges it into the weights and rounding drops part of it.\n\nBase H3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\n**Remake Prompt** writes the prompts with Claude, which needs an API key in `ComfyUI/user/anthropic_api_key.txt` (about 25 cents for the three windows on Opus 5.5). To run locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B). Small local models write weaker prompts, so check the report.\n\nNo other node pack is needed.\n"
+    "## Models\n\nViggle Remake needs viggle_remake_swap_comfyui in `loras/`, from the `comfyui/` folder of [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake). The LoRA loads with **Load LoRA (Bypass, Model Only)**, as Viggle recommends, because the stock loader merges it into the weights and rounding drops part of it.\n\nBase H3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. Anthropic receives your text, the repaint and a sheet of frames for each window. Writing the three sample prompts cost about $0.25.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Select **Local prompt LLM** below group 3 and press **Ctrl+B**. Keep the 32B text encoder for H3.\n\nChoose the matching **provider** on **Remake Prompt**. To edit by hand, copy all three parts from **Prompt** into **idea**, keeping the lines with three hyphens. A finished prompt skips both writers.\n"
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nViggle Remake needs viggle_remake_swap_comfyui in `loras/`, from the `comfyui/` folder of [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake). The LoRA loads with **Load LoRA (Bypass, Model Only)**, as Viggle recommends, because the stock loader merges it into the weights and rounding drops part of it.\n\nBase H3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\n**Remake Prompt** writes the prompts with Claude, which needs an API key in `ComfyUI/user/anthropic_api_key.txt` (about 25 cents for the three windows on Opus 5.5). To run locally instead, set `provider` to the local LLM, download a vision model such as qwen3vl_8b_fp8_scaled from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image) to `text_encoders/`, and un-bypass **Local prompt LLM** (select it and press Ctrl+B). Small local models write weaker prompts, so check the report.\n\nNo other node pack is needed.\n"
+    "text": "## Models\n\nViggle Remake needs viggle_remake_swap_comfyui in `loras/`, from the `comfyui/` folder of [Viggle/Viggle-Remake](https://huggingface.co/Viggle/Viggle-Remake). The LoRA loads with **Load LoRA (Bypass, Model Only)**, as Viggle recommends, because the stock loader merges it into the weights and rounding drops part of it.\n\nBase H3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe repaint needs minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image).\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. Anthropic receives your text, the repaint and a sheet of frames for each window. Writing the three sample prompts cost about $0.25.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Select **Local prompt LLM** below group 3 and press **Ctrl+B**. Keep the 32B text encoder for H3.\n\nChoose the matching **provider** on **Remake Prompt**. To edit by hand, copy all three parts from **Prompt** into **idea**, keeping the lines with three hyphens. A finished prompt skips both writers.\n"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -68,7 +68,7 @@
     105
    ],
    "size": [
-    350,
+    375,
     425
    ],
    "flags": {},
@@ -96,11 +96,12 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      1
+      1,
+      46
      ]
     }
    ],
-   "title": "Change: the shot (1949)",
+   "title": "Change: Source clip (24 fps)",
    "widgets_values": [
     "dancer_1949.mp4",
     "image"
@@ -124,7 +125,7 @@
     125
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -186,11 +187,11 @@
    "type": "PrimitiveInt",
    "pos": [
     825,
-    630
+    685
    ],
    "size": [
     375,
-    100
+    105
    ],
    "flags": {},
    "order": 3,
@@ -222,7 +223,7 @@
      ]
     }
    ],
-   "title": "Change: Reference frame (counting from 0)",
+   "title": "Change: Reference frame (starts at 0)",
    "widgets_values": [
     72,
     "fixed"
@@ -246,7 +247,7 @@
     150
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -313,7 +314,7 @@
     125
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -352,11 +353,12 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      3
+      3,
+      47
      ]
     }
    ],
-   "title": "The frame to repaint",
+   "title": "Select the reference frame",
    "widgets_values": [
     72,
     1
@@ -371,14 +373,14 @@
    "type": "ImageScaleToTotalPixels",
    "pos": [
     2350,
-    480
+    605
    ],
    "size": [
-    450,
+    475,
     150
    ],
    "flags": {},
-   "order": 19,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -430,7 +432,7 @@
      ]
     }
    ],
-   "title": "Change: repaint size (keeps the shot's aspect ratio)",
+   "title": "Change: Repaint size (keep aspect ratio)",
    "widgets_values": [
     "lanczos",
     0.75,
@@ -448,15 +450,15 @@
    "id": 9,
    "type": "UNETLoader",
    "pos": [
-    3475,
+    3500,
     105
    ],
    "size": [
-    350,
+    375,
     100
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -517,14 +519,14 @@
    "type": "CLIPLoader",
    "pos": [
     2350,
-    255
+    880
    ],
    "size": [
-    350,
+    375,
     125
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -598,14 +600,14 @@
    "type": "VAELoader",
    "pos": [
     2350,
-    730
+    1130
    ],
    "size": [
-    350,
+    375,
     75
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -655,15 +657,15 @@
    "id": 12,
    "type": "MiniMaxH3ImageConditioning",
    "pos": [
-    2925,
-    330
+    2975,
+    340
    ],
    "size": [
-    425,
-    425
+    400,
+    275
    ],
    "flags": {},
-   "order": 20,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -684,7 +686,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": null
+     "link": 44
     },
     {
      "localized_name": "width",
@@ -750,33 +752,31 @@
      ]
     }
    ],
-   "title": "Change: who he becomes (H3-Image edit)",
+   "title": "H3-Image conditioning",
    "widgets_values": [
-    "Edit <Picture 1>. Replace the young woman in the light blouse and dark shorts who is dancing on the lawn with a man dressed as Santa Claus. He stands in exactly the same pose, at the same size and in the same place on the lawn, with his arms spread the same way and his hands empty. The lawn, the hedges and the white house behind him are unchanged. Everything else in <Picture 1> stays exactly the same, including the black-and-white tones, the bright sunlight and the soft focus and fine grain of the 1949 16 mm film frame.",
+    "",
     0,
     0
    ],
    "widgets_values_named": {
-    "prompt": "Edit <Picture 1>. Replace the young woman in the light blouse and dark shorts who is dancing on the lawn with a man dressed as Santa Claus. He stands in exactly the same pose, at the same size and in the same place on the lawn, with his arms spread the same way and his hands empty. The lawn, the hedges and the white house behind him are unchanged. Everything else in <Picture 1> stays exactly the same, including the black-and-white tones, the bright sunlight and the soft focus and fine grain of the 1949 16 mm film frame.",
+    "prompt": "",
     "width": 0,
     "height": 0
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
+   }
   },
   {
    "id": 13,
    "type": "ConditioningZeroOut",
    "pos": [
-    3475,
-    380
+    3500,
+    450
    ],
    "size": [
-    250,
-    50
+    300,
+    75
    ],
    "flags": {},
-   "order": 21,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -806,15 +806,15 @@
    "id": 14,
    "type": "KSampler",
    "pos": [
-    3950,
+    4000,
     255
    ],
    "size": [
     350,
-    275
+    325
    ],
    "flags": {},
-   "order": 22,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -937,15 +937,15 @@
    "id": 15,
    "type": "VAEDecode",
    "pos": [
-    4425,
-    630
+    4475,
+    425
    ],
    "size": [
-    250,
-    75
+    275,
+    100
    ],
    "flags": {},
-   "order": 23,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -983,15 +983,15 @@
    "id": 16,
    "type": "PreviewImage",
    "pos": [
-    4800,
-    630
+    5125,
+    750
    ],
    "size": [
-    425,
-    375
+    450,
+    400
    ],
    "flags": {},
-   "order": 24,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1014,7 +1014,7 @@
      "links": null
     }
    ],
-   "title": "Check: the repainted frame (the reference)",
+   "title": "Repainted frame",
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
   },
@@ -1022,15 +1022,15 @@
    "id": 17,
    "type": "PrimitiveBoolean",
    "pos": [
-    4800,
-    1075
+    5125,
+    450
    ],
    "size": [
-    300,
-    75
+    375,
+    100
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1072,7 +1072,7 @@
    "id": 18,
    "type": "UNETLoader",
    "pos": [
-    8000,
+    8100,
     105
    ],
    "size": [
@@ -1080,7 +1080,7 @@
     100
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1140,7 +1140,7 @@
    "id": 19,
    "type": "LoraLoaderBypassModelOnly",
    "pos": [
-    8475,
+    8575,
     105
    ],
    "size": [
@@ -1148,7 +1148,7 @@
     100
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1214,7 +1214,7 @@
    "id": 20,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    9050,
+    9150,
     105
    ],
    "size": [
@@ -1222,7 +1222,7 @@
     200
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1268,7 +1268,7 @@
    "id": 21,
    "type": "VAELoader",
    "pos": [
-    8000,
+    8100,
     305
    ],
    "size": [
@@ -1276,7 +1276,7 @@
     75
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1325,7 +1325,7 @@
    "id": 22,
    "type": "VAELoader",
    "pos": [
-    8000,
+    8100,
     480
    ],
    "size": [
@@ -1333,7 +1333,7 @@
     75
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1382,15 +1382,15 @@
    "id": 23,
    "type": "CLIPLoader",
    "pos": [
-    5425,
-    155
+    5775,
+    1255
    ],
    "size": [
-    350,
+    375,
     125
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 4,
    "showAdvanced": null,
    "properties": {
@@ -1462,21 +1462,22 @@
    "id": 24,
    "type": "MiniMaxH3ProRemakePrompt",
    "pos": [
-    5900,
+    5775,
     105
    ],
    "size": [
-    550,
-    775
+    675,
+    900
    ],
    "flags": {},
-   "order": 25,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "MiniMaxH3ProRemakePrompt",
-    "h3pro_preview_height": 133,
-    "cnr_id": "minimax-h3-pro"
+    "h3pro_preview_height": 145,
+    "cnr_id": "minimax-h3-pro",
+    "h3pro_example": "07"
    },
    "inputs": [
     {
@@ -1651,6 +1652,20 @@
      "shape": 7,
      "type": "FLOAT",
      "link": 7
+    },
+    {
+     "localized_name": "example_video",
+     "name": "example_video",
+     "shape": 7,
+     "type": "VIDEO",
+     "link": 46
+    },
+    {
+     "localized_name": "example_edit",
+     "name": "example_edit",
+     "shape": 7,
+     "type": "STRING",
+     "link": 45
     }
    ],
    "outputs": [
@@ -1702,7 +1717,7 @@
      "links": null
     }
    ],
-   "title": "Change: Remake Prompt (what changes; writes each window's prompt)",
+   "title": "Change: Remake Prompt (H3 Pro)",
    "widgets_values": [
     "The dancer becomes a man dressed as Santa Claus.",
     "swap (people)",
@@ -1710,7 +1725,7 @@
     124,
     39,
     17,
-    "claude",
+    "included example prompt",
     "claude-opus-5-5",
     "medium",
     "",
@@ -1727,7 +1742,7 @@
     "chunk_frames": 124,
     "overlap_frames": 39,
     "hold_frames": 17,
-    "provider": "claude",
+    "provider": "included example prompt",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "medium",
     "soundtrack": "",
@@ -1748,11 +1763,11 @@
     105
    ],
    "size": [
-    525,
-    650
+    625,
+    900
    ],
    "flags": {},
-   "order": 26,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1785,7 +1800,7 @@
    "id": 26,
    "type": "KSamplerSelect",
    "pos": [
-    9575,
+    9675,
     155
    ],
    "size": [
@@ -1793,7 +1808,7 @@
     75
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1832,7 +1847,7 @@
    "id": 27,
    "type": "ManualSigmas",
    "pos": [
-    9575,
+    9675,
     330
    ],
    "size": [
@@ -1840,7 +1855,7 @@
     100
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1880,7 +1895,7 @@
    "id": 28,
    "type": "MiniMaxH3ProRemakeHoldSampler",
    "pos": [
-    10050,
+    10150,
     105
    ],
    "size": [
@@ -1888,7 +1903,7 @@
     675
    ],
    "flags": {},
-   "order": 27,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2129,7 +2144,7 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    10700,
+    10800,
     105
    ],
    "size": [
@@ -2137,7 +2152,7 @@
     200
    ],
    "flags": {},
-   "order": 28,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2237,7 +2252,7 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    11125,
+    11225,
     105
    ],
    "size": [
@@ -2245,7 +2260,7 @@
     150
    ],
    "flags": {},
-   "order": 29,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2319,6 +2334,96 @@
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
+  },
+  {
+   "id": 31,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    2350,
+    105
+   ],
+   "size": [
+    500,
+    350
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "STRING",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "STRING",
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      44,
+      45
+     ]
+    }
+   ],
+   "title": "Change: Repaint instructions",
+   "widgets_values": [
+    "Edit <Picture 1>. Replace the young woman in the light blouse and dark shorts who is dancing on the lawn with a man dressed as Santa Claus. He stands in exactly the same pose, at the same size and in the same place on the lawn, with his arms spread the same way and his hands empty. The lawn, the hedges and the white house behind him are unchanged. Everything else in <Picture 1> stays exactly the same, including the black-and-white tones, the bright sunlight and the soft focus and fine grain of the 1949 16 mm film frame."
+   ],
+   "widgets_values_named": {
+    "value": "Edit <Picture 1>. Replace the young woman in the light blouse and dark shorts who is dancing on the lawn with a man dressed as Santa Claus. He stands in exactly the same pose, at the same size and in the same place on the lawn, with his arms spread the same way and his hands empty. The lawn, the hedges and the white house behind him are unchanged. Everything else in <Picture 1> stays exactly the same, including the black-and-white tones, the bright sunlight and the soft focus and fine grain of the 1949 16 mm film frame."
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
+   "id": 32,
+   "type": "PreviewImage",
+   "pos": [
+    4550,
+    750
+   ],
+   "size": [
+    450,
+    400
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "title": "Original frame",
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -2665,65 +2770,97 @@
    30,
    0,
    "VIDEO"
+  ],
+  [
+   44,
+   31,
+   0,
+   12,
+   1,
+   "STRING"
+  ],
+  [
+   45,
+   31,
+   0,
+   24,
+   22,
+   "STRING"
+  ],
+  [
+   46,
+   3,
+   0,
+   24,
+   21,
+   "VIDEO"
+  ],
+  [
+   47,
+   7,
+   0,
+   32,
+   0,
+   "IMAGE"
   ]
  ],
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
-    675,
-    1300
+    725,
+    1225
    ],
    "color": "#b58b2a",
    "flags": {}
   },
   {
    "id": 2,
-   "title": "1. The shot",
+   "title": "1. Clip & reference frame",
    "bounding": [
     775,
     0,
     1000,
-    1000
+    1050
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 3,
-   "title": "2. Repaint one frame (H3-Image)",
+   "title": "2. Repaint & compare one frame",
    "bounding": [
     1875,
     0,
-    3400,
-    1200
+    3750,
+    1325
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 4,
-   "title": "3. Prompt (Remake Prompt)",
+   "title": "3. Your idea & the three prompts",
    "bounding": [
-    5375,
+    5725,
     0,
-    1775,
-    975
+    1525,
+    1075
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 5,
-   "title": "Viggle Remake models",
+   "title": "Models",
    "bounding": [
-    7250,
+    7350,
     0,
     2175,
-    700
+    975
    ],
    "color": "#3f9e8c",
    "flags": {}
@@ -2732,7 +2869,7 @@
    "id": 6,
    "title": "4. Render in windows",
    "bounding": [
-    9525,
+    9625,
     0,
     1025,
     1325
@@ -2744,19 +2881,31 @@
    "id": 7,
    "title": "5. Save",
    "bounding": [
-    10650,
+    10750,
     0,
     950,
     700
    ],
    "color": "#5b6b7d",
    "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "Optional local writer",
+   "bounding": [
+    5725,
+    1150,
+    475,
+    300
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
   }
  ],
  "config": {},
  "extra": {
   "ds": {
-   "scale": 1.25,
+   "scale": 0.85,
    "offset": [
     60,
     76
@@ -2773,8 +2922,8 @@
      "widgetName": "value"
     },
     {
-     "nodeId": "12",
-     "widgetName": "prompt"
+     "nodeId": "31",
+     "widgetName": "value"
     },
     {
      "nodeId": "17",
@@ -2782,11 +2931,15 @@
     },
     {
      "nodeId": "24",
+     "widgetName": "provider"
+    },
+    {
+     "nodeId": "24",
      "widgetName": "idea"
     },
     {
      "nodeId": "24",
-     "widgetName": "provider"
+     "widgetName": "soundtrack"
     },
     {
      "nodeId": "28",
