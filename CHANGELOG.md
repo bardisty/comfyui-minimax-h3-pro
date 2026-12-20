@@ -8,7 +8,7 @@ All 12 examples now run without an API key or a local prompt writer. Open a fres
 
 ### Before you update
 
-- **Workflows saved in 0.9.0** need no changes. To try the included prompts, open the updated examples from **Workflow > Browse Templates**. You still need the models and any other node packs listed in each example.
+- **Workflows saved in 0.9.0** need no changes. To try the included prompts, click **Templates** in the ComfyUI sidebar and open a fresh copy of an example. You still need the models and any other node packs listed in each example.
 - **Template files** moved from `examples/` to `example_workflows/`. Update any scripts or bookmarks that use the old path. ComfyUI still lists the same 12 templates.
 
 ### New
