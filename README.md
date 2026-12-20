@@ -470,7 +470,7 @@ Opening the original template resets its settings and copies missing files. **Th
 2. Click **Templates** in the ComfyUI sidebar and reopen the original example. Switching back to an open tab skips the copy.
 3. If the file is still missing, copy it from the pack's [example_workflows/media](example_workflows/media) folder into `ComfyUI/input/` under its original name. Open the template again.
 
-When you open an older workflow, including FilmComp Example 09, the pack updates sample links in its notes. If a saved link to the old `examples/media/` folder returns 404, [find the file here](example_workflows/media).
+If a download link in an older workflow returns 404, look for the same file in [example_workflows/media](example_workflows/media).
 
 ### Common problems
 

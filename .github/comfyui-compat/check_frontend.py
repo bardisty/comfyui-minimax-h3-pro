@@ -143,28 +143,8 @@ class Run:
         for want in self.fe.get("extensions", []):
             if want not in names:
                 self.fail(mode, f"extension {want} did not register")
-        if "MiniMaxH3Pro.Samples" in names:
-            self.check_sample_links(page, mode)
         if "MiniMaxH3Pro.RunInfo" in names:
             check_registration(page)
-
-    def check_sample_links(self, page, mode):
-        """Older MiniMax and FilmComp copies link to the dancer under the former template folder."""
-        ok = page.evaluate(r"""async () => {
-          const extension = window.app.extensions.find(e => e.name === "MiniMaxH3Pro.Samples");
-          const old = "https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/";
-          const other = "[Other](" + old + "other.mp4)";
-          const text = "[Dancer](" + old + "dancer_1949.mp4) " + other;
-          const note = { type: "MarkdownNote", widgets_values: [text], widgets_values_named: { text } };
-          const prompt = { type: "PrimitiveStringMultiline", widgets_values: [text] };
-          const graph = { nodes: [note, prompt], extra: { minimax_h3_pro_samples: [{file: "media/dancer_1949.mp4"}] } };
-          await extension.beforeConfigureGraph(graph);
-          const fixed = note.widgets_values[0];
-          return /\/[a-f0-9]{40}\/example_workflows\/media\/dancer_1949\.mp4\)/.test(fixed)
-            && fixed.endsWith(other) && note.widgets_values_named.text === fixed && prompt.widgets_values[0] === text;
-        }""")
-        if not ok:
-            self.fail(mode, "older workflow notes should update only the listed sample links")
 
     def check_nodes(self, page, mode):
         report = self.fe.get("report_widget") or {}
