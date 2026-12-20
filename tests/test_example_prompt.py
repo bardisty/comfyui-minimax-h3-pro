@@ -124,8 +124,6 @@ def test_included_prompt_matches_the_workflow(example, scene):
     if example == "01":
         assert prompt in (ROOT / "README.md").read_text(encoding="utf-8")
     elif example in ("03", "06"):
-        # The original Turbo render and the benchmark use the same knight prompt.
-        assert any(prompt in (n.get("widgets_values") or []) for n in workflow("09")["nodes"])
         assert run(scene, width=864, height=480)[0] == prompt
     assert not context_ir.lint(prompt, mode, scene["length"] / 24, scene["sound"], context_ir.parse_dialogue(scene["dialogue"]))
     assert run(scene, seed=42, claude_model="unused", temperature=0)[0] == prompt
@@ -264,6 +262,46 @@ def test_editing_the_finished_knight_dialogue_skips_the_writer(scene):
     prompt, report = run(scene, idea=edited, dialogue="", music="")
     assert prompt == edited
     assert "as written" in report
+
+
+@pytest.mark.parametrize("example", ["03"])
+def test_knight_benchmark_shows_the_original_request_and_uses_the_same_prompt(scene):
+    graph = workflow("09")["nodes"]
+    request = [scene["idea"], *scene["dialogue"].splitlines(), scene["music"]]
+    assert any(all(line in n["widgets_values"][0] for line in request) for n in graph if n["type"] == "MarkdownNote")
+    encoder = next(n for n in graph if n["type"] == "MiniMaxH3ImageToVideo")
+    prompt, _ = run(scene)
+    assert encoder["widgets_values_named"]["prompt"] == prompt
+    assert encoder["widgets_values"] == [prompt, scene["width"], scene["height"], scene["length"]]
+
+
+def test_knight_benchmark_shares_the_sampler_inputs_and_times_the_matching_frames():
+    wf = workflow("09")
+    nodes_by_id = {n["id"]: n for n in wf["nodes"]}
+    links = {link[0]: link[1] for link in wf["links"]}
+
+    def source(node, name):
+        slot = next(i for i in node["inputs"] if i["name"] == name)
+        return nodes_by_id[links[slot["link"]]]
+
+    results = next(n for n in wf["nodes"] if n["type"] == "MiniMaxH3ProRaceResults")
+    stock, pro = [source(source(results, "frames_" + side), "samples") for side in ("a", "b")]
+    for name in ("noise", "sampler", "sigmas", "latent_image"):
+        assert source(stock, name) is source(pro, name)
+    assert source(stock, "noise")["widgets_values_named"]["control_after_generate"] == "fixed"
+    assert source(stock, "latent_image")["type"] == "MiniMaxH3ImageToVideo"
+    for sampler, side, label in ((stock, "a", "stock"), (pro, "b", "H3 Pro")):
+        guider = source(sampler, "guider")
+        assert source(guider, "conditioning") is source(stock, "latent_image")
+        timer = source(results, "stopwatch_" + side)
+        assert source(guider, "model") is timer
+        assert timer["widgets_values_named"]["label"] == label
+    shifted = source(source(results, "stopwatch_a"), "model")
+    fast = source(source(results, "stopwatch_b"), "model")
+    assert fast["type"] == "MiniMaxH3ProFastSampling" and fast["widgets_values_named"]["speed"] == "auto"
+    assert shifted["type"] == "MiniMaxH3SigmaShift"
+    assert source(fast, "model") is shifted
+    assert source(source(stock, "sigmas"), "model") is shifted
 
 
 def test_manual_and_disabled_modes_never_use_the_example_text(scene):

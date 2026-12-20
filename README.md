@@ -670,13 +670,11 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 [Workflow JSON](examples/09_race_stock_against_pro.json)&emsp;[All examples](#examples)
 
-Run Example 03's five-second knight prompt twice with the same seed and `1344x768` canvas to measure the speedup on your GPU.
+**Queue once to measure the speedup on your GPU.** Both rows render the knight ordering ice cream at `1344x768` for 124 frames. The race uses the [five Quick start downloads](#quick-start) and takes about six minutes on an RTX 5080. No input media, API key, prompt writer or other node pack needed.
 
-- **Both branches** use the Turbo LoRA loader, **ModelSamplingMiniMaxH3** at shift `6/3`, **BasicScheduler** and **KSamplerSelect** set to `euler`.
-- **Top (stock)** sends the shifted model through **BasicGuider** and **SamplerCustomAdvanced**.
-- **Bottom (H3 Pro)** adds **Fast Sampling** with `speed` set to `auto` before the guider.
-
-**Stopwatch** sits just before each guider and measures only the sampling call, excluding loaders and VAE decoding. The first branch still pays for loading weights onto the GPU during step 1. **Race Results** shows both totals, compares speed from step 2 onward and creates a labeled side-by-side video.
+1. **See the prompt before you queue.** Group 1 puts the three sentences, dialogue and music cue from [Example 03](#03-make-a-scene-from-text) beside the [full prompt](minimax_h3_pro/example_03.txt). **Shared prompt & canvas** is ComfyUI's **MiniMax H3 Image to Video** with both frame inputs empty. It encodes the text once for both runs.
+2. **Compare the rows.** Group 2 supplies the Turbo LoRA, video and audio shifts of `6/3`, a `simple` schedule and 8 `euler` steps. Follow the model wire into **Stopwatch** in each row. Only the bottom row adds **Fast Sampling** on `auto`. Its report shows [which optimizations ran](#is-fast-sampling-working).
+3. **Read Race Results in group 4.** The last line compares the two samplers. Look in `ComfyUI/output/h3_pro_examples/` for `race_stock`, `race_pro` and `race_side_by_side`. The comparison plays H3 Pro's audio. Play the individual videos to hear each take.
 
 **RTX 5080 results (H3 Pro ran first)**
 
@@ -686,9 +684,17 @@ H3 Pro: 8 steps in 1:22 (first step 27.1 s, then 7.9 s/step)
 H3 Pro sampled 3.3x faster than stock per step after the first (2.6x in total)
 ```
 
+**Why two numbers?** Step 1 can include moving weights onto the GPU, especially for whichever row ComfyUI runs first. Comparing steps 2 through 8 gives **3.3x** (26.2 s divided by 7.9 s). The times above the videos include step 1, giving **2.6x** for all eight steps. Both measurements exclude prompt encoding, decoding and saving.
+
 ![Side-by-side 768p knight render: stock nodes in 3:30 on the left, H3 Pro in 1:22 on the right](docs/images/race.webp)
 
-Even on the same seed, INT8 quantization and sparse attention nudge the 8 denoising steps onto a different trajectory from pure noise. Expect two distinct takes of the same shot with either `auto` or `dense int8`. Change the seed on **RandomNoise** whenever you want a fresh race. If you switch `speed` on **Fast Sampling** to `dense int8`, ComfyUI reuses the cached stock branch and only re-runs the H3 Pro side.
+The shared seed gives both rows the same starting noise. INT8 and sparse attention can change poses, framing and motion over the eight steps. Expect two takes of the same scene.
+
+**Try another race**
+
+- **Run both rows again.** Change **Shared seed** in group 1. Queueing unchanged settings can reuse both videos and their times.
+- **Compare attention modes.** Keep the seed and change only `speed` on **Fast Sampling** to `dense int8`. If the stock result is still cached, only H3 Pro runs again.
+- **Use your own idea.** In [Example 03](#make-it-your-own), choose a writer and [preview your prompt without rendering](#check-a-prompt-before-rendering). Copy the full text from the green **Prompt** preview into **Shared prompt & canvas** in 09. Both rows will use it.
 
 ### 10. Race a 2K hi-res pass
 
