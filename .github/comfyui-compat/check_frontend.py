@@ -43,10 +43,14 @@ NOTE_FIT_JS = """async () => {
   for (const n of window.app.rootGraph.nodes) {
     if (n.type !== 'MarkdownNote' && n.type !== 'Note') continue;
     c.ds.scale = 1; c.ds.offset = [40 - n.pos[0], 80 - n.pos[1]]; c.setDirty(true, true);
-    await new Promise(r => setTimeout(r, 300));
-    const root = document.querySelector(`[data-node-id="${n.id}"]`) ?? n.widgets?.[0]?.element;
-    const boxes = root ? [root, ...root.querySelectorAll('*')].filter(e => getComputedStyle(e).overflowY !== 'visible'
-      && e.clientHeight > 0 && (n.type === 'Note' || e.tagName !== 'TEXTAREA')) : [];
+    // The editor mounts offscreen notes lazily. Retry only while there's no box to measure.
+    let boxes = [];
+    for (let attempt = 0; attempt < 8 && !boxes.length; attempt++) {
+      await new Promise(r => setTimeout(r, attempt ? 100 : 300));
+      const root = document.querySelector(`[data-node-id="${n.id}"]`) ?? n.widgets?.[0]?.element;
+      boxes = root ? [root, ...root.querySelectorAll('*')].filter(e => getComputedStyle(e).overflowY !== 'visible'
+        && e.clientHeight > 0 && (n.type === 'Note' || e.tagName !== 'TEXTAREA')) : [];
+    }
     if (!boxes.length) { over.push([n.title || n.type, n.id, null]); continue; }
     const px = Math.max(...boxes.map(e => e.scrollHeight - e.clientHeight));
     if (px > 2) over.push([n.title || n.type, n.id, px]);
