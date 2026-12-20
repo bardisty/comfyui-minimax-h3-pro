@@ -133,7 +133,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 [**Example 03**](#03-make-a-scene-from-text) turns a short idea and two lines of dialogue into a five-second video of a knight ordering ice cream. It needs no input media, API key, prompt writer or other custom node pack. [Watch the result with sound](docs/images/knight.mp4).
 
-1. In **Workflow > Browse Templates**, look for `minimax-h3-pro` and open **03. Make a scene from text**. Alternatively, open [the workflow JSON](example_workflows/03_make_a_scene_from_text.json) on GitHub, select **Download raw file** and drag the saved file onto the canvas.
+1. Click **Templates** in the ComfyUI sidebar, find `minimax-h3-pro` and open **03. Make a scene from text**. Alternatively, open [the workflow JSON](example_workflows/03_make_a_scene_from_text.json) on GitHub, select **Download raw file** and drag the saved file onto the canvas.
 2. Download any missing files from the table into the listed folders under `ComfyUI/models/`. If ComfyUI offers the optional **Qwen3-VL 8B** writer, skip it. The **32B** encoder is required even with a finished prompt.
 3. Leave `provider` on `included example prompt` and queue the workflow. In group 2, compare the three sentences, two lines of dialogue and music cue in **Context-IR Prompt** with the full text in the green **Prompt** preview. That's what H3 reads.
 4. Look for a file starting with `knight` in `ComfyUI/output/h3_pro_examples/`. The result is **1344x768, 124 frames at 24 fps** ([5.167 seconds](#frequently-asked-questions)). The sample took about two minutes on the RTX 5080 with models loaded.
@@ -467,7 +467,7 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 Opening the original template resets its settings and copies missing files. **The pack never overwrites a file in `ComfyUI/input/`.**
 
 1. If you replaced a sample with your own file under the same name, rename your copy in `ComfyUI/input/` first. For example, rename your version of `knight_turbo.mp4` to `my_knight.mp4`.
-2. Open the original example from **Workflow > Browse Templates**. Switching back to an open tab skips the copy.
+2. Click **Templates** in the ComfyUI sidebar and reopen the original example. Switching back to an open tab skips the copy.
 3. If the file is still missing, copy it from the pack's [example_workflows/media](example_workflows/media) folder into `ComfyUI/input/` under its original name. Open the template again.
 
 When you open an older workflow, including FilmComp Example 09, the pack updates sample links in its notes. If a saved link to the old `examples/media/` folder returns 404, [find the file here](example_workflows/media).
@@ -485,7 +485,7 @@ When you open an older workflow, including FilmComp Example 09, the pack updates
 | Example 07 or 11 says the included prompt no longer matches | Check the source and reference frame (dancer at 72 in 07, Santa at 84 in 11). The task, repaint instructions, idea, soundtrack and window settings must also match. [Choose a writer](#credentials) for your changes or [restore the original clip and settings](#restore-a-sample). |
 | Example 08 stops at the still or video prompt | At **QA Gate**, click **Approve & continue**. If a prompt no longer matches, [choose a writer](#credentials) in group 4 for new action or dialogue. For a new keyframe idea or aspect ratio, change the writer in both groups 1 and 4. |
 | Example 12 stops after I change the character | [Choose a writer](#credentials) on **Remake Prompt** in 05 and **Context-IR Prompt** in 11. If you turn off **Refine face** in 01, only 05 needs a writer. The included Santa prompts use frame 72 of the [original dancer clip](example_workflows/media/dancer_1949.mp4). [Restore the sample](#restore-a-sample) to try it again. |
-| I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or reopen the updated example from **Browse Templates**. |
+| I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or click **Templates** in the sidebar and open the updated example. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
 | My video plays at the wrong speed or the node reports an fps error | Supply 24 fps footage to **Frames to AV Latent** and Remake. Connect the source `fps` so the nodes can check it. |
