@@ -7,11 +7,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "example_workflows/12_santa_swap_and_film_composite"
-TARGET = "examples/09_advanced_character_replacement_with_minimax_h3"
+TARGET = "example_workflows/09_advanced_character_replacement_with_minimax_h3"
 FILES = {
     SOURCE + ".json": TARGET + ".json",
     SOURCE + ".jpg": TARGET + ".jpg",
-    "example_workflows/media/dancer_1949.mp4": "examples/media/dancer_1949.mp4",
+    "example_workflows/media/dancer_1949.mp4": "example_workflows/media/dancer_1949.mp4",
     "docs/images/santa_filmcomp.mp4": "docs/images/santa_filmcomp.mp4",
 }
 
@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="Report drift without writing files")
     args = parser.parse_args()
     repo = args.filmcomp.resolve()
-    if not (repo / "filmcomp/__init__.py").is_file() or not (repo / "examples").is_dir():
+    if not (repo / "filmcomp/__init__.py").is_file() or not (repo / "example_workflows").is_dir():
         parser.error(f"Could not find a FilmComp checkout at {repo}")
     changed = []
     for source, target in FILES.items():
