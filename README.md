@@ -131,7 +131,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 ## Quick start
 
-[**Example 03**](#03-make-a-scene-from-text) renders a knight ordering ice cream, complete with two voices, clinking armor and music. It needs no input media, API key, prompt writer or other custom node pack. [Watch the result with sound](docs/images/knight.mp4).
+[**Example 03**](#03-make-a-scene-from-text) turns a short idea and two lines of dialogue into a five-second video of a knight ordering ice cream. It needs no input media, API key, prompt writer or other custom node pack. [Watch the result with sound](docs/images/knight.mp4).
 
 1. In **Workflow > Browse Templates**, look for `minimax-h3-pro` and open **03. Make a scene from text**. Alternatively, open [the workflow JSON](examples/03_make_a_scene_from_text.json) on GitHub, select **Download raw file** and drag the saved file onto the canvas.
 2. Download any missing files from the table into the listed folders under `ComfyUI/models/`. If ComfyUI offers the optional **Qwen3-VL 8B** writer, skip it. The **32B** encoder is required even with a finished prompt.
@@ -528,7 +528,7 @@ Open **Context-IR Prompt** in group 2 to see what went into the shot. Claude use
 
 ![A scoop-shop worker offers a cotton-candy ice cream cone to a stern medieval knight in plate armor across a sunlit mint-tiled parlor counter](docs/images/knight.webp)
 
-[Watch with sound](docs/images/knight.mp4). The worker asks, "Want rainbow sprinkles on the cotton candy?" and the knight answers, "Obviously. I am not a barbarian."
+[Watch with sound](docs/images/knight.mp4). The worker asks, "Want rainbow sprinkles on the cotton candy?" and the knight answers, "Obviously. I am not a barbarian." The music and armor sounds requested in the prompt are missing from this take.
 
 With no image connected, **Canvas & Timing** creates a `16:9` 768p canvas. The Turbo preset uses 8 steps. At 4 steps, the speech started to slur. You can try a different preset or seed with the included prompt.
 
