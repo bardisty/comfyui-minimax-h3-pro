@@ -6,12 +6,12 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = "examples/12_santa_swap_and_film_composite"
+SOURCE = "example_workflows/12_santa_swap_and_film_composite"
 TARGET = "examples/09_advanced_character_replacement_with_minimax_h3"
 FILES = {
     SOURCE + ".json": TARGET + ".json",
     SOURCE + ".jpg": TARGET + ".jpg",
-    "examples/media/dancer_1949.mp4": "examples/media/dancer_1949.mp4",
+    "example_workflows/media/dancer_1949.mp4": "examples/media/dancer_1949.mp4",
     "docs/images/santa_filmcomp.mp4": "docs/images/santa_filmcomp.mp4",
 }
 

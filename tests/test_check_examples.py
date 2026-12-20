@@ -173,7 +173,7 @@ def test_samples_outside_examples_media(tmp_path):
     wf = _sampled(tmp_path)
     for bad in ("media/missing.mp4", "media/../clip.mp4", "media/sub/clip.mp4", "clip.mp4"):
         wf["extra"]["minimax_h3_pro_samples"][0]["file"] = bad
-        assert "wf.json: node 3's sample %r is not a file in examples/media/" % bad in \
+        assert "wf.json: node 3's sample %r is not a file in example_workflows/media/" % bad in \
             ce.check_samples("wf.json", wf, tmp_path)[0]
 
 
@@ -204,9 +204,9 @@ def test_unused_nested_and_oversized_media(tmp_path, monkeypatch):
     found = ce.check_media(tmp_path, {"clip.mp4", "speech.mp3", "big.mp4"})
     name = tmp_path.name
     assert found == [
-        "examples/%s/big.mp4 is 0.0 MB; keep each sample under 0 MB, since every install downloads it" % name,
-        "examples/%s/sub/extra.jpg is in a subfolder; samples go directly in examples/media/" % name,
-        "examples/media/ holds 0.0 MB; keep it under 0 MB, since every install downloads it",
+        "example_workflows/%s/big.mp4 is 0.0 MB; keep each sample under 0 MB, since every install downloads it" % name,
+        "example_workflows/%s/sub/extra.jpg is in a subfolder; samples go directly in example_workflows/media/" % name,
+        "example_workflows/media/ holds 0.0 MB; keep it under 0 MB, since every install downloads it",
     ]
-    assert "examples/%s/speech.mp3 ships with the pack, but no example lists it in extra.minimax_h3_pro_samples" \
+    assert "example_workflows/%s/speech.mp3 ships with the pack, but no example lists it in extra.minimax_h3_pro_samples" \
         % name in ce.check_media(tmp_path, {"clip.mp4", "big.mp4"})

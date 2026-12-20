@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 
 PROVIDER = "included example prompt"
-MEDIA = Path(__file__).resolve().parents[1] / "examples" / "media"
+MEDIA = Path(__file__).resolve().parents[1] / "example_workflows" / "media"
 FILM_IDEA = "Turn the dancer into a man dressed as Santa Claus."
 # The editor uses the example number for immediate feedback. API runs can omit workflow metadata, so the
 # server identifies the scene by its original idea and media before reading any prompt.

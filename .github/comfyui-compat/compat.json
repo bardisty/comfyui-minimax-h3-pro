@@ -1,7 +1,7 @@
 {
   "node_prefix": "MiniMaxH3Pro",
   "web_dir": "web",
-  "examples_dir": "examples",
+  "examples_dir": "example_workflows",
   "external_nodes": [
     "SetNode",
     "GetNode",
@@ -13,7 +13,7 @@
   ],
   "media": [
     {
-      "from": "examples/media/ship_deck_couple_1930s.jpg",
+      "from": "example_workflows/media/ship_deck_couple_1930s.jpg",
       "to": ""
     }
   ],
