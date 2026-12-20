@@ -21,7 +21,7 @@ import torch
 from comfy_api.latest import io, ui
 from comfy_execution.graph import ExecutionBlocker
 
-from . import progress, ref_ir, remake
+from . import example_prompt, progress, ref_ir, remake
 
 CATEGORY = "MiniMax H3 Pro"
 FPS = remake.FPS
@@ -309,10 +309,12 @@ class RemakePrompt(io.ComfyNode):
                              tooltip="Frames each window shares with the previous one; goes to the sampler."),
                 io.Int.Input("hold_frames", default=17, min=17, max=68, step=17,
                              tooltip="Frames held at the head of each window; goes to the sampler."),
-                io.Combo.Input("provider", options=PROVIDERS, default=PROVIDERS[0],
+                io.Combo.Input("provider", options=[*PROVIDERS, example_prompt.PROVIDER], default=PROVIDERS[0],
+                               extra_dict={"h3pro_examples": example_prompt.REMAKE_SCENES},
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
                                        "ANTHROPIC_API_KEY, or ant auth login), windows written in parallel. local: the "
-                                       "vision LLM connected to llm (only loaded when this is selected)."),
+                                       "vision LLM connected to llm (only loaded when this is selected). "
+                                       "Example 07 includes all three window prompts. Select a writer for a new shot."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. "
                                       "qwen3vl_8b (type: stable_diffusion). Only loaded when provider is local."),
@@ -342,6 +344,10 @@ class RemakePrompt(io.ComfyNode):
                 # last, so a workflow saved in the editor before it keeps its other widget values in place and loads
                 # it as on; an API-format prompt from before 0.9.0 lacks it and has to add enabled: true
                 io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),
+                io.Video.Input("example_video", optional=True, lazy=True, advanced=True,
+                               tooltip="Example 07 checks the original dancer clip locally before reusing its prompts."),
+                io.String.Input("example_edit", optional=True, force_input=True, lazy=True, advanced=True,
+                                tooltip="Example 07 checks the same repaint instructions that H3-Image receives."),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="One part per window, for the sampler's prompt."),
                      io.String.Output(display_name="pins", tooltip="For the sampler's pins."),
@@ -353,17 +359,20 @@ class RemakePrompt(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=None, idea="", llm=_UNSET, enabled=True, **kwargs):
+    def check_lazy_status(cls, provider=None, idea="", llm=_UNSET, enabled=True, example_video=_UNSET,
+                          example_edit=_UNSET, **kwargs):
         from .nodes import PROVIDERS
-        if not enabled:
+        if not enabled or "subject_definitions:" in (idea or ""):
             return []
-        wants_local = provider not in (None, PROVIDERS[0]) and "subject_definitions:" not in (idea or "")
-        return ["llm"] if wants_local and llm is None else []
+        if provider == example_prompt.PROVIDER:
+            return [name for name, value in (("example_video", example_video), ("example_edit", example_edit))
+                    if value is None]
+        return ["llm"] if provider == PROVIDERS[1] and llm is None else []
 
     @classmethod
     def execute(cls, idea, task, source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, provider, claude_model,
                 claude_effort, soundtrack, seed, ref_2=None, ref_3=None, ref_4=None, temperature=0.6, max_tokens=3000,
-                llm=None, fps=None, enabled=True) -> io.NodeOutput:
+                llm=None, fps=None, enabled=True, example_video=None, example_edit=None) -> io.NodeOutput:
         # first, so a failure before the first real stage shows as one, not as the last run's report
         progress.say(cls, "starting")
         from .nodes import NO_LLM, PROVIDERS, WRITER_OFF, _prompt_key, _recall, _remember
@@ -382,6 +391,12 @@ class RemakePrompt(io.ComfyNode):
         if "subject_definitions:" in (idea or ""):
             parts = remake.split_prompts(idea, len(windows))
             notes = ["used your prompt as written"]
+        elif provider == example_prompt.PROVIDER:
+            prompt = example_prompt.read_remake(example_video, example_edit, total, pin_list, len(refs),
+                                                idea=idea, task=task, soundtrack=soundtrack, chunk_frames=chunk_frames,
+                                                overlap_frames=overlap_frames, hold_frames=hold_frames)
+            parts = remake.split_prompts(prompt, len(windows))
+            notes = ["Used the included example prompt for each window. No API call or local LLM needed."]
         else:
             if provider != PROVIDERS[0] and llm is None:
                 raise ValueError(NO_LLM)

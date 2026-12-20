@@ -94,6 +94,29 @@ SCENES = {
 # Example 06 refines the saved take from 03. The two workflows share one prompt and its original inputs.
 SCENES["06"] = dict(SCENES["03"], video="knight_turbo.mp4", prompt="03")
 
+# Remake uses a different prompt format and restarts its timestamps in every window.
+REMAKE_SCENES = {
+    "07": {
+        "video": "dancer_1949.mp4",
+        "length": 294,
+        "pins": [72],
+        "edit": "Edit <Picture 1>. Replace the young woman in the light blouse and dark shorts who is dancing on the "
+                "lawn with a man dressed as Santa Claus. He stands in exactly the same pose, at the same size and in the "
+                "same place on the lawn, with his arms spread the same way and his hands empty. The lawn, the hedges "
+                "and the white house behind him are unchanged. Everything else in <Picture 1> stays exactly the same, "
+                "including the black-and-white tones, the bright sunlight and the soft focus and fine grain of the "
+                "1949 16 mm film frame.",
+        "inputs": {
+            "idea": "The dancer becomes a man dressed as Santa Claus.",
+            "task": "swap (people)",
+            "chunk_frames": 124,
+            "overlap_frames": 39,
+            "hold_frames": 17,
+            "soundtrack": "",
+        },
+    },
+}
+
 
 def _matches_photo(frame, filename):
     if filename is None:
@@ -132,6 +155,8 @@ def _matches_audio(audio, sample):
 
 
 def _matches_video(video, filename):
+    if video is None:
+        return False
     from comfy_api.latest import InputImpl
 
     # Load Video holds a path. Compare the small shipped file without decoding a second batch of frames.
@@ -140,6 +165,21 @@ def _matches_video(video, filename):
     source = video.get_stream_source()
     return (isinstance(source, str) and video.get_active_trim_window() == (0, 0)
             and video.get_active_crop_rect() is None and filecmp.cmp(source, MEDIA / filename, shallow=False))
+
+
+def read_remake(video, edit, length, pins, n_refs, **inputs):
+    scene = REMAKE_SCENES["07"]
+    changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
+    if length != scene["length"] or not _matches_video(video, scene["video"]):
+        changed.append("source clip")
+    if pins != scene["pins"] or n_refs != len(scene["pins"]):
+        changed.append("reference frame")
+    # H3-Image can produce slightly different pixels on different machines. Check the shared edit text.
+    if edit != scene["edit"]:
+        changed.append("repaint instructions")
+    if changed:
+        raise _mismatch(", ".join(changed))
+    return Path(__file__).with_name("example_07.txt").read_text(encoding="utf-8").strip()
 
 
 def read(first_frame, last_frame, refs, length, example_audio=None, example_video=None, **inputs):
