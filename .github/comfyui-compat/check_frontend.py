@@ -9,7 +9,8 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
   4. opens every example workflow and checks none of the pack's nodes come up missing, and, with samples_key set,
      that each sample file the examples list under extra.<samples_key> is in ComfyUI's input folder afterwards. With
      notes_fit set, it also checks every note's text fits its box, at 100% zoom, since Nodes 2.0 spaces markdown
-     more loosely than the classic canvas
+     more loosely than the classic canvas. Reopen included prompts as API JSON and check the writer controls and
+     live guidance survive the import.
   5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show. Each
      smoke run starts with ComfyUI's cache cleared (check_backend.py ran the same prompt), and every node its
      expect_text lists must report. With stage_event set, the run also starts by sending that event (the pack's live
@@ -225,8 +226,11 @@ class Run:
                            "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json",
                            "08_make_a_film_shot_from_text.json", "11_change_the_world_around_a_shot.json"):
                 self.check_included_prompt(page, mode, wf)
-            if wf.name == "12_santa_swap_and_film_composite.json":
+            elif wf.name == "12_santa_swap_and_film_composite.json":
                 self.check_film_prompts(page, mode, wf)
+            else:
+                continue
+            self.check_api_import(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
             if self.in_input(name):
@@ -234,6 +238,57 @@ class Run:
             else:
                 self.fail(mode, f"{example} opened, but its sample {name} is not in ComfyUI's input folder")
         print(f"[{mode}] example workflows opened" + (f", {placed} of {len(samples)} samples in place" if samples else ""))
+
+    def check_api_import(self, page, mode, wf):
+        """Reopen the CPU test graph as API JSON, which carries no example properties or widget layout."""
+        problem = page.evaluate("""async example => {
+          const app = window.app;
+          const included = "included example prompt";
+          const { output } = await app.graphToPrompt();
+          const ids = Object.keys(output).filter(id => output[id].inputs.provider === included);
+          if (ids.length !== (["08", "12"].includes(example) ? 2 : 1)) return "missing writer in API export";
+          // API JSON has no original example ID to fall back on when an idea was edited before export.
+          const inputs = output[ids[0]].inputs;
+          const { idea, example_video } = inputs;
+          if (example === "03") inputs.idea = "A lighthouse in a storm.";
+          if (example === "06") delete inputs.example_video;
+          await app.loadApiJson(output, "api-" + example);
+          for (const id of ids) {
+            const node = app.rootGraph.getNodeById(id);
+            const widget = name => node.widgets.find(w => w.name === name);
+            const provider = widget("provider");
+            const hint = () => widget("preview_text")?.value ?? "";
+            const set = (w, value) => { w.value = value; w.callback?.(value); };
+            if (example === "03") {
+              if (node._h3proStatus !== "warn" || !hint().includes("inputs have changed"))
+                return "no warning for an edited idea";
+              set(widget("idea"), idea);
+            } else if (example === "06") {
+              if (node._h3proStatus !== "warn" || !hint().includes("example_video"))
+                return "disconnected video misidentified as Example 03";
+              const [source, slot] = example_video;
+              app.rootGraph.getNodeById(source).connect(slot, node, node.findInputSlot("example_video"));
+            }
+            if (node.properties.h3pro_example !== example || !hint().includes("Ready to render"))
+              return "missing example guidance on " + id;
+            if (provider.value !== included || !provider.options.values.includes(included))
+              return "missing included option on " + id;
+            if (widget("seed").value !== output[id].inputs.seed || !widget("seed").hidden
+                || !widget("control_after_generate").hidden) return "incorrect seed controls on " + id;
+            const field = widget("music") ?? widget("soundtrack") ?? widget("aspect_ratio");
+            const original = field.value;
+            set(field, field.name === "aspect_ratio" ? "1:1" : "Piano");
+            if (node._h3proStatus !== "warn" || !hint().includes("inputs have changed"))
+              return "no warning after editing " + id;
+            if (example === "12" && field.name === "soundtrack" && !hint().includes("05 and 11"))
+              return "missing two-writer instructions";
+            set(field, original);
+            if (node._h3proStatus !== "ok" || !hint().includes("Ready to render"))
+              return "no ready message after restoring " + id;
+          }
+        }""", wf.stem.split("_")[0])
+        if problem:
+            self.fail(mode, f"{wf.name}: API import: {problem}")
 
     def check_included_prompt(self, page, mode, wf):
         """Check prompt controls and run previews that don't need model weights on CPU."""
@@ -421,6 +476,12 @@ class Run:
           const graph = window.app.rootGraph;
           const get = id => graph.getNodeById(id);
           const widget = (id, name) => get(id).widgets.find(w => w.name === name);
+          if (!window.LiteGraph.registered_node_types.GetNode) {
+            for (const id of [611, 613]) {
+              if (!widget(id, "preview_text")?.value.includes("Install KJNodes") || get(id)._h3proStatus !== "warn")
+                return "missing KJNodes warning on " + id;
+            }
+          }
           // Keep the workflow's formatters and previews. Replace Set/Get pairs with direct links,
           // and use the selected frame for the repaint and its head crop.
           const keep = [3, 5, 43, 99, 600, 602, 603, 604, 611, 612, 613, 878, 953, 954, 956];
