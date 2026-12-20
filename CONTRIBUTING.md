@@ -127,6 +127,8 @@ The GitHub release folds a list of the titles of the PRs merged since the last r
 
 ## Releases
 
+The [Registry workflow](.github/workflows/publish_action.yml) skips metadata-only pushes and versions already on the Registry, including versions awaiting review. Only a missing version (HTTP 404) proceeds to the Python 3.10 and 3.13 tests. Both must pass before upload. If a lookup or test fails, you can retry from **Actions > Publish to Comfy registry > Run workflow**. A manual run checks the Registry again.
+
 A release is its own pull request, titled `chore: release vX.Y.Z`. It bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. Merging creates the GitHub release, whose notes are the section with GitHub's list of merged pull requests folded under it. The Comfy Registry gets only the section's summary paragraph, followed by a link to the GitHub release. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only. The registry doesn't follow: after a version is published, its registry changelog can only be changed through the registry API.
 
 Write the section for people updating the pack: what they'll notice and what they have to do. Work from the bodies of the pull requests merged since the last release, `git diff --stat vPREVIOUS..HEAD`, and the example workflows that changed. Check the code when a pull request body and the code disagree. Don't copy pull request titles; GitHub's list already has them.
