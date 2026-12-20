@@ -2,6 +2,19 @@
 
 What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-minimax-h3-pro/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.8.2 are only on that page.
 
+## 0.10.1: KJNodes compatibility and saved workflow links
+
+This update fixes a conflict with the MiniMax H3 Prompt Weight node in KJNodes. Opening a saved workflow leaves sample links unchanged and still copies missing samples automatically.
+
+### Before you update
+
+- **Saved workflows** need no changes. If you're updating from 0.9.0, open a fresh example from **Templates** in the ComfyUI sidebar to try the included prompts. Saved copies keep their original provider and can still use Claude credit.
+
+### Fixed
+
+- **Run reports** and live progress now apply only to MiniMax H3 Pro nodes. The pack previously treated **MiniMax H3 Prompt Weight** from KJNodes as one of its own.
+- **Sample links** in older workflow notes stay as you saved them. If a link returns 404, copy the file from the pack's `example_workflows/media/` folder to `ComfyUI/input/`.
+
 ## 0.10.0: Included prompts for all 12 examples
 
 All 12 examples now run without an API key or a local prompt writer. Open a fresh copy from Browse Templates to see how a short idea became the full prompt. Saved workflows keep their original provider, so older copies can still use Claude credit.
