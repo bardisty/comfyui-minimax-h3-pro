@@ -12,7 +12,7 @@ const CHANGED = "Your inputs have changed.";
 const CHOOSE_WRITER = CHANGED + "\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
 const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
 
-const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
+const linked = (node, name) => node.inputs?.some((i) => (i.name === name || i.widget?.name === name) && i.link != null);
 const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
 
 // Example 12 routes the shared controls through KJNodes Set/Get pairs.
@@ -20,6 +20,13 @@ function source(node, name) {
   const input = node?.getInputNode?.(node.findInputSlot(name));
   if (input?.type === "GetNode") return input.findSetter?.(input.graph)?.getInputNode?.(0);
   return input;
+}
+
+// A link overrides the saved toggle. Only a literal Boolean is known before the graph runs.
+function switchWidget(node, name) {
+  if (!linked(node, name)) return widget(node, name);
+  const control = source(node, name);
+  if (control?.type === "PrimitiveBoolean" && !linked(control, "value")) return widget(control, "value");
 }
 
 function textWidgets(node, name) {
@@ -41,6 +48,11 @@ function faceSwitch(node) {
 }
 
 const frameWidget = (node, name) => widget(source(source(node, name), name), "image");
+
+function videoComponents(node) {
+  const frames = source(source(node, "length"), "first_frame");
+  return frames?.type === "GetVideoComponents" ? frames : null;
+}
 
 // Example 05 shares a length control with the audio trim. Example 06 counts the loaded frames.
 function timingWidgets(node) {
@@ -64,7 +76,6 @@ function remakeWidgets(node) {
   const pins = source(node, "pins");
   const edit = textWidgets(node, "example_edit");
   return {
-    render: widget(source(node, "enabled"), "value") ?? widget(node, "enabled"),
     video: widget(source(node, "example_video"), "file"),
     edit: edit.text,
     editFormat: edit.format,
@@ -131,17 +142,25 @@ function sceneStatus(node, scene) {
   })) return "Install KJNodes for the Set/Get connections. See Dependencies in 01.";
   if (scene.swap && faceSwitch(node)?.value === false) return "Refine face is off in 01. The face prompt will be skipped.";
   const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
-  if (remake && !remake.render?.value) return film ? "Repaint only. Turn on enabled to run the swap."
-    : "Repaint only. Turn on Render the video to use the window prompts.";
-  if (scene.portraits && !(widget(source(node, "enabled"), "value")?.value ?? value("enabled"))) {
-    return "Reference views only. Turn on Render the video to use the prompt.";
+  const enabled = image || switchWidget(node, "enabled")?.value;
+  const enhance = !!remake || switchWidget(node, "enhance")?.value;
+  if (enabled === false) {
+    if (remake) return film ? "Repaint only. Turn on enabled to run the swap."
+      : "Repaint only. Turn on Render the video to use the window prompts.";
+    if (scene.portraits) return "Reference views only. Turn on Render the video to use the prompt.";
+    return "Writing is off. Turn on enabled to render.";
   }
-  if (!image && !remake && !scene.portraits && !value("enabled")) return "Writing is off. Turn on enabled to render.";
   const finished = remake ? /subject_definitions:/ : /integrated_multimodal_description:|subject_definitions:/;
-  if ((!remake && !value("enhance")) || (!image && finished.test(value("idea")))) {
+  if (enhance === false || (!image && finished.test(value("idea")))) {
     return "Using the text in idea as written. No API call.";
   }
-  if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
+  if (linked(node, "provider")) {
+    return "The connected provider selects the writer. Claude may receive your inputs and use API credit.";
+  }
+  if (enabled !== true || enhance !== true) {
+    const notice = `A connection controls ${enabled !== true ? "enabled" : "enhance"} at run time.`;
+    return value("provider") === CLAUDE ? notice + " Claude may receive your inputs and use API credit." : notice;
+  }
   if (value("provider") === CLAUDE) {
     if (image) return "Claude receives your keyframe idea. A new caption uses API credit.";
     if (scene.portraits) return "Claude receives your photo, connected reference views and text. A new prompt uses API credit.";
@@ -182,15 +201,22 @@ function sceneStatus(node, scene) {
   if (scene.caption) {
     const still = source(node, "example_caption");
     if (!still?._h3proExample || widget(still, "provider")?.value !== INCLUDED
-        || !widget(still, "enhance")?.value || changedInputs(still, still._h3proExample)) {
+        || switchWidget(still, "enhance")?.value !== true || changedInputs(still, still._h3proExample)) {
       return CHANGED + "\nThe keyframe caption has changed. Choose a writer here for a new video prompt.";
     }
   }
-  if (scene.video && timing.video?.value !== scene.video) {
-    return CHANGED + "\nPaste your clip's full prompt into idea, or describe the shot and select a writer.";
-  }
-  if (scene.video && timing.expression && timing.expression.value.replace(/\s/g, "") !== "a/24") {
-    return CHANGED + "\nRestore a / 24 in Seconds at 24 fps to match the clip's duration.";
+  if (scene.video) {
+    const components = videoComponents(node);
+    const video = source(node, "example_video");
+    if (!video || (components && video !== source(components, "video"))) {
+      return CHANGED + "\nConnect Finished video to both example_video and Get Video Components.";
+    }
+    if (timing.video?.value !== scene.video) {
+      return CHANGED + "\nPaste your clip's full prompt into idea, or describe the shot and select a writer.";
+    }
+    if (timing.expression && timing.expression.value.replace(/\s/g, "") !== "a/24") {
+      return CHANGED + "\nRestore a / 24 in Seconds at 24 fps to match the clip's duration.";
+    }
   }
   const audioChanged = scene.audio && (timing.recording?.value !== scene.audio.file
     || timing.start?.value !== scene.audio.start_index || timing.duration?.value !== scene.audio.duration);
@@ -220,6 +246,21 @@ function updateExample(node) {
   showText(node, { text: [text] }, text.startsWith(CHANGED) ? "warn" : undefined);
 }
 
+// In Examples 08 and 12 some edits affect both writers. Wrap each callback only once.
+function watch(node, subject, event = "callback") {
+  if (!subject) return;
+  if (!subject._h3proWatching) {
+    subject._h3proWatching = new Set();
+    const callback = subject[event];
+    subject[event] = function () {
+      const r = callback?.apply(this, arguments);
+      for (const target of subject._h3proWatching) updateExample(target);
+      return r;
+    };
+  }
+  subject._h3proWatching.add(node);
+}
+
 // Multiline edits call the widget callback even when the frontend sends no graph change event.
 function watchExample(node) {
   const remake = node.comfyClass === REMAKE;
@@ -229,8 +270,8 @@ function watchExample(node) {
     Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
   }
   const upstream = Object.values(textWidgets(node, "idea"));
+  if (node._h3proExample.video && !remake) watch(node, videoComponents(node), "onConnectionsChange");
   if (node._h3proExample.portraits) {
-    upstream.push(widget(source(node, "enabled"), "value"));
     node._h3proExample.portraits.forEach((expected, index) => {
       const generator = source(node, "character_refs.picture_" + (2 + index * 2));
       upstream.push(...Object.keys(expected).map((key) => widget(generator, key)));
@@ -245,22 +286,14 @@ function watchExample(node) {
   }
   const still = source(node, "example_caption");
   if (still) upstream.push(...["idea", "aspect_ratio", "provider", "enhance"].map((name) => widget(still, name)));
-  const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
-  for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...upstream]) {
-    if (!w) continue;
-    // In Examples 08 and 12 some edits affect both writers.
-    if (w._h3proWatching) {
-      w._h3proWatching.add(node);
-      continue;
-    }
-    w._h3proWatching = new Set([node]);
-    const callback = w.callback;
-    w.callback = function () {
-      const r = callback?.apply(this, arguments);
-      for (const target of w._h3proWatching) updateExample(target);
-      return r;
-    };
+  for (const control of [source(node, "enabled"), source(node, "enhance"), source(still, "enhance")]) {
+    if (control?.type !== "PrimitiveBoolean") continue;
+    // An input connected to the Boolean itself overrides its toggle, even if wired later.
+    watch(node, control, "onConnectionsChange");
+    upstream.push(widget(control, "value"));
   }
+  const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
+  for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...upstream]) watch(node, w);
   updateExample(node);
 }
 
