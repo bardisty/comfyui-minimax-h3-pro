@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from minimax_h3_pro import context_ir, example_prompt, nodes, remake, remake_prompt
+from minimax_h3_pro import context_ir, example_prompt, image_prompt, nodes, remake, remake_prompt
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +32,7 @@ class VideoFile:
         return self.crop
 
 
-@pytest.fixture(params=["01", "03", "04", "05", "06"])
+@pytest.fixture(params=["01", "03", "04", "05", "06", "08"])
 def example(request):
     return request.param
 
@@ -46,6 +46,8 @@ def scene(example, monkeypatch):
         monkeypatch.setattr(nodes, attr, unexpected)
     for attr in ("_claude", "_local"):
         monkeypatch.setattr(nodes.H3ProContextIR, attr, unexpected)
+        monkeypatch.setattr(image_prompt.H3ProImagePrompt, attr, unexpected)
+    monkeypatch.setattr(image_prompt.guides, "load_image_pe", unexpected)
     monkeypatch.setattr(context_ir, "system_prompt", unexpected)
 
     graph = workflow(example)["nodes"]
@@ -55,6 +57,14 @@ def scene(example, monkeypatch):
     args = dict(writer["widgets_values_named"])
     args.pop("control_after_generate")
     assert args["provider"] == example_prompt.PROVIDER
+    if example == "08":
+        caption, width, height, *_, report = cook_caption()
+        assert (width, height) == (5344, 3008)
+        assert "included example prompt" in report
+        assert caption == (ROOT / "minimax_h3_pro/example_08_caption.txt").read_text(encoding="utf-8").strip()
+        assert not image_prompt.lint(caption)
+        return dict(args, first_frame=torch.zeros(1, 768, 1344, 3), width=1344, height=768, length=124,
+                    example_caption=caption)
     if example in ("03", "06"):
         if example == "06":
             loader = next(n for n in graph if n["type"] == "LoadVideo")
@@ -105,7 +115,7 @@ def test_included_prompt_matches_the_workflow(example, scene):
     assert "integrated_multimodal_description:" in prompt
     original = "03" if example == "06" else example
     expected = (ROOT / f"minimax_h3_pro/example_{original}.txt").read_text(encoding="utf-8").strip()
-    mode = {"01": "i2va", "03": "t2va", "04": "fl2va", "05": "i2va", "06": "t2va"}[example]
+    mode = {"01": "i2va", "03": "t2va", "04": "fl2va", "05": "i2va", "06": "t2va", "08": "i2va"}[example]
     if example == "04":
         # The node adds the timing line to the three fields from the original Paris render.
         expected = context_ir.alignment_line(mode, 124 / 24) + "\n\n" + expected
@@ -127,8 +137,8 @@ def test_same_prompt_goes_to_preview_and_video(example):
     assert "ComfySwitchNode" not in graph and "PrimitiveStringMultiline" not in graph
     output = graph["MiniMaxH3ProContextIR"]["outputs"][0]
     for node_type, name in (("PreviewAny", "source"), ("MiniMaxH3ProImageToVideo", "prompt")):
-        slot = next(i for i in graph[node_type]["inputs"] if i["name"] == name)
-        assert slot["link"] in output["links"]
+        assert any(i["link"] in output["links"] for n in wf["nodes"] if n["type"] == node_type
+                   for i in n["inputs"] if i["name"] == name)
     for favorite in wf["extra"]["favoritedWidgets"]["favorites"]:
         node = next(n for n in wf["nodes"] if str(n["id"]) == favorite["nodeId"])
         assert favorite["widgetName"] in node["widgets_values_named"]
@@ -190,7 +200,7 @@ def test_included_prompt_checks_the_recording_and_exact_trim(scene):
             run(scene, example_audio=other)
 
 
-@pytest.mark.parametrize("example, media", [("05", "example_audio"), ("06", "example_video")])
+@pytest.mark.parametrize("example, media", [("05", "example_audio"), ("06", "example_video"), ("08", "example_caption")])
 def test_only_the_included_prompt_requests_the_sample_media(scene, media):
     lazy = nodes.H3ProContextIR.check_lazy_status
     args = scene | {media: None, "llm": None}
@@ -263,6 +273,57 @@ def test_manual_and_disabled_modes_never_use_the_example_text(scene):
     assert run(scene, idea=prompt, first_frame=None, last_frame=None)[0].startswith("integrated_multimodal_description:")
     run(scene, enabled=False, first_frame=None)
     nodes.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)
+
+
+def cook_caption(**overrides):
+    writer = next(n for n in workflow("08")["nodes"] if n["type"] == "MiniMaxH3ProImagePrompt")
+    assert writer["properties"]["h3pro_example"] == "08"
+    args = dict(writer["widgets_values_named"])
+    assert writer["widgets_values"] == list(args.values())
+    assert args["provider"] == example_prompt.PROVIDER
+    args.pop("control_after_generate")
+    assert image_prompt.H3ProImagePrompt.check_lazy_status(**args, llm=None) == []
+    image_prompt.H3ProImagePrompt.execute(**(args | overrides))
+    return nodes.io.NodeOutput.call_args.args
+
+
+@pytest.mark.parametrize("example", ["08"])
+def test_cook_can_reroll_the_still_but_changing_its_caption_requires_a_new_prompt(scene):
+    assert cook_caption(seed=42, megapixels=4)[0] == scene["example_caption"]
+    with pytest.raises(ValueError, match="keyframe idea"):
+        cook_caption(idea="A baker.")
+    with pytest.raises(ValueError, match="aspect ratio"):
+        cook_caption(aspect_ratio="9:16")
+    caption = cook_caption(idea="A baker.", enhance=False)[0]
+    assert caption == "A baker."
+    for other in (caption, None):
+        with pytest.raises(ValueError, match="keyframe caption"):
+            run(scene, example_caption=other)
+    prompt, _ = run(scene, first_frame=torch.ones_like(scene["first_frame"]))
+    assert "<d>[English] Thirty seconds on the fire. Any longer and they go soft.</d>" in prompt
+    edited = prompt.replace("Thirty seconds on the fire. Any longer and they go soft.", "Grab a bowl.")
+    assert run(scene, idea=edited, dialogue="", example_caption=None)[0] == edited
+
+
+def test_cook_uses_the_previewed_caption_and_approved_frame_for_both_passes():
+    wf = workflow("08")
+    graph = {n["type"]: n for n in wf["nodes"]}
+    links = {link[0]: tuple(link[1:3]) for link in wf["links"]}
+
+    def origin(node_type, name):
+        slot = next(i for i in graph[node_type]["inputs"] if i["name"] == name)
+        return links[slot["link"]]
+
+    caption = (graph["MiniMaxH3ProImagePrompt"]["id"], 0)
+    video = "MiniMaxH3ProContextIR"
+    assert origin("MiniMaxH3ImageConditioning", "prompt") == origin(video, "example_caption") == caption
+    assert origin("PhotoFinishQAGate", "text") == caption
+    previews = {links[n["inputs"][0]["link"]] for n in wf["nodes"] if n["type"] == "PreviewAny" and not n["mode"]}
+    assert previews == {caption, (graph[video]["id"], 0)}
+    canvas = "MiniMaxH3ProCanvas"
+    assert origin(canvas, "first_frame") == (graph["PhotoFinishQAGate"]["id"], 0)
+    assert origin(video, "first_frame") == origin("MiniMaxH3ProImageToVideo", "first_frame") == (graph[canvas]["id"], 0)
+    assert origin("MiniMaxH3ProHiResPass", "first_frame") == (graph[canvas]["id"], 8)
 
 
 @pytest.fixture

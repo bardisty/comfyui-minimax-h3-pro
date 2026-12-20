@@ -5,6 +5,7 @@ import { showText } from "./run_info.js";
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
 const INCLUDED = "included example prompt";
+const IMAGE = "MiniMaxH3ProImagePrompt";
 const REMAKE = "MiniMaxH3ProRemakePrompt";
 const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
 const CHANGED = "Your inputs have changed.";
@@ -48,7 +49,7 @@ function remakeWidgets(node) {
 // The schema accepts the option for API runs. Offer it in the editor only on a writer from the example,
 // including after it was saved with another provider. Never modify the shared list of combo choices.
 function configureExample(node) {
-  if (node.comfyClass !== "MiniMaxH3ProContextIR" && node.comfyClass !== REMAKE) return;
+  if (!NODES.has(node.comfyClass)) return;
   const provider = widget(node, "provider");
   const spec = node.constructor.nodeData?.input?.required?.provider?.[1];
   if (!provider?.options || !spec?.options?.includes(INCLUDED)) return;
@@ -66,17 +67,24 @@ function configureExample(node) {
   node._h3proExample = example;
 }
 
+function changedInputs(node, scene) {
+  return Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || widget(node, name)?.value !== v);
+}
+
 function sceneStatus(node, scene) {
   const value = (name) => widget(node, name)?.value;
+  const image = node.comfyClass === IMAGE;
   const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
   if (remake && !remake.render?.value) return "Repaint only. Turn on Render the video to use the window prompts.";
-  if (!remake && !value("enabled")) return "Writing is off. Turn on enabled to render.";
+  if (!image && !remake && !value("enabled")) return "Writing is off. Turn on enabled to render.";
   const finished = remake ? /subject_definitions:/ : /integrated_multimodal_description:|subject_definitions:/;
-  if ((!remake && !value("enhance")) || finished.test(value("idea"))) {
+  if ((!remake && !value("enhance")) || (!image && finished.test(value("idea")))) {
     return "Using the text in idea as written. No API call.";
   }
   if (linked(node, "provider")) return "The connected provider selects the prompt writer.";
   if (value("provider") === CLAUDE) {
+    if (image) return "Claude receives your keyframe idea. A new caption uses API credit.";
+    if (scene.caption) return "Claude receives your keyframe and text. A new video prompt uses API credit.";
     if (remake) return "Claude receives your text, the repaint and a contact sheet for each window. New prompts use API credit.";
     const count = FRAMES.filter((name) => source(node, name)).length;
     const inputs = ["your text", "your photo and text", "both frames and your text"][count];
@@ -85,7 +93,8 @@ function sceneStatus(node, scene) {
     return `Claude receives ${inputs}.${privacy} A new prompt uses API credit.`;
   }
   if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
-  if (Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)) return CHOOSE_WRITER;
+  if (changedInputs(node, scene)) return CHOOSE_WRITER;
+  if (image) return "Using the included keyframe caption.\nReady to render. No API key or local LLM needed.";
   if (remake) {
     if (remake.video?.value !== scene.video || remake.edit?.value !== scene.edit
         || remake.frame?.value !== scene.pins[0] || remake.format?.value !== "{a}"
@@ -93,6 +102,13 @@ function sceneStatus(node, scene) {
     return "Using the three included window prompts.\nReady to render. No API key or local LLM needed.";
   }
   const timing = timingWidgets(node);
+  if (scene.caption) {
+    const still = source(node, "example_caption");
+    if (!still?._h3proExample || widget(still, "provider")?.value !== INCLUDED
+        || !widget(still, "enhance")?.value || changedInputs(still, still._h3proExample)) {
+      return CHANGED + "\nThe keyframe caption has changed. Choose a writer here for a new video prompt.";
+    }
+  }
   if (scene.video && timing.video?.value !== scene.video) {
     return CHANGED + "\nPaste your clip's full prompt into idea, or describe the shot and select a writer.";
   }
@@ -103,9 +119,10 @@ function sceneStatus(node, scene) {
     || timing.start?.value !== scene.audio.start_index || timing.duration?.value !== scene.audio.duration);
   if (audioChanged) return CHOOSE_WRITER + "\nPlay Trimmed recording and update dialogue to match the words you hear.";
   const frameChanged = FRAMES.some((name, slot) => {
+    const link = node.getInputLink?.(node.findInputSlot(name));
+    if (scene.caption && name === "first_frame") return link?.origin_slot !== slot || !source(source(node, name), name);
     if (!scene[name]) return !!source(node, name);
     // Swapping the two canvas outputs keeps the same image filenames upstream.
-    const link = node.getInputLink?.(node.findInputSlot(name));
     return (link && link.origin_slot !== slot) || frameWidget(node, name)?.value !== scene[name];
   });
   // The server checks the clip and counts its decoded frames when duration is automatic.
@@ -134,14 +151,21 @@ function watchExample(node) {
     Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
   }
   const images = remake ? [] : FRAMES.map((name) => frameWidget(node, name));
+  const still = source(node, "example_caption");
+  if (still) images.push(...["idea", "aspect_ratio", "provider", "enhance"].map((name) => widget(still, name)));
   const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
   for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...images]) {
-    if (!w || w._h3proWatching) continue;
-    w._h3proWatching = true;
+    if (!w) continue;
+    // In Example 08 changes to the still affect both writers.
+    if (w._h3proWatching) {
+      w._h3proWatching.add(node);
+      continue;
+    }
+    w._h3proWatching = new Set([node]);
     const callback = w.callback;
     w.callback = function () {
       const r = callback?.apply(this, arguments);
-      updateExample(node);
+      for (const target of w._h3proWatching) updateExample(target);
       return r;
     };
   }
