@@ -3,10 +3,6 @@
 import importlib.util
 from pathlib import Path
 
-import pytest
-
-pytest.importorskip("tomllib", reason="release_notes.py reads pyproject.toml with tomllib (Python 3.11+); CI runs 3.12")
-
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("release_notes", ROOT / ".github" / "scripts" / "release_notes.py")
 rn = importlib.util.module_from_spec(_spec)
