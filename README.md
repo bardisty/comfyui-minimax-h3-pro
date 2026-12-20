@@ -700,12 +700,13 @@ The shared seed gives both rows the same starting noise. INT8 and sparse attenti
 
 [Workflow JSON](examples/10_race_a_hires_pass.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
-Sparse attention pays off most at higher resolutions, so this race benchmarks Example 06's `2016x1152` hi-res pass (4 Turbo steps at denoise `0.3`) on Example 03's saved knight clip. Opening the example copies the clip into `ComfyUI/input/`.
+**Queue once to compare two 2K passes on the same clip.** The knight video and its prompt are included. Both runs together took about 11 minutes on an RTX 5080.
 
-- **Shared input.** **Frames to AV Latent** encodes the clip and audio. **MiniMax H3 Latent Upscale With Model** scales the latent 1.5x, then **Hi-Res Pass** freezes the audio. Both branches use this prepared latent because stock ComfyUI lacks a joint H3 encoder for existing video and audio.
-- **Both branches** use the Turbo LoRA, **ModelSamplingMiniMaxH3** at shift `12/3`, **BasicScheduler** at 4 steps and denoise `0.3`, and `res_multistep`.
-- **Top (stock)** runs that setup unchanged.
-- **Bottom (H3 Pro)** adds **Fast Sampling** with `speed` set to `auto` before the guider.
+If you ran [Example 06](#06-add-a-hi-res-pass-to-a-finished-video), you have all six files. If you ran [Example 09](#09-race-stock-h3-against-h3-pro), add just the [latent upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors) to `ComfyUI/models/latent_upscale_models/`. Starting here? Get the [five Quick start downloads](#quick-start) and the upscaler.
+
+1. **Check the source.** Opening the example copies `knight_turbo.mp4` into `ComfyUI/input/`. Play it in **Finished video** in group 1. Group 2 shows [Example 03](#03-make-a-scene-from-text)'s short idea, dialogue and music cue beside the [full prompt](minimax_h3_pro/example_03.txt). Both are visible before you queue.
+2. **Follow the shared inputs.** **Frames to AV Latent** encodes the clip and audio once. The upscaler takes the picture from `1344x768` to `2016x1152`, then **Hi-Res Pass** freezes the audio. Group 3 sets the Turbo LoRA, shifts of `12/3` and four `res_multistep` steps at denoise `0.3`.
+3. **Compare the samplers.** Both start from the same upscaled clip and seed. Only the lower row adds **Fast Sampling** on `auto`. Read **Race Results** in group 5 and pause the side-by-side video to compare the visor and chain mail. Stock is on the left and H3 Pro is on the right.
 
 **RTX 5080 results (H3 Pro ran first)**
 
@@ -715,9 +716,16 @@ H3 Pro: 4 steps in 1:20 (first step 23.2 s, then 19.0 s/step)
 H3 Pro sampled 5.9x faster than stock per step after the first (5.6x in total)
 ```
 
-[Compare the two 2K results side by side](#speed).
+The **5.9x** figure compares the average time for steps 2 through 4. The **5.6x** figure includes step 1, which can also move weights onto the GPU. Both measure sampling alone. Preparing the clip, decoding and saving happen outside the timers.
 
-Because the pass starts from an existing latent at denoise `0.3`, both renders keep the same framing and motion and differ only in fine surface detail. As in Example 09, switching `speed` on **Fast Sampling** lets you compare `dense int8` without re-running the stock branch.
+[Compare the two 2K results side by side](#speed). Look in `ComfyUI/output/h3_pro_examples/` for `race_hires_stock`, `race_hires_pro` and `race_hires_side_by_side`. All three keep the original soundtrack.
+
+**Try another race**
+
+- **Run both rows again.** Change **Shared seed** in group 2. Queueing unchanged settings can reuse both results and their times.
+- **Compare attention modes.** Keep the seed and change only `speed` in group 4B to `dense int8`. ComfyUI can then reuse the cached stock result.
+- **Use your own clip.** Load a short **24 fps** video in group 1. The workflow counts its frames to set the duration and trims any padding before saving. Replace the knight text in **Shared prompt** with the full prompt for your clip. Changing dialogue here leaves the recorded voices intact.
+- **Need a prompt?** Load the same clip in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video), choose a writer and describe the shot. Replace or clear the sample dialogue and music. [Preview without rendering](#check-a-prompt-before-rendering), then copy the green **Prompt** text into **Shared prompt** in 10.
 
 ### 11. Change the world around a long shot
 

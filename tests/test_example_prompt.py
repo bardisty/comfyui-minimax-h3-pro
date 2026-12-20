@@ -230,26 +230,40 @@ def test_refine_checks_the_saved_clip_even_under_the_same_name(scene, tmp_path):
     assert run(scene, example_video=VideoFile(changed), idea=edited, dialogue="", music="")[0] == edited
 
 
-def test_refine_uses_one_clip_for_prompt_timing_frames_and_sound():
-    graph = {n["type"]: n for n in workflow("06")["nodes"]}
+@pytest.mark.parametrize("example", ["06", "10"])
+def test_refine_uses_one_clip_for_timing_frames_and_sound(example):
+    nodes = workflow(example)["nodes"]
+    graph = {n["type"]: n for n in nodes}
 
     def connected(source, output, target, name):
-        slot = next(s for s in graph[target]["inputs"] if s["name"] == name)
-        assert slot["link"] in graph[source]["outputs"][output]["links"]
+        targets = [n for n in nodes if n["type"] == target]
+        assert targets
+        for node in targets:
+            slot = next(s for s in node["inputs"] if s["name"] == name)
+            assert slot["link"] in graph[source]["outputs"][output]["links"]
 
-    connected("LoadVideo", 0, "MiniMaxH3ProContextIR", "example_video")
+    assert graph["LoadVideo"]["widgets_values_named"]["file"] == "knight_turbo.mp4"
     connected("LoadVideo", 0, "GetVideoComponents", "video")
     connected("GetVideoComponents", 0, "GetImageSize", "image")
     connected("GetImageSize", 2, "ComfyMathExpression", "values.a")
     assert graph["ComfyMathExpression"]["widgets_values"] == ["a / 24"]
     connected("ComfyMathExpression", 0, "MiniMaxH3ProCanvas", "seconds")
-    for target in ("MiniMaxH3ProContextIR", "MiniMaxH3ProImageToVideo"):
-        connected("MiniMaxH3ProCanvas", 4, target, "length")
+    connected("GetVideoComponents", 0, "MiniMaxH3ProCanvas", "first_frame")
+    if example == "06":
+        connected("LoadVideo", 0, "MiniMaxH3ProContextIR", "example_video")
+        connected("MiniMaxH3ProCanvas", 4, "MiniMaxH3ProContextIR", "length")
+        connected("MiniMaxH3ProCanvas", 4, "MiniMaxH3ProImageToVideo", "length")
+        connected("ImageFromBatch", 0, "CreateVideo", "images")
+    else:
+        connected("MiniMaxH3ProCanvas", 4, "MiniMaxH3ImageToVideo", "length")
+        connected("MiniMaxH3ImageToVideo", 0, "MiniMaxH3ProHiResPass", "positive")
+        assert graph["MiniMaxH3ProHiResPass"]["widgets_values_named"]["freeze_audio"]
+    connected("MiniMaxH3ProEncodeFrames", 0, "MiniMaxH3LatentUpscaleWithModel", "samples")
+    connected("MiniMaxH3LatentUpscaleWithModel", 0, "MiniMaxH3ProHiResPass", "samples")
     connected("GetVideoComponents", 0, "ImageScale", "image")
     connected("ImageScale", 0, "MiniMaxH3ProEncodeFrames", "frames")
     connected("GetVideoComponents", 2, "MiniMaxH3ProEncodeFrames", "fps")
     connected("MiniMaxH3ProEncodeFrames", 1, "ImageFromBatch", "length")
-    connected("ImageFromBatch", 0, "CreateVideo", "images")
     for target in ("MiniMaxH3ProEncodeFrames", "CreateVideo"):
         connected("GetVideoComponents", 1, target, "audio")
 
@@ -265,8 +279,9 @@ def test_editing_the_finished_knight_dialogue_skips_the_writer(scene):
 
 
 @pytest.mark.parametrize("example", ["03"])
-def test_knight_benchmark_shows_the_original_request_and_uses_the_same_prompt(scene):
-    graph = workflow("09")["nodes"]
+@pytest.mark.parametrize("benchmark", ["09", "10"])
+def test_knight_benchmark_shows_the_original_request_and_uses_the_same_prompt(scene, benchmark):
+    graph = workflow(benchmark)["nodes"]
     request = [scene["idea"], *scene["dialogue"].splitlines(), scene["music"]]
     assert any(all(line in n["widgets_values"][0] for line in request) for n in graph if n["type"] == "MarkdownNote")
     encoder = next(n for n in graph if n["type"] == "MiniMaxH3ImageToVideo")
@@ -275,8 +290,9 @@ def test_knight_benchmark_shows_the_original_request_and_uses_the_same_prompt(sc
     assert encoder["widgets_values"] == [prompt, scene["width"], scene["height"], scene["length"]]
 
 
-def test_knight_benchmark_shares_the_sampler_inputs_and_times_the_matching_frames():
-    wf = workflow("09")
+@pytest.mark.parametrize("benchmark", ["09", "10"])
+def test_knight_benchmark_shares_the_sampler_inputs_and_times_the_matching_frames(benchmark):
+    wf = workflow(benchmark)
     nodes_by_id = {n["id"]: n for n in wf["nodes"]}
     links = {link[0]: link[1] for link in wf["links"]}
 
@@ -285,11 +301,20 @@ def test_knight_benchmark_shares_the_sampler_inputs_and_times_the_matching_frame
         return nodes_by_id[links[slot["link"]]]
 
     results = next(n for n in wf["nodes"] if n["type"] == "MiniMaxH3ProRaceResults")
-    stock, pro = [source(source(results, "frames_" + side), "samples") for side in ("a", "b")]
+    frames = [source(results, "frames_" + side) for side in ("a", "b")]
+    decodes = frames
+    if benchmark == "10":
+        assert all(trim["type"] == "ImageFromBatch" for trim in frames)
+        decodes = [source(trim, "image") for trim in frames]
+        # The individual saves and the comparison must show the same trimmed frames.
+        videos = [source(n, "images") for n in wf["nodes"] if n["type"] == "CreateVideo"]
+        assert sorted(n["id"] for n in videos) == sorted(n["id"] for n in [*frames, results])
+    stock, pro = [source(decode, "samples") for decode in decodes]
     for name in ("noise", "sampler", "sigmas", "latent_image"):
         assert source(stock, name) is source(pro, name)
     assert source(stock, "noise")["widgets_values_named"]["control_after_generate"] == "fixed"
-    assert source(stock, "latent_image")["type"] == "MiniMaxH3ImageToVideo"
+    expected = "MiniMaxH3ProHiResPass" if benchmark == "10" else "MiniMaxH3ImageToVideo"
+    assert source(stock, "latent_image")["type"] == expected
     for sampler, side, label in ((stock, "a", "stock"), (pro, "b", "H3 Pro")):
         guider = source(sampler, "guider")
         assert source(guider, "conditioning") is source(stock, "latent_image")
