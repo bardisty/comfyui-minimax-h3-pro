@@ -11,57 +11,57 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: publish-comfy-registry
+  cancel-in-progress: false
+
 jobs:
-  publish-node:
-    name: Publish Custom Node to registry
+  check:
+    name: Check version and release notes
     runs-on: ubuntu-latest
-    # forks inherit this workflow; only publish from the original repo
-    if: ${{ github.repository_owner == 'bardisty' }}
+    if: github.repository == 'bardisty/comfyui-minimax-h3-pro'
+    outputs:
+      publish: ${{ steps.registry.outputs.publish }}
+      changelog: ${{ steps.notes.outputs.changelog }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Check whether version changed
-        id: check
-        if: ${{ github.event_name == 'push' }}
+      - name: Check for a new version on the Comfy Registry
+        id: registry
         env:
           BEFORE: ${{ github.event.before }}
-        run: |
-          python3 - <<'PY'
-          import os, subprocess, tomllib
-
-          curr = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
-          before = os.environ.get("BEFORE", "")
-          prev = None
-          if before and set(before) != {"0"}:
-              r = subprocess.run(["git", "show", f"{before}:pyproject.toml"], capture_output=True)
-              if r.returncode == 0:
-                  prev = tomllib.loads(r.stdout.decode("utf-8")).get("project", {}).get("version")
-
-          changed = curr != prev
-          print(f"pyproject.toml version: {prev!r} -> {curr!r} (changed={changed})")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"changed={'true' if changed else 'false'}\n")
-          PY
+        run: python3 .github/scripts/check_registry.py
 
       # The registry shows a version's changelog as plain text in one paragraph, so it gets the short summary at the
       # top of the version's CHANGELOG.md section, not the whole section. Fails when that summary is missing.
       - name: Prepare the registry changelog
         id: notes
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.check.outputs.changed == 'true' }}
+        if: steps.registry.outputs.publish == 'true'
         run: |
           python3 .github/scripts/release_notes.py registry --out "$RUNNER_TEMP/changelog.txt"
           changelog=$(cat "$RUNNER_TEMP/changelog.txt")
           test -n "$changelog"
           printf 'changelog=%s\n' "$changelog" >> "$GITHUB_OUTPUT"
 
+  tests:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    uses: ./.github/workflows/tests.yml
+
+  publish-node:
+    name: Publish Custom Node to registry
+    needs: [check, tests]
+    if: needs.check.outputs.publish == 'true' && needs.tests.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
       - name: Publish Custom Node
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.check.outputs.changed == 'true' }}
         env:
           # comfy-cli 1.32.0+ sends this as the version's changelog; the action installs the latest comfy-cli
-          COMFY_NODE_CHANGELOG: ${{ steps.notes.outputs.changelog }}
+          COMFY_NODE_CHANGELOG: ${{ needs.check.outputs.changelog }}
         uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9 # main (2025-05-10)
         with:
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
