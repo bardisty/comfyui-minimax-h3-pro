@@ -1,8 +1,8 @@
 {
   "id": "4d496ecb-7d77-4d94-84bb-83ddbecf3f4c",
   "revision": 14,
-  "last_node_id": 955,
-  "last_link_id": 320,
+  "last_node_id": 963,
+  "last_link_id": 329,
   "nodes": [
     {
       "id": 3,
@@ -40,7 +40,8 @@
           "name": "VIDEO",
           "type": "VIDEO",
           "links": [
-            1
+            1,
+            322
           ]
         }
       ],
@@ -162,12 +163,12 @@
       "id": 14,
       "type": "PreviewImage",
       "pos": [
-        7850,
+        8525,
         1830
       ],
       "size": [
-        700,
-        650
+        550,
+        600
       ],
       "flags": {},
       "order": 2,
@@ -193,7 +194,7 @@
           "links": []
         }
       ],
-      "title": "Check: the repainted frame (the reference)",
+      "title": "Repainted frame",
       "color": "#21382b",
       "bgcolor": "#2c4c3a"
     },
@@ -1785,7 +1786,8 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            57
+            57,
+            321
           ]
         }
       ],
@@ -2996,6 +2998,12 @@
           "shape": 7,
           "type": "IMAGE",
           "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 326
         }
       ],
       "outputs": [
@@ -7460,7 +7468,8 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            231
+            231,
+            323
           ]
         }
       ],
@@ -7481,7 +7490,7 @@
       "id": 603,
       "title": "Frame number to swap pin",
       "size": [
-        375,
+        450,
         150
       ],
       "flags": {},
@@ -7522,8 +7531,8 @@
       },
       "order": 91,
       "pos": [
-        1100,
-        5520
+        975,
+        5220
       ]
     },
     {
@@ -7580,11 +7589,11 @@
       "id": 610,
       "type": "CLIPLoader",
       "pos": [
-        655,
-        4680
+        525,
+        4460
       ],
       "size": [
-        350,
+        425,
         125
       ],
       "flags": {},
@@ -7660,12 +7669,12 @@
       "id": 611,
       "type": "MiniMaxH3ProRemakePrompt",
       "pos": [
-        1660,
+        1580,
         4880
       ],
       "size": [
-        550,
-        775
+        625,
+        950
       ],
       "flags": {},
       "order": 94,
@@ -7674,7 +7683,8 @@
       "properties": {
         "Node name for S&R": "MiniMaxH3ProRemakePrompt",
         "h3pro_preview_height": 133,
-        "cnr_id": "minimax-h3-pro"
+        "cnr_id": "minimax-h3-pro",
+        "h3pro_example": "12"
       },
       "inputs": [
         {
@@ -7842,6 +7852,24 @@
           "shape": 7,
           "type": "IMAGE",
           "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 325
+        },
+        {
+          "localized_name": "example_video",
+          "name": "example_video",
+          "type": "VIDEO",
+          "link": 327
+        },
+        {
+          "localized_name": "example_edit",
+          "name": "example_edit",
+          "type": "STRING",
+          "link": 328
         }
       ],
       "outputs": [
@@ -7851,7 +7879,8 @@
           "type": "STRING",
           "links": [
             238,
-            248
+            248,
+            324
           ]
         },
         {
@@ -7893,7 +7922,7 @@
           "links": []
         }
       ],
-      "title": "Write the swap from the footage and repaint",
+      "title": "Change: Remake Prompt (swap)",
       "widgets_values": [
         "",
         "swap (people)",
@@ -7901,7 +7930,7 @@
         124,
         39,
         17,
-        "claude",
+        "included example prompt",
         "claude-opus-5-5",
         "medium",
         "",
@@ -7918,7 +7947,7 @@
         "chunk_frames": 124,
         "overlap_frames": 39,
         "hold_frames": 17,
-        "provider": "claude",
+        "provider": "included example prompt",
         "claude_model": "claude-opus-5-5",
         "claude_effort": "medium",
         "soundtrack": "",
@@ -7936,11 +7965,11 @@
       "type": "PreviewAny",
       "pos": [
         2350,
-        5370
+        5130
       ],
       "size": [
         550,
-        500
+        725
       ],
       "flags": {},
       "order": 95,
@@ -7966,7 +7995,7 @@
           "links": []
         }
       ],
-      "title": "Read the generated swap prompt",
+      "title": "Swap prompts (three windows)",
       "widgets_values": [],
       "widgets_values_named": {},
       "color": "#21382b",
@@ -7981,7 +8010,7 @@
       ],
       "size": [
         500,
-        650
+        800
       ],
       "flags": {},
       "order": 96,
@@ -7989,7 +8018,8 @@
       "showAdvanced": null,
       "properties": {
         "Node name for S&R": "MiniMaxH3ProContextIR",
-        "cnr_id": "minimax-h3-pro"
+        "cnr_id": "minimax-h3-pro",
+        "h3pro_example": "12"
       },
       "inputs": [
         {
@@ -8214,6 +8244,30 @@
           "shape": 7,
           "type": "CLIP",
           "link": 241
+        },
+        {
+          "localized_name": "example_audio",
+          "name": "example_audio",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "example_video",
+          "name": "example_video",
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "example_caption",
+          "name": "example_caption",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "example_swap",
+          "name": "example_swap",
+          "type": "STRING",
+          "link": 329
         }
       ],
       "outputs": [
@@ -8233,10 +8287,10 @@
           "links": []
         }
       ],
-      "title": "Write the close-up from both references",
+      "title": "Change: Context-IR Prompt (face)",
       "widgets_values": [
         "",
-        "claude",
+        "included example prompt",
         "claude-opus-5-5",
         "medium",
         "effects & ambience, no music",
@@ -8255,7 +8309,7 @@
       ],
       "widgets_values_named": {
         "idea": "",
-        "provider": "claude",
+        "provider": "included example prompt",
         "claude_model": "claude-opus-5-5",
         "claude_effort": "medium",
         "sound": "effects & ambience, no music",
@@ -8295,10 +8349,10 @@
       "outputs": [],
       "title": "Start here",
       "widgets_values": [
-        "## Character replacement in film footage\nTrack a performer, replace them and blend the result into the original shot.\n\n### Try the example\n1. Opening the example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`. From [Exercise and Health](https://archive.org/details/Exercise1949), Coronet, 1949.\n2. Check **Dependencies** below and **Prompt setup** in 05. Claude is the default and may incur charges.\n3. Run with the defaults. Read each row from left to right.\n\n### Use your own footage\n1. Load a short, continuous shot with a clear performer and little camera movement.\n2. Edit **Change the character here**. One sentence is enough.\n3. Choose a clear **Reference frame** (count from 0). Review **Shot settings** below.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*MiniMax H3 Pro Example 12 / FilmComp Example 09*"
+        "## Replace a dancer with Santa\n**Queue the example as supplied.** The clip, three swap prompts and face prompt are included. No API key or local prompt writer is needed. Check **Dependencies** below.\n\n### One sentence drives the shot\n**Change the character here** feeds the repaint in 04, the swap in 05 and the close-up in 11. Read each row from left to right. The green text previews in 05 and 11 start blank and fill as each stage runs.\n\n### Try another character\n1. Try “Turn the dancer into a sailor in a white uniform and cap.”\n2. Choose a writer in 05 and 11. See **Prompt setup** in 05. Turn off **Refine face** to skip 11 and the face pass.\n3. For a new 24 fps shot, choose a clear **Reference frame** counting from zero. See **Shot settings** below.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*MiniMax H3 Pro Example 12 / FilmComp Example 09*"
       ],
       "widgets_values_named": {
-        "text": "## Character replacement in film footage\nTrack a performer, replace them and blend the result into the original shot.\n\n### Try the example\n1. Opening the example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`. From [Exercise and Health](https://archive.org/details/Exercise1949), Coronet, 1949.\n2. Check **Dependencies** below and **Prompt setup** in 05. Claude is the default and may incur charges.\n3. Run with the defaults. Read each row from left to right.\n\n### Use your own footage\n1. Load a short, continuous shot with a clear performer and little camera movement.\n2. Edit **Change the character here**. One sentence is enough.\n3. Choose a clear **Reference frame** (count from 0). Review **Shot settings** below.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*MiniMax H3 Pro Example 12 / FilmComp Example 09*"
+        "text": "## Replace a dancer with Santa\n**Queue the example as supplied.** The clip, three swap prompts and face prompt are included. No API key or local prompt writer is needed. Check **Dependencies** below.\n\n### One sentence drives the shot\n**Change the character here** feeds the repaint in 04, the swap in 05 and the close-up in 11. Read each row from left to right. The green text previews in 05 and 11 start blank and fill as each stage runs.\n\n### Try another character\n1. Try “Turn the dancer into a sailor in a white uniform and cap.”\n2. Choose a writer in 05 and 11. See **Prompt setup** in 05. Turn off **Refine face** to skip 11 and the face pass.\n3. For a new 24 fps shot, choose a clear **Reference frame** counting from zero. See **Shot settings** below.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. Toggle with `Ctrl+M`. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*MiniMax H3 Pro Example 12 / FilmComp Example 09*"
       },
       "color": "#302219",
       "bgcolor": "#3c3023"
@@ -8323,10 +8377,10 @@
       "outputs": [],
       "title": "Dependencies",
       "widgets_values": [
-        "### Node packs\nInstall [FilmComp](https://github.com/bardisty/comfyui-filmcomp) 0.4.0+, [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.9.0+ and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) for Set/Get. Use a ComfyUI build with SAM 3.1, MiniMax H3 and the bypass LoRA loader.\n\n### Model downloads\nUse ComfyUI’s missing model dialog or download the files below into `ComfyUI/models/`.\n\n| Folder | Files |\n| --- | --- |\n| `checkpoints/` | [SAM 3.1 Multiplex FP16](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |\n| `diffusion_models/` | [H3 Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors) / [H3 FL2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) / [H3 Ref2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (INT8) |\n| `loras/` | [Viggle Remake swap](https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/viggle_remake_swap_comfyui.safetensors) / [Ref2V Turbo for the face pass](https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors) |\n| `text_encoders/` | [Qwen3-VL 32B for H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) / [Qwen3-VL 8B for local prompts only](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) |\n| `vae/` | [H3 Image FP16](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors) / [H3 Video INT8](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) / [H3 Audio FP32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |\n\n**Prompt setup** in 05 explains how to choose Claude or the local writer."
+        "### Node packs\nInstall [FilmComp](https://github.com/bardisty/comfyui-filmcomp) 0.4.0+, [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) (latest) and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) for Set/Get. Use a ComfyUI build with SAM 3.1, MiniMax H3 and the bypass LoRA loader.\n\n### Model downloads\nUse ComfyUI’s missing model dialog or download the files below into `ComfyUI/models/`.\n\n| Folder | Files |\n| --- | --- |\n| `checkpoints/` | [SAM 3.1 Multiplex FP16](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |\n| `diffusion_models/` | [H3 Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors) / [H3 FL2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) / [H3 Ref2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (INT8) |\n| `loras/` | [Viggle Remake swap](https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/viggle_remake_swap_comfyui.safetensors) / [Ref2V Turbo for the face pass](https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors) |\n| `text_encoders/` | [Qwen3-VL 32B for H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) / [Qwen3-VL 8B for local prompts only](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) |\n| `vae/` | [H3 Image FP16](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors) / [H3 Video INT8](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) / [H3 Audio FP32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |\n\nOpening the example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`. From [Exercise and Health](https://archive.org/details/Exercise1949), Coronet, 1949."
       ],
       "widgets_values_named": {
-        "text": "### Node packs\nInstall [FilmComp](https://github.com/bardisty/comfyui-filmcomp) 0.4.0+, [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.9.0+ and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) for Set/Get. Use a ComfyUI build with SAM 3.1, MiniMax H3 and the bypass LoRA loader.\n\n### Model downloads\nUse ComfyUI’s missing model dialog or download the files below into `ComfyUI/models/`.\n\n| Folder | Files |\n| --- | --- |\n| `checkpoints/` | [SAM 3.1 Multiplex FP16](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |\n| `diffusion_models/` | [H3 Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors) / [H3 FL2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) / [H3 Ref2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (INT8) |\n| `loras/` | [Viggle Remake swap](https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/viggle_remake_swap_comfyui.safetensors) / [Ref2V Turbo for the face pass](https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors) |\n| `text_encoders/` | [Qwen3-VL 32B for H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) / [Qwen3-VL 8B for local prompts only](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) |\n| `vae/` | [H3 Image FP16](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors) / [H3 Video INT8](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) / [H3 Audio FP32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |\n\n**Prompt setup** in 05 explains how to choose Claude or the local writer."
+        "text": "### Node packs\nInstall [FilmComp](https://github.com/bardisty/comfyui-filmcomp) 0.4.0+, [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) (latest) and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) for Set/Get. Use a ComfyUI build with SAM 3.1, MiniMax H3 and the bypass LoRA loader.\n\n### Model downloads\nUse ComfyUI’s missing model dialog or download the files below into `ComfyUI/models/`.\n\n| Folder | Files |\n| --- | --- |\n| `checkpoints/` | [SAM 3.1 Multiplex FP16](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |\n| `diffusion_models/` | [H3 Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors) / [H3 FL2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) / [H3 Ref2VA](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (INT8) |\n| `loras/` | [Viggle Remake swap](https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/viggle_remake_swap_comfyui.safetensors) / [Ref2V Turbo for the face pass](https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors) |\n| `text_encoders/` | [Qwen3-VL 32B for H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) / [Qwen3-VL 8B for local prompts only](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) |\n| `vae/` | [H3 Image FP16](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors) / [H3 Video INT8](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) / [H3 Audio FP32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |\n\nOpening the example copies [dancer_1949.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/dancer_1949.mp4) into `ComfyUI/input/`. From [Exercise and Health](https://archive.org/details/Exercise1949), Coronet, 1949."
       },
       "color": "#302219",
       "bgcolor": "#3c3023"
@@ -8638,7 +8692,8 @@
           "name": "FLOAT",
           "type": "FLOAT",
           "links": [
-            15
+            15,
+            326
           ]
         }
       ],
@@ -13097,7 +13152,7 @@
       "type": "SetNode",
       "pos": [
         1450,
-        605
+        650
       ],
       "size": [
         250,
@@ -13996,8 +14051,8 @@
       "id": 851,
       "type": "GetNode",
       "pos": [
-        650,
-        5550
+        525,
+        5260
       ],
       "size": [
         250,
@@ -14072,8 +14127,8 @@
       "id": 853,
       "type": "GetNode",
       "pos": [
-        1220,
-        5350
+        1130,
+        4720
       ],
       "size": [
         250,
@@ -14110,8 +14165,8 @@
       "id": 854,
       "type": "GetNode",
       "pos": [
-        1220,
-        4980
+        1130,
+        4880
       ],
       "size": [
         250,
@@ -14148,8 +14203,8 @@
       "id": 855,
       "type": "GetNode",
       "pos": [
-        1220,
-        5160
+        1130,
+        5040
       ],
       "size": [
         250,
@@ -14186,8 +14241,8 @@
       "id": 856,
       "type": "SetNode",
       "pos": [
-        1150,
-        4680
+        1130,
+        4460
       ],
       "size": [
         250,
@@ -14229,8 +14284,8 @@
       "id": 857,
       "type": "GetNode",
       "pos": [
-        1220,
-        4800
+        1130,
+        5430
       ],
       "size": [
         250,
@@ -14643,12 +14698,12 @@
       "id": 877,
       "type": "MarkdownNote",
       "pos": [
-        650,
-        4070
+        525,
+        3550
       ],
       "size": [
-        850,
-        200
+        975,
+        750
       ],
       "flags": {},
       "order": 258,
@@ -14659,10 +14714,10 @@
       "outputs": [],
       "title": "Prompt setup",
       "widgets_values": [
-        "### Claude API (default)\nSet `ANTHROPIC_API_KEY` before starting ComfyUI or use [another supported credential](https://github.com/bardisty/comfyui-minimax-h3-pro#credentials).\n\n**Privacy and cost**  The writers in 05 and 11 send sample frames and reference images to Anthropic. API charges may apply.\n\n### Local LLM\n1. Put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`.\n2. Select **Optional local writer** below and press `Ctrl+B` to enable it.\n3. In **05** and **11**, set each prompt writer’s `provider` to `local LLM (llm input)`."
+        "## Prompt setup\n\n**For Santa, leave both providers on included example prompt.** The text ships with the pack. Queue to read the three **Swap prompts** below and the **Face prompt** in 11. A line with three hyphens separates the overlapping parts of the dance.\n\n### Change the character in 01\n\nOne sentence is enough. Try “Turn the dancer into a sailor in a white uniform and cap.” In 04, compare **Original frame** and **Repainted frame**. The sailor should match the dancer's pose. To check the repaint first, turn **enabled** off on **Remake Prompt** and turn it back on for the swap.\n\n### Choose a writer for your change\n\nSet **provider** on **Remake Prompt** in 05 and **Context-IR Prompt** in 11. If **Refine face** is off, only 05 runs.\n\n- **Local LLM (llm input)** keeps your footage private. Put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`. Select **Optional local writer** below and press **Ctrl+B**. Keep the 32B encoder for H3.\n- **Claude** needs [credentials](https://github.com/bardisty/comfyui-minimax-h3-pro#credentials). Anthropic receives your text, the repaint, a sheet of frames per window and the head crop for the face pass. Writing the four sample prompts cost about $0.37.\n\nTo edit the full prompts by hand, disconnect **idea** on the relevant writer and paste its preview there. Keep all three parts of the swap together, including the separator lines. For a new swap, also update the face prompt or turn off **Refine face**."
       ],
       "widgets_values_named": {
-        "text": "### Claude API (default)\nSet `ANTHROPIC_API_KEY` before starting ComfyUI or use [another supported credential](https://github.com/bardisty/comfyui-minimax-h3-pro#credentials).\n\n**Privacy and cost**  The writers in 05 and 11 send sample frames and reference images to Anthropic. API charges may apply.\n\n### Local LLM\n1. Put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`.\n2. Select **Optional local writer** below and press `Ctrl+B` to enable it.\n3. In **05** and **11**, set each prompt writer’s `provider` to `local LLM (llm input)`."
+        "text": "## Prompt setup\n\n**For Santa, leave both providers on included example prompt.** The text ships with the pack. Queue to read the three **Swap prompts** below and the **Face prompt** in 11. A line with three hyphens separates the overlapping parts of the dance.\n\n### Change the character in 01\n\nOne sentence is enough. Try “Turn the dancer into a sailor in a white uniform and cap.” In 04, compare **Original frame** and **Repainted frame**. The sailor should match the dancer's pose. To check the repaint first, turn **enabled** off on **Remake Prompt** and turn it back on for the swap.\n\n### Choose a writer for your change\n\nSet **provider** on **Remake Prompt** in 05 and **Context-IR Prompt** in 11. If **Refine face** is off, only 05 runs.\n\n- **Local LLM (llm input)** keeps your footage private. Put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`. Select **Optional local writer** below and press **Ctrl+B**. Keep the 32B encoder for H3.\n- **Claude** needs [credentials](https://github.com/bardisty/comfyui-minimax-h3-pro#credentials). Anthropic receives your text, the repaint, a sheet of frames per window and the head crop for the face pass. Writing the four sample prompts cost about $0.37.\n\nTo edit the full prompts by hand, disconnect **idea** on the relevant writer and paste its preview there. Keep all three parts of the swap together, including the separator lines. For a new swap, also update the face prompt or turn off **Refine face**."
       },
       "color": "#302219",
       "bgcolor": "#3c3023"
@@ -14702,7 +14757,7 @@
           "links": []
         }
       ],
-      "title": "Read the generated face prompt",
+      "title": "Face prompt",
       "widgets_values": [],
       "widgets_values_named": {},
       "color": "#21382b",
@@ -18154,6 +18209,326 @@
       "widgets_values_named": {
         "Constant": "FACE_ON"
       }
+    },
+    {
+      "id": 956,
+      "type": "PreviewImage",
+      "pos": [
+        7850,
+        1830
+      ],
+      "size": [
+        550,
+        600
+      ],
+      "flags": {},
+      "order": 337,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "PreviewImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 321
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Original frame",
+      "color": "#21382b",
+      "bgcolor": "#2c4c3a"
+    },
+    {
+      "id": 957,
+      "type": "SetNode",
+      "pos": [
+        1300,
+        505
+      ],
+      "size": [
+        300,
+        75
+      ],
+      "flags": {},
+      "order": 338,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "SOURCE_CLIP",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "link": 322
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "title": "Set_SOURCE_CLIP",
+      "widgets_values": [
+        "SOURCE_CLIP"
+      ],
+      "widgets_values_named": {
+        "Constant": "SOURCE_CLIP"
+      }
+    },
+    {
+      "id": 958,
+      "type": "SetNode",
+      "pos": [
+        5825,
+        2605
+      ],
+      "size": [
+        300,
+        75
+      ],
+      "flags": {},
+      "order": 339,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "REPAINT_TEXT",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "link": 323
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "Set_REPAINT_TEXT",
+      "widgets_values": [
+        "REPAINT_TEXT"
+      ],
+      "widgets_values_named": {
+        "Constant": "REPAINT_TEXT"
+      }
+    },
+    {
+      "id": 959,
+      "type": "SetNode",
+      "pos": [
+        2350,
+        4930
+      ],
+      "size": [
+        300,
+        75
+      ],
+      "flags": {},
+      "order": 340,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "SWAP_PROMPT",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "link": 324
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "Set_SWAP_PROMPT",
+      "widgets_values": [
+        "SWAP_PROMPT"
+      ],
+      "widgets_values_named": {
+        "Constant": "SWAP_PROMPT"
+      }
+    },
+    {
+      "id": 960,
+      "type": "GetNode",
+      "pos": [
+        1130,
+        5590
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 341,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            325
+          ]
+        }
+      ],
+      "title": "Get_FPS",
+      "widgets_values": [
+        "FPS"
+      ],
+      "widgets_values_named": {
+        "Constant": "FPS"
+      }
+    },
+    {
+      "id": 961,
+      "type": "GetNode",
+      "pos": [
+        1080,
+        5750
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 342,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            327
+          ]
+        }
+      ],
+      "title": "Get_SOURCE_CLIP",
+      "widgets_values": [
+        "SOURCE_CLIP"
+      ],
+      "widgets_values_named": {
+        "Constant": "SOURCE_CLIP"
+      }
+    },
+    {
+      "id": 962,
+      "type": "GetNode",
+      "pos": [
+        525,
+        5750
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 343,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            328
+          ]
+        }
+      ],
+      "title": "Get_REPAINT_TEXT",
+      "widgets_values": [
+        "REPAINT_TEXT"
+      ],
+      "widgets_values_named": {
+        "Constant": "REPAINT_TEXT"
+      }
+    },
+    {
+      "id": 963,
+      "type": "GetNode",
+      "pos": [
+        550,
+        10380
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 344,
+      "mode": 0,
+      "showAdvanced": null,
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "cnr_id": "comfyui-kjnodes"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            329
+          ]
+        }
+      ],
+      "title": "Get_SWAP_PROMPT",
+      "widgets_values": [
+        "SWAP_PROMPT"
+      ],
+      "widgets_values_named": {
+        "Constant": "SWAP_PROMPT"
+      }
     }
   ],
   "links": [
@@ -20668,6 +21043,78 @@
       878,
       0,
       "STRING"
+    ],
+    [
+      321,
+      5,
+      0,
+      956,
+      0,
+      "IMAGE"
+    ],
+    [
+      322,
+      3,
+      0,
+      957,
+      0,
+      "VIDEO"
+    ],
+    [
+      323,
+      602,
+      0,
+      958,
+      0,
+      "STRING"
+    ],
+    [
+      324,
+      611,
+      0,
+      959,
+      0,
+      "STRING"
+    ],
+    [
+      325,
+      960,
+      0,
+      611,
+      20,
+      "FLOAT"
+    ],
+    [
+      326,
+      710,
+      0,
+      22,
+      22,
+      "FLOAT"
+    ],
+    [
+      327,
+      961,
+      0,
+      611,
+      21,
+      "VIDEO"
+    ],
+    [
+      328,
+      962,
+      0,
+      611,
+      22,
+      "STRING"
+    ],
+    [
+      329,
+      963,
+      0,
+      613,
+      31,
+      "STRING"
     ]
   ],
   "groups": [
@@ -20713,7 +21160,7 @@
       "bounding": [
         4175,
         1525,
-        4425,
+        4950,
         1275
       ],
       "color": "#396759",
@@ -20721,7 +21168,7 @@
     },
     {
       "id": 5,
-      "title": "05  Prepare the swap and write its prompt",
+      "title": "05  Prepare the swap and check its prompts",
       "bounding": [
         0,
         3100,
@@ -20793,7 +21240,7 @@
     },
     {
       "id": 11,
-      "title": "11  Write the face prompt and encode the crop",
+      "title": "11  Check the face prompt and encode the crop",
       "bounding": [
         0,
         10025,

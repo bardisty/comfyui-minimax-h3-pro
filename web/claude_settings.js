@@ -14,7 +14,32 @@ const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only
 
 const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
 const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
-const source = (node, name) => node?.getInputNode?.(node.findInputSlot(name));
+
+// Example 12 routes the shared controls through KJNodes Set/Get pairs.
+function source(node, name) {
+  const input = node?.getInputNode?.(node.findInputSlot(name));
+  if (input?.type === "GetNode") return input.findSetter?.(input.graph)?.getInputNode?.(0);
+  return input;
+}
+
+function textWidgets(node, name) {
+  const input = source(node, name);
+  const format = widget(input, "f_string");
+  return { format, text: widget(format ? source(input, "values.a") : input, "value") };
+}
+
+function inputText(node, name) {
+  if (!source(node, name)) return widget(node, name)?.value;
+  const { format, text } = textWidgets(node, name);
+  if (format && text) return format.value.replace("{a}", () => text.value);
+  return text?.value;
+}
+
+function faceSwitch(node) {
+  const preview = node.getOutputNodes?.(0)?.find((n) => n?.type === "ComfySwitchNode");
+  return widget(source(preview, "switch"), "value");
+}
+
 const frameWidget = (node, name) => widget(source(source(node, name), name), "image");
 
 // Example 05 shares a length control with the audio trim. Example 06 counts the loaded frames.
@@ -37,10 +62,12 @@ function timingWidgets(node) {
 
 function remakeWidgets(node) {
   const pins = source(node, "pins");
+  const edit = textWidgets(node, "example_edit");
   return {
     render: widget(source(node, "enabled"), "value") ?? widget(node, "enabled"),
     video: widget(source(node, "example_video"), "file"),
-    edit: widget(source(node, "example_edit"), "value"),
+    edit: edit.text,
+    editFormat: edit.format,
     frame: widget(source(pins, "values.a"), "value"),
     format: widget(pins, "f_string"),
   };
@@ -60,7 +87,7 @@ function configureExample(node) {
   let example = Object.hasOwn(examples, id) ? examples[id] : null;
   if (!example && included) {
     const video = node.inputs?.some((i) => i.name === "example_video" && i.link != null);
-    example = Object.values(examples).find((s) => s.inputs.idea === widget(node, "idea")?.value && !!s.video === video);
+    example = Object.values(examples).find((s) => s.inputs.idea === inputText(node, "idea") && !!s.video === video);
   }
   const available = example || included;
   provider.options.values = spec.options.filter((v) => available || v !== INCLUDED);
@@ -68,14 +95,28 @@ function configureExample(node) {
 }
 
 function changedInputs(node, scene) {
-  return Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || widget(node, name)?.value !== v);
+  return Object.entries(scene.inputs).some(([name, v]) => name === "idea"
+    ? inputText(node, name) !== v : linked(node, name) || widget(node, name)?.value !== v);
+}
+
+function matchesRemake(node, scene, controls) {
+  return controls.video?.value === scene.video && inputText(node, "example_edit") === scene.edit
+    && controls.frame?.value === scene.pins[0] && controls.format?.value === "{a}"
+    && !["ref_2", "ref_3", "ref_4"].some((name) => source(node, name));
 }
 
 function sceneStatus(node, scene) {
-  const value = (name) => widget(node, name)?.value;
+  const value = (name) => name === "idea" ? inputText(node, name) : widget(node, name)?.value;
   const image = node.comfyClass === IMAGE;
+  const film = node.properties?.h3pro_example === "12";
+  if (film && node.inputs.some((_, index) => {
+    const input = node.getInputNode(index);
+    return input?.type === "GetNode" && !input.findSetter;
+  })) return "Install KJNodes for the Set/Get connections. See Dependencies in 01.";
+  if (scene.swap && faceSwitch(node)?.value === false) return "Refine face is off in 01. The face prompt will be skipped.";
   const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
-  if (remake && !remake.render?.value) return "Repaint only. Turn on Render the video to use the window prompts.";
+  if (remake && !remake.render?.value) return film ? "Repaint only. Turn on enabled to run the swap."
+    : "Repaint only. Turn on Render the video to use the window prompts.";
   if (!image && !remake && !value("enabled")) return "Writing is off. Turn on enabled to render.";
   const finished = remake ? /subject_definitions:/ : /integrated_multimodal_description:|subject_definitions:/;
   if ((!remake && !value("enhance")) || (!image && finished.test(value("idea")))) {
@@ -85,6 +126,7 @@ function sceneStatus(node, scene) {
   if (value("provider") === CLAUDE) {
     if (image) return "Claude receives your keyframe idea. A new caption uses API credit.";
     if (scene.caption) return "Claude receives your keyframe and text. A new video prompt uses API credit.";
+    if (scene.swap) return "Claude receives your text, the head crop and the full repaint. A new face prompt uses API credit.";
     if (remake) return "Claude receives your text, the repaint and a contact sheet for each window. New prompts use API credit.";
     const count = FRAMES.filter((name) => source(node, name)).length;
     const inputs = ["your text", "your photo and text", "both frames and your text"][count];
@@ -92,14 +134,29 @@ function sceneStatus(node, scene) {
     const privacy = media ? ` The ${media} stays on your machine.` : "";
     return `Claude receives ${inputs}.${privacy} A new prompt uses API credit.`;
   }
-  if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
-  if (changedInputs(node, scene)) return CHOOSE_WRITER;
+  if (value("provider") !== INCLUDED) return film ? "Enable Optional local writer in 05 with Ctrl+B if it is bypassed."
+    : "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
+  const changed = changedInputs(node, scene);
+  if (remake && (changed || !matchesRemake(node, scene, remake))) {
+    return film
+      ? CHANGED + "\nChoose a writer in 05 and 11. With Refine face off, only 05 needs a writer."
+      : CHOOSE_WRITER;
+  }
+  if (changed) return CHOOSE_WRITER;
   if (image) return "Using the included keyframe caption.\nReady to render. No API key or local LLM needed.";
-  if (remake) {
-    if (remake.video?.value !== scene.video || remake.edit?.value !== scene.edit
-        || remake.frame?.value !== scene.pins[0] || remake.format?.value !== "{a}"
-        || ["ref_2", "ref_3", "ref_4"].some((name) => source(node, name))) return CHOOSE_WRITER;
-    return "Using the three included window prompts.\nReady to render. No API key or local LLM needed.";
+  if (remake) return "Using the three included window prompts.\nReady to render. No API key or local LLM needed.";
+  if (scene.swap) {
+    const swap = source(node, "example_swap");
+    const sample = swap?._h3proExample;
+    if (!sample || widget(swap, "provider")?.value !== INCLUDED || changedInputs(swap, sample)
+        || !matchesRemake(swap, sample, remakeWidgets(swap))) {
+      return CHANGED + "\nChoose a writer for the face prompt in 11 or turn off Refine face in 01.";
+    }
+    if (!source(node, "first_frame") || source(node, "last_frame") || !source(node, "character_refs.picture_2")
+        || node.inputs.some((i) => i.link != null && i.name.startsWith("character_refs.") && i.name !== "character_refs.picture_2")) {
+      return CHOOSE_WRITER;
+    }
+    return "Using the included face prompt.\nReady to render. No API key or local LLM needed.";
   }
   const timing = timingWidgets(node);
   if (scene.caption) {
@@ -128,9 +185,9 @@ function sceneStatus(node, scene) {
   // The server checks the clip and counts its decoded frames when duration is automatic.
   const seconds = scene.video && timing.expression ? scene.length / 24 : timing.seconds?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
-  const changed = frameChanged || frames !== scene.length
+  const canvasChanged = frameChanged || frames !== scene.length
     || node.inputs?.some((i) => i.link != null && i.name.startsWith("character_refs."));
-  if (changed) return CHOOSE_WRITER;
+  if (canvasChanged) return CHOOSE_WRITER;
   return "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
 }
 
@@ -150,13 +207,20 @@ function watchExample(node) {
   if (node._h3proExample.audio && timing.seconds?.options && timing.seconds === timing.duration) {
     Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
   }
-  const images = remake ? [] : FRAMES.map((name) => frameWidget(node, name));
+  const upstream = Object.values(textWidgets(node, "idea"));
+  if (node._h3proExample.swap) upstream.push(faceSwitch(node));
+  if (!remake) upstream.push(...FRAMES.map((name) => frameWidget(node, name)));
+  const swap = source(node, "example_swap");
+  if (swap?._h3proExample) {
+    upstream.push(...Object.values(remakeWidgets(swap)), ...Object.values(textWidgets(swap, "idea")),
+      ...["provider", ...Object.keys(swap._h3proExample.inputs)].map((name) => widget(swap, name)));
+  }
   const still = source(node, "example_caption");
-  if (still) images.push(...["idea", "aspect_ratio", "provider", "enhance"].map((name) => widget(still, name)));
+  if (still) upstream.push(...["idea", "aspect_ratio", "provider", "enhance"].map((name) => widget(still, name)));
   const inputs = [...Object.keys(node._h3proExample.inputs), "enhance", "enabled"];
-  for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...images]) {
+  for (const w of [...inputs.map((name) => widget(node, name)), ...Object.values(timing), ...upstream]) {
     if (!w) continue;
-    // In Example 08 changes to the still affect both writers.
+    // In Examples 08 and 12 some edits affect both writers.
     if (w._h3proWatching) {
       w._h3proWatching.add(node);
       continue;

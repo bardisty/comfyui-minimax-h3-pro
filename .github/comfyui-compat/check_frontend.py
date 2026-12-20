@@ -225,6 +225,8 @@ class Run:
                            "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json",
                            "08_make_a_film_shot_from_text.json", "11_change_the_world_around_a_shot.json"):
                 self.check_included_prompt(page, mode, wf)
+            if wf.name == "12_santa_swap_and_film_composite.json":
+                self.check_film_prompts(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
             if self.in_input(name):
@@ -338,6 +340,65 @@ class Run:
                 caption = (self.pack / "minimax_h3_pro/example_08_caption.txt").read_text(encoding="utf-8").strip()
                 if caption not in texts:
                     self.fail(mode, f"{wf.name}: the keyframe caption did not reach its preview")
+
+    def check_film_prompts(self, page, mode, wf):
+        """Run both writers from one sentence without FilmComp, KJNodes or model weights."""
+        problem = page.evaluate("""async () => {
+          const graph = window.app.rootGraph;
+          const get = id => graph.getNodeById(id);
+          const widget = (id, name) => get(id).widgets.find(w => w.name === name);
+          // Keep the workflow's formatters and previews. Replace Set/Get pairs with direct links,
+          // and use the selected frame for the repaint and its head crop.
+          const keep = [3, 5, 43, 99, 600, 602, 603, 604, 611, 612, 613, 878, 953, 954, 956];
+          for (const n of [...graph.nodes]) if (!keep.includes(Number(n.id))) graph.remove(n);
+          const clip = window.LiteGraph.createNode("GetVideoComponents");
+          graph.add(clip);
+          get(3).connect(0, clip, 0);
+          const wire = (from, to, name, slot=0) => from.connect(slot, get(to), get(to).findInputSlot(name));
+          wire(clip, 5, "image");
+          wire(get(99), 5, "batch_index");
+          wire(get(99), 603, "values.a");
+          for (const id of [602, 604]) wire(get(600), id, "values.a");
+          wire(get(600), 611, "idea");
+          wire(clip, 611, "source");
+          wire(clip, 611, "fps", 2);
+          wire(get(5), 611, "ref_1");
+          wire(get(3), 611, "example_video");
+          wire(get(602), 611, "example_edit");
+          wire(get(5), 613, "first_frame");
+          wire(get(5), 613, "character_refs.picture_2");
+          wire(get(611), 613, "example_swap");
+          wire(get(43), 953, "switch");
+          for (const [name, value] of [["width", 512], ["height", 512], ["length", 294]]) {
+            const control = window.LiteGraph.createNode("PrimitiveInt");
+            graph.add(control);
+            widget(control.id, "value").value = value;
+            wire(control, 613, name);
+          }
+          const both = text => [611, 613].every(id => widget(id, "preview_text")?.value.includes(text));
+          for (const [id, key, value] of [[600, "value", "A sailor."], [99, "value", 73], [602, "f_string", "Edit {a}."]]) {
+            const w = widget(id, key), original = w.value;
+            w.value = value;
+            w.callback?.(value);
+            if (!both("inputs have changed")) return "no warning on both writers for " + id;
+            w.value = original;
+            w.callback?.(original);
+            if (!both("Ready to render")) return "missing ready message after restoring " + id;
+          }
+          const { output } = await window.app.graphToPrompt();
+          if (![611, 613].every(id => output[id]?.inputs.provider === "included example prompt"))
+            return "one or both included prompts missing";
+          return null;
+        }""")
+        if problem:
+            self.fail(mode, f"{wf.name}: {problem}")
+            return
+        entry = self.queue_current(page, mode, wf.name, 120)
+        if entry:
+            for node, name in (("612", "12"), ("878", "12_face")):
+                expected = (self.pack / f"minimax_h3_pro/example_{name}.txt").read_text(encoding="utf-8").strip()
+                if expected not in entry["outputs"].get(node, {}).get("text", []):
+                    self.fail(mode, f"{wf.name}: preview {node} did not return its included prompt")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(
