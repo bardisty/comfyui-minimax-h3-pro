@@ -150,7 +150,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 - **Start with one sentence.** On **Context-IR Prompt**, set `provider` to [Claude or a local model](#credentials). Clear `dialogue` and `music`, then replace `idea` with “A tired astronaut at a roadside diner on Mars taps her empty cup on the counter.” [Preview the prompt](#check-a-prompt-before-rendering) before rendering.
 - **Change a line without a writer.** Copy the full text from **Prompt** or [the included knight prompt](minimax_h3_pro/example_03.txt) into `idea`. Clear the separate `dialogue` and `music` fields. In the pasted text, replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding `<d>[English]` and `</d>` tags. The node recognizes a finished prompt and skips the writer.
-- **Try another take.** Change only the **RandomNoise** seed in group 3 to reuse the same prompt. When you like a take, load that video and its prompt in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video). The only extra model is the [0.69 GB latent upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors).
+- **Try another take.** Change only the **RandomNoise** seed in group 3 to reuse the same prompt. When you like a take, load the saved video in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video) and paste the full text from the green **Prompt** preview into `idea` there. The only extra model is the [0.69 GB latent upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors).
 
 ## Examples
 
@@ -182,7 +182,7 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
     </td>
     <td align="center" width="33%">
       <a href="#06-add-a-hi-res-pass-to-a-finished-video"><img src="examples/06_hires_pass_on_a_video.jpg" alt="Refine a finished video"><br><strong>06. Refine a finished video</strong></a><br>
-      <a href="examples/06_hires_pass_on_a_video.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="docs/images/refine.jpg">Before and after</a> &nbsp; <a href="examples/06_hires_pass_on_a_video.json">JSON</a>
     </td>
   </tr>
   <tr>
@@ -382,6 +382,7 @@ To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.
 - **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and set `provider` to your writer. Give `idea` a setting, a subject and an action. Replace or clear the sample `dialogue` and `music`. For the [astronaut scene](#make-it-your-own), try adding `astronaut: [English] Another cup, please.` to `dialogue`.
 - **With two frames**, open [Example 04](examples/04_fill_the_gap_between_frames.json) and set `provider` to your writer. The pictures already show how the shot starts and ends. Use `idea` to describe what happens in between, such as “She gives him a quick sideways glance, then goes back to watching the passing cars.”
 - **With a recording**, open [Example 05](examples/05_make_a_photo_speak.json) and set `provider` to your writer. Keep the recording and `dialogue` together. Change just `idea` to “She looks into the camera and smiles as she finishes speaking.”
+- **With a finished video**, reuse the prompt from the original take in [Example 06](examples/06_hires_pass_on_a_video.json). If you don't have it, choose a writer and describe what happens on screen in `idea`. For example, “The camera slowly moves closer as a knight in a sunny ice cream shop nods at the server holding a pink cone.” The writer gets only your text.
 
 The **Prompt** preview shows the full text H3 uses. To change the action, edit your short idea and queue again. To keep the script and get a different take, change only the **RandomNoise** seed.
 
@@ -397,15 +398,13 @@ The **Prompt** preview shows the full text H3 uses. To change the action, edit y
 Keep the green prompt preview active and mute the red video outputs with <kbd>Ctrl</kbd>+<kbd>M</kbd>.
 
 - In [01](#01-animate-an-old-photo) and [04](#04-fill-the-gap-between-two-frames), mute **Save pass 1** and **Save hi-res video**. Look for the fitted frames in group 1 and **Prompt** in group 2.
-- In [03](#03-make-a-scene-from-text), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt**.
+- In [03](#03-make-a-scene-from-text) and [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt** in group 2.
 - In [05](#05-make-a-photo-speak-a-recording), mute **Save pass 1** and **Save hi-res video**. Play **Trimmed recording** in group 1 and compare it with the words in **Prompt** in group 2.
-- In [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt (the one the video uses)**.
 
-The green **Prompt** preview starts blank. Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste it into `idea` in 01, 03, 04 or 05. In 06, paste it into **Finished prompt** with **Write a new prompt** off. Unmute the video outputs and queue again to render.
+The green **Prompt** preview starts blank. Queue once to read the prompt and check the writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste the full prompt into `idea` and make your changes there. Unmute the video outputs and queue again to render.
 
 | Control | What happens when you turn it off |
 | --- | --- |
-| **Write a new prompt** in 06 | The workflow uses the **Finished prompt** box. Edits to the writer have no effect. |
 | `enhance` on **Context-IR Prompt** | The node formats and checks the text in `idea` without calling a writer. Include dialogue and music in the text itself. The `sound` setting still applies. |
 | `enabled` on **Context-IR Prompt** or **Remake Prompt** | The writer and the nodes that depend on it stop. Independent branches, including some loaders, can still run. |
 | **Render the video** in 02, 07 and 11 | Stops at the reference views or repaint so you can check them before prompt writing and sampling. |
@@ -433,7 +432,7 @@ Keys stay out of workflow JSON, prompt caches and node reports.
 
 ## Prompt guides and caching
 
-For **offline use**, 01, 03, 04, 05, 06, 09 and 10 work as supplied once you have the required weights. The prompts for 01, 03, 04 and 05 ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
+For **offline use**, 01, 03, 04, 05, 06, 09 and 10 work as supplied once you have the required weights. Their prompts ship with the pack and stay available if you clear the Claude cache. Local Context-IR and Remake writers use instructions bundled with the pack. Run the local **H3-Image Prompt** writer once while online with `enhance` on so it can cache its two reference files.
 
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
@@ -462,7 +461,8 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | A sample image, recording or video is missing | Copy it from [examples/media](examples/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
 | Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](examples/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
-| I changed the idea but got the knight again | In 06 and older copies of 03, turn on **Write a new prompt** to use your chosen writer. To use the updated 03, reopen it from **Browse Templates**. |
+| Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](examples/media/knight_turbo.mp4). |
+| I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or reopen the updated example from **Browse Templates**. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
 | My video plays at the wrong speed or the node reports an fps error | Supply 24 fps footage to **Frames to AV Latent** and Remake. Connect the source `fps` so the nodes can check it. |
@@ -582,17 +582,20 @@ Claude receives the portrait and text. The recording stays on your ComfyUI machi
 
 [Workflow JSON](examples/06_hires_pass_on_a_video.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
-Test ideas at 768p and refine only the take you keep. This workflow loads Example 03's saved Turbo render, encodes its frames and audio into H3's latent with **Frames to AV Latent**, and runs 4 Turbo steps in **Hi-Res Pass** with the audio frozen. It reuses Example 03's finished prompt (with **Context-IR Prompt** beside it, which runs only when **Write a new prompt** is true), so no API key is needed.
+Try a few seeds at 768p and refine just the take you like. Example 06 starts with the saved [Example 03](#03-make-a-scene-from-text) clip. Four Turbo steps at `denoise` 0.3 take it from `1344x768` to `2016x1152` and keep the original soundtrack. [Compare the visor and chain mail in the same frame before and after refinement](docs/images/refine.jpg).
 
-[Compare the same frame before and after the 2K pass](#choosing-a-preset).
-
-**Frames to AV Latent** takes any frame count at 24 fps. It pads up to H3's `17k+5` grid by repeating the last frame, and **Image From Batch** trims the decoded video back to its original length.
+Leave `provider` on `included example prompt` and queue once. In group 2, compare the short idea and dialogue in **Context-IR Prompt** with the [full prompt](minimax_h3_pro/example_03.txt) in the green **Prompt** preview. Both examples use the same text. You can [preview it without rendering](#check-a-prompt-before-rendering). No API key or local writer is needed.
 
 **Use your own video**
 
-1. Load your clip in **Change: the finished video**. Use 24 fps and set `seconds` on **Canvas & Timing** to match its length.
-2. Paste the prompt used for that take into **Finished prompt** and leave **Write a new prompt** off. If you have no prompt, turn the switch on and describe the shot in `idea`. Replace or clear the knight's `dialogue` and `music`. With the default wiring, the writer receives text only.
-3. If the clip started from a still photo, replace the video connection to `first_frame` on **Canvas & Timing** with that photo, wire its `first_frame` output to **Context-IR Prompt** and **Image to Video**, wire `hires_first_frame` to **Hi-Res Pass**, and turn `lock_first_frame` on in **Hi-Res Pass** so frame 0 stays locked to the photo.
+Load a **24 fps** clip in **Finished video**. The workflow counts the frames and sets the duration automatically. The included prompt checks for the original knight clip, so choose one of these options for your own take.
+
+- **Have the original prompt?** Copy the full text from the green **Prompt** preview in the workflow that created the clip. Paste it into `idea` in Example 06 and clear `dialogue` and `music`. This skips the writer.
+- **No prompt?** [Choose a writer](#credentials), describe the shot in `idea` and replace or clear the knight's `dialogue` and `music`. With the default wiring the writer sees only your text. The saved video keeps your clip's audio.
+
+**If you started with a photo**, connect that photo to `first_frame` on **Canvas & Timing** in place of the video frames. Connect its `first_frame` output to **Context-IR Prompt** and **Image to Video**. Connect `hires_first_frame` to **Hi-Res Pass** and turn on `lock_first_frame` there to keep the photo as frame 0.
+
+**Why does the canvas sometimes show extra frames?** **Frames to AV Latent** repeats the last frame to reach H3's `17k+5` grid. **Image From Batch** trims the decoded video back to the original frame count before saving.
 
 ### 07. Animate a new character through a long shot
 
@@ -807,8 +810,9 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 
 **Context-IR Prompt** writes H3's structured prompt from an idea and your keyframes. With a first frame connected and `enhance` on, you can leave `idea` blank to let the writer suggest motion. Text-to-video needs an idea. You can also paste a finished prompt for validation.
 
-- **Provider.** Examples [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text), [04](#04-fill-the-gap-between-two-frames) and [05](#05-make-a-photo-speak-a-recording) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
+- **Provider.** Examples [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text), [04](#04-fill-the-gap-between-two-frames), [05](#05-make-a-photo-speak-a-recording) and [06](#06-add-a-hi-res-pass-to-a-finished-video) open with `included example prompt`. For a new prompt, choose `claude` or `local LLM (llm input)`. The node shows `claude_model` and `claude_effort` for Claude, or `temperature` and `max_tokens` for local writing. Only the local option loads the connected vision LLM. This node is separate from ComfyUI's paid partner node **MiniMax H3 Context IR (Prompt Enhancer)**.
 - **Recording.** The optional `example_audio` input checks the trimmed recording locally in Example 05. For lip sync in your own workflow, connect audio to `drive_audio` on **Image to Video**. The prompt writer uses the words you enter in `dialogue`.
+- **Video.** The optional `example_video` input checks the file locally before reusing the knight prompt in Example 06. Neither writer receives video through this input.
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
 - **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.

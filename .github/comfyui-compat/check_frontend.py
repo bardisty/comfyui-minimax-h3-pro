@@ -221,7 +221,8 @@ class Run:
                     self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
             if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
-                           "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json"):
+                           "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json",
+                           "06_hires_pass_on_a_video.json"):
                 self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
@@ -245,8 +246,13 @@ class Run:
           const canvas = graph.nodes.find(n => n.type === "MiniMaxH3ProCanvas");
           const length = canvas.getInputNode(canvas.findInputSlot("seconds"));
           const trim = graph.nodes.find(n => n.type === "TrimAudioDuration");
-          const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"],
-                         [length ? widget(length, "value") : widget(canvas, "seconds"), 8]];
+          const video = graph.nodes.find(n => n.type === "LoadVideo");
+          const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"]];
+          if (video) {
+            edits.push([widget(video, "file"), "dancer_1949.mp4"], [widget(length, "expression"), "a / 12"]);
+          } else {
+            edits.push([length ? widget(length, "value") : widget(canvas, "seconds"), 8]);
+          }
           if (trim) {
             const duration = widget(length, "value");
             if (duration.value !== 6.45 || duration.options.precision < 2) return "incorrect audio length display";
@@ -276,7 +282,8 @@ class Run:
         entry = self.queue_current(page, mode, wf.name, 120)
         if entry:
             number = wf.stem.split("_")[0]
-            expected = (self.pack / f"minimax_h3_pro/example_{number}.txt").read_text(encoding="utf-8").strip()
+            original = "03" if number == "06" else number
+            expected = (self.pack / f"minimax_h3_pro/example_{original}.txt").read_text(encoding="utf-8").strip()
             texts = [s for output in entry["outputs"].values() for s in output.get("text", [])]
             if number == "04":
                 # Context-IR adds the two-frame timing line when it assembles the Paris prompt.
@@ -285,6 +292,8 @@ class Run:
                 self.fail(mode, f"{wf.name}: the prompt preview did not return the included text")
             if number == "05" and not any(out.get("audio") for out in entry["outputs"].values()):
                 self.fail(mode, f"{wf.name}: the trimmed recording did not reach the audio preview")
+            if number == "06" and not any("124 frames" in s and "2016x1152" in s for s in texts):
+                self.fail(mode, f"{wf.name}: the saved clip did not set the expected duration and hi-res size")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(

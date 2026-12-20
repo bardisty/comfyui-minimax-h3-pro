@@ -319,7 +319,7 @@ class H3ProContextIR(io.ComfyNode):
                                        "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected). "
-                                       "Examples 01, 03, 04 and 05 include their original prompts. Select a writer to change the scene."),
+                                       "Examples 01, 03, 04, 05 and 06 include their original prompts. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),
@@ -327,6 +327,9 @@ class H3ProContextIR(io.ComfyNode):
                                tooltip="Example 05 checks the trimmed recording against the included prompt locally. "
                                        "Neither Claude nor the local writer receives audio. For lip sync, connect the "
                                        "recording to drive_audio on Image to Video."),
+                io.Video.Input("example_video", optional=True, lazy=True, advanced=True,
+                               tooltip="Example 06 checks the source clip locally before reusing the knight prompt. "
+                                       "This input never sends video to a prompt writer."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
                                tooltip="Opus 5.5 writes the best prompts for a few cents each. Fable 5.2 costs about twice "
                                        "as much, Sonnet 5.5 half as much, and Haiku 5.5 is the cheapest and the weakest "
@@ -383,22 +386,23 @@ class H3ProContextIR(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=_UNSET, character_refs=None,
-                          prompt_format="auto", enabled=True, example_audio=_UNSET, **kwargs):
+                          prompt_format="auto", enabled=True, example_audio=_UNSET, example_video=_UNSET, **kwargs):
         if not enabled:
             return []
         # a finished prompt in either format needs no LLM: it passes through, or execute stops on the wrong format
         finished = _finished(idea, False) or _finished(idea, True)
         if not enhance or finished:
             return []
-        if provider == example_prompt.PROVIDER and example_audio is None:
-            return ["example_audio"]
+        if provider == example_prompt.PROVIDER:
+            return [name for name, value in (("example_audio", example_audio), ("example_video", example_video))
+                    if value is None]
         return ["llm"] if provider == PROVIDERS[1] and llm is None else []
 
     @classmethod
     def execute(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
                 dialogue, enhance, seed, temperature=0.6, max_tokens=1400, first_frame=None, last_frame=None,
                 llm=None, character_refs=None, reference_notes="", prompt_format="auto", enabled=True,
-                example_audio=None) -> io.NodeOutput:
+                example_audio=None, example_video=None) -> io.NodeOutput:
         # first, so a failure before the first real stage shows as one, not as the last run's report
         progress.say(cls, "starting")
         if not enabled:
@@ -409,7 +413,7 @@ class H3ProContextIR(io.ComfyNode):
         if included:
             progress.say(cls, "checking the scene against the included prompt")
             prompt = example_prompt.read(first_frame, last_frame, refs, length, example_audio=example_audio,
-                                         idea=idea, dialogue=dialogue,
+                                         example_video=example_video, idea=idea, dialogue=dialogue,
                                          camera=camera, motion=motion, sound=sound, music=music,
                                          reference_notes=reference_notes, prompt_format=prompt_format)
         if refs or prompt_format == "ref2va":
