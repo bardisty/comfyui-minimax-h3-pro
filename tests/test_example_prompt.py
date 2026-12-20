@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from minimax_h3_pro import context_ir, example_prompt, image_prompt, nodes, remake, remake_prompt
+from minimax_h3_pro import context_ir, example_prompt, image_prompt, nodes, ref_ir, remake, remake_prompt
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -389,7 +389,7 @@ def test_cook_uses_the_previewed_caption_and_approved_frame_for_both_passes():
     assert origin("MiniMaxH3ProHiResPass", "first_frame") == (graph[canvas]["id"], 8)
 
 
-@pytest.fixture(params=["07", "11"])
+@pytest.fixture(params=["07", "11", "12"])
 def remake_example(request):
     return request.param
 
@@ -403,9 +403,11 @@ def shot(monkeypatch, remake_example):
         monkeypatch.setattr(nodes, attr, unexpected)
     for attr in ("contact_sheet", "detect_cuts", "system_prompt"):
         monkeypatch.setattr(remake_prompt, attr, unexpected)
+    monkeypatch.setattr(ref_ir, "system_prompt", unexpected)
     monkeypatch.setattr(remake_prompt.RemakePrompt, "_write", unexpected)
     monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=VideoFile))
-    graph = {n["type"]: n for n in workflow(remake_example)["nodes"]}
+    wf = workflow(remake_example)
+    graph = {n["type"]: n for n in wf["nodes"]}
     writer = graph["MiniMaxH3ProRemakePrompt"]
     assert writer["properties"]["h3pro_example"] == remake_example
     assert writer["widgets_values"] == list(writer["widgets_values_named"].values())
@@ -413,9 +415,14 @@ def shot(monkeypatch, remake_example):
     args.pop("control_after_generate")
     assert args["provider"] == example_prompt.PROVIDER
     clip = graph["LoadVideo"]["widgets_values_named"]["file"]
+    edit = graph["PrimitiveStringMultiline"]["widgets_values_named"]["value"]
+    if remake_example == "12":
+        args["idea"] = edit
+        args["pins"] = str(graph["PrimitiveInt"]["widgets_values_named"]["value"])
+        template = next(n for n in wf["nodes"] if n.get("title") == "Repaint instructions")
+        edit = template["widgets_values_named"]["f_string"].format(a=edit)
     return dict(args, source=torch.zeros(294, 4, 4, 3), ref_1=torch.ones(1, 4, 4, 3), fps=24,
-                example_video=VideoFile(ROOT / "examples/media" / clip),
-                example_edit=graph["PrimitiveStringMultiline"]["widgets_values_named"]["value"])
+                example_video=VideoFile(ROOT / "examples/media" / clip), example_edit=edit)
 
 
 def run_remake(shot, **changes):
@@ -426,7 +433,7 @@ def run_remake(shot, **changes):
 def test_remake_includes_all_three_window_prompts(shot, remake_example):
     prompt, pins, chunk, overlap, hold, report = run_remake(shot)
     assert prompt == (ROOT / f"minimax_h3_pro/example_{remake_example}.txt").read_text(encoding="utf-8").strip()
-    frame = 72 if remake_example == "07" else 84
+    frame = 84 if remake_example == "11" else 72
     assert (pins, chunk, overlap, hold) == (str(frame), 124, 39, 17)
     parts = prompt.split(remake_prompt.SEPARATOR)
     assert len(set(parts)) == len(parts) == 3
@@ -452,7 +459,7 @@ def test_changed_remake_requires_an_explicit_writer(shot, changes):
 
 
 def test_remake_rejects_mixed_sample_clips_and_tasks(shot, remake_example):
-    other = example_prompt.REMAKE_SCENES["11" if remake_example == "07" else "07"]
+    other = example_prompt.REMAKE_SCENES["07" if remake_example == "11" else "11"]
     with pytest.raises(ValueError, match="source clip"):
         run_remake(shot, example_video=VideoFile(ROOT / "examples/media" / other["video"]))
     with pytest.raises(ValueError, match="task"):
@@ -475,6 +482,7 @@ def test_remake_only_checks_sample_inputs_in_included_mode(shot):
     nodes.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)
 
 
+@pytest.mark.parametrize("remake_example", ["07", "11"])
 def test_remake_preview_and_sampler_share_the_repaint_pins_and_prompts(remake_example):
     wf = workflow(remake_example)
     by_type = {n["type"]: n for n in wf["nodes"]}
@@ -504,3 +512,67 @@ def test_remake_preview_and_sampler_share_the_repaint_pins_and_prompts(remake_ex
         assert origin(sampler, name) == (by_type[writer]["id"], slot)
     assert origin(sampler, "audio") == (by_type["GetVideoComponents"]["id"], 1)
     assert origin("CreateVideo", "audio") == (by_type[sampler]["id"], 1)
+
+
+@pytest.mark.parametrize("remake_example", ["12"])
+def test_film_face_prompt_uses_the_same_character_and_swap(shot):
+    wf = workflow("12")
+    graph = {n["type"]: n for n in wf["nodes"]}
+    writer = graph["MiniMaxH3ProContextIR"]
+    assert writer["properties"]["h3pro_example"] == "12"
+    assert writer["widgets_values"] == list(writer["widgets_values_named"].values())
+    face = dict(writer["widgets_values_named"])
+    face.pop("control_after_generate")
+    assert face["provider"] == example_prompt.PROVIDER
+    template = next(n for n in wf["nodes"] if n.get("title") == "Describe the finished close-up")
+    face.update(idea=template["widgets_values_named"]["f_string"].format(a=shot["idea"]),
+                width=512, height=512, length=294, first_frame=torch.zeros(1, 4, 4, 3),
+                character_refs={"picture_2": shot["ref_1"]}, example_swap=run_remake(shot)[0])
+    lazy = nodes.H3ProContextIR.check_lazy_status
+    assert lazy(**dict(face, example_swap=None), llm=None) == ["example_swap"]
+    assert lazy(**dict(face, provider="claude", example_swap=None)) == []
+    assert lazy(**dict(face, enabled=False, example_swap=None)) == []
+    prompt, report = run(face)
+    assert prompt == (ROOT / "minimax_h3_pro/example_12_face.txt").read_text(encoding="utf-8").strip()
+    assert "included example prompt" in report and "ref2va" in report
+    assert not ref_ir.lint(prompt, face["length"] / 24, 1, face["sound"], [])
+    assert run(face, first_frame=torch.ones(1, 4, 4, 3), seed=42)[0] == prompt
+    for change in (dict(idea="A sailor"), dict(reference_notes="A sailor"), dict(length=124),
+                   dict(example_swap=None), dict(example_swap=face["example_swap"].replace("Santa Claus", "a sailor")),
+                   dict(first_frame=None), dict(last_frame=shot["ref_1"]), dict(character_refs={}),
+                   dict(character_refs={"picture_3": shot["ref_1"]}), dict(prompt_format="auto")):
+        with pytest.raises(ValueError, match="Choose claude or local LLM"):
+            run(face, **change)
+    edited = prompt.replace("Santa Claus", "a sailor")
+    assert lazy(**dict(face, idea=edited, example_swap=None)) == []
+    assert run(face, idea=edited, example_swap=None)[0] == edited
+
+
+def test_film_controls_and_previews_follow_set_get_pairs():
+    wf = workflow("12")
+    graph = {n["id"]: n for n in wf["nodes"]}
+    links = {link[0]: tuple(link[1:3]) for link in wf["links"]}
+    setters = {n["widgets_values"][0]: n for n in wf["nodes"] if n["type"] == "SetNode"}
+
+    def origin(node_id, name):
+        slot = next(i for i in graph[node_id]["inputs"] if i["name"] == name)
+        source, index = links[slot["link"]]
+        if graph[source]["type"] == "GetNode":
+            setter = setters[graph[source]["widgets_values"][0]]
+            return links[setter["inputs"][0]["link"]]
+        return source, index
+
+    assert origin(611, "idea") == origin(602, "values.a") == origin(604, "values.a") == (600, 0)
+    assert origin(611, "example_video") == origin(4, "video") == (3, 0)
+    assert origin(611, "example_edit") == origin(10, "prompt") == (602, 0)
+    assert origin(611, "fps") == origin(22, "fps") == (4, 2)
+    assert origin(5, "batch_index") == origin(603, "values.a") == origin(76, "index") == (99, 0)
+    assert origin(611, "ref_1") == origin(22, "ref_1") == origin(14, "images") == (13, 0)
+    assert origin(956, "images") == (5, 0)
+    assert origin(612, "source") == origin(613, "example_swap") == origin(22, "prompt") == (611, 0)
+    assert origin(613, "idea") == (604, 0)
+    assert origin(613, "first_frame") == origin(78, "ref_images.ref_image_0") == (76, 0)
+    assert origin(613, "character_refs.picture_2") == origin(78, "ref_images.ref_image_1") == (13, 0)
+    assert origin(878, "source") == (953, 0)
+    assert origin(953, "switch") == (43, 0)
+    assert origin(953, "on_true") == origin(78, "prompt") == (613, 0)

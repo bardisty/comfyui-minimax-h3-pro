@@ -1,0 +1,71 @@
+subject_definitions:
+<Video 1> is the source video for the editing task: a static wide shot of a dancer leaping, kicking, turning and posing with outstretched arms on a lawn in front of a white clapboard house, in black-and-white archival film.
+<Picture 1> is a frame of the target video, from [Shot 1].
+<Subject 1> is the Santa Claus man, a slim man with short dark hair and a pale clean-shaven face, wearing a red velvet Santa hat with a white fur brim and white pom-pom, a fluffy white fur collar ruff under his chin, a red velvet Santa jacket with white fur cuffs, white fur front trim and a wide white fur hem, a black leather belt with a gold buckle, loose red velvet trousers with white fur cuffs at the ankles, and shiny black ankle boots; his suit is in full red color against the black-and-white scene, in <Picture 1>. He replaces the young woman with short curly dark hair, a light short-sleeved blouse, dark high-waisted shorts and bare feet in <Video 1>.
+
+summary:
+[video editing + character replacement] The target video is an edited version of <Video 1> in which the barefoot young dancer in the light blouse and dark shorts becomes <Subject 1>, a man dressed as Santa Claus in a red velvet suit with white fur trim, black belt and black boots, matching <Picture 1>. He performs exactly the same leaps, kicks, turns and open-armed poses on the lawn. The house, bushes, lawn, black-and-white film look and the soundtrack are unchanged; the shots, cuts, camera, motion and timing of <Video 1> are kept.
+
+retention_analysis:
+<Video 1> (source video editing): fully_preserved - the single continuous shot with no cuts from 00:00.000 to 00:05.125, the static wide camera framing, the white clapboard house with its central door, two shuttered windows, wall lamp and dark bushes, the grass lawn and the black-and-white film grain, and the exact motion and timing of every leap, kick, turn, step and arm pose of the dancer.
+<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. The Santa Claus man, his face, hat, red-and-white suit, belt and boots, and the background, framing and lighting are taken from <Picture 1>.
+<Subject 1> (appears in [Shot 1]): fully_preserved - the red velvet Santa hat, white fur collar ruff, red velvet jacket and trousers with white fur trim, black belt with gold buckle, black boots and short-haired clean-shaven male face stay identical in every frame.
+
+detailed_description:
+A black-and-white archival 1940s-style film look with soft grain and bright overcast daylight, where only the Santa suit shows in full red color, filmed by a static camera in a wide shot.
+[Shot 1] A static wide shot of a grass lawn in front of a white clapboard house with a central white paneled door, a shuttered double window on each side, a small wall lamp and dense dark bushes along the wall. At the start, <Subject 1>, the slim man with short dark hair in the red velvet Santa hat with white fur brim, white fur collar ruff, red velvet jacket and trousers with white fur trim, black belt with gold buckle and black boots, is in mid-leap left of center in front of the door, one leg kicked high behind him toward the right and an arm raised overhead. At about 00:00.500 he lands and stands slightly right of center with both arms spread wide. At about 00:01.000 he lunges toward the left with his arms stretched out, and at about 00:01.500 he stands in a wide stance right of the door with both arms extended to the sides. At about 00:02.000 he turns his back to the camera left of the door and kicks one leg out toward the left, and at about 00:02.500 he swings around with a low kick forward toward the left, leaning back. At 00:03.000, matching <Picture 1>, he steps wide left of the door with one arm raised toward the left, fist loosely closed, his weight on a striding stance. At about 00:03.500 he stands at center in a wide stance with both arms out to the sides. At about 00:04.000 he turns away left of center and kicks one leg out toward the right, and at about 00:04.500 he balances on one leg in front of the door, the other leg kicked high to the right and his arms raised. At about 00:05.000 he lands in a wide stance right of center with his arms opening outward as the window ends. His shadow falls on the grass beneath him throughout.
+In every frame, <Subject 1> looks exactly as in <Picture 1>: a short-haired clean-shaven man in the red velvet Santa hat, white fur collar ruff, red velvet jacket and trousers with white fur trim, black belt with gold buckle and black boots; the woman's curly hair, light blouse, dark shorts, bare legs and bare feet never show. Everything else, the house, bushes, lawn, black-and-white film look, camera and timing, stays as in <Video 1>.
+
+overall_soundscape:
+The source soundtrack of <Video 1> continues unchanged, with quiet outdoor ambience and soft footfalls on the grass.
+
+non_diegetic_music:
+N/A
+---
+subject_definitions:
+<Video 1> is the source video for the editing task: a continuous black-and-white take of a dancer performing kicks, leaps, turns and lunges on a lawn in front of a white clapboard house.
+<Picture 1> is a frame of the same continuous shot, outside this window, showing <Subject 1>.
+<Subject 1> is the man dressed as Santa Claus in <Picture 1>, with short dark hair, a pale clean face and a short fluffy white beard that wraps his chin like a collar, wearing a red velvet Santa hat with a thick white fur band and a white pompom, a red velvet Santa jacket with white fur trim at the front edges, cuffs and hem, a black leather belt with a gold buckle, loose red velvet trousers with wide white fur cuffs, and black leather boots; the suit is in full red color while the rest of the scene stays black-and-white. He replaces the young woman with short curly dark hair, a white short-sleeved blouse and dark high-waisted shorts, dancing barefoot, in <Video 1>.
+
+summary:
+[video editing + character replacement] The target video is an edited version of <Video 1> in which the barefoot young woman dancing on the lawn becomes <Subject 1>, a man dressed as Santa Claus in a red velvet suit with white fur trim, black belt and black boots. The house, hedges, lawn, black-and-white archival look and the soundtrack are unchanged; the shot, camera, motion and timing of <Video 1> are kept, and he performs every kick, leap, turn and lunge of the original dance.
+
+retention_analysis:
+<Video 1> (source video editing): fully_preserved - the single continuous shot with no cuts from 00:00.000 to 00:05.125, the static wide framing of the house front, the white clapboard house with its central door, two shuttered windows, wall lamp and hedges, the grassy lawn, the black-and-white grain, and the motion and timing of every kick, leap, turn and lunge of the dance.
+<Picture 1> (reference only): reference - the look of <Subject 1>, his face, beard, red Santa hat, red velvet jacket and trousers with white fur trim, black belt with gold buckle and black boots, and the selective red color of the suit against the black-and-white scene are taken from <Picture 1>.
+<Subject 1> (appears in [Shot 1]): fully_preserved - the red velvet Santa suit with white fur trim, the Santa hat, white beard, black belt and black boots stay identical in every frame.
+
+detailed_description:
+A black-and-white 1950s archival film look with soft grain, bright overcast daylight and a static camera, with only the Santa suit of <Subject 1> shown in saturated red.
+[Shot 1] A static wide shot of the front of a white clapboard house with a central screen door, a shuttered window on each side and dark hedges along the wall, a grassy lawn in the foreground; the take continues without a break. At 00:00.000, <Subject 1>, the man in the red velvet Santa suit with white fur trim, red hat with white pompom, white fluffy beard, black belt and black boots, stands slightly left of center facing the camera, feet apart and arms spread wide. At about 00:00.500 he turns his back to the camera in front of the left side of the door and kicks his right leg high out to the right. At about 00:01.000 he faces the camera in front of the door, kicking his leg high to the right with both arms raised. At about 00:01.500 he lands to the right of the door in a lunge, turned toward the right with his arms reaching forward. At about 00:02.000 he stands near the door, turned toward the left, arms extended. At about 00:02.500 he pivots in front of the left edge of the door, one leg swinging up behind him. At about 00:03.000 he leaps toward the left with one leg stretched out and both arms raised overhead, his shadow on the grass below. At about 00:03.500 he lands to the right of the door facing the camera, legs wide and arms stretched out horizontally. At about 00:04.000 he stands left of center in a wide stance with arms outstretched, and at about 00:04.500 he lunges toward the left, arms extended to both sides. At about 00:05.000 he swings into another high kick, his right leg out to the right and his arms up, in front of the left window, his back half turned to the camera, as the window ends.
+In every frame, <Subject 1> looks exactly as in <Picture 1>: a man with a white beard in the red velvet Santa hat, jacket and trousers with white fur trim, black belt with gold buckle and black boots; the woman's curly hair, white blouse, dark shorts, bare legs and bare feet never show. Everything else, the house, hedges, lawn, black-and-white grain, framing and the timing of every move, stays as in <Video 1>.
+
+overall_soundscape:
+The source soundtrack of <Video 1> continues unchanged, with faint outdoor ambience and the soft thuds of steps and landings on the grass.
+
+non_diegetic_music:
+N/A
+---
+subject_definitions:
+<Video 1> is the source video for the editing task: a static wide shot of a dancer performing leaps, turns and high kicks barefoot on a front lawn before a white clapboard house with shuttered windows and hedges.
+<Picture 1> is a frame of the same continuous shot, outside this window, showing <Subject 1>.
+<Subject 1> is the man dressed as Santa Claus in <Picture 1>: a slim man with short dark hair and a clean-shaven face framed by a fluffy white fur beard collar under the chin, wearing a red velvet Santa hat with a white fur brim and a white pompom, a red velvet long-sleeved jacket with white fur cuffs, white fur front placket and a wide white fur hem, a black leather belt with a gold buckle, loose red velvet trousers with white fur cuffs at the ankles, and shiny black ankle boots; his red suit is in full color while the house, hedges and lawn stay black and white. He replaces the young woman with short dark curly hair, a light short-sleeved blouse, dark high-waisted shorts and bare legs and feet who dances on the lawn in <Video 1>.
+
+summary:
+[video editing + character replacement] The target video is an edited version of <Video 1> in which the barefoot young woman dancing on the lawn becomes <Subject 1>, a man in a full red velvet Santa Claus suit with white fur trim, a Santa hat, black belt and black boots. The house, hedges, lawn, black-and-white look and the soundtrack are unchanged; the shot, camera, motion and timing of <Video 1> are kept.
+
+retention_analysis:
+<Video 1> (source video editing): fully_preserved - the single continuous shot with no cuts from 00:00.000 to 00:05.125, the static wide camera framing, the white clapboard house with its door, shuttered windows, wall lamp, hedges and the lawn, and the motion and timing of every step, leap, turn and kick of the dance.
+<Picture 1> (reference only): reference - the look of <Subject 1>, his face, Santa hat, red velvet suit with white fur trim, black belt with gold buckle, black boots, and the black-and-white grade of the setting with the colored suit are taken from <Picture 1>.
+<Subject 1> (appears in [Shot 1]): fully_preserved - the Santa hat, white fur beard collar, red velvet jacket and trousers with white fur trim, black belt with gold buckle and black boots stay identical in every frame.
+
+detailed_description:
+A vintage black-and-white 1950s home-film look with bright midday sunlight, soft film grain and a locked-off camera, with only the red Santa suit shown in color.
+[Shot 1] A static wide shot of a front lawn before a white clapboard house with a central screen door, two shuttered double windows, a wall lamp and low hedges along the facade, continuing the same take. At 00:00.000, <Subject 1>, the man with short dark hair in the red velvet Santa hat, white fur beard collar, red velvet jacket with white fur trim, black belt with gold buckle, red trousers with white fur cuffs and black boots, stands just left of the door with his feet wide apart and both arms stretched out to the sides. At about 00:00.500 he steps forward into a wide stance, arms extended, and by 00:01.000 he lunges toward the left with his arms reaching out. Around 00:01.500 he springs into a high leap to the right, arms raised overhead and one leg kicked back behind him. He lands by 00:02.000 in front of the door, legs apart and arms spread wide. At about 00:02.500 he turns slightly and sweeps his arms out to the right while stepping, and at 00:03.000 he faces the camera with arms wide and one knee lifting. Around 00:03.500 he swings one leg high out to the left in a kick, his body turned sideways, and at 00:04.000 he tilts far over to the left with the leg extended high and his arms thrown up. By 00:04.500 he comes back to a wide stance with his arms out, one raised, and at 00:05.000 he reaches both arms out to the left as he steps to the right, continuing the dance to the end of the window.
+In every frame <Subject 1> looks exactly as in <Picture 1>: the red velvet Santa suit with white fur trim, the Santa hat with pompom, the fur beard collar, the black belt and the black boots; the woman's curly hair, light blouse, dark shorts, bare legs and bare feet never show. Everything else, the house, hedges, lawn, shadows, the camera and the timing, stays as in <Video 1>.
+
+overall_soundscape:
+The source soundtrack of <Video 1> continues unchanged, with the soft footfalls of the dancer on the grass and quiet outdoor ambience.
+
+non_diegetic_music:
+N/A

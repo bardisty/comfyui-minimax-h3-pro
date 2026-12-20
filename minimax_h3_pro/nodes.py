@@ -319,7 +319,7 @@ class H3ProContextIR(io.ComfyNode):
                                        "ANTHROPIC_API_KEY, or ant auth login), "
                                        "with MiniMax's full prompt guide as reference (downloaded on first use). "
                                        "local: the vision LLM connected to llm (only loaded when this is selected). "
-                                       "Examples 01, 03, 04, 05, 06 and 08 include prompts. Select a writer to change the scene."),
+                                       "Examples 01, 03, 04, 05, 06, 08 and 12 include prompts. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
                                       "(type: stable_diffusion). Only loaded when provider is local."),
@@ -333,6 +333,8 @@ class H3ProContextIR(io.ComfyNode):
                 io.String.Input("example_caption", optional=True, force_input=True, lazy=True, advanced=True,
                                 tooltip="Example 08 checks the H3-Image caption before reusing the cook's video prompt. "
                                         "Change the keyframe seed to try another composition with the same caption."),
+                io.String.Input("example_swap", optional=True, force_input=True, lazy=True, advanced=True,
+                                tooltip="Example 12 checks the three swap prompts before reusing Santa's face prompt."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
                                tooltip="Opus 5.5 writes the best prompts for a few cents each. Fable 5.2 costs about twice "
                                        "as much, Sonnet 5.5 half as much, and Haiku 5.5 is the cheapest and the weakest "
@@ -390,7 +392,7 @@ class H3ProContextIR(io.ComfyNode):
     @classmethod
     def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=_UNSET, character_refs=None,
                           prompt_format="auto", enabled=True, example_audio=_UNSET, example_video=_UNSET,
-                          example_caption=_UNSET, **kwargs):
+                          example_caption=_UNSET, example_swap=_UNSET, **kwargs):
         if not enabled:
             return []
         # a finished prompt in either format needs no LLM: it passes through, or execute stops on the wrong format
@@ -399,32 +401,34 @@ class H3ProContextIR(io.ComfyNode):
             return []
         if provider == example_prompt.PROVIDER:
             return [name for name, value in (("example_audio", example_audio), ("example_video", example_video),
-                                             ("example_caption", example_caption)) if value is None]
+                                             ("example_caption", example_caption), ("example_swap", example_swap))
+                    if value is None]
         return ["llm"] if provider == PROVIDERS[1] and llm is None else []
 
     @classmethod
     def execute(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
                 dialogue, enhance, seed, temperature=0.6, max_tokens=1400, first_frame=None, last_frame=None,
                 llm=None, character_refs=None, reference_notes="", prompt_format="auto", enabled=True,
-                example_audio=None, example_video=None, example_caption=None) -> io.NodeOutput:
+                example_audio=None, example_video=None, example_caption=None, example_swap=None) -> io.NodeOutput:
         # first, so a failure before the first real stage shows as one, not as the last run's report
         progress.say(cls, "starting")
         if not enabled:
             return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), ui=ui.PreviewText(WRITER_OFF))
-        refs = _ordered_refs(character_refs)
+        ref_names = _ref_names(character_refs)
+        refs = [character_refs[name] for name in ref_names]
         # A pasted prompt or enhance off still uses the user's own text, regardless of the selected provider.
         included = provider == example_prompt.PROVIDER and enhance and not (_finished(idea, False) or _finished(idea, True))
         if included:
             progress.say(cls, "checking the scene against the included prompt")
-            prompt = example_prompt.read(first_frame, last_frame, refs, length, example_audio=example_audio,
-                                         example_video=example_video, example_caption=example_caption,
+            prompt = example_prompt.read(first_frame, last_frame, ref_names, length, example_audio=example_audio,
+                                         example_video=example_video, example_caption=example_caption, example_swap=example_swap,
                                          idea=idea, dialogue=dialogue,
                                          camera=camera, motion=motion, sound=sound, music=music,
                                          reference_notes=reference_notes, prompt_format=prompt_format)
         if refs or prompt_format == "ref2va":
             return cls._execute_ref(idea, width, height, length, provider, claude_model, claude_effort, sound, music,
                                     camera, motion, dialogue, enhance, seed, temperature, max_tokens, first_frame, llm,
-                                    refs, reference_notes, _ref_names(character_refs), last_frame is not None)
+                                    refs, reference_notes, ref_names, last_frame is not None, prompt if included else None)
         mode = context_ir.task_mode(first_frame is not None, last_frame is not None)
         seconds = length / FPS
         lines = context_ir.parse_dialogue(dialogue)
@@ -498,7 +502,7 @@ class H3ProContextIR(io.ComfyNode):
     @classmethod
     def _execute_ref(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
                      dialogue, enhance, seed, temperature, max_tokens, first_frame, llm, refs, reference_notes,
-                     ref_names=(), has_last=False):
+                     ref_names=(), has_last=False, included_prompt=None):
         from . import ref_ir
         if first_frame is None:
             raise ValueError("the ref2va format needs first_frame connected (it becomes <Picture 1>)"
@@ -518,7 +522,10 @@ class H3ProContextIR(io.ComfyNode):
             raise ValueError("idea is empty: write the scene, or paste a finished prompt")
         if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
             notes.append("- music is set, but sound is '%s', so it isn't used" % sound)
-        if _finished(idea, True) or not enhance:
+        if included_prompt is not None:
+            fields = ref_ir.parse_fields(included_prompt)
+            notes.append("Used the included example prompt. No API call or local LLM needed.")
+        elif _finished(idea, True) or not enhance:
             fields = ref_ir.parse_fields(idea)
             notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
                          "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "

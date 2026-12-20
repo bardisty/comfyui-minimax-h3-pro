@@ -7,6 +7,7 @@ import torch
 
 PROVIDER = "included example prompt"
 MEDIA = Path(__file__).resolve().parents[1] / "examples" / "media"
+FILM_IDEA = "Turn the dancer into a man dressed as Santa Claus."
 # The editor uses the example number for immediate feedback. API runs can omit workflow metadata, so the
 # server identifies the scene by its original idea and media before reading any prompt.
 IMAGE_SCENES = {
@@ -118,6 +119,23 @@ SCENES = {
             "prompt_format": "auto",
         },
     },
+    "12": {
+        "swap": "12",
+        "prompt": "12_face",
+        "length": 294,
+        "inputs": {
+            "idea": FILM_IDEA + " Show the resulting character throughout, as a continuous close-up. Match the "
+                    "reference identity, expression, lighting and film texture. No transformation on screen.",
+            "dialogue": "",
+            "camera": "auto",
+            "motion": "natural",
+            "sound": "effects & ambience, no music",
+            "music": "",
+            "reference_notes": "Picture 1 is the head crop. Picture 2 shows the same character in the full shot. "
+                               "Keep the identity and costume consistent.",
+            "prompt_format": "ref2va",
+        },
+    },
 }
 # Example 06 refines the saved take from 03. The two workflows share one prompt and its original inputs.
 SCENES["06"] = dict(SCENES["03"], video="knight_turbo.mp4", prompt="03")
@@ -162,6 +180,21 @@ REMAKE_SCENES = {
                     "window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands "
                     "and legs stay clearly visible against the snow in every frame.",
             "task": "edit (objects, setting, weather, light)",
+            "chunk_frames": 124,
+            "overlap_frames": 39,
+            "hold_frames": 17,
+            "soundtrack": "",
+        },
+    },
+    "12": {
+        "video": "dancer_1949.mp4",
+        "length": 294,
+        "pins": [72],
+        "edit": "Edit <Picture 1>. " + FILM_IDEA + " Keep the exact pose, gaze, hand positions, framing, light, "
+                "color palette and texture of the photograph. Preserve the background and everyone else.",
+        "inputs": {
+            "idea": FILM_IDEA,
+            "task": "swap (people)",
             "chunk_frames": 124,
             "overlap_frames": 39,
             "hold_frames": 17,
@@ -220,6 +253,10 @@ def _matches_video(video, filename):
             and video.get_active_crop_rect() is None and filecmp.cmp(source, MEDIA / filename, shallow=False))
 
 
+def _prompt(number):
+    return Path(__file__).with_name(f"example_{number}.txt").read_text(encoding="utf-8").strip()
+
+
 def read_remake(video, edit, length, pins, n_refs, **inputs):
     number = next((key for key, scene in REMAKE_SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]), None)
     if number is None:
@@ -235,7 +272,7 @@ def read_remake(video, edit, length, pins, n_refs, **inputs):
         changed.append("repaint instructions")
     if changed:
         raise _mismatch(", ".join(changed))
-    return Path(__file__).with_name(f"example_{number}.txt").read_text(encoding="utf-8").strip()
+    return _prompt(number)
 
 
 def _caption(number):
@@ -251,7 +288,8 @@ def read_caption(idea, aspect_ratio):
     return _caption("08")
 
 
-def read(first_frame, last_frame, refs, length, example_audio=None, example_video=None, example_caption=None, **inputs):
+def read(first_frame, last_frame, ref_names, length, example_audio=None, example_video=None, example_caption=None,
+         example_swap=None, **inputs):
     number = next((key for key, scene in SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]
                    and ("video" in scene) == (example_video is not None)), None)
     if number is None:
@@ -264,7 +302,17 @@ def read(first_frame, last_frame, refs, length, example_audio=None, example_vide
     changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
     if length != scene["length"]:
         changed.append("duration")
-    if refs:
+    if "swap" in scene:
+        # Both views come from the repaint. Check the upstream swap text and the two reference slots,
+        # allowing the generated pixels and tracked crop to vary between runs.
+        if example_swap != _prompt(scene["swap"]):
+            changed.append("swap prompt")
+        if first_frame is None or last_frame is not None or ref_names != ["picture_2"]:
+            changed.append("head crop or full repaint")
+        if changed:
+            raise _mismatch(", ".join(changed))
+        return _prompt(scene["prompt"])
+    if ref_names:
         changed.append("additional images")
     if not changed:
         if "caption" in scene:
@@ -281,8 +329,7 @@ def read(first_frame, last_frame, refs, length, example_audio=None, example_vide
             changed.append("recording or trim")
     if changed:
         raise _mismatch(", ".join(changed))
-    prompt = scene.get("prompt", number)
-    return Path(__file__).with_name(f"example_{prompt}.txt").read_text(encoding="utf-8").strip()
+    return _prompt(scene.get("prompt", number))
 
 
 def _mismatch(changed):
