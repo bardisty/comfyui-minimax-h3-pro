@@ -1,7 +1,7 @@
 {
  "id": "5b1d0f37-2a43-4c1e-9d0a-0f9e4c09a909",
  "revision": 0,
- "last_node_id": 30,
+ "last_node_id": 33,
  "last_link_id": 43,
  "nodes": [
   {
@@ -12,8 +12,8 @@
     105
    ],
    "size": [
-    600,
-    925
+    625,
+    900
    ],
    "flags": {},
    "order": 0,
@@ -22,12 +22,12 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Start here",
    "widgets_values": [
-    "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed.\n- **Other node packs:** none.\n- **Time:** about 6 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## How much faster is H3 Pro on your GPU?\n\n**Queue once to render the knight ordering ice cream with both setups.** The two runs use the same prompt, seed and eight Turbo steps. Only the lower row adds **Fast Sampling**.\n\nYou need the five files in **Models** below group 1. No input media, API key, prompt writer or other node pack needed. Both runs together took about six minutes on an RTX 5080.\n\n### Follow the race\n\n1. **Group 1.** The short request from Example 03 sits beside the full prompt it produced. Both are visible before you queue. Leave **Shared seed** fixed for the first run.\n2. **Group 2.** The two rows share the Turbo LoRA, shift, schedule and sampler. Each renders 124 frames at 1344x768.\n3. **Groups 3A and 3B.** Stock is on top and H3 Pro is below. ComfyUI can run either row first. Check **Fast Sampling** in 3B to see which optimizations ran on your GPU.\n4. **Group 4.** Read the last line of **Race Results** for the speedup. Watch the labeled comparison with stock on the left and H3 Pro on the right.\n\n### Try another run\n\n- **Fresh race.** Change **Shared seed** in group 1. Queueing unchanged settings can reuse the previous videos and times.\n- **Try dense attention.** Keep the seed and switch only **speed** in group 3B to `dense int8`. ComfyUI can reuse the stock result and rerun just H3 Pro.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Race stock H3 against H3 Pro\n\n**This renders the same 5-second scene twice, once with ComfyUI's stock MiniMax H3 setup and once with Fast Sampling (H3 Pro) added to that same setup, and times both. Queue it once and you get both videos, a side-by-side comparison, and the speedup on Race Results.**\n\n### Before you run\n\n- **Input files:** none.\n- **Models:** the **Models** note lists them, with download links.\n- **Prompt:** already written, so no API key is needed.\n- **Other node packs:** none.\n- **Time:** about 6 minutes on an RTX 5080 (16 GB).\n\n### How it works\n\n1. **Shared settings.** Both runs share everything that doesn't change speed: the models, example 03's knight prompt, the stock **MiniMax H3 Image to Video** node (no image connected, so this is text to video), the canvas, the seed, the Turbo LoRA, **ModelSamplingMiniMaxH3** (shift 6/3), **BasicScheduler** (simple, 8 steps), and **KSamplerSelect** (euler).\n2. **Stock** (top row) wires the shifted model straight into **Stopwatch** -> **BasicGuider** -> **SamplerCustomAdvanced**.\n3. **H3 Pro** (bottom row) adds **Fast Sampling (H3 Pro)** set to `auto` before **Stopwatch**, showing how to add H3 Pro's speedup to any stock or custom workflow.\n4. **Stopwatch** times every step of each sampler from inside the sampling call. The first step also moves the model onto the GPU, which costs most on whichever row ComfyUI runs first, so **Race Results** ranks the runs by their time per step after the first.\n5. **Race Results** shows both times and the speedup, and saves a video showing both runs side by side, with each run's time above it.\n\nBoth runs use the same seed, so the two videos share the setting, the people and the layout. INT8 and sparse attention take a different path through the 8 steps from noise, so poses, framing and motion won't match. Compare the two as separate takes of the same shot. `dense int8` differs about as much as `auto` here.\n\n**To race again**, change **Shared seed**. Queueing again with nothing changed reuses the cached renders and their times.\n\n**To compare `dense int8`**, switch `speed` on **Fast Sampling (H3 Pro)** and queue. Only the H3 Pro row runs again.\n\n**To race 30-step Quality instead of Turbo**, bypass the LoRA loader (select it and press Ctrl+B), set shift to 12 and 3, steps to 30, and set the sampler to `res_multistep`. Both rows update together.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## How much faster is H3 Pro on your GPU?\n\n**Queue once to render the knight ordering ice cream with both setups.** The two runs use the same prompt, seed and eight Turbo steps. Only the lower row adds **Fast Sampling**.\n\nYou need the five files in **Models** below group 1. No input media, API key, prompt writer or other node pack needed. Both runs together took about six minutes on an RTX 5080.\n\n### Follow the race\n\n1. **Group 1.** The short request from Example 03 sits beside the full prompt it produced. Both are visible before you queue. Leave **Shared seed** fixed for the first run.\n2. **Group 2.** The two rows share the Turbo LoRA, shift, schedule and sampler. Each renders 124 frames at 1344x768.\n3. **Groups 3A and 3B.** Stock is on top and H3 Pro is below. ComfyUI can run either row first. Check **Fast Sampling** in 3B to see which optimizations ran on your GPU.\n4. **Group 4.** Read the last line of **Race Results** for the speedup. Watch the labeled comparison with stock on the left and H3 Pro on the right.\n\n### Try another run\n\n- **Fresh race.** Change **Shared seed** in group 1. Queueing unchanged settings can reuse the previous videos and times.\n- **Try dense attention.** Keep the seed and switch only **speed** in group 3B to `dense int8`. ComfyUI can reuse the stock result and rerun just H3 Pro.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,11 +37,11 @@
    "type": "MarkdownNote",
    "pos": [
     850,
-    1455
+    1280
    ],
    "size": [
-    500,
-    525
+    625,
+    675
    ],
    "flags": {},
    "order": 1,
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nBoth rows use minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo), the same LoRA as example 03.\n\nThe prompt is already written, so no API key is needed."
+    "## The five files from Example 03\n\nIf you ran the knight scene in Example 03, you already have everything. Otherwise, use the [five Quick start downloads](https://github.com/bardisty/comfyui-minimax-h3-pro#quick-start). Save the files under `ComfyUI/models/`.\n\n**[MiniMax H3](https://huggingface.co/Comfy-Org/MiniMax-H3)**\n\n- `diffusion_models/`  \n  `minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `text_encoders/`  \n  `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `vae/`  \n  `minimax_h3_video_vae_int8_convrot.safetensors`  \n  `minimax_h3_audio_vae_fp32.safetensors`\n\n**[Turbo LoRA](https://huggingface.co/lightx2v/Minimax-h3-Turbo)**\n\n- `loras/`  \n  `minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors`\n\nThe 32B text encoder reads the finished prompt for both runs. The optional 8B prompt writer from Example 03 is unnecessary here."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nBoth rows use minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo), the same LoRA as example 03.\n\nThe prompt is already written, so no API key is needed."
+    "text": "## The five files from Example 03\n\nIf you ran the knight scene in Example 03, you already have everything. Otherwise, use the [five Quick start downloads](https://github.com/bardisty/comfyui-minimax-h3-pro#quick-start). Save the files under `ComfyUI/models/`.\n\n**[MiniMax H3](https://huggingface.co/Comfy-Org/MiniMax-H3)**\n\n- `diffusion_models/`  \n  `minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `text_encoders/`  \n  `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `vae/`  \n  `minimax_h3_video_vae_int8_convrot.safetensors`  \n  `minimax_h3_audio_vae_fp32.safetensors`\n\n**[Turbo LoRA](https://huggingface.co/lightx2v/Minimax-h3-Turbo)**\n\n- `loras/`  \n  `minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors`\n\nThe 32B text encoder reads the finished prompt for both runs. The optional 8B prompt writer from Example 03 is unnecessary here."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -64,11 +64,11 @@
    "id": 3,
    "type": "UNETLoader",
    "pos": [
-    1475,
-    1455
+    1600,
+    1280
    ],
    "size": [
-    350,
+    525,
     100
    ],
    "flags": {},
@@ -132,11 +132,11 @@
    "id": 4,
    "type": "CLIPLoader",
    "pos": [
-    1475,
-    1655
+    1600,
+    1480
    ],
    "size": [
-    350,
+    525,
     125
    ],
    "flags": {},
@@ -212,11 +212,11 @@
    "id": 5,
    "type": "VAELoader",
    "pos": [
-    1475,
-    1880
+    1600,
+    1705
    ],
    "size": [
-    350,
+    525,
     75
    ],
    "flags": {},
@@ -271,11 +271,11 @@
    "id": 6,
    "type": "VAELoader",
    "pos": [
-    1475,
-    2055
+    1600,
+    1880
    ],
    "size": [
-    350,
+    525,
     75
    ],
    "flags": {},
@@ -329,12 +329,12 @@
    "id": 7,
    "type": "MiniMaxH3ImageToVideo",
    "pos": [
-    850,
+    1600,
     105
    ],
    "size": [
-    650,
-    850
+    725,
+    900
    ],
    "flags": {},
    "order": 9,
@@ -428,7 +428,7 @@
      ]
     }
    ],
-   "title": "Change: Shared prompt and canvas (stock encode, text to video)",
+   "title": "Change: Shared prompt & canvas (stock H3)",
    "widgets_values": [
     "integrated_multimodal_description: [Shot 1] Live-action, shot on 35mm film with fine grain and crisp, bright afternoon sunlight, a medium-wide shot frames the interior of a retro ice cream parlor lined with mint-green subway tiles, polished chrome fixtures, and a long glass display counter filled with rows of pastel scoops in pink, lavender, butter yellow, and pale blue. Sunlight streams through a front window from the right, casting sharp highlights across the chrome napkin dispensers and the curved counter glass. On the left behind the counter stands a young scoop-shop worker with short tousled brown hair, wearing a white T-shirt under a pink-and-white striped apron, holding up a cone topped with a swirled pastel pink cotton-candy scoop at chest height. On the right, in front of the counter, stands a tall medieval knight in heavily weathered steel plate armor that gleams in the sunlight, with chainmail visible at the neck and elbows and his helmet visor flipped up to reveal a stern, bearded face with a furrowed brow. He holds a small folded white paper napkin pinched between the fingers of his steel gauntlet, his arm bent at the elbow close to his breastplate. The camera pushes in with small amplitude at slow speed toward the two figures across the counter. The casual young worker with a flat, even, mildly bored voice (S1) tilts the cone slightly toward the knight and says: <d>[English] Want rainbow sprinkles on the cotton candy?</d> The knight keeps his posture rigid, his gaze fixed on the cone, and gives a single slow nod; the steel plates at his shoulders shift and catch flashes of sunlight. The stern knight with a deep, gravelly, measured voice and a crisp British accent (S2) replies: <d>[English] Obviously. I am not a barbarian.</d> As he speaks, he dabs the napkin once against the edge of his gauntlet, then returns his hand to its position at his chest. The worker holds the cone steady, eyebrows level, and reaches toward a chrome shaker of rainbow sprinkles on the counter beside the display. The push-in ends on a medium two-shot with both faces framed above the pastel scoops, the sunlit tiles glowing behind them.\n\noverall_soundscape: Soft room ambience fills the parlor with the low hum of the freezer display case and faint muffled street sounds through the window. The knight's armor clinks and scrapes lightly with each small movement of his shoulders and arm, the paper napkin rustles, and the chrome sprinkle shaker taps once against the countertop.\n\nnon_diegetic_music: Light plucked pizzicato strings play a bouncing figure at an unhurried moderate tempo, held at low volume beneath the voices and armor sounds throughout.",
     1344,
@@ -449,10 +449,10 @@
    "type": "RandomNoise",
    "pos": [
     850,
-    1055
+    905
    ],
    "size": [
-    350,
+    375,
     100
    ],
    "flags": {},
@@ -501,8 +501,8 @@
    "id": 9,
    "type": "LoraLoaderModelOnly",
    "pos": [
-    1700,
-    255
+    2525,
+    155
    ],
    "size": [
     500,
@@ -575,8 +575,8 @@
    "id": 10,
    "type": "MiniMaxH3SigmaShift",
    "pos": [
-    2325,
-    255
+    3150,
+    155
    ],
    "size": [
     350,
@@ -628,7 +628,7 @@
      ]
     }
    ],
-   "title": "Shift 6/3 (stock)",
+   "title": "Shared shift (ModelSamplingMiniMaxH3)",
    "widgets_values": [
     6,
     3
@@ -642,8 +642,8 @@
    "id": 11,
    "type": "BasicScheduler",
    "pos": [
-    2800,
-    355
+    3625,
+    330
    ],
    "size": [
     350,
@@ -712,14 +712,15 @@
     "scheduler": "simple",
     "steps": 8,
     "denoise": 1
-   }
+   },
+   "title": "Shared schedule (BasicScheduler)"
   },
   {
    "id": 12,
    "type": "KSamplerSelect",
    "pos": [
-    3275,
-    280
+    3625,
+    555
    ],
    "size": [
     350,
@@ -760,14 +761,15 @@
    ],
    "widgets_values_named": {
     "sampler_name": "euler"
-   }
+   },
+   "title": "Shared sampler (KSamplerSelect)"
   },
   {
    "id": 13,
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
-    2800,
-    155
+    4675,
+    180
    ],
    "size": [
     350,
@@ -828,8 +830,8 @@
    "id": 14,
    "type": "BasicGuider",
    "pos": [
-    3275,
-    105
+    5150,
+    180
    ],
    "size": [
     350,
@@ -872,8 +874,8 @@
    "id": 15,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    3750,
-    230
+    5625,
+    180
    ],
    "size": [
     350,
@@ -944,8 +946,8 @@
    "id": 16,
    "type": "VAEDecode",
    "pos": [
-    4225,
-    155
+    6100,
+    105
    ],
    "size": [
     250,
@@ -989,8 +991,8 @@
    "id": 17,
    "type": "CreateVideo",
    "pos": [
-    4600,
-    205
+    6475,
+    180
    ],
    "size": [
     300,
@@ -1097,8 +1099,8 @@
    "id": 18,
    "type": "SaveVideo",
    "pos": [
-    5025,
-    205
+    6900,
+    180
    ],
    "size": [
     450,
@@ -1184,8 +1186,8 @@
    "id": 19,
    "type": "VAEDecodeAudio",
    "pos": [
-    4225,
-    330
+    6100,
+    305
    ],
    "size": [
     250,
@@ -1228,12 +1230,12 @@
    "id": 20,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    2025,
-    1555
+    4200,
+    1105
    ],
    "size": [
-    350,
-    200
+    375,
+    300
    ],
    "flags": {},
    "order": 13,
@@ -1241,7 +1243,7 @@
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "MiniMaxH3ProFastSampling",
-    "h3pro_preview_height": 76,
+    "h3pro_preview_height": 160,
     "cnr_id": "minimax-h3-pro"
    },
    "inputs": [
@@ -1285,8 +1287,8 @@
    "id": 21,
    "type": "MiniMaxH3ProStopwatch",
    "pos": [
-    2500,
-    1555
+    4675,
+    1105
    ],
    "size": [
     350,
@@ -1347,8 +1349,8 @@
    "id": 22,
    "type": "BasicGuider",
    "pos": [
-    2975,
-    1555
+    5150,
+    1105
    ],
    "size": [
     350,
@@ -1391,8 +1393,8 @@
    "id": 23,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    3450,
-    1530
+    5625,
+    1105
    ],
    "size": [
     350,
@@ -1463,8 +1465,8 @@
    "id": 24,
    "type": "VAEDecode",
    "pos": [
-    3925,
-    1455
+    6100,
+    1030
    ],
    "size": [
     250,
@@ -1508,8 +1510,8 @@
    "id": 25,
    "type": "CreateVideo",
    "pos": [
-    4300,
-    1530
+    6475,
+    1105
    ],
    "size": [
     300,
@@ -1616,8 +1618,8 @@
    "id": 26,
    "type": "SaveVideo",
    "pos": [
-    4725,
-    1530
+    6900,
+    1105
    ],
    "size": [
     450,
@@ -1703,8 +1705,8 @@
    "id": 27,
    "type": "VAEDecodeAudio",
    "pos": [
-    3925,
-    1630
+    6100,
+    1230
    ],
    "size": [
     250,
@@ -1748,11 +1750,11 @@
    "id": 28,
    "type": "MiniMaxH3ProRaceResults",
    "pos": [
-    5675,
+    7550,
     105
    ],
    "size": [
-    550,
+    575,
     300
    ],
    "flags": {},
@@ -1761,7 +1763,8 @@
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "MiniMaxH3ProRaceResults",
-    "cnr_id": "minimax-h3-pro"
+    "cnr_id": "minimax-h3-pro",
+    "h3pro_preview_height": 160
    },
    "inputs": [
     {
@@ -1810,7 +1813,7 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    6350,
+    8250,
     105
    ],
    "size": [
@@ -1919,11 +1922,11 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    6775,
+    8675,
     105
    ],
    "size": [
-    800,
+    775,
     125
    ],
    "flags": {},
@@ -2001,6 +2004,90 @@
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
+  },
+  {
+   "id": 31,
+   "type": "MarkdownNote",
+   "pos": [
+    850,
+    105
+   ],
+   "size": [
+    625,
+    700
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {},
+   "inputs": [],
+   "outputs": [],
+   "title": "How Example 03 got this prompt",
+   "widgets_values": [
+    "## What we gave Claude\n\n**Idea**\n\nLive-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.\n\n**Dialogue**\n\nworker: [English] Want rainbow sprinkles on the cotton candy?\n\nknight: [English] Obviously. I am not a barbarian.\n\n**Music cue**\n\nPlayful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.\n\n### Try your own scene\n\nThis note is for reference. Edit **Shared prompt & canvas** to the right to change both runs.\n\n**Change one line.** In the blue node, replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding dialogue tags.\n\n**Start with one sentence.** In [Example 03](https://github.com/bardisty/comfyui-minimax-h3-pro#03-make-a-scene-from-text), choose a writer and clear the dialogue and music. Set **idea** to “A sleepy astronaut taps her empty cup on a diner counter.” Mute **Save video** with Ctrl+M and queue. Copy the green **Prompt** preview into **Shared prompt & canvas** here."
+   ],
+   "widgets_values_named": {
+    "text": "## What we gave Claude\n\n**Idea**\n\nLive-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.\n\n**Dialogue**\n\nworker: [English] Want rainbow sprinkles on the cotton candy?\n\nknight: [English] Obviously. I am not a barbarian.\n\n**Music cue**\n\nPlayful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.\n\n### Try your own scene\n\nThis note is for reference. Edit **Shared prompt & canvas** to the right to change both runs.\n\n**Change one line.** In the blue node, replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding dialogue tags.\n\n**Start with one sentence.** In [Example 03](https://github.com/bardisty/comfyui-minimax-h3-pro#03-make-a-scene-from-text), choose a writer and clear the dialogue and music. Set **idea** to “A sleepy astronaut taps her empty cup on a diner counter.” Mute **Save video** with Ctrl+M and queue. Copy the green **Prompt** preview into **Shared prompt & canvas** here."
+   },
+   "color": "#302219",
+   "bgcolor": "#3c3023"
+  },
+  {
+   "id": 32,
+   "type": "MarkdownNote",
+   "pos": [
+    2525,
+    405
+   ],
+   "size": [
+    975,
+    325
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {},
+   "inputs": [],
+   "outputs": [],
+   "title": "Turbo or Quality",
+   "widgets_values": [
+    "## Compare the same settings on both rows\n\nThe default **Turbo** race uses the LoRA above, video and audio shifts of 6 and 3, 8 steps and `euler`. Both rows use the same noise, conditioning and starting latent.\n\n**Try the 30-step Quality preset**\n\n1. Select **Turbo LoRA** and press Ctrl+B to bypass it.\n2. On **Shared shift**, set `shift_video` to 12 and leave `shift_audio` at 3.\n3. Set **Shared schedule** to 30 steps and **Shared sampler** to `res_multistep`.\n\nKeep `simple` and denoise 1 for both presets. Queue once to run both rows."
+   ],
+   "widgets_values_named": {
+    "text": "## Compare the same settings on both rows\n\nThe default **Turbo** race uses the LoRA above, video and audio shifts of 6 and 3, 8 steps and `euler`. Both rows use the same noise, conditioning and starting latent.\n\n**Try the 30-step Quality preset**\n\n1. Select **Turbo LoRA** and press Ctrl+B to bypass it.\n2. On **Shared shift**, set `shift_video` to 12 and leave `shift_audio` at 3.\n3. Set **Shared schedule** to 30 steps and **Shared sampler** to `res_multistep`.\n\nKeep `simple` and denoise 1 for both presets. Queue once to run both rows."
+   },
+   "color": "#302219",
+   "bgcolor": "#3c3023"
+  },
+  {
+   "id": 33,
+   "type": "MarkdownNote",
+   "pos": [
+    7550,
+    505
+   ],
+   "size": [
+    1000,
+    400
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {},
+   "inputs": [],
+   "outputs": [],
+   "title": "How to read the result",
+   "widgets_values": [
+    "## What do the times mean?\n\n**Per step after the first** compares the average time from step 2 onward. Step 1 can include moving weights onto the GPU, especially for the row that runs first.\n\n**In total** compares the full sampling times, including step 1. The labels above the videos show these sampling times. The stopwatches exclude prompt encoding, decoding and saving.\n\n### Compare the takes\n\nThe same seed starts both runs with the same noise. Different attention calculations can change the poses and timing. Compare the knight's expression and the angle of the cone.\n\nLook in `ComfyUI/output/h3_pro_examples/` for `race_stock`, `race_pro` and `race_side_by_side`. The comparison uses H3 Pro's audio. Play the individual videos to hear each take."
+   ],
+   "widgets_values_named": {
+    "text": "## What do the times mean?\n\n**Per step after the first** compares the average time from step 2 onward. Step 1 can include moving weights onto the GPU, especially for the row that runs first.\n\n**In total** compares the full sampling times, including step 1. The labels above the videos show these sampling times. The stopwatches exclude prompt encoding, decoding and saving.\n\n### Compare the takes\n\nThe same seed starts both runs with the same noise. Different attention calculations can change the poses and timing. Compare the knight's expression and the angle of the cone.\n\nLook in `ComfyUI/output/h3_pro_examples/` for `race_stock`, `race_pro` and `race_side_by_side`. The comparison uses H3 Pro's audio. Play the individual videos to hear each take."
+   },
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   }
  ],
  "links": [
@@ -2352,24 +2439,24 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
-    700,
-    1125
+    725,
+    1075
    ],
    "color": "#b58b2a",
    "flags": {}
   },
   {
    "id": 3,
-   "title": "1. Same prompt, canvas and seed for both",
+   "title": "1. Example 03's idea, shared prompt & seed",
    "bounding": [
     800,
     0,
-    750,
-    1250
+    1575,
+    1075
    ],
    "color": "#5b6b7d",
    "flags": {}
@@ -2379,42 +2466,54 @@
    "title": "Models",
    "bounding": [
     800,
-    1350,
-    1075,
+    1175,
+    1575,
     875
    ],
    "color": "#3f9e8c",
    "flags": {}
   },
   {
-   "id": 4,
-   "title": "2. Stock H3 nodes",
+   "id": 7,
+   "title": "2. Shared sampling settings",
    "bounding": [
-    1650,
+    2475,
     0,
-    3875,
-    900
+    1575,
+    825
+   ],
+   "color": "#5b6b7d",
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "3A. Stock H3 (left in the comparison)",
+   "bounding": [
+    4625,
+    0,
+    2775,
+    825
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 6,
-   "title": "3. Stock + Fast Sampling (H3 Pro)",
+   "title": "3B. H3 Pro (right in the comparison)",
    "bounding": [
-    1975,
-    1350,
+    4150,
+    925,
     3250,
-    850
+    825
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 5,
-   "title": "4. Race results",
+   "title": "4. Race results & side-by-side video",
    "bounding": [
-    5625,
+    7500,
     0,
     2000,
     975
@@ -2426,7 +2525,7 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 1.25,
+   "scale": 0.8,
    "offset": [
     60,
     76
