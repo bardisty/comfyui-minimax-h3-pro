@@ -11,6 +11,11 @@ ce = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ce)
 
 
+def test_prompt_weight_belongs_to_kjnodes_despite_the_shared_prefix():
+    assert ce.pack_id("MiniMaxH3PromptWeight") == "comfyui-kjnodes"
+    assert ce.pack_id("MiniMaxH3ProCanvas") == "minimax-h3-pro"
+
+
 def _graph():
     """LoadVideo -> GetVideoComponents -> ImageFromBatch, plus the frame rate into a node that takes any type"""
     return {

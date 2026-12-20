@@ -7,7 +7,9 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
-const PREFIX = "MiniMaxH3Pro";
+// KJNodes' MiniMaxH3PromptWeight also starts with "MiniMaxH3Pro".
+// Only route progress to types that registered our report handlers.
+const reportTypes = new Set();
 const PROGRESS_EVENT = "minimax_h3_pro.progress"; // progress.EVENT in minimax_h3_pro/progress.py
 const LINE_HEIGHT = 15; // px per line of preview text at zoom 1
 const PADDING = 28; // the text box's padding and its margin inside the preview, top and bottom together
@@ -211,7 +213,7 @@ function stageNode(stage) {
     node = graph?.getNodeById?.(id);
     graph = node?.subgraph;
   }
-  return node?.type?.startsWith(PREFIX) ? node : null;
+  return reportTypes.has(node?.type) ? node : null;
 }
 
 function showStage({ node: nodeId, text, prompt_id: promptId, workflow_id: workflowId } = {}) {
@@ -300,7 +302,8 @@ app.registerExtension({
     reviveStages();
   },
   async beforeRegisterNodeDef(nodeType, nodeData) {
-    if (!nodeData.name.startsWith(PREFIX)) return;
+    if (!nodeData.name.startsWith("MiniMaxH3Pro") || nodeData.category !== "MiniMax H3 Pro") return;
+    reportTypes.add(nodeData.name);
     const onNodeCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
       const r = onNodeCreated?.apply(this, arguments);

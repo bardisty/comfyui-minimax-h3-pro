@@ -5,6 +5,7 @@
   "external_nodes": [
     "SetNode",
     "GetNode",
+    "MiniMaxH3PromptWeight",
     "RTXVideoSuperResolution"
   ],
   "external_prefixes": [

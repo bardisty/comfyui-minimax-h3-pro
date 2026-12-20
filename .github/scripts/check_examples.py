@@ -13,13 +13,20 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKS = {"MiniMaxH3Pro": "minimax-h3-pro", "FilmComp": "filmcomp", "PhotoFinish": "photo-finish",
-         "RTX": "comfyui_nvidia_rtx_nodes", "SetNode": "comfyui-kjnodes", "GetNode": "comfyui-kjnodes"}
+         "RTX": "comfyui_nvidia_rtx_nodes"}
 LINK_FIELDS = ("id", "origin_id", "origin_slot", "target_id", "target_slot", "type")
 SUBGRAPH_INPUT, SUBGRAPH_OUTPUT = -10, -20  # a subgraph's own input and output nodes, which its node list leaves out
 SAMPLES = "minimax_h3_pro_samples"
 SAMPLE_WIDGET = {"LoadImage": "image", "LoadVideo": "file", "LoadAudio": "audio"}
 # every Manager install and update downloads example_workflows/media/
 MAX_SAMPLE_BYTES, MAX_MEDIA_BYTES = 5_000_000, 20_000_000
+
+
+def pack_id(node_type):
+    # PromptWeight also starts with MiniMaxH3Pro. Resolve KJNodes' exact IDs first.
+    if node_type in ("SetNode", "GetNode", "MiniMaxH3PromptWeight"):
+        return "comfyui-kjnodes"
+    return next((pack for prefix, pack in PACKS.items() if node_type.startswith(prefix)), None)
 
 
 def types_fit(a, b):
@@ -196,7 +203,7 @@ def main():
             problems.extend(check_wiring("%s subgraph %r" % (path.name, subgraph.get("name")), subgraph))
             nodes.extend(subgraph.get("nodes", []))
         for node in nodes:
-            pack = next((v for k, v in PACKS.items() if node["type"].startswith(k)), None)
+            pack = pack_id(node["type"])
             got = node.get("properties", {}).get("cnr_id")
             if pack and got != pack:
                 problems.append("%s: node %s (%s) has cnr_id %r, expected %r"
