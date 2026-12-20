@@ -18,7 +18,21 @@ def workflow(number):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.fixture(params=["01", "03", "04", "05"])
+class VideoFile:
+    def __init__(self, path, trim=(0, 0), crop=None):
+        self.path, self.trim, self.crop = path, trim, crop
+
+    def get_stream_source(self):
+        return str(self.path)
+
+    def get_active_trim_window(self):
+        return self.trim
+
+    def get_active_crop_rect(self):
+        return self.crop
+
+
+@pytest.fixture(params=["01", "03", "04", "05", "06"])
 def example(request):
     return request.param
 
@@ -41,8 +55,12 @@ def scene(example, monkeypatch):
     args = dict(writer["widgets_values_named"])
     args.pop("control_after_generate")
     assert args["provider"] == example_prompt.PROVIDER
-    if example == "03":
-        monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=unexpected))
+    if example in ("03", "06"):
+        if example == "06":
+            loader = next(n for n in graph if n["type"] == "LoadVideo")
+            args["example_video"] = VideoFile(ROOT / "examples/media" / loader["widgets_values_named"]["file"])
+        decoder = VideoFile if example == "06" else unexpected
+        monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=decoder))
         return dict(args, first_frame=None, width=1344, height=768, length=124)
 
     # At these draft sizes fit_image needs no ComfyUI resizer. Distinct pixels catch swapped frames.
@@ -85,8 +103,9 @@ def test_included_prompt_matches_the_workflow(example, scene):
     prompt, report = run(scene)
     assert "included example prompt" in report
     assert "integrated_multimodal_description:" in prompt
-    expected = (ROOT / f"minimax_h3_pro/example_{example}.txt").read_text(encoding="utf-8").strip()
-    mode = {"01": "i2va", "03": "t2va", "04": "fl2va", "05": "i2va"}[example]
+    original = "03" if example == "06" else example
+    expected = (ROOT / f"minimax_h3_pro/example_{original}.txt").read_text(encoding="utf-8").strip()
+    mode = {"01": "i2va", "03": "t2va", "04": "fl2va", "05": "i2va", "06": "t2va"}[example]
     if example == "04":
         # The node adds the timing line to the three fields from the original Paris render.
         expected = context_ir.alignment_line(mode, 124 / 24) + "\n\n" + expected
@@ -94,7 +113,7 @@ def test_included_prompt_matches_the_workflow(example, scene):
     assert prompt == expected
     if example == "01":
         assert prompt in (ROOT / "README.md").read_text(encoding="utf-8")
-    elif example == "03":
+    elif example in ("03", "06"):
         # The original Turbo render and the benchmark use the same knight prompt.
         assert any(prompt in (n.get("widgets_values") or []) for n in workflow("09")["nodes"])
         assert run(scene, width=864, height=480)[0] == prompt
@@ -171,18 +190,60 @@ def test_included_prompt_checks_the_recording_and_exact_trim(scene):
             run(scene, example_audio=other)
 
 
-@pytest.mark.parametrize("example", ["05"])
-def test_only_the_included_prompt_requests_the_audio(scene):
+@pytest.mark.parametrize("example, media", [("05", "example_audio"), ("06", "example_video")])
+def test_only_the_included_prompt_requests_the_sample_media(scene, media):
     lazy = nodes.H3ProContextIR.check_lazy_status
-    args = dict(scene, example_audio=None, llm=None)
-    assert lazy(**args) == ["example_audio"]
+    args = scene | {media: None, "llm": None}
+    assert lazy(**args) == [media]
     assert lazy(**dict(args, provider="claude")) == []
     assert lazy(**dict(args, provider=nodes.PROVIDERS[1])) == ["llm"]
     assert lazy(**dict(args, enabled=False)) == []
     assert lazy(**dict(args, enhance=False)) == []
     prompt, _ = run(scene)
     assert lazy(**dict(args, idea=prompt)) == []
-    assert run(scene, idea=prompt, example_audio=None)[0] == prompt
+    assert run(scene, idea=prompt, **{media: None})[0] == prompt
+
+
+@pytest.mark.parametrize("example", ["06"])
+def test_refine_checks_the_saved_clip_even_under_the_same_name(scene, tmp_path):
+    sample = scene["example_video"].path
+    path = tmp_path / sample.name
+    original = sample.read_bytes()
+    path.write_bytes(original)
+    prompt, _ = run(scene, example_video=VideoFile(path))
+    changed = tmp_path / "other" / sample.name
+    changed.parent.mkdir()
+    changed.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+    for video in (VideoFile(changed), VideoFile(path, trim=(0, 5)), VideoFile(path, crop=(0, 0, 320, 240)), object()):
+        with pytest.raises(ValueError, match="Paste your clip's full prompt"):
+            run(scene, example_video=video)
+    edited = prompt.replace("medieval knight", "medieval rider")
+    assert edited != prompt
+    assert run(scene, example_video=VideoFile(changed), idea=edited, dialogue="", music="")[0] == edited
+
+
+def test_refine_uses_one_clip_for_prompt_timing_frames_and_sound():
+    graph = {n["type"]: n for n in workflow("06")["nodes"]}
+
+    def connected(source, output, target, name):
+        slot = next(s for s in graph[target]["inputs"] if s["name"] == name)
+        assert slot["link"] in graph[source]["outputs"][output]["links"]
+
+    connected("LoadVideo", 0, "MiniMaxH3ProContextIR", "example_video")
+    connected("LoadVideo", 0, "GetVideoComponents", "video")
+    connected("GetVideoComponents", 0, "GetImageSize", "image")
+    connected("GetImageSize", 2, "ComfyMathExpression", "values.a")
+    assert graph["ComfyMathExpression"]["widgets_values"] == ["a / 24"]
+    connected("ComfyMathExpression", 0, "MiniMaxH3ProCanvas", "seconds")
+    for target in ("MiniMaxH3ProContextIR", "MiniMaxH3ProImageToVideo"):
+        connected("MiniMaxH3ProCanvas", 4, target, "length")
+    connected("GetVideoComponents", 0, "ImageScale", "image")
+    connected("ImageScale", 0, "MiniMaxH3ProEncodeFrames", "frames")
+    connected("GetVideoComponents", 2, "MiniMaxH3ProEncodeFrames", "fps")
+    connected("MiniMaxH3ProEncodeFrames", 1, "ImageFromBatch", "length")
+    connected("ImageFromBatch", 0, "CreateVideo", "images")
+    for target in ("MiniMaxH3ProEncodeFrames", "CreateVideo"):
+        connected("GetVideoComponents", 1, target, "audio")
 
 
 @pytest.mark.parametrize("example", ["03"])

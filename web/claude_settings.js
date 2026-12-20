@@ -6,7 +6,8 @@ const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "Mini
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
 const INCLUDED = "included example prompt";
 const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
-const CHANGED = "Your inputs have changed.\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
+const CHANGED = "Your inputs have changed.";
+const CHOOSE_WRITER = CHANGED + "\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
 const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
 
 const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
@@ -14,7 +15,7 @@ const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
 const source = (node, name) => node?.getInputNode?.(node.findInputSlot(name));
 const frameWidget = (node, name) => widget(source(source(node, name), name), "image");
 
-// In Example 05 a single Length (seconds) control feeds both the canvas and the audio trim.
+// Example 05 shares a length control with the audio trim. Example 06 counts the loaded frames.
 function timingWidgets(node) {
   const canvas = source(node, "length");
   const trim = source(node, "example_audio");
@@ -24,9 +25,11 @@ function timingWidgets(node) {
   };
   return {
     seconds: number(canvas, "seconds"),
+    expression: widget(source(canvas, "seconds"), "expression"),
     recording: widget(source(trim, "audio"), "audio"),
     start: number(trim, "start_index"),
     duration: number(trim, "duration"),
+    video: widget(source(node, "example_video"), "file"),
   };
 }
 
@@ -43,7 +46,8 @@ function configureExample(node) {
   // API-format exports lack node properties. Match their original idea the same way as the server.
   let example = Object.hasOwn(examples, id) ? examples[id] : null;
   if (!example && included) {
-    example = Object.values(examples).find((s) => s.inputs.idea === widget(node, "idea")?.value);
+    const video = node.inputs?.some((i) => i.name === "example_video" && i.link != null);
+    example = Object.values(examples).find((s) => s.inputs.idea === widget(node, "idea")?.value && !!s.video === video);
   }
   const available = example || included;
   provider.options.values = spec.options.filter((v) => available || v !== INCLUDED);
@@ -60,26 +64,35 @@ function sceneStatus(node, scene) {
   if (value("provider") === CLAUDE) {
     const count = FRAMES.filter((name) => source(node, name)).length;
     const inputs = ["your text", "your photo and text", "both frames and your text"][count];
-    const audio = scene.audio ? " The recording stays on your machine." : "";
-    return `Claude receives ${inputs}.${audio} A new prompt uses API credit.`;
+    const media = scene.audio ? "recording" : scene.video ? "video" : "";
+    const privacy = media ? ` The ${media} stays on your machine.` : "";
+    return `Claude receives ${inputs}.${privacy} A new prompt uses API credit.`;
   }
   if (value("provider") !== INCLUDED) return "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
   const timing = timingWidgets(node);
+  if (scene.video && timing.video?.value !== scene.video) {
+    return CHANGED + "\nPaste your clip's full prompt into idea, or describe the shot and select a writer.";
+  }
+  if (scene.video && timing.expression && timing.expression.value.replace(/\s/g, "") !== "a/24") {
+    return CHANGED + "\nRestore a / 24 in Seconds at 24 fps to match the clip's duration.";
+  }
   const audioChanged = scene.audio && (timing.recording?.value !== scene.audio.file
     || timing.start?.value !== scene.audio.start_index || timing.duration?.value !== scene.audio.duration);
-  if (audioChanged) return CHANGED + "\nPlay Trimmed recording and update dialogue to match the words you hear.";
+  if (audioChanged) return CHOOSE_WRITER + "\nPlay Trimmed recording and update dialogue to match the words you hear.";
   const frameChanged = FRAMES.some((name, slot) => {
     if (!scene[name]) return !!source(node, name);
     // Swapping the two canvas outputs keeps the same image filenames upstream.
     const link = node.getInputLink?.(node.findInputSlot(name));
     return (link && link.origin_slot !== slot) || frameWidget(node, name)?.value !== scene[name];
   });
-  const seconds = timing.seconds?.value;
+  // The server checks the clip and counts its decoded frames when duration is automatic.
+  const seconds = scene.video && timing.expression ? scene.length / 24 : timing.seconds?.value;
   const frames = 5 + 17 * Math.ceil((seconds * 24 - 5 - 1e-6) / 17);
   const changed = Object.entries(scene.inputs).some(([name, v]) => linked(node, name) || value(name) !== v)
     || frameChanged || frames !== scene.length
     || node.inputs?.some((i) => i.link != null && i.name.startsWith("character_refs."));
-  return changed ? CHANGED : "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
+  if (changed) return CHOOSE_WRITER;
+  return "Using the included example prompt.\nReady to render. No API key or local LLM needed.";
 }
 
 function updateExample(node) {

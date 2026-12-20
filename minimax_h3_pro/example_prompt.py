@@ -1,5 +1,6 @@
 """Included prompts belong to the shipped scenes, independent of the user's Claude cache."""
 
+import filecmp
 from pathlib import Path
 
 import torch
@@ -7,7 +8,7 @@ import torch
 PROVIDER = "included example prompt"
 MEDIA = Path(__file__).resolve().parents[1] / "examples" / "media"
 # The editor uses the example number for immediate feedback. API runs can omit workflow metadata, so the
-# server identifies the scene by its original idea and verifies the other inputs before reading any prompt.
+# server identifies the scene by its original idea and media before reading any prompt.
 SCENES = {
     "01": {
         "first_frame": "ship_deck_couple_1930s.jpg",
@@ -90,6 +91,8 @@ SCENES = {
         },
     },
 }
+# Example 06 refines the saved take from 03. The two workflows share one prompt and its original inputs.
+SCENES["06"] = dict(SCENES["03"], video="knight_turbo.mp4", prompt="03")
 
 
 def _matches_photo(frame, filename):
@@ -128,11 +131,27 @@ def _matches_audio(audio, sample):
     return audio["sample_rate"] == rate and torch.equal(audio["waveform"].cpu(), waveform[None, :, start:end])
 
 
-def read(first_frame, last_frame, refs, length, example_audio=None, **inputs):
-    number = next((key for key, scene in SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]), None)
+def _matches_video(video, filename):
+    from comfy_api.latest import InputImpl
+
+    # Load Video holds a path. Compare the small shipped file without decoding a second batch of frames.
+    if not isinstance(video, InputImpl.VideoFromFile):
+        return False
+    source = video.get_stream_source()
+    return (isinstance(source, str) and video.get_active_trim_window() == (0, 0)
+            and video.get_active_crop_rect() is None and filecmp.cmp(source, MEDIA / filename, shallow=False))
+
+
+def read(first_frame, last_frame, refs, length, example_audio=None, example_video=None, **inputs):
+    number = next((key for key, scene in SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]
+                   and ("video" in scene) == (example_video is not None)), None)
     if number is None:
         raise _mismatch("idea")
     scene = SCENES[number]
+    if example_video is not None and not _matches_video(example_video, scene["video"]):
+        raise ValueError("The included example prompt is for the original knight video. Paste your clip's full prompt "
+                         "into idea, or describe the shot and select claude or local LLM (llm input) in provider. "
+                         "No API call was made.")
     changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
     if length != scene["length"]:
         changed.append("duration")
@@ -147,7 +166,8 @@ def read(first_frame, last_frame, refs, length, example_audio=None, **inputs):
             changed.append("recording or trim")
     if changed:
         raise _mismatch(", ".join(changed))
-    return Path(__file__).with_name(f"example_{number}.txt").read_text(encoding="utf-8").strip()
+    prompt = scene.get("prompt", number)
+    return Path(__file__).with_name(f"example_{prompt}.txt").read_text(encoding="utf-8").strip()
 
 
 def _mismatch(changed):
