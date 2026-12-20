@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def workflow(number):
-    path = next((ROOT / "examples").glob(number + "_*.json"))
+    path = next((ROOT / "example_workflows").glob(number + "_*.json"))
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -70,7 +70,7 @@ def scene(example, monkeypatch):
     if example in ("03", "06"):
         if example == "06":
             loader = next(n for n in graph if n["type"] == "LoadVideo")
-            args["example_video"] = VideoFile(ROOT / "examples/media" / loader["widgets_values_named"]["file"])
+            args["example_video"] = VideoFile(ROOT / "example_workflows/media" / loader["widgets_values_named"]["file"])
         decoder = VideoFile if example == "06" else unexpected
         monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=decoder))
         return dict(args, first_frame=None, width=1344, height=768, length=124)
@@ -84,7 +84,7 @@ def scene(example, monkeypatch):
     for slot in canvas["inputs"]:
         if slot["name"] in ("first_frame", "last_frame") and slot["link"] is not None:
             photo = torch.full((1, height, width, 3), 0.0 if slot["name"] == "first_frame" else 1.0)
-            photos[ROOT / "examples/media" / loaders[slot["link"]]] = photo
+            photos[ROOT / "example_workflows/media" / loaders[slot["link"]]] = photo
             args[slot["name"]] = photo.clone()
 
     def decode(path):
@@ -108,7 +108,7 @@ def scene(example, monkeypatch):
         track = torch.arange(2500, dtype=torch.float32).reshape(1, -1) / 2500
 
         def load(path):
-            assert Path(path) == ROOT / "examples/media/hope_is_the_thing_librivox.mp3"
+            assert Path(path) == ROOT / "example_workflows/media/hope_is_the_thing_librivox.mp3"
             return track, 100
 
         monkeypatch.setitem(sys.modules, "comfy_extras.nodes_audio", SimpleNamespace(load=load))
@@ -486,7 +486,7 @@ def shot(monkeypatch, remake_example):
         template = next(n for n in wf["nodes"] if n.get("title") == "Repaint instructions")
         edit = template["widgets_values_named"]["f_string"].format(a=edit)
     return dict(args, source=torch.zeros(294, 4, 4, 3), ref_1=torch.ones(1, 4, 4, 3), fps=24,
-                example_video=VideoFile(ROOT / "examples/media" / clip), example_edit=edit)
+                example_video=VideoFile(ROOT / "example_workflows/media" / clip), example_edit=edit)
 
 
 def run_remake(shot, **changes):
@@ -525,7 +525,7 @@ def test_changed_remake_requires_an_explicit_writer(shot, changes):
 def test_remake_rejects_mixed_sample_clips_and_tasks(shot, remake_example):
     other = example_prompt.REMAKE_SCENES["07" if remake_example == "11" else "11"]
     with pytest.raises(ValueError, match="source clip"):
-        run_remake(shot, example_video=VideoFile(ROOT / "examples/media" / other["video"]))
+        run_remake(shot, example_video=VideoFile(ROOT / "example_workflows/media" / other["video"]))
     with pytest.raises(ValueError, match="task"):
         run_remake(shot, task=other["inputs"]["task"])
 

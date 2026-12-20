@@ -3,9 +3,9 @@ that comes from a custom node pack, so ComfyUI's missing-node dialog can offer t
 link for every model a node loads, so the missing-model dialog can offer to download it, and has consistent wiring:
 every link joins slots that exist, both slots name the link, and the types fit. Checking the slots against the nodes'
 real schemas needs a ComfyUI, so the ComfyUI compatibility job does that part.
-Every file a Load Image, Load Video or Load Audio node opens with ships in examples/media/ and is listed in
+Every file a Load Image, Load Video or Load Audio node opens with ships in example_workflows/media/ and is listed in
 extra.minimax_h3_pro_samples, which web/samples.js copies into ComfyUI/input/ when the example opens. Every file in
-examples/media/ is listed somewhere, and the folder stays small, since every install downloads it."""
+example_workflows/media/ is listed somewhere, and the folder stays small, since every install downloads it."""
 
 import json
 import pathlib
@@ -18,7 +18,7 @@ LINK_FIELDS = ("id", "origin_id", "origin_slot", "target_id", "target_slot", "ty
 SUBGRAPH_INPUT, SUBGRAPH_OUTPUT = -10, -20  # a subgraph's own input and output nodes, which its node list leaves out
 SAMPLES = "minimax_h3_pro_samples"
 SAMPLE_WIDGET = {"LoadImage": "image", "LoadVideo": "file", "LoadAudio": "audio"}
-# every Manager install and update downloads examples/media/
+# every Manager install and update downloads example_workflows/media/
 MAX_SAMPLE_BYTES, MAX_MEDIA_BYTES = 5_000_000, 20_000_000
 
 
@@ -108,7 +108,7 @@ def check_counters(where, wf):
 
 def check_samples(where, wf, media):
     """extra.minimax_h3_pro_samples: one entry per top-level loader node, naming the widget that holds the file and a
-    file directly in examples/media/ (web/samples.js copies it into input/ under the same name); returns the problems
+    file directly in example_workflows/media/ (web/samples.js copies it into input/ under the same name); returns the problems
     and the files listed"""
     found, listed, covered = [], set(), set()
     nodes = {str(n["id"]): n for n in wf.get("nodes", [])}
@@ -129,7 +129,7 @@ def check_samples(where, wf, media):
         if isinstance(f, str) and f == "media/" + name and name not in ("", ".", "..") and (media / name).is_file():
             listed.add(name)
         else:
-            found.append("%s: node %s's sample %r is not a file in examples/media/" % (where, node["id"], f))
+            found.append("%s: node %s's sample %r is not a file in example_workflows/media/" % (where, node["id"], f))
         value = (node.get("widgets_values_named") or {}).get(widget)
         if value != name:
             found.append("%s: node %s's %s is %r, but its sample entry expects %r" % (where, node["id"], widget, value, name))
@@ -150,7 +150,7 @@ def check_samples(where, wf, media):
 
 
 def check_media(media, used):
-    """every file in examples/media/ is some example's sample, and the folder stays small"""
+    """every file in example_workflows/media/ is some example's sample, and the folder stays small"""
     found, total = [], 0
     for f in sorted(media.rglob("*")) if media.is_dir() else []:
         if not f.is_file():
@@ -158,24 +158,24 @@ def check_media(media, used):
         rel, size = f.relative_to(media.parent).as_posix(), f.stat().st_size
         total += size
         if f.parent != media:
-            found.append("examples/%s is in a subfolder; samples go directly in examples/media/" % rel)
+            found.append("example_workflows/%s is in a subfolder; samples go directly in example_workflows/media/" % rel)
         elif f.name not in used:
-            found.append("examples/%s ships with the pack, but no example lists it in extra.%s" % (rel, SAMPLES))
+            found.append("example_workflows/%s ships with the pack, but no example lists it in extra.%s" % (rel, SAMPLES))
         if size > MAX_SAMPLE_BYTES:
-            found.append("examples/%s is %.1f MB; keep each sample under %.0f MB, since every install downloads it"
+            found.append("example_workflows/%s is %.1f MB; keep each sample under %.0f MB, since every install downloads it"
                          % (rel, size / 1e6, MAX_SAMPLE_BYTES / 1e6))
     if total > MAX_MEDIA_BYTES:
-        found.append("examples/media/ holds %.1f MB; keep it under %.0f MB, since every install downloads it"
+        found.append("example_workflows/media/ holds %.1f MB; keep it under %.0f MB, since every install downloads it"
                      % (total / 1e6, MAX_MEDIA_BYTES / 1e6))
     return found
 
 
 def main():
     problems, used = [], set()
-    media = ROOT / "examples" / "media"
-    examples = sorted((ROOT / "examples").glob("*.json"))
+    media = ROOT / "example_workflows" / "media"
+    examples = sorted((ROOT / "example_workflows").glob("*.json"))
     if not examples:
-        problems.append("no example workflows in examples/")
+        problems.append("no example workflows in example_workflows/")
     for path in examples:
         try:
             wf = json.loads(path.read_text(encoding="utf-8"))

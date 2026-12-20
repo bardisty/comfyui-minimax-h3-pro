@@ -23,7 +23,7 @@ MiniMax H3 Pro is a free, open-source community project independent of MiniMax. 
 
 ## From an idea to a talking photograph
 
-In [Example 01](#01-animate-an-old-photo), you give **Context-IR Prompt** [a photograph](examples/media/ship_deck_couple_1930s.jpg), a short description and one line of dialogue.
+In [Example 01](#01-animate-an-old-photo), you give **Context-IR Prompt** [a photograph](example_workflows/media/ship_deck_couple_1930s.jpg), a short description and one line of dialogue.
 
 <table>
   <tr>
@@ -42,7 +42,7 @@ In [Example 01](#01-animate-an-old-photo), you give **Context-IR Prompt** [a pho
 
 From those inputs, Claude wrote about 500 words of direction for H3. It picked out the man's pipe and the woman's pearls from the photo, chose a slow camera move toward the couple and described the creak of the bench over the hum of the ship's engines.
 
-**Try it without an API key.** Once you have the [models for Example 01](#downloads-and-render-times), open [the workflow](examples/01_animate_an_old_photo.json) and queue it. The short idea and dialogue stay visible in **Context-IR Prompt**. The green **Prompt** preview shows the full prompt included with the example.
+**Try it without an API key.** Once you have the [models for Example 01](#downloads-and-render-times), open [the workflow](example_workflows/01_animate_an_old_photo.json) and queue it. The short idea and dialogue stay visible in **Context-IR Prompt**. The green **Prompt** preview shows the full prompt included with the example.
 
 <details>
 <summary>See the full prompt Claude wrote for this clip</summary>
@@ -133,7 +133,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 
 [**Example 03**](#03-make-a-scene-from-text) turns a short idea and two lines of dialogue into a five-second video of a knight ordering ice cream. It needs no input media, API key, prompt writer or other custom node pack. [Watch the result with sound](docs/images/knight.mp4).
 
-1. In **Workflow > Browse Templates**, look for `minimax-h3-pro` and open **03. Make a scene from text**. Alternatively, open [the workflow JSON](examples/03_make_a_scene_from_text.json) on GitHub, select **Download raw file** and drag the saved file onto the canvas.
+1. In **Workflow > Browse Templates**, look for `minimax-h3-pro` and open **03. Make a scene from text**. Alternatively, open [the workflow JSON](example_workflows/03_make_a_scene_from_text.json) on GitHub, select **Download raw file** and drag the saved file onto the canvas.
 2. Download any missing files from the table into the listed folders under `ComfyUI/models/`. If ComfyUI offers the optional **Qwen3-VL 8B** writer, skip it. The **32B** encoder is required even with a finished prompt.
 3. Leave `provider` on `included example prompt` and queue the workflow. In group 2, compare the three sentences, two lines of dialogue and music cue in **Context-IR Prompt** with the full text in the green **Prompt** preview. That's what H3 reads.
 4. Look for a file starting with `knight` in `ComfyUI/output/h3_pro_examples/`. The result is **1344x768, 124 frames at 24 fps** ([5.167 seconds](#frequently-asked-questions)). The sample took about two minutes on the RTX 5080 with models loaded.
@@ -159,63 +159,63 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="#01-animate-an-old-photo"><img src="examples/01_animate_an_old_photo.jpg" alt="Animate a photo"><br><strong>01. Animate a photo</strong></a><br>
-      <a href="docs/images/ship_deck.mp4">Watch</a> &nbsp; <a href="examples/01_animate_an_old_photo.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="#01-animate-an-old-photo"><img src="example_workflows/01_animate_an_old_photo.jpg" alt="Animate a photo"><br><strong>01. Animate a photo</strong></a><br>
+      <a href="docs/images/ship_deck.mp4">Watch</a> &nbsp; <a href="example_workflows/01_animate_an_old_photo.json">JSON</a> &nbsp; <sub>No key needed</sub>
     </td>
     <td align="center" width="33%">
-      <a href="#02-keep-faces-through-a-cut"><img src="examples/02_keep_faces_through_a_cut.jpg" alt="Keep faces through a cut"><br><strong>02. Keep faces through a cut</strong></a><br>
-      <a href="docs/images/ship_deck_cut.mp4">Watch</a> &nbsp; <a href="examples/02_keep_faces_through_a_cut.json">JSON</a>
+      <a href="#02-keep-faces-through-a-cut"><img src="example_workflows/02_keep_faces_through_a_cut.jpg" alt="Keep faces through a cut"><br><strong>02. Keep faces through a cut</strong></a><br>
+      <a href="docs/images/ship_deck_cut.mp4">Watch</a> &nbsp; <a href="example_workflows/02_keep_faces_through_a_cut.json">JSON</a>
     </td>
     <td align="center" width="33%">
-      <a href="#03-make-a-scene-from-text"><img src="examples/03_make_a_scene_from_text.jpg" alt="Make a scene from text"><br><strong>03. Make a scene from text</strong></a><br>
-      <a href="docs/images/knight.mp4">Watch</a> &nbsp; <a href="examples/03_make_a_scene_from_text.json">JSON</a> &nbsp; <sub>No key needed</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <a href="#04-fill-the-gap-between-two-frames"><img src="examples/04_fill_the_gap_between_frames.jpg" alt="Connect two frames"><br><strong>04. Connect two frames</strong></a><br>
-      <a href="docs/images/paris_carriage.mp4">Watch</a> &nbsp; <a href="examples/04_fill_the_gap_between_frames.json">JSON</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="#05-make-a-photo-speak-a-recording"><img src="examples/05_make_a_photo_speak.jpg" alt="Sync lips to a recording"><br><strong>05. Sync lips to a recording</strong></a><br>
-      <a href="docs/images/hope.mp4">Watch</a> &nbsp; <a href="examples/05_make_a_photo_speak.json">JSON</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="#06-add-a-hi-res-pass-to-a-finished-video"><img src="examples/06_hires_pass_on_a_video.jpg" alt="Refine a finished video"><br><strong>06. Refine a finished video</strong></a><br>
-      <a href="docs/images/refine.jpg">Before and after</a> &nbsp; <a href="examples/06_hires_pass_on_a_video.json">JSON</a>
+      <a href="#03-make-a-scene-from-text"><img src="example_workflows/03_make_a_scene_from_text.jpg" alt="Make a scene from text"><br><strong>03. Make a scene from text</strong></a><br>
+      <a href="docs/images/knight.mp4">Watch</a> &nbsp; <a href="example_workflows/03_make_a_scene_from_text.json">JSON</a> &nbsp; <sub>No key needed</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="#07-animate-a-new-character-through-a-long-shot"><img src="examples/07_new_character_long_shot.jpg" alt="Replace a character"><br><strong>07. Replace a character</strong></a><br>
-      <a href="docs/images/santa.mp4">Watch</a> &nbsp; <a href="examples/07_new_character_long_shot.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="#04-fill-the-gap-between-two-frames"><img src="example_workflows/04_fill_the_gap_between_frames.jpg" alt="Connect two frames"><br><strong>04. Connect two frames</strong></a><br>
+      <a href="docs/images/paris_carriage.mp4">Watch</a> &nbsp; <a href="example_workflows/04_fill_the_gap_between_frames.json">JSON</a>
     </td>
     <td align="center" width="33%">
-      <a href="#08-make-a-film-shot-from-text"><img src="examples/08_make_a_film_shot_from_text.jpg" alt="From keyframe to 2K"><br><strong>08. From keyframe to 2K</strong></a><br>
-      <a href="docs/images/wok.mp4">Watch</a> &nbsp; <a href="examples/08_make_a_film_shot_from_text.json">JSON</a>
+      <a href="#05-make-a-photo-speak-a-recording"><img src="example_workflows/05_make_a_photo_speak.jpg" alt="Sync lips to a recording"><br><strong>05. Sync lips to a recording</strong></a><br>
+      <a href="docs/images/hope.mp4">Watch</a> &nbsp; <a href="example_workflows/05_make_a_photo_speak.json">JSON</a>
     </td>
     <td align="center" width="33%">
-      <a href="#09-race-stock-h3-against-h3-pro"><img src="examples/09_race_stock_against_pro.jpg" alt="Benchmark 768p"><br><strong>09. Benchmark 768p</strong></a><br>
-      <a href="examples/09_race_stock_against_pro.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="#06-add-a-hi-res-pass-to-a-finished-video"><img src="example_workflows/06_hires_pass_on_a_video.jpg" alt="Refine a finished video"><br><strong>06. Refine a finished video</strong></a><br>
+      <a href="docs/images/refine.jpg">Before and after</a> &nbsp; <a href="example_workflows/06_hires_pass_on_a_video.json">JSON</a>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="#10-race-a-2k-hi-res-pass"><img src="examples/10_race_a_hires_pass.jpg" alt="Benchmark a 2K pass"><br><strong>10. Benchmark a 2K pass</strong></a><br>
-      <a href="examples/10_race_a_hires_pass.json">JSON</a> &nbsp; <sub>No key needed</sub>
+      <a href="#07-animate-a-new-character-through-a-long-shot"><img src="example_workflows/07_new_character_long_shot.jpg" alt="Replace a character"><br><strong>07. Replace a character</strong></a><br>
+      <a href="docs/images/santa.mp4">Watch</a> &nbsp; <a href="example_workflows/07_new_character_long_shot.json">JSON</a> &nbsp; <sub>No key needed</sub>
     </td>
     <td align="center" width="33%">
-      <a href="#11-change-the-world-around-a-long-shot"><img src="examples/11_change_the_world_around_a_shot.jpg" alt="Change the setting"><br><strong>11. Change the setting</strong></a><br>
-      <a href="docs/images/snow.mp4">Watch</a> &nbsp; <a href="examples/11_change_the_world_around_a_shot.json">JSON</a>
+      <a href="#08-make-a-film-shot-from-text"><img src="example_workflows/08_make_a_film_shot_from_text.jpg" alt="From keyframe to 2K"><br><strong>08. From keyframe to 2K</strong></a><br>
+      <a href="docs/images/wok.mp4">Watch</a> &nbsp; <a href="example_workflows/08_make_a_film_shot_from_text.json">JSON</a>
     </td>
     <td align="center" width="33%">
-      <a href="#12-composite-santa-back-into-the-film"><img src="examples/12_santa_swap_and_film_composite.jpg" alt="Composite a character"><br><strong>12. Composite a character</strong></a><br>
-      <a href="docs/images/santa_filmcomp.mp4">Watch</a> &nbsp; <a href="examples/12_santa_swap_and_film_composite.json">JSON</a>
+      <a href="#09-race-stock-h3-against-h3-pro"><img src="example_workflows/09_race_stock_against_pro.jpg" alt="Benchmark 768p"><br><strong>09. Benchmark 768p</strong></a><br>
+      <a href="example_workflows/09_race_stock_against_pro.json">JSON</a> &nbsp; <sub>No key needed</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="#10-race-a-2k-hi-res-pass"><img src="example_workflows/10_race_a_hires_pass.jpg" alt="Benchmark a 2K pass"><br><strong>10. Benchmark a 2K pass</strong></a><br>
+      <a href="example_workflows/10_race_a_hires_pass.json">JSON</a> &nbsp; <sub>No key needed</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="#11-change-the-world-around-a-long-shot"><img src="example_workflows/11_change_the_world_around_a_shot.jpg" alt="Change the setting"><br><strong>11. Change the setting</strong></a><br>
+      <a href="docs/images/snow.mp4">Watch</a> &nbsp; <a href="example_workflows/11_change_the_world_around_a_shot.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="#12-composite-santa-back-into-the-film"><img src="example_workflows/12_santa_swap_and_film_composite.jpg" alt="Composite a character"><br><strong>12. Composite a character</strong></a><br>
+      <a href="docs/images/santa_filmcomp.mp4">Watch</a> &nbsp; <a href="example_workflows/12_santa_swap_and_film_composite.json">JSON</a>
     </td>
   </tr>
 </table>
 
-Opening a template or dragging in its JSON copies the required [sample media](examples/media) into `ComfyUI/input/`. Existing files stay untouched. Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
+Opening a template or dragging in its JSON copies the required [sample media](example_workflows/media) into `ComfyUI/input/`. Existing files stay untouched. Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
 
 <details>
 <summary>Node colors and keyboard shortcuts</summary>
@@ -309,8 +309,8 @@ Save each file under `ComfyUI/models/` in the folder shown. The default workflow
 
 <p align="center">
   <strong>7m 31s → 1m 20s</strong> for all four sampling steps, including the first, compared with ComfyUI's default attention.<br>
-  <a href="examples/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
-  <a href="examples/10_race_a_hires_pass.json">Run the 2K benchmark</a>
+  <a href="example_workflows/09_race_stock_against_pro.json">Run the 768p benchmark</a>&emsp;
+  <a href="example_workflows/10_race_a_hires_pass.json">Run the 2K benchmark</a>
 </p>
 
 **Fast Sampling** controls how H3 computes each step. **Sampling Preset** controls the step count, sampler and Turbo LoRA. You can change them independently. If you already have a stock H3 workflow, add **Fast Sampling** to the `MODEL` wire after **Load Diffusion Model** (`UNETLoader`). It also works with H3-Image and Viggle Remake.
@@ -364,9 +364,9 @@ Start with **Turbo LoRA 768p** to try several takes. If you want to preserve fin
 <details>
 <summary>Compare all five first-pass settings on your own GPU</summary>
 
-Open [Example 03](examples/03_make_a_scene_from_text.json). Keep the finished prompt, canvas, **RandomNoise** seed and **Fast Sampling** mode fixed. Queue once for each row above. For Draft, Quality and Reference, set `turbo_lora` to `none` and `steps` to `0`. Save each take with its preset name. Compare faces, hand movement, speech and elapsed time. A fixed seed can still give different compositions across samplers.
+Open [Example 03](example_workflows/03_make_a_scene_from_text.json). Keep the finished prompt, canvas, **RandomNoise** seed and **Fast Sampling** mode fixed. Queue once for each row above. For Draft, Quality and Reference, set `turbo_lora` to `none` and `steps` to `0`. Save each take with its preset name. Compare faces, hand movement, speech and elapsed time. A fixed seed can still give different compositions across samplers.
 
-To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.json) on the same take twice. Try the 4-step Turbo preset and the 12-step Euler preset with `turbo_lora` set to `none` for Euler. Leave denoise at `0.3` for both.
+To compare refinement alone, run [Example 06](example_workflows/06_hires_pass_on_a_video.json) on the same take twice. Try the 4-step Turbo preset and the 12-step Euler preset with `turbo_lora` set to `none` for Euler. Leave denoise at `0.3` for both.
 
 </details>
 
@@ -378,12 +378,12 @@ To compare refinement alone, run [Example 06](examples/06_hires_pass_on_a_video.
 
 [Choose Claude or a local vision model](#credentials) before you queue. Open **Context-IR Prompt** and leave `enabled` and `enhance` on.
 
-- **With a photo**, the writer can see the people and the setting. In [Example 01](examples/01_animate_an_old_photo.json), set `provider` to your writer. Keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
+- **With a photo**, the writer can see the people and the setting. In [Example 01](example_workflows/01_animate_an_old_photo.json), set `provider` to your writer. Keep the ship-deck photo, clear `dialogue` and change `idea` to “She points to the horizon. He lowers his pipe and follows her gaze.”
 - **With a cut**, describe what the next shot shows. In [Example 02](#02-keep-faces-through-a-cut), try “She points out to sea. Cut to the man in close-up as he lowers his pipe and follows her gaze.” Clear `dialogue` and keep the four reference views.
-- **With text alone**, open [Example 03](examples/03_make_a_scene_from_text.json) and set `provider` to your writer. Give `idea` a setting, a subject and an action. Replace or clear the sample `dialogue` and `music`. For the [astronaut scene](#make-it-your-own), try adding `astronaut: [English] Another cup, please.` to `dialogue`.
-- **With two frames**, open [Example 04](examples/04_fill_the_gap_between_frames.json) and set `provider` to your writer. The pictures already show how the shot starts and ends. Use `idea` to describe what happens in between, such as “She gives him a quick sideways glance, then goes back to watching the passing cars.”
-- **With a recording**, open [Example 05](examples/05_make_a_photo_speak.json) and set `provider` to your writer. Keep the recording and `dialogue` together. Change just `idea` to “She looks into the camera and smiles as she finishes speaking.”
-- **With a finished video**, reuse the prompt from the original take in [Example 06](examples/06_hires_pass_on_a_video.json). If you don't have it, choose a writer and describe what happens on screen in `idea`. For example, “The camera slowly moves closer as a knight in a sunny ice cream shop nods at the server holding a pink cone.” The writer gets only your text.
+- **With text alone**, open [Example 03](example_workflows/03_make_a_scene_from_text.json) and set `provider` to your writer. Give `idea` a setting, a subject and an action. Replace or clear the sample `dialogue` and `music`. For the [astronaut scene](#make-it-your-own), try adding `astronaut: [English] Another cup, please.` to `dialogue`.
+- **With two frames**, open [Example 04](example_workflows/04_fill_the_gap_between_frames.json) and set `provider` to your writer. The pictures already show how the shot starts and ends. Use `idea` to describe what happens in between, such as “She gives him a quick sideways glance, then goes back to watching the passing cars.”
+- **With a recording**, open [Example 05](example_workflows/05_make_a_photo_speak.json) and set `provider` to your writer. Keep the recording and `dialogue` together. Change just `idea` to “She looks into the camera and smiles as she finishes speaking.”
+- **With a finished video**, reuse the prompt from the original take in [Example 06](example_workflows/06_hires_pass_on_a_video.json). If you don't have it, choose a writer and describe what happens on screen in `idea`. For example, “The camera slowly moves closer as a knight in a sunny ice cream shop nods at the server holding a pink cone.” The writer gets only your text.
 
 The **Prompt** preview shows the full text H3 uses. To change the action, edit your short idea and queue again. To keep the script and get a different take, change only the **RandomNoise** seed.
 
@@ -463,11 +463,11 @@ Read the report on **Fast Sampling** after running. On H3 video with `auto`, `IN
 | Symptom | What to try |
 | --- | --- |
 | A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Select the file in its loader if you keep it in a subfolder. |
-| A sample image, recording or video is missing | Copy it from [examples/media](examples/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
+| A sample image, recording or video is missing | Copy it from [example_workflows/media](example_workflows/media) to `ComfyUI/input/` and reopen the workflow. If a file with that name already exists, the pack leaves it alone. |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
-| Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](examples/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
+| Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original example. Check the files in `ComfyUI/input/` against [the samples](example_workflows/media). In 04, check the frame order. In 05, check the recording, start time (13.55) and length (6.45). |
 | Example 02 stops after the portraits | Turn on **Render the video** in group 2. If the prompt no longer matches, check the ship photo and [picture order](#02-keep-faces-through-a-cut). Choose a writer for changed subjects, views or dialogue. |
-| Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](examples/media/knight_turbo.mp4). |
+| Example 06 stops when I load another video | Paste the full prompt for that take into `idea`, or [choose a writer](#credentials) and describe the clip. The included prompt checks for the original [knight video](example_workflows/media/knight_turbo.mp4). |
 | Example 07 or 11 says the included prompt no longer matches | Check the source and reference frame (dancer at 72 in 07, Santa at 84 in 11). The task, repaint instructions, idea, soundtrack and window settings must also match. [Choose a writer](#credentials) for your changes or reopen the example to restore the sample. |
 | Example 08 stops at the still or video prompt | At **QA Gate**, click **Approve & continue**. If a prompt no longer matches, [choose a writer](#credentials) in group 4 for new action or dialogue. For a new keyframe idea or aspect ratio, change the writer in both groups 1 and 4. |
 | Example 12 stops after I change the character | [Choose a writer](#credentials) on **Remake Prompt** in 05 and **Context-IR Prompt** in 11. If you turn off **Refine face** in 01, only 05 needs a writer. Reopen the example to restore the dancer, frame 72 and the included Santa prompts. |
@@ -501,7 +501,7 @@ If sampling fails, set **Fast Sampling** to `off (stock)` and try again. Include
 
 ### 01. Animate an old photo
 
-[Workflow JSON](examples/01_animate_an_old_photo.json)&emsp;[Ship deck](examples/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/01_animate_an_old_photo.json)&emsp;[Ship deck](example_workflows/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
 
 [Watch with sound](docs/images/ship_deck.mp4) or [see the original idea beside the animation](#from-an-idea-to-a-talking-photograph).
 
@@ -519,7 +519,7 @@ If sampling fails, set **Fast Sampling** to `off (stock)` and try again. Include
 
 ### 02. Keep faces through a cut
 
-[Workflow JSON](examples/02_keep_faces_through_a_cut.json)&emsp;[Ship deck](examples/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/02_keep_faces_through_a_cut.json)&emsp;[Ship deck](example_workflows/media/ship_deck_couple_1930s.jpg)&emsp;[All examples](#examples)
 
 **Queue the example as supplied to cut from the couple on deck to the woman smiling in close-up.** The photo and prompt are included. You need the [eight models for Example 02](#downloads-and-render-times). No API key, local writer or other node pack is required.
 
@@ -561,7 +561,7 @@ For your own photo, change `subject` on each reference node. Connect each view t
 
 ### 03. Make a scene from text
 
-[Workflow JSON](examples/03_make_a_scene_from_text.json)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/03_make_a_scene_from_text.json)&emsp;[All examples](#examples)
 
 Open **Context-IR Prompt** in group 2 to see what went into the shot. Claude used the three-sentence idea, two lines of dialogue and a music cue to write the [full knight prompt](minimax_h3_pro/example_03.txt). Leave `provider` on `included example prompt` to run it without an API key or local writer. The green **Prompt** preview shows exactly what **Image to Video** receives.
 
@@ -575,7 +575,7 @@ To [make your own scene](#make-it-your-own), select a writer before changing the
 
 ### 04. Fill the gap between two frames
 
-[Workflow JSON](examples/04_fill_the_gap_between_frames.json)&emsp;[First frame](examples/media/paris_carriage_1950_first.jpg)&emsp;[Last frame](examples/media/paris_carriage_1950_last.jpg)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/04_fill_the_gap_between_frames.json)&emsp;[First frame](example_workflows/media/paris_carriage_1950_first.jpg)&emsp;[Last frame](example_workflows/media/paris_carriage_1950_last.jpg)&emsp;[All examples](#examples)
 
 In the first and last frames of this 1950 clip, a woman looks out at a Paris street from an open car. To recreate the laugh in the middle, we gave Claude both pictures and four sentences. Here's the one that describes the action.
 
@@ -593,7 +593,7 @@ Open **Context-IR Prompt** in group 2 to see all four sentences. Leave `provider
 
 ### 05. Make a photo speak a recording
 
-[Workflow JSON](examples/05_make_a_photo_speak.json)&emsp;[Portrait](examples/media/cabinet_card_woman_1890.jpg)&emsp;[Recording](examples/media/hope_is_the_thing_librivox.mp3)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/05_make_a_photo_speak.json)&emsp;[Portrait](example_workflows/media/cabinet_card_woman_1890.jpg)&emsp;[Recording](example_workflows/media/hope_is_the_thing_librivox.mp3)&emsp;[All examples](#examples)
 
 An 1890 portrait recites the opening of Emily Dickinson's “Hope is the Thing with Feathers.” The voice comes from Becky Miller's LibriVox recording. We gave Claude the portrait, a short description of the performance and the exact words in `dialogue`.
 
@@ -617,7 +617,7 @@ Claude receives the portrait and text. The recording stays on your ComfyUI machi
 
 ### 06. Add a hi-res pass to a finished video
 
-[Workflow JSON](examples/06_hires_pass_on_a_video.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/06_hires_pass_on_a_video.json)&emsp;[Knight clip](example_workflows/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
 Try a few seeds at 768p and refine just the take you like. Example 06 starts with the saved [Example 03](#03-make-a-scene-from-text) clip. Four Turbo steps at `denoise` 0.3 take it from `1344x768` to `2016x1152` and keep the original soundtrack. [Compare the visor and chain mail in the same frame before and after refinement](docs/images/refine.jpg).
 
@@ -636,7 +636,7 @@ Load a **24 fps** clip in **Finished video**. The workflow counts the frames and
 
 ### 07. Animate a new character through a long shot
 
-[Workflow JSON](examples/07_new_character_long_shot.json)&emsp;[Dancer clip](examples/media/dancer_1949.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/07_new_character_long_shot.json)&emsp;[Dancer clip](example_workflows/media/dancer_1949.mp4)&emsp;[All examples](#examples)
 
 Queue the example as supplied to replace a dancer with Santa while keeping the original performance and sound. You need the [H3, H3-Image and Remake swap models](#downloads-and-render-times). The clip and prompts are included. No API key, local writer or other node pack is required.
 
@@ -669,7 +669,7 @@ To edit a window by hand, copy all three parts from **Prompt** into `idea`. Keep
 
 ### 08. Make a film shot from text
 
-[Workflow JSON](examples/08_make_a_film_shot_from_text.json)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/08_make_a_film_shot_from_text.json)&emsp;[All examples](#examples)
 
 Start with a still, then decide what happens in the next five seconds. Here's the entire idea for the opening frame in **H3-Image Prompt**.
 
@@ -701,7 +701,7 @@ If you need 4K delivery, upscale the 2K ProRes master with a temporal video upsc
 
 ### 09. Race stock H3 against H3 Pro
 
-[Workflow JSON](examples/09_race_stock_against_pro.json)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/09_race_stock_against_pro.json)&emsp;[All examples](#examples)
 
 **Queue once to measure the speedup on your GPU.** Both rows render the knight ordering ice cream at `1344x768` for 124 frames. The race uses the [five Quick start downloads](#quick-start) and takes about six minutes on an RTX 5080. No input media, API key, prompt writer or other node pack needed.
 
@@ -731,7 +731,7 @@ The shared seed gives both rows the same starting noise. INT8 and sparse attenti
 
 ### 10. Race a 2K hi-res pass
 
-[Workflow JSON](examples/10_race_a_hires_pass.json)&emsp;[Knight clip](examples/media/knight_turbo.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/10_race_a_hires_pass.json)&emsp;[Knight clip](example_workflows/media/knight_turbo.mp4)&emsp;[All examples](#examples)
 
 **Queue once to compare two 2K passes on the same clip.** The knight video and its prompt are included. Both runs together took about 11 minutes on an RTX 5080.
 
@@ -762,7 +762,7 @@ The **5.9x** figure compares the average time for steps 2 through 4. The **5.6x*
 
 ### 11. Change the world around a long shot
 
-[Workflow JSON](examples/11_change_the_world_around_a_shot.json)&emsp;[Santa clip](examples/media/santa_1949.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/11_change_the_world_around_a_shot.json)&emsp;[Santa clip](example_workflows/media/santa_1949.mp4)&emsp;[All examples](#examples)
 
 **Queue the example as supplied to turn a summer afternoon into a snowy winter evening.** The Santa clip and prompts are included, so you can skip [Example 07](#07-animate-a-new-character-through-a-long-shot). You need the [H3, H3-Image and Remake edit models](#downloads-and-render-times). No API key, local writer or other node pack is required.
 
@@ -788,7 +788,7 @@ For your own 24 fps clip, pick a clear **Reference frame** in group 1, counting 
 
 ### 12. Composite Santa back into the film
 
-[Workflow JSON](examples/12_santa_swap_and_film_composite.json)&emsp;[Dancer clip](examples/media/dancer_1949.mp4)&emsp;[All examples](#examples)
+[Workflow JSON](example_workflows/12_santa_swap_and_film_composite.json)&emsp;[Dancer clip](example_workflows/media/dancer_1949.mp4)&emsp;[All examples](#examples)
 
 **Queue the example as supplied to replace a dancer with Santa and blend him back into the original film.** The clip and all four prompts are included. You can skip Example 07. No API key or local prompt writer is needed.
 
@@ -808,7 +808,7 @@ The workflow adds instructions to preserve the dancer's pose in frame 72. Claude
 
 Leave both providers on `included example prompt`. The green text previews start blank. You'll see **Swap prompts** before the swap renders and **Face prompt** once FilmComp has tracked the head.
 
-![Cleanup coverage and the finished Santa](examples/12_santa_swap_and_film_composite.jpg)
+![Cleanup coverage and the finished Santa](example_workflows/12_santa_swap_and_film_composite.jpg)
 
 [Watch the finished composite with sound](docs/images/santa_filmcomp.mp4). The shot keeps the original 640x480 framing, all 294 frames and the 24 fps timing. The [FilmComp Example 09 guide](https://github.com/bardisty/comfyui-filmcomp#09-advanced-character-replacement-with-minimax-h3) explains the matte and shadow choices.
 
@@ -1086,13 +1086,13 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 
 ## Credits
 
-MiniMax H3 Pro is a community project independent of MiniMax. The [sample media](examples/media) comes from public-domain archives.
+MiniMax H3 Pro is a community project independent of MiniMax. The [sample media](example_workflows/media) comes from public-domain archives.
 
 - The ship-deck photograph (1927-1939) is from the [Australian National Maritime Museum](https://www.flickr.com/photos/anmm_thecommons/7586565384/) on Flickr Commons.
 - The two Paris frames are from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window) (Kenneth Richter for Linjebuss, 1950), a 16 mm film in the Prelinger Archives.
 - The cabinet card portrait (c. 1890) is by James N. Walton of Aurora, Indiana, [scanned by William Alden](https://commons.wikimedia.org/wiki/File:Unidentified_woman_(front_of_undated_cabinet_card)_(54422077792).jpg) and placed in the public domain.
 - The Emily Dickinson reading is from [Selected Poems of Emily Dickinson](https://archive.org/details/dickinson_poems_bm_librivox), read by Becky Miller for LibriVox.
-- The 1949 dancer clip is from [*Exercise and Health*](https://archive.org/details/Exercise1949) (Coronet Instructional Films), in the Prelinger Archives. The Santa clip in `examples/media` is Example 07's render of it.
+- The 1949 dancer clip is from [*Exercise and Health*](https://archive.org/details/Exercise1949) (Coronet Instructional Films), in the Prelinger Archives. The Santa clip in `example_workflows/media` is Example 07's render of it.
 
 ## License
 

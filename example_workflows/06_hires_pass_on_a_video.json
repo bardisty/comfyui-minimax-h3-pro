@@ -1,8 +1,8 @@
 {
- "id": "065c0311-b3d1-434c-8a0e-fa5917d1f92c",
+ "id": "ea854cc0-0515-4af4-9979-bd8cf53eb7b0",
  "revision": 0,
- "last_node_id": 35,
- "last_link_id": 58,
+ "last_node_id": 31,
+ "last_link_id": 50,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     625,
-    1050
+    975
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Start here",
    "widgets_values": [
-    "## Fill the gap between two frames\n\n**Queue the example as it is.** A couple rides through Paris in 1950. H3 fills in the five seconds between two frames. You need the six files in **Models**. Both frames and the prompt are included. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the four sentences we gave Claude with the first and last frames.\n2. **The green Prompt preview is blank until you queue.** Leave **provider** on **included example prompt** to see the full text Claude wrote.\n3. To preview both fitted frames and the prompt without rendering, mute **Save pass 1** and **Save hi-res video** with **Ctrl+M** and queue once. Unmute them to render.\n\n### Make your own shot\n\nChoose a **provider** before changing either frame, the action or the duration.\n\n- **claude** sends both frames and your text to Anthropic and charges for a new prompt.\n- **local LLM (llm input)** keeps them on your machine. See **Models** for setup.\n\nKeep both frames and change just **idea**. Describe what happens in between.\n\n> She gives him a quick sideways glance, then goes back to watching the passing cars.\n\n### How it works\n\n**Image to Video** locks the first frame. The last frame guides the ending, so details can vary. Change the **seed** in group 3 for a different take. Turn off **Run hi-res pass** to save only the 1024x768 first pass. Both passes took about 16 minutes on an RTX 5080.\n\nOpening the example copies the [first](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [last](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) frames into `ComfyUI/input/`. Compare with [the original shot](https://github.com/bardisty/comfyui-filmcomp/blob/main/examples/media/paris_carriage.mp4) from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window), Kenneth Richter for Linjebuss, 1950. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Refine a video you already like\n\n**Queue the example as it is.** Start with the saved knight clip from Example 03. Four Turbo steps bring out detail in the visor and chain mail. The original soundtrack stays in place. You need the six files in **Models** below group 4. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the short idea, dialogue and music cue from Example 03. Leave **provider** on **included example prompt** to reuse the exact text that made this take.\n2. **The green Prompt preview is blank until you queue.** To read the full prompt without rendering, mute **Save video** with **Ctrl+M** and queue once. Unmute it to render.\n\n### Refine your own take\n\nLoad a finished **24 fps** clip in group 1. The workflow counts the frames and sets the duration for you. In group 2, choose one option.\n\n- **Have the original prompt?** Copy the full text from the green **Prompt** in the workflow that made your clip. Paste it into **idea** here, replacing the knight scene. Clear **dialogue** and **music**. A finished prompt skips the writer.\n- **No prompt?** Choose **claude** or **local LLM (llm input)** in **provider**. Describe what you see in **idea**. Replace or clear the knight's **dialogue** and **music**. The writer gets only your text. Your clip keeps its original sound.\n\n### Check the result\n\nCompare the same frame in **Finished video** and **Save video** in group 5. The sample goes from 1344x768 to 2016x1152 in about three minutes on an RTX 5080. Start with **denoise** at 0.3. Lower it if faces or details change too much.\n\nOpening this example copies [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/example_workflows/media/knight_turbo.mp4) into `ComfyUI/input/`. [Compare the results and learn how to lock a starting photo](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Fill the gap between two frames\n\n**Queue the example as it is.** A couple rides through Paris in 1950. H3 fills in the five seconds between two frames. You need the six files in **Models**. Both frames and the prompt are included. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the four sentences we gave Claude with the first and last frames.\n2. **The green Prompt preview is blank until you queue.** Leave **provider** on **included example prompt** to see the full text Claude wrote.\n3. To preview both fitted frames and the prompt without rendering, mute **Save pass 1** and **Save hi-res video** with **Ctrl+M** and queue once. Unmute them to render.\n\n### Make your own shot\n\nChoose a **provider** before changing either frame, the action or the duration.\n\n- **claude** sends both frames and your text to Anthropic and charges for a new prompt.\n- **local LLM (llm input)** keeps them on your machine. See **Models** for setup.\n\nKeep both frames and change just **idea**. Describe what happens in between.\n\n> She gives him a quick sideways glance, then goes back to watching the passing cars.\n\n### How it works\n\n**Image to Video** locks the first frame. The last frame guides the ending, so details can vary. Change the **seed** in group 3 for a different take. Turn off **Run hi-res pass** to save only the 1024x768 first pass. Both passes took about 16 minutes on an RTX 5080.\n\nOpening the example copies the [first](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_first.jpg) and [last](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/paris_carriage_1950_last.jpg) frames into `ComfyUI/input/`. Compare with [the original shot](https://github.com/bardisty/comfyui-filmcomp/blob/main/examples/media/paris_carriage.mp4) from [*Europe at Your Window*](https://archive.org/details/202272_Europe_At_Your_Window), Kenneth Richter for Linjebuss, 1950. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Refine a video you already like\n\n**Queue the example as it is.** Start with the saved knight clip from Example 03. Four Turbo steps bring out detail in the visor and chain mail. The original soundtrack stays in place. You need the six files in **Models** below group 4. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the short idea, dialogue and music cue from Example 03. Leave **provider** on **included example prompt** to reuse the exact text that made this take.\n2. **The green Prompt preview is blank until you queue.** To read the full prompt without rendering, mute **Save video** with **Ctrl+M** and queue once. Unmute it to render.\n\n### Refine your own take\n\nLoad a finished **24 fps** clip in group 1. The workflow counts the frames and sets the duration for you. In group 2, choose one option.\n\n- **Have the original prompt?** Copy the full text from the green **Prompt** in the workflow that made your clip. Paste it into **idea** here, replacing the knight scene. Clear **dialogue** and **music**. A finished prompt skips the writer.\n- **No prompt?** Choose **claude** or **local LLM (llm input)** in **provider**. Describe what you see in **idea**. Replace or clear the knight's **dialogue** and **music**. The writer gets only your text. Your clip keeps its original sound.\n\n### Check the result\n\nCompare the same frame in **Finished video** and **Save video** in group 5. The sample goes from 1344x768 to 2016x1152 in about three minutes on an RTX 5080. Start with **denoise** at 0.3. Lower it if faces or details change too much.\n\nOpening this example copies [knight_turbo.mp4](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/example_workflows/media/knight_turbo.mp4) into `ComfyUI/input/`. [Compare the results and learn how to lock a starting photo](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -36,8 +36,8 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    4125,
-    1455
+    6300,
+    1905
    ],
    "size": [
     575,
@@ -52,67 +52,62 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. The original Paris prompt cost about $0.08.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Enable **Local prompt LLM** below the fitted frames with **Ctrl+B**. Keep the 32B text encoder for H3.\n\nSelect the matching **provider** on **Context-IR Prompt**."
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n### Optional prompt writers\n\nSkip these for the included prompt or a finished prompt you paste into **idea**.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. Each new prompt costs a few cents.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Select **Local prompt LLM** below **Canvas & Timing** and press **Ctrl+B** to enable it. Keep the 32B text encoder for H3.\n\nSelect the matching **provider** on **Context-IR Prompt**."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. The original Paris prompt cost about $0.08.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Enable **Local prompt LLM** below the fitted frames with **Ctrl+B**. Keep the 32B text encoder for H3.\n\nSelect the matching **provider** on **Context-IR Prompt**."
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n### Optional prompt writers\n\nSkip these for the included prompt or a finished prompt you paste into **idea**.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. Each new prompt costs a few cents.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Select **Local prompt LLM** below **Canvas & Timing** and press **Ctrl+B** to enable it. Keep the 32B text encoder for H3.\n\nSelect the matching **provider** on **Context-IR Prompt**."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
   },
   {
    "id": 3,
-   "type": "LoadImage",
+   "type": "LoadVideo",
    "pos": [
     825,
     105
    ],
    "size": [
-    350,
-    375
+    375,
+    425
    ],
    "flags": {},
    "order": 2,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "LoadImage",
+    "Node name for S&R": "LoadVideo",
     "cnr_id": "comfy-core"
    },
    "inputs": [
     {
-     "localized_name": "image",
-     "name": "image",
+     "localized_name": "file",
+     "name": "file",
      "type": "COMBO",
      "widget": {
-      "name": "image"
+      "name": "file"
      },
      "link": null
     }
    ],
    "outputs": [
     {
-     "localized_name": "IMAGE",
-     "name": "IMAGE",
-     "type": "IMAGE",
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "type": "VIDEO",
      "links": [
-      1
+      6,
+      47
      ]
-    },
-    {
-     "localized_name": "MASK",
-     "name": "MASK",
-     "type": "MASK",
-     "links": null
     }
    ],
-   "title": "Change: First frame",
+   "title": "Change: Finished video (24 fps)",
    "widgets_values": [
-    "paris_carriage_1950_first.jpg",
+    "knight_turbo.mp4",
     "image"
    ],
    "widgets_values_named": {
-    "image": "paris_carriage_1950_first.jpg",
+    "file": "knight_turbo.mp4",
     "upload": "image"
    },
    "color": "#223544",
@@ -120,14 +115,83 @@
   },
   {
    "id": 4,
-   "type": "MiniMaxH3ProCanvas",
+   "type": "GetVideoComponents",
    "pos": [
-    1300,
-    180
+    1325,
+    105
    ],
    "size": [
-    350,
-    425
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "video",
+     "name": "video",
+     "type": "VIDEO",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      7,
+      8,
+      48
+     ]
+    },
+    {
+     "localized_name": "audio",
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      13,
+      45
+     ]
+    },
+    {
+     "localized_name": "fps",
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      15
+     ]
+    },
+    {
+     "localized_name": "bit_depth",
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "localized_name": "color_space",
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "MiniMaxH3ProCanvas",
+   "pos": [
+    2600,
+    105
+   ],
+   "size": [
+    375,
+    475
    ],
    "flags": {},
    "order": 14,
@@ -155,7 +219,7 @@
      "widget": {
       "name": "seconds"
      },
-     "link": null
+     "link": 50
     },
     {
      "localized_name": "fit",
@@ -189,14 +253,14 @@
      "name": "first_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 1
+     "link": 7
     },
     {
      "localized_name": "last_frame",
      "name": "last_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 54
+     "link": null
     }
    ],
    "outputs": [
@@ -204,29 +268,22 @@
      "localized_name": "first_frame",
      "name": "first_frame",
      "type": "IMAGE",
-     "links": [
-      2,
-      3,
-      15
-     ]
+     "links": null
     },
     {
      "localized_name": "last_frame",
      "name": "last_frame",
      "type": "IMAGE",
-     "links": [
-      55,
-      56,
-      57
-     ]
+     "links": null
     },
     {
      "localized_name": "width",
      "name": "width",
      "type": "INT",
      "links": [
-      4,
-      12
+      9,
+      20,
+      25
      ]
     },
     {
@@ -234,8 +291,9 @@
      "name": "height",
      "type": "INT",
      "links": [
-      5,
-      13
+      10,
+      21,
+      26
      ]
     },
     {
@@ -243,8 +301,8 @@
      "name": "length",
      "type": "INT",
      "links": [
-      6,
-      14
+      22,
+      27
      ]
     },
     {
@@ -258,7 +316,7 @@
      "name": "hires_width",
      "type": "INT",
      "links": [
-      27
+      18
      ]
     },
     {
@@ -266,24 +324,20 @@
      "name": "hires_height",
      "type": "INT",
      "links": [
-      28
+      19
      ]
     },
     {
      "localized_name": "hires_first_frame",
      "name": "hires_first_frame",
      "type": "IMAGE",
-     "links": [
-      32
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_last_frame",
      "name": "hires_last_frame",
      "type": "IMAGE",
-     "links": [
-      58
-     ]
+     "links": null
     }
    ],
    "title": "Change: Canvas & Timing (H3 Pro)",
@@ -305,53 +359,101 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 5,
-   "type": "PreviewImage",
+   "id": 6,
+   "type": "ImageScale",
    "pos": [
-    1775,
-    155
+    4850,
+    105
    ],
    "size": [
-    350,
-    300
+    325,
+    175
    ],
    "flags": {},
-   "order": 17,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "PreviewImage",
+    "Node name for S&R": "ImageScale",
     "cnr_id": "comfy-core"
    },
    "inputs": [
     {
-     "localized_name": "images",
-     "name": "images",
+     "localized_name": "image",
+     "name": "image",
      "type": "IMAGE",
-     "link": 2
+     "link": 8
+    },
+    {
+     "localized_name": "upscale_method",
+     "name": "upscale_method",
+     "type": "COMBO",
+     "widget": {
+      "name": "upscale_method"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 9
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 10
+    },
+    {
+     "localized_name": "crop",
+     "name": "crop",
+     "type": "COMBO",
+     "widget": {
+      "name": "crop"
+     },
+     "link": null
     }
    ],
    "outputs": [
     {
-     "localized_name": "images",
-     "name": "images",
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
      "type": "IMAGE",
-     "links": null
+     "links": [
+      11
+     ]
     }
    ],
-   "title": "Fitted first frame",
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
+   "title": "Upscale Image (fit canvas)",
+   "widgets_values": [
+    "lanczos",
+    512,
+    512,
+    "center"
+   ],
+   "widgets_values_named": {
+    "upscale_method": "lanczos",
+    "width": 512,
+    "height": 512,
+    "crop": "center"
+   }
   },
   {
-   "id": 6,
+   "id": 8,
    "type": "CLIPLoader",
    "pos": [
-    1775,
-    1230
+    2600,
+    955
    ],
    "size": [
-    350,
+    375,
     125
    ],
    "flags": {},
@@ -405,7 +507,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      7
+      3
      ]
     }
    ],
@@ -424,25 +526,66 @@
    "bgcolor": "#000"
   },
   {
-   "id": 7,
-   "type": "MiniMaxH3ProContextIR",
+   "id": 10,
+   "type": "PreviewAny",
    "pos": [
-    2325,
+    3975,
     105
    ],
    "size": [
-    725,
-    950
+    675,
+    875
    ],
    "flags": {},
    "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "source",
+     "name": "source",
+     "type": "*",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "STRING",
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "Prompt",
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 11,
+   "type": "MiniMaxH3ProContextIR",
+   "pos": [
+    3175,
+    105
+   ],
+   "size": [
+    675,
+    875
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
     "Node name for S&R": "MiniMaxH3ProContextIR",
     "cnr_id": "minimax-h3-pro",
-    "h3pro_example": "04",
-    "h3pro_preview_height": 110
+    "h3pro_example": "06",
+    "h3pro_preview_height": 125
    },
    "inputs": [
     {
@@ -458,19 +601,19 @@
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 4
+     "link": 20
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 5
+     "link": 21
     },
     {
      "localized_name": "length",
      "name": "length",
      "type": "INT",
-     "link": 6
+     "link": 22
     },
     {
      "localized_name": "provider",
@@ -612,14 +755,14 @@
      "name": "first_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 3
+     "link": null
     },
     {
      "localized_name": "last_frame",
      "name": "last_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 56
+     "link": null
     },
     {
      "name": "character_refs",
@@ -638,7 +781,21 @@
      "name": "llm",
      "shape": 7,
      "type": "CLIP",
-     "link": 7
+     "link": 3
+    },
+    {
+     "localized_name": "example_audio",
+     "name": "example_audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": null
+    },
+    {
+     "localized_name": "example_video",
+     "name": "example_video",
+     "shape": 7,
+     "type": "VIDEO",
+     "link": 47
     }
    ],
    "outputs": [
@@ -647,8 +804,8 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      8,
-      11
+      4,
+      5
      ]
     },
     {
@@ -660,38 +817,38 @@
    ],
    "title": "Change: Context-IR Prompt (H3 Pro)",
    "widgets_values": [
-    "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the pavement slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
+    "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "included example prompt",
     "claude-opus-5-5",
-    "medium",
-    "effects & ambience, no music",
-    "",
+    "high",
     "auto",
-    "natural",
-    "",
+    "Playful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.",
+    "auto",
+    "auto",
+    "worker: [English] Want rainbow sprinkles on the cotton candy?\nknight: [English] Obviously. I am not a barbarian.",
     "",
     "auto",
     true,
-    19500417,
+    33899274,
     "fixed",
     0.6,
     1400,
     true
    ],
    "widgets_values_named": {
-    "idea": "A young couple rides through central Paris in 1950, moving forward down a busy street. She looks out at the street, then turns to him and laughs at something he says, and by the end she looks out at the street again while he keeps smiling. The street, the cars and the people on the pavement slide past as they ride. Keep the look of the 16 mm color film: its grain, its colors and the edges of the film frame.",
+    "idea": "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "provider": "included example prompt",
     "claude_model": "claude-opus-5-5",
-    "claude_effort": "medium",
-    "sound": "effects & ambience, no music",
-    "music": "",
+    "claude_effort": "high",
+    "sound": "auto",
+    "music": "Playful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.",
     "camera": "auto",
-    "motion": "natural",
-    "dialogue": "",
+    "motion": "auto",
+    "dialogue": "worker: [English] Want rainbow sprinkles on the cotton candy?\nknight: [English] Obviously. I am not a barbarian.",
     "reference_notes": "",
     "prompt_format": "auto",
     "enhance": true,
-    "seed": 19500417,
+    "seed": 33899274,
     "control_after_generate": "fixed",
     "temperature": 0.6,
     "max_tokens": 1400,
@@ -701,52 +858,11 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 8,
-   "type": "PreviewAny",
-   "pos": [
-    3175,
-    105
-   ],
-   "size": [
-    750,
-    950
-   ],
-   "flags": {},
-   "order": 20,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "source",
-     "name": "source",
-     "type": "*",
-     "link": 8
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "STRING",
-     "name": "STRING",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "title": "Prompt",
-   "widgets_values": [],
-   "widgets_values_named": {},
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
-  },
-  {
-   "id": 9,
+   "id": 12,
    "type": "UNETLoader",
    "pos": [
-    4825,
-    1455
+    7000,
+    1905
    ],
    "size": [
     350,
@@ -793,7 +909,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      16
+      31
      ]
     }
    ],
@@ -810,18 +926,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 10,
+   "id": 13,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    5300,
-    1455
+    7475,
+    1905
    ],
    "size": [
     325,
     200
    ],
    "flags": {},
-   "order": 13,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -834,7 +950,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 16
+     "link": 31
     },
     {
      "localized_name": "speed",
@@ -852,8 +968,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      17,
-      33
+      32
      ]
     }
    ],
@@ -865,11 +980,11 @@
    }
   },
   {
-   "id": 11,
+   "id": 14,
    "type": "CLIPLoader",
    "pos": [
-    4825,
-    1655
+    7000,
+    2105
    ],
    "size": [
     350,
@@ -926,7 +1041,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      9
+      23
      ]
     }
    ],
@@ -945,11 +1060,11 @@
    "bgcolor": "#000"
   },
   {
-   "id": 12,
+   "id": 15,
    "type": "VAELoader",
    "pos": [
-    4825,
-    1880
+    7000,
+    2330
    ],
    "size": [
     350,
@@ -987,10 +1102,10 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      10,
-      30,
-      43,
-      50
+      12,
+      24,
+      29,
+      41
      ]
     }
    ],
@@ -1005,11 +1120,11 @@
    "bgcolor": "#000"
   },
   {
-   "id": 13,
+   "id": 16,
    "type": "VAELoader",
    "pos": [
-    4825,
-    2055
+    7000,
+    2505
    ],
    "size": [
     350,
@@ -1047,7 +1162,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      45
+      14
      ]
     }
    ],
@@ -1062,10 +1177,10 @@
    "bgcolor": "#000"
   },
   {
-   "id": 14,
+   "id": 17,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    4125,
+    6300,
     705
    ],
    "size": [
@@ -1073,7 +1188,7 @@
     350
    ],
    "flags": {},
-   "order": 21,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1086,37 +1201,37 @@
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 9
+     "link": 23
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 10
+     "link": 24
     },
     {
      "localized_name": "prompt",
      "name": "prompt",
      "type": "STRING",
-     "link": 11
+     "link": 5
     },
     {
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 12
+     "link": 25
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 13
+     "link": 26
     },
     {
      "localized_name": "length",
      "name": "length",
      "type": "INT",
-     "link": 14
+     "link": 27
     },
     {
      "localized_name": "lock_first_frame",
@@ -1141,14 +1256,14 @@
      "name": "first_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 15
+     "link": null
     },
     {
      "localized_name": "last_frame",
      "name": "last_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 57
+     "link": null
     },
     {
      "localized_name": "drive_audio",
@@ -1171,385 +1286,120 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      19,
-      29
+      28
      ]
     },
     {
      "localized_name": "LATENT",
      "name": "LATENT",
      "type": "LATENT",
-     "links": [
-      24
-     ]
+     "links": null
     }
    ],
+   "title": "Image to Video (conditioning)",
    "widgets_values": [
-    true,
+    false,
     0.999
    ],
    "widgets_values_named": {
-    "lock_first_frame": true,
+    "lock_first_frame": false,
     "first_frame_strength": 0.999
    }
   },
   {
-   "id": 15,
-   "type": "MiniMaxH3ProSamplingPreset",
+   "id": 18,
+   "type": "MiniMaxH3ProEncodeFrames",
    "pos": [
-    4125,
-    280
+    5300,
+    380
    ],
    "size": [
-    575,
-    325
+    350,
+    275
    ],
    "flags": {},
-   "order": 15,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
-    "h3pro_preview_height": 103,
+    "Node name for S&R": "MiniMaxH3ProEncodeFrames",
+    "h3pro_preview_height": 76,
     "cnr_id": "minimax-h3-pro"
    },
    "inputs": [
     {
-     "localized_name": "model",
-     "name": "model",
-     "type": "MODEL",
-     "link": 17
+     "localized_name": "frames",
+     "name": "frames",
+     "type": "IMAGE",
+     "link": 11
     },
     {
-     "localized_name": "preset",
-     "name": "preset",
-     "type": "COMBO",
-     "widget": {
-      "name": "preset"
-     },
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 12
+    },
+    {
+     "localized_name": "strength",
+     "name": "strength",
+     "shape": 7,
+     "type": "MASK",
      "link": null
     },
     {
-     "localized_name": "turbo_lora",
-     "name": "turbo_lora",
-     "type": "COMBO",
-     "widget": {
-      "name": "turbo_lora"
-     },
-     "link": null
+     "localized_name": "audio",
+     "name": "audio",
+     "shape": 7,
+     "type": "AUDIO",
+     "link": 13
     },
     {
-     "localized_name": "lora_strength",
-     "name": "lora_strength",
+     "localized_name": "audio_vae",
+     "name": "audio_vae",
+     "shape": 7,
+     "type": "VAE",
+     "link": 14
+    },
+    {
+     "localized_name": "fps",
+     "name": "fps",
+     "shape": 7,
      "type": "FLOAT",
-     "widget": {
-      "name": "lora_strength"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "steps (0: preset)",
-     "name": "steps",
-     "type": "INT",
-     "widget": {
-      "name": "steps"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "denoise (0: preset)",
-     "name": "denoise",
-     "type": "FLOAT",
-     "widget": {
-      "name": "denoise"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "scheduler",
-     "name": "scheduler",
-     "type": "COMBO",
-     "widget": {
-      "name": "scheduler"
-     },
-     "link": null
+     "link": 15
     }
    ],
    "outputs": [
     {
-     "localized_name": "MODEL",
-     "name": "MODEL",
-     "type": "MODEL",
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
      "links": [
-      18
+      17
      ]
     },
     {
-     "localized_name": "SAMPLER",
-     "name": "SAMPLER",
-     "type": "SAMPLER",
+     "localized_name": "frame_count",
+     "name": "frame_count",
+     "type": "INT",
      "links": [
-      22
-     ]
-    },
-    {
-     "localized_name": "SIGMAS",
-     "name": "SIGMAS",
-     "type": "SIGMAS",
-     "links": [
-      23
+      43
      ]
     }
-   ],
-   "widgets_values": [
-    "Quality: 30 steps",
-    "none",
-    1,
-    0,
-    1,
-    "simple"
-   ],
-   "widgets_values_named": {
-    "preset": "Quality: 30 steps",
-    "turbo_lora": "none",
-    "lora_strength": 1,
-    "steps": 0,
-    "denoise": 1,
-    "scheduler": "simple"
-   }
+   ]
   },
   {
-   "id": 16,
-   "type": "RandomNoise",
+   "id": 19,
+   "type": "LatentUpscaleModelLoader",
    "pos": [
-    4825,
+    5300,
     105
    ],
    "size": [
     350,
-    100
+    75
    ],
    "flags": {},
    "order": 8,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "RandomNoise",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "noise_seed",
-     "name": "noise_seed",
-     "type": "INT",
-     "widget": {
-      "name": "noise_seed"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "NOISE",
-     "name": "NOISE",
-     "type": "NOISE",
-     "links": [
-      20
-     ]
-    }
-   ],
-   "title": "Change: seed",
-   "widgets_values": [
-    31927039415,
-    "fixed"
-   ],
-   "widgets_values_named": {
-    "noise_seed": 31927039415,
-    "control_after_generate": "fixed"
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 17,
-   "type": "BasicGuider",
-   "pos": [
-    4825,
-    305
-   ],
-   "size": [
-    350,
-    50
-   ],
-   "flags": {},
-   "order": 22,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "BasicGuider",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "model",
-     "name": "model",
-     "type": "MODEL",
-     "link": 18
-    },
-    {
-     "localized_name": "conditioning",
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 19
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "GUIDER",
-     "name": "GUIDER",
-     "type": "GUIDER",
-     "links": [
-      21
-     ]
-    }
-   ],
-   "title": "BasicGuider (H3 is CFG-distilled)"
-  },
-  {
-   "id": 18,
-   "type": "SamplerCustomAdvanced",
-   "pos": [
-    5300,
-    355
-   ],
-   "size": [
-    350,
-    125
-   ],
-   "flags": {},
-   "order": 23,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "SamplerCustomAdvanced",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "noise",
-     "name": "noise",
-     "type": "NOISE",
-     "link": 20
-    },
-    {
-     "localized_name": "guider",
-     "name": "guider",
-     "type": "GUIDER",
-     "link": 21
-    },
-    {
-     "localized_name": "sampler",
-     "name": "sampler",
-     "type": "SAMPLER",
-     "link": 22
-    },
-    {
-     "localized_name": "sigmas",
-     "name": "sigmas",
-     "type": "SIGMAS",
-     "link": 23
-    },
-    {
-     "localized_name": "latent_image",
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 24
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "output",
-     "name": "output",
-     "type": "LATENT",
-     "links": [
-      26,
-      44,
-      49
-     ]
-    },
-    {
-     "localized_name": "denoised_output",
-     "name": "denoised_output",
-     "type": "LATENT",
-     "links": null
-    }
-   ],
-   "color": "#50321f",
-   "bgcolor": "#764723"
-  },
-  {
-   "id": 19,
-   "type": "PrimitiveBoolean",
-   "pos": [
-    1300,
-    755
-   ],
-   "size": [
-    300,
-    75
-   ],
-   "flags": {},
-   "order": 9,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "value",
-     "name": "value",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "value"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "BOOLEAN",
-     "name": "BOOLEAN",
-     "type": "BOOLEAN",
-     "links": [
-      41
-     ]
-    }
-   ],
-   "title": "Change: Run hi-res pass",
-   "widgets_values": [
-    true
-   ],
-   "widgets_values_named": {
-    "value": true
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 20,
-   "type": "LatentUpscaleModelLoader",
-   "pos": [
-    5850,
-    755
-   ],
-   "size": [
-    350,
-    75
-   ],
-   "flags": {},
-   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1580,7 +1430,7 @@
      "name": "LATENT_UPSCALE_MODEL",
      "type": "LATENT_UPSCALE_MODEL",
      "links": [
-      25
+      16
      ]
     }
    ],
@@ -1594,18 +1444,18 @@
    "bgcolor": "#000"
   },
   {
-   "id": 21,
+   "id": 20,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    6325,
-    755
+    5775,
+    380
    ],
    "size": [
     375,
     125
    ],
    "flags": {},
-   "order": 24,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1617,13 +1467,13 @@
      "localized_name": "model",
      "name": "model",
      "type": "LATENT_UPSCALE_MODEL",
-     "link": 25
+     "link": 16
     },
     {
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 26
+     "link": 17
     },
     {
      "localized_name": "width",
@@ -1632,7 +1482,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 27
+     "link": 18
     },
     {
      "localized_name": "height",
@@ -1641,7 +1491,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 28
+     "link": 19
     }
    ],
    "outputs": [
@@ -1650,7 +1500,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      31
+      30
      ]
     }
    ],
@@ -1664,10 +1514,10 @@
    }
   },
   {
-   "id": 22,
+   "id": 21,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    6825,
+    6775,
     730
    ],
    "size": [
@@ -1675,7 +1525,7 @@
     275
    ],
    "flags": {},
-   "order": 27,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1688,19 +1538,19 @@
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 29
+     "link": 28
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 30
+     "link": 29
     },
     {
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 31
+     "link": 30
     },
     {
      "localized_name": "lock_first_frame",
@@ -1727,21 +1577,21 @@
      "widget": {
       "name": "enabled"
      },
-     "link": 41
+     "link": null
     },
     {
      "localized_name": "first_frame",
      "name": "first_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 32
+     "link": null
     },
     {
      "localized_name": "last_frame",
      "name": "last_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 58
+     "link": null
     }
    ],
    "outputs": [
@@ -1750,7 +1600,7 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      35
+      34
      ]
     },
     {
@@ -1758,26 +1608,26 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      40
+      39
      ]
     }
    ],
    "widgets_values": [
-    true,
+    false,
     true,
     true
    ],
    "widgets_values_named": {
-    "lock_first_frame": true,
+    "lock_first_frame": false,
     "freeze_audio": true,
     "enabled": true
    }
   },
   {
-   "id": 23,
+   "id": 22,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    6825,
+    6775,
     280
    ],
    "size": [
@@ -1785,7 +1635,7 @@
     350
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1805,7 +1655,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 33
+     "link": 32
     },
     {
      "localized_name": "preset",
@@ -1868,7 +1718,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      34
+      33
      ]
     },
     {
@@ -1876,7 +1726,7 @@
      "name": "SAMPLER",
      "type": "SAMPLER",
      "links": [
-      38
+      37
      ]
     },
     {
@@ -1884,7 +1734,7 @@
      "name": "SIGMAS",
      "type": "SIGMAS",
      "links": [
-      39
+      38
      ]
     }
    ],
@@ -1907,10 +1757,10 @@
    }
   },
   {
-   "id": 24,
+   "id": 23,
    "type": "RandomNoise",
    "pos": [
-    7525,
+    7475,
     105
    ],
    "size": [
@@ -1918,7 +1768,7 @@
     100
    ],
    "flags": {},
-   "order": 11,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1942,27 +1792,27 @@
      "name": "NOISE",
      "type": "NOISE",
      "links": [
-      36
+      35
      ]
     }
    ],
    "title": "Change: Hi-res seed",
    "widgets_values": [
-    31927039416,
+    20261209,
     "fixed"
    ],
    "widgets_values_named": {
-    "noise_seed": 31927039416,
+    "noise_seed": 20261209,
     "control_after_generate": "fixed"
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
   },
   {
-   "id": 25,
+   "id": 24,
    "type": "BasicGuider",
    "pos": [
-    7525,
+    7475,
     305
    ],
    "size": [
@@ -1970,7 +1820,7 @@
     50
    ],
    "flags": {},
-   "order": 29,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1982,13 +1832,13 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 34
+     "link": 33
     },
     {
      "localized_name": "conditioning",
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 35
+     "link": 34
     }
    ],
    "outputs": [
@@ -1997,16 +1847,17 @@
      "name": "GUIDER",
      "type": "GUIDER",
      "links": [
-      37
+      36
      ]
     }
-   ]
+   ],
+   "title": "BasicGuider (H3 is CFG-distilled)"
   },
   {
-   "id": 26,
+   "id": 25,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    8000,
+    7950,
     355
    ],
    "size": [
@@ -2014,7 +1865,7 @@
     125
    ],
    "flags": {},
-   "order": 31,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2026,31 +1877,31 @@
      "localized_name": "noise",
      "name": "noise",
      "type": "NOISE",
-     "link": 36
+     "link": 35
     },
     {
      "localized_name": "guider",
      "name": "guider",
      "type": "GUIDER",
-     "link": 37
+     "link": 36
     },
     {
      "localized_name": "sampler",
      "name": "sampler",
      "type": "SAMPLER",
-     "link": 38
+     "link": 37
     },
     {
      "localized_name": "sigmas",
      "name": "sigmas",
      "type": "SIGMAS",
-     "link": 39
+     "link": 38
     },
     {
      "localized_name": "latent_image",
      "name": "latent_image",
      "type": "LATENT",
-     "link": 40
+     "link": 39
     }
    ],
    "outputs": [
@@ -2059,7 +1910,7 @@
      "name": "output",
      "type": "LATENT",
      "links": [
-      42
+      40
      ]
     },
     {
@@ -2074,56 +1925,11 @@
    "bgcolor": "#764723"
   },
   {
-   "id": 27,
+   "id": 26,
    "type": "VAEDecode",
    "pos": [
-    8550,
-    255
-   ],
-   "size": [
-    250,
-    50
-   ],
-   "flags": {},
-   "order": 32,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "VAEDecode",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "samples",
-     "name": "samples",
-     "type": "LATENT",
-     "link": 42
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 43
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "IMAGE",
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      46
-     ]
-    }
-   ],
-   "title": "Decode hi-res"
-  },
-  {
-   "id": 28,
-   "type": "VAEDecodeAudio",
-   "pos": [
-    8550,
-    405
+    8500,
+    105
    ],
    "size": [
     250,
@@ -2134,246 +1940,6 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "VAEDecodeAudio",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "samples",
-     "name": "samples",
-     "type": "LATENT",
-     "link": 44
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 45
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "AUDIO",
-     "name": "AUDIO",
-     "type": "AUDIO",
-     "links": [
-      47,
-      52
-     ]
-    }
-   ]
-  },
-  {
-   "id": 29,
-   "type": "CreateVideo",
-   "pos": [
-    8950,
-    255
-   ],
-   "size": [
-    300,
-    175
-   ],
-   "flags": {},
-   "order": 33,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "CreateVideo",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "link": 46
-    },
-    {
-     "localized_name": "fps",
-     "name": "fps",
-     "type": "FLOAT",
-     "widget": {
-      "name": "fps"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "audio",
-     "name": "audio",
-     "shape": 7,
-     "type": "AUDIO",
-     "link": 47
-    },
-    {
-     "localized_name": "bit_depth",
-     "name": "bit_depth",
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "bit_depth"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "color_space",
-     "name": "color_space",
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "color_space"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "chroma_subsampling",
-     "name": "chroma_subsampling",
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "chroma_subsampling"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "codec",
-     "name": "codec",
-     "shape": 7,
-     "type": "COMBO",
-     "widget": {
-      "name": "codec"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "VIDEO",
-     "name": "VIDEO",
-     "type": "VIDEO",
-     "links": [
-      48
-     ]
-    }
-   ],
-   "widgets_values": [
-    24,
-    "auto",
-    "sRGB",
-    "auto",
-    "none"
-   ],
-   "widgets_values_named": {
-    "fps": 24,
-    "bit_depth": "auto",
-    "color_space": "sRGB",
-    "chroma_subsampling": "auto",
-    "codec": "none"
-   }
-  },
-  {
-   "id": 30,
-   "type": "SaveVideo",
-   "pos": [
-    9375,
-    105
-   ],
-   "size": [
-    425,
-    125
-   ],
-   "flags": {},
-   "order": 34,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "video",
-     "name": "video",
-     "type": "VIDEO",
-     "link": 48
-    },
-    {
-     "localized_name": "filename_prefix",
-     "name": "filename_prefix",
-     "type": "STRING",
-     "widget": {
-      "name": "filename_prefix"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "format",
-     "name": "format",
-     "type": "COMFY_DYNAMICCOMBO_V3",
-     "widget": {
-      "name": "format"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "codec",
-     "name": "format.codec",
-     "type": "COMFY_DYNAMICCOMBO_V3",
-     "widget": {
-      "name": "format.codec"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "codec",
-     "name": "codec",
-     "shape": 7,
-     "type": "COMFY_DYNAMICCOMBO_V3",
-     "widget": {
-      "name": "codec"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "video",
-     "name": "video",
-     "type": "VIDEO",
-     "links": null
-    }
-   ],
-   "title": "Save hi-res video",
-   "widgets_values": [
-    "h3_pro_examples/paris_carriage",
-    "auto",
-    "auto",
-    "auto"
-   ],
-   "widgets_values_named": {
-    "filename_prefix": "h3_pro_examples/paris_carriage",
-    "format": "auto",
-    "format.codec": "auto",
-    "codec": "auto"
-   },
-   "color": "#52282b",
-   "bgcolor": "#71373b"
-  },
-  {
-   "id": 31,
-   "type": "VAEDecode",
-   "pos": [
-    8550,
-    555
-   ],
-   "size": [
-    275,
-    50
-   ],
-   "flags": {},
-   "order": 26,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
@@ -2382,13 +1948,13 @@
      "localized_name": "samples",
      "name": "samples",
      "type": "LATENT",
-     "link": 49
+     "link": 40
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 50
+     "link": 41
     }
    ],
    "outputs": [
@@ -2397,25 +1963,89 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      51
+      42
+     ]
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "type": "ImageFromBatch",
+   "pos": [
+    8875,
+    105
+   ],
+   "size": [
+    300,
+    125
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 42
+    },
+    {
+     "localized_name": "batch_index",
+     "name": "batch_index",
+     "type": "INT",
+     "widget": {
+      "name": "batch_index"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "length",
+     "name": "length",
+     "type": "INT",
+     "widget": {
+      "name": "length"
+     },
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      44
      ]
     }
    ],
-   "title": "Decode pass 1 (for comparison)"
+   "title": "Image From Batch (trim)",
+   "widgets_values": [
+    0,
+    1
+   ],
+   "widgets_values_named": {
+    "batch_index": 0,
+    "length": 1
+   }
   },
   {
-   "id": 32,
+   "id": 28,
    "type": "CreateVideo",
    "pos": [
-    8950,
-    530
+    9300,
+    105
    ],
    "size": [
     300,
     175
    ],
    "flags": {},
-   "order": 28,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2427,7 +2057,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 51
+     "link": 44
     },
     {
      "localized_name": "fps",
@@ -2443,7 +2073,7 @@
      "name": "audio",
      "shape": 7,
      "type": "AUDIO",
-     "link": 52
+     "link": 45
     },
     {
      "localized_name": "bit_depth",
@@ -2492,7 +2122,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      53
+      46
      ]
     }
    ],
@@ -2512,18 +2142,18 @@
    }
   },
   {
-   "id": 33,
+   "id": 29,
    "type": "SaveVideo",
    "pos": [
-    9375,
-    680
+    9725,
+    105
    ],
    "size": [
     425,
     125
    ],
    "flags": {},
-   "order": 30,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2534,7 +2164,7 @@
      "localized_name": "video",
      "name": "video",
      "type": "VIDEO",
-     "link": 53
+     "link": 46
     },
     {
      "localized_name": "filename_prefix",
@@ -2582,15 +2212,15 @@
      "links": null
     }
    ],
-   "title": "Save pass 1",
+   "title": "Save video",
    "widgets_values": [
-    "h3_pro_examples/paris_carriage_pass1",
+    "h3_pro_examples/knight_hires",
     "auto",
     "auto",
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "h3_pro_examples/paris_carriage_pass1",
+    "filename_prefix": "h3_pro_examples/knight_hires",
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
@@ -2599,391 +2229,419 @@
    "bgcolor": "#71373b"
   },
   {
-   "id": 34,
-   "type": "LoadImage",
+   "id": 30,
+   "type": "GetImageSize",
    "pos": [
-    825,
-    580
+    1750,
+    425
    ],
    "size": [
-    350,
-    375
+    275,
+    125
    ],
    "flags": {},
    "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "LoadImage",
+    "Node name for S&R": "GetImageSize",
     "cnr_id": "comfy-core"
    },
    "inputs": [
     {
      "localized_name": "image",
      "name": "image",
-     "type": "COMBO",
+     "type": "IMAGE",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "localized_name": "batch_size",
+     "name": "batch_size",
+     "type": "INT",
+     "links": [
+      49
+     ]
+    }
+   ],
+   "title": "Count video frames",
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 31,
+   "type": "ComfyMathExpression",
+   "pos": [
+    2150,
+    425
+   ],
+   "size": [
+    325,
+    200
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "localized_name": "expression",
+     "name": "expression",
+     "type": "STRING",
      "widget": {
-      "name": "image"
+      "name": "expression"
      },
+     "link": null
+    },
+    {
+     "localized_name": "values",
+     "name": "values",
+     "type": "COMFY_AUTOGROW_V3",
+     "link": null
+    },
+    {
+     "localized_name": "values.a",
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "link": 49
+    },
+    {
+     "localized_name": "values.b",
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
      "link": null
     }
    ],
    "outputs": [
     {
-     "localized_name": "IMAGE",
-     "name": "IMAGE",
-     "type": "IMAGE",
+     "localized_name": "FLOAT",
+     "name": "FLOAT",
+     "type": "FLOAT",
      "links": [
-      54
+      50
      ]
     },
     {
-     "localized_name": "MASK",
-     "name": "MASK",
-     "type": "MASK",
+     "localized_name": "INT",
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "localized_name": "BOOL",
+     "name": "BOOL",
+     "type": "BOOLEAN",
      "links": null
     }
    ],
-   "title": "Change: Last frame",
+   "title": "Seconds at 24 fps",
    "widgets_values": [
-    "paris_carriage_1950_last.jpg",
-    "image"
+    "a / 24"
    ],
    "widgets_values_named": {
-    "image": "paris_carriage_1950_last.jpg",
-    "upload": "image"
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 35,
-   "type": "PreviewImage",
-   "pos": [
-    1775,
-    555
-   ],
-   "size": [
-    350,
-    300
-   ],
-   "flags": {},
-   "order": 18,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewImage",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "link": 55
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "links": null
-    }
-   ],
-   "title": "Fitted last frame",
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
+    "expression": "a / 24"
+   }
   }
  ],
  "links": [
   [
-   1,
+   4,
+   11,
+   0,
+   10,
+   0,
+   "STRING"
+  ],
+  [
+   5,
+   11,
+   0,
+   17,
+   2,
+   "STRING"
+  ],
+  [
+   6,
    3,
    0,
    4,
-   5,
-   "IMAGE"
+   0,
+   "VIDEO"
   ],
   [
-   2,
+   7,
    4,
    0,
    5,
-   0,
+   5,
    "IMAGE"
   ],
   [
    8,
-   7,
+   4,
    0,
-   8,
+   6,
    0,
-   "STRING"
+   "IMAGE"
   ],
   [
    9,
-   11,
-   0,
-   14,
-   0,
-   "CLIP"
+   5,
+   2,
+   6,
+   2,
+   "INT"
   ],
   [
    10,
-   12,
-   0,
-   14,
-   1,
-   "VAE"
+   5,
+   3,
+   6,
+   3,
+   "INT"
   ],
   [
    11,
-   7,
+   6,
    0,
-   14,
-   2,
-   "STRING"
+   18,
+   0,
+   "IMAGE"
   ],
   [
    12,
-   4,
-   2,
-   14,
-   3,
-   "INT"
+   15,
+   0,
+   18,
+   1,
+   "VAE"
   ],
   [
    13,
    4,
+   1,
+   18,
    3,
-   14,
-   4,
-   "INT"
+   "AUDIO"
   ],
   [
    14,
+   16,
+   0,
+   18,
    4,
+   "VAE"
+  ],
+  [
+   15,
    4,
-   14,
+   2,
+   18,
    5,
-   "INT"
-  ],
-  [
-   15,
-   4,
-   0,
-   14,
-   8,
-   "IMAGE"
+   "FLOAT"
   ],
   [
    16,
-   9,
-   0,
-   10,
-   0,
-   "MODEL"
-  ],
-  [
-   17,
-   10,
-   0,
-   15,
-   0,
-   "MODEL"
-  ],
-  [
-   18,
-   15,
-   0,
-   17,
-   0,
-   "MODEL"
-  ],
-  [
    19,
-   14,
    0,
-   17,
-   1,
-   "CONDITIONING"
-  ],
-  [
    20,
-   16,
-   0,
-   18,
-   0,
-   "NOISE"
-  ],
-  [
-   21,
-   17,
-   0,
-   18,
-   1,
-   "GUIDER"
-  ],
-  [
-   22,
-   15,
-   1,
-   18,
-   2,
-   "SAMPLER"
-  ],
-  [
-   23,
-   15,
-   2,
-   18,
-   3,
-   "SIGMAS"
-  ],
-  [
-   24,
-   14,
-   1,
-   18,
-   4,
-   "LATENT"
-  ],
-  [
-   25,
-   20,
-   0,
-   21,
    0,
    "LATENT_UPSCALE_MODEL"
   ],
   [
-   26,
+   17,
    18,
    0,
-   21,
+   20,
    1,
    "LATENT"
   ],
   [
-   27,
-   4,
+   18,
+   5,
    6,
-   21,
+   20,
    2,
    "INT"
   ],
   [
-   28,
-   4,
+   19,
+   5,
    7,
-   21,
+   20,
    3,
    "INT"
   ],
   [
-   29,
+   23,
    14,
    0,
-   22,
+   17,
    0,
-   "CONDITIONING"
+   "CLIP"
   ],
   [
-   30,
-   12,
+   24,
+   15,
    0,
-   22,
+   17,
    1,
    "VAE"
   ],
   [
-   31,
+   25,
+   5,
+   2,
+   17,
+   3,
+   "INT"
+  ],
+  [
+   26,
+   5,
+   3,
+   17,
+   4,
+   "INT"
+  ],
+  [
+   27,
+   5,
+   4,
+   17,
+   5,
+   "INT"
+  ],
+  [
+   28,
+   17,
+   0,
    21,
    0,
-   22,
+   "CONDITIONING"
+  ],
+  [
+   29,
+   15,
+   0,
+   21,
+   1,
+   "VAE"
+  ],
+  [
+   30,
+   20,
+   0,
+   21,
    2,
    "LATENT"
   ],
   [
+   31,
+   12,
+   0,
+   13,
+   0,
+   "MODEL"
+  ],
+  [
    32,
-   4,
-   8,
+   13,
+   0,
    22,
-   6,
-   "IMAGE"
+   0,
+   "MODEL"
   ],
   [
    33,
-   10,
+   22,
    0,
-   23,
+   24,
    0,
    "MODEL"
   ],
   [
    34,
+   21,
+   0,
+   24,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   35,
    23,
    0,
    25,
    0,
-   "MODEL"
-  ],
-  [
-   35,
-   22,
-   0,
-   25,
-   1,
-   "CONDITIONING"
+   "NOISE"
   ],
   [
    36,
    24,
    0,
-   26,
-   0,
-   "NOISE"
-  ],
-  [
-   37,
    25,
-   0,
-   26,
    1,
    "GUIDER"
   ],
   [
-   38,
-   23,
+   37,
+   22,
    1,
-   26,
+   25,
    2,
    "SAMPLER"
   ],
   [
-   39,
-   23,
+   38,
+   22,
    2,
-   26,
+   25,
    3,
    "SIGMAS"
   ],
   [
-   40,
-   22,
+   39,
+   21,
    1,
-   26,
+   25,
    4,
    "LATENT"
   ],
   [
-   41,
-   19,
+   40,
+   25,
    0,
-   22,
-   5,
-   "BOOLEAN"
+   26,
+   0,
+   "LATENT"
+  ],
+  [
+   41,
+   15,
+   0,
+   26,
+   1,
+   "VAE"
   ],
   [
    42,
@@ -2991,175 +2649,103 @@
    0,
    27,
    0,
-   "LATENT"
+   "IMAGE"
   ],
   [
    43,
-   12,
-   0,
-   27,
+   18,
    1,
-   "VAE"
+   27,
+   2,
+   "INT"
   ],
   [
    44,
-   18,
+   27,
    0,
    28,
    0,
-   "LATENT"
+   "IMAGE"
   ],
   [
    45,
-   13,
-   0,
-   28,
+   4,
    1,
-   "VAE"
-  ],
-  [
-   46,
-   27,
-   0,
-   29,
-   0,
-   "IMAGE"
-  ],
-  [
-   47,
    28,
-   0,
-   29,
    2,
    "AUDIO"
   ],
   [
-   49,
-   18,
-   0,
-   31,
-   0,
-   "LATENT"
-  ],
-  [
-   50,
-   12,
-   0,
-   31,
-   1,
-   "VAE"
-  ],
-  [
-   51,
-   31,
-   0,
-   32,
-   0,
-   "IMAGE"
-  ],
-  [
-   52,
-   28,
-   0,
-   32,
+   20,
+   5,
    2,
-   "AUDIO"
-  ],
-  [
-   54,
-   34,
-   0,
-   4,
-   6,
-   "IMAGE"
-  ],
-  [
-   55,
-   4,
-   1,
-   35,
-   0,
-   "IMAGE"
-  ],
-  [
-   57,
-   4,
-   1,
-   14,
-   9,
-   "IMAGE"
-  ],
-  [
-   58,
-   4,
-   9,
-   22,
-   7,
-   "IMAGE"
-  ],
-  [
-   4,
-   4,
-   2,
-   7,
+   11,
    1,
    "INT"
   ],
   [
+   21,
+   5,
+   3,
+   11,
+   2,
+   "INT"
+  ],
+  [
+   22,
    5,
    4,
-   3,
-   7,
-   2,
-   "INT"
-  ],
-  [
-   6,
-   4,
-   4,
-   7,
+   11,
    3,
    "INT"
   ],
   [
    3,
-   4,
+   8,
    0,
-   7,
-   19,
-   "IMAGE"
-  ],
-  [
-   56,
-   4,
-   1,
-   7,
-   20,
-   "IMAGE"
-  ],
-  [
-   7,
-   6,
-   0,
-   7,
+   11,
    23,
    "CLIP"
   ],
   [
-   48,
-   29,
+   46,
+   28,
    0,
-   30,
+   29,
    0,
    "VIDEO"
   ],
   [
-   53,
-   32,
+   47,
+   3,
    0,
-   33,
-   0,
+   11,
+   25,
    "VIDEO"
+  ],
+  [
+   48,
+   4,
+   0,
+   30,
+   0,
+   "IMAGE"
+  ],
+  [
+   49,
+   30,
+   2,
+   31,
+   2,
+   "INT"
+  ],
+  [
+   50,
+   31,
+   0,
+   5,
+   1,
+   "FLOAT"
   ]
  ],
  "groups": [
@@ -3170,19 +2756,19 @@
     0,
     0,
     725,
-    1225
+    1150
    ],
    "color": "#b58b2a",
    "flags": {}
   },
   {
    "id": 2,
-   "title": "1. Your frames & timing",
+   "title": "1. Finished video & timing",
    "bounding": [
     775,
     0,
-    1400,
-    1050
+    2250,
+    775
    ],
    "color": "#5b6b7d",
    "flags": {}
@@ -3191,21 +2777,45 @@
    "id": 3,
    "title": "2. Your idea & the full prompt",
    "bounding": [
-    2275,
+    3125,
     0,
-    1700,
-    1150
+    1575,
+    1050
+   ],
+   "color": "#5b6b7d",
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "Optional local writer",
+   "bounding": [
+    2550,
+    850,
+    475,
+    300
+   ],
+   "color": "#3f9e8c",
+   "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "3. Encode & upscale",
+   "bounding": [
+    4800,
+    0,
+    1400,
+    775
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 5,
-   "title": "3. Generate at 768p",
+   "title": "4. Refine (Turbo, 4 steps)",
    "bounding": [
-    4075,
+    6250,
     0,
-    1625,
+    2100,
     1150
    ],
    "color": "#5b6b7d",
@@ -3215,8 +2825,8 @@
    "id": 4,
    "title": "Models",
    "bounding": [
-    4075,
-    1350,
+    6250,
+    1800,
     1600,
     875
    ],
@@ -3225,38 +2835,14 @@
   },
   {
    "id": 6,
-   "title": "4. Optional hi-res pass",
+   "title": "5. Decode, trim & save",
    "bounding": [
-    5800,
+    8450,
     0,
-    2600,
-    1100
+    1750,
+    675
    ],
    "color": "#5b6b7d",
-   "flags": {}
-  },
-  {
-   "id": 7,
-   "title": "5. Review & save",
-   "bounding": [
-    8500,
-    0,
-    1350,
-    1250
-   ],
-   "color": "#5b6b7d",
-   "flags": {}
-  },
-  {
-   "id": 8,
-   "title": "Optional local writer",
-   "bounding": [
-    1725,
-    1125,
-    450,
-    300
-   ],
-   "color": "#3f9e8c",
    "flags": {}
   }
  ],
@@ -3272,47 +2858,35 @@
   "favoritedWidgets": {
    "favorites": [
     {
-     "nodeId": "7",
+     "nodeId": "3",
+     "widgetName": "file"
+    },
+    {
+     "nodeId": "11",
      "widgetName": "provider"
     },
     {
-     "nodeId": "3",
-     "widgetName": "image"
-    },
-    {
-     "nodeId": "34",
-     "widgetName": "image"
-    },
-    {
-     "nodeId": "7",
+     "nodeId": "11",
      "widgetName": "idea"
     },
     {
-     "nodeId": "7",
+     "nodeId": "11",
      "widgetName": "dialogue"
     },
     {
-     "nodeId": "7",
-     "widgetName": "camera"
+     "nodeId": "11",
+     "widgetName": "music"
     },
     {
-     "nodeId": "7",
-     "widgetName": "motion"
+     "nodeId": "5",
+     "widgetName": "hires_scale"
     },
     {
-     "nodeId": "7",
-     "widgetName": "sound"
+     "nodeId": "22",
+     "widgetName": "denoise"
     },
     {
-     "nodeId": "4",
-     "widgetName": "seconds"
-    },
-    {
-     "nodeId": "19",
-     "widgetName": "value"
-    },
-    {
-     "nodeId": "16",
+     "nodeId": "23",
      "widgetName": "noise_seed"
     }
    ]
@@ -3320,13 +2894,8 @@
   "minimax_h3_pro_samples": [
    {
     "nodeId": 3,
-    "widget": "image",
-    "file": "media/paris_carriage_1950_first.jpg"
-   },
-   {
-    "nodeId": 34,
-    "widget": "image",
-    "file": "media/paris_carriage_1950_last.jpg"
+    "widget": "file",
+    "file": "media/knight_turbo.mp4"
    }
   ]
  },

@@ -2,8 +2,8 @@
 
   1. the pack imported cleanly (server log)
   2. every node the pack defines is registered (/object_info)
-  3. every node type the example workflows use exists, apart from frontend-only notes and nodes from other packs
-     that compat.json lists, and each example node's inputs and saved widget values fit that node's schema
+  3. the template browser lists each example once, and its nodes match their schemas, apart from frontend-only
+     notes and nodes from other packs that compat.json lists
   4. the pack's web scripts are served
   5. the smoke prompts in compat.json run and return their text reports
 
@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from collections import Counter
 from pathlib import Path
 
 FRONTEND_ONLY = {"Note", "MarkdownNote", "Reroute", "PrimitiveNode"}
@@ -154,7 +155,19 @@ def main():
     def from_other_pack(t):
         return t in external or (ext_prefixes and t.startswith(ext_prefixes))
 
-    for wf in sorted((pack / cfg.get("examples_dir", "examples")).glob("*.json")):
+    folder = pack / cfg.get("examples_dir", "example_workflows")
+    workflows = sorted(folder.glob("*.json"))
+    _, body = get(url + "/api/workflow_templates")
+    listed = Counter(json.loads(body).get(name, []))
+    expected = Counter(wf.stem for wf in workflows)
+    if not workflows:
+        fail(f"No workflow templates found in {folder}")
+    for template in expected - listed:
+        fail(f"ComfyUI did not list {name}/{template} in the template browser")
+    for template in listed - expected:
+        fail(f"ComfyUI listed an extra or duplicate template for {name}: {template}")
+
+    for wf in workflows:
         try:
             workflow = json.loads(wf.read_text(encoding="utf8"))
             types = node_types(workflow)

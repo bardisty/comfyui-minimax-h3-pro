@@ -1,6 +1,6 @@
 // Copies an example's sample media (photos, video clips, a recording) into ComfyUI's input folder as the example
 // opens, so its Load Image, Load Video and Load Audio nodes find their files on the first run. The pack ships the
-// media in examples/media/, and ComfyUI serves the pack's examples folder at /api/workflow_templates/<pack folder>/.
+// media in example_workflows/media/, and ComfyUI serves the template folder at /api/workflow_templates/<pack folder>/.
 // Each example lists its samples in extra.minimax_h3_pro_samples, one entry per loader node:
 //   {"nodeId": 3, "widget": "file", "file": "media/knight_turbo.mp4"}
 // The file goes straight into input/, and the widget holds its name. An entry is skipped once its widget names
@@ -112,7 +112,7 @@ async function prepareSamples(graph, samples) {
   }
   if (failed.length) {
     toast?.add({ severity: "warn", summary: "MiniMax H3 Pro",
-      detail: `Couldn't copy ${describe(inOrder(failed))} into ComfyUI/input/. The pack has the samples in examples/media/.`,
+      detail: `Couldn't copy ${describe(inOrder(failed))} into ComfyUI/input/. The pack has the samples in example_workflows/media/.`,
       life: 10000 });
   }
 }

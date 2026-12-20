@@ -1,8 +1,8 @@
 {
- "id": "e1496938-0b6b-4a95-b252-36aeca589f74",
+ "id": "a09912e2-700a-462f-adb0-920246d53536",
  "revision": 0,
- "last_node_id": 40,
- "last_link_id": 72,
+ "last_node_id": 33,
+ "last_link_id": 53,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     625,
-    1075
+    975
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Start here",
    "widgets_values": [
-    "## Keep faces through a cut\n\n**Queue the example as it is.** One ship photo becomes a shot of a couple, then a close-up of the woman smiling. The photo and prompt are included. See **Models** below group 4 for the eight files. No API key, local prompt writer or other node pack is required.\n\n### Check the faces in group 2\n\nH3-Image makes two views of each person. The first frame is picture 1. Pictures 2 and 3 show the man. Pictures 4 and 5 show the woman.\n\nTurn **Render the video** off and queue to check just the portraits. If a face looks wrong, change that person's **seed** and queue again. Turn **Render the video** back on when you're happy with both pairs.\n\n### Where is the included prompt?\n\nGroup 3 shows the short **idea**, one line of **dialogue** and **reference_notes** that tell the writer who's who. Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** To see the full text without sampling video, leave **Render the video** on, mute both red **Save** nodes with **Ctrl+M** and queue. Unmute both to render. Turn off **Run hi-res pass** in group 1 to save just the first pass.\n\n### Try another cut\n\nChoose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup. Clear **dialogue** and try this **idea**.\n\n> She points out to sea. Cut to the man in close-up as he lowers his pipe and follows her gaze.\n\nFor your own photo, update **subject** on each reference node. Connect each view to the same picture number on both video and prompt nodes. Update **reference_notes** if you change the order or turn a view off.\n\nOpening this example copies [the ship photo](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) into `ComfyUI/input/`. Australian National Maritime Museum, 1927 to 1939, Flickr Commons. No known copyright restrictions.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Animate an old photo\n\n**Queue the example as it is.** The ship photo and prompt are included. You need the six files in **Models** and no other node packs. No API key or local prompt model is needed.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the idea and one line of dialogue we gave Claude along with the photo.\n2. **The green Prompt preview is blank until you queue.** Leave **provider** on **included example prompt** to see the full text Claude wrote.\n3. To preview without rendering, mute both red **Save** nodes with **Ctrl+M** and queue once. Unmute them to render.\n\nTo try another take, change the **seed** in group 3. Turn off **Run hi-res pass** to save just the first pass. Both passes took about 14 minutes on an RTX 5080.\n\n### Make your own scene\n\nChoose a **provider** on **Context-IR Prompt** before changing the photo, direction or duration.\n\n- **claude** sends your photo and text to Anthropic and charges for a new prompt.\n- **local LLM (llm input)** keeps them on your machine. See **Models** for setup.\n\nTry a photo of your own. Clear **idea** and **dialogue** and leave **enhance** on. The writer suggests natural motion. For speech, add one line to **dialogue**.\n\n### How it works\n\n**Canvas & Timing** fits the photo to 960x768 and snaps 5 seconds to 124 frames. **Image to Video** locks frame 0 to the photo. Pass 1 takes 30 steps. **Hi-Res Pass** refines the picture at 1.5x in 4 Turbo steps and keeps the audio.\n\nOpening this example copies [the ship photo](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/example_workflows/media/ship_deck_couple_1930s.jpg) into `ComfyUI/input/`. Australian National Maritime Museum, 1927 to 1939, Flickr Commons. No known copyright restrictions.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Keep faces through a cut\n\n**Queue the example as it is.** One ship photo becomes a shot of a couple, then a close-up of the woman smiling. The photo and prompt are included. See **Models** below group 4 for the eight files. No API key, local prompt writer or other node pack is required.\n\n### Check the faces in group 2\n\nH3-Image makes two views of each person. The first frame is picture 1. Pictures 2 and 3 show the man. Pictures 4 and 5 show the woman.\n\nTurn **Render the video** off and queue to check just the portraits. If a face looks wrong, change that person's **seed** and queue again. Turn **Render the video** back on when you're happy with both pairs.\n\n### Where is the included prompt?\n\nGroup 3 shows the short **idea**, one line of **dialogue** and **reference_notes** that tell the writer who's who. Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** To see the full text without sampling video, leave **Render the video** on, mute both red **Save** nodes with **Ctrl+M** and queue. Unmute both to render. Turn off **Run hi-res pass** in group 1 to save just the first pass.\n\n### Try another cut\n\nChoose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup. Clear **dialogue** and try this **idea**.\n\n> She points out to sea. Cut to the man in close-up as he lowers his pipe and follows her gaze.\n\nFor your own photo, update **subject** on each reference node. Connect each view to the same picture number on both video and prompt nodes. Update **reference_notes** if you change the order or turn a view off.\n\nOpening this example copies [the ship photo](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/examples/media/ship_deck_couple_1930s.jpg) into `ComfyUI/input/`. Australian National Maritime Museum, 1927 to 1939, Flickr Commons. No known copyright restrictions.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Animate an old photo\n\n**Queue the example as it is.** The ship photo and prompt are included. You need the six files in **Models** and no other node packs. No API key or local prompt model is needed.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the idea and one line of dialogue we gave Claude along with the photo.\n2. **The green Prompt preview is blank until you queue.** Leave **provider** on **included example prompt** to see the full text Claude wrote.\n3. To preview without rendering, mute both red **Save** nodes with **Ctrl+M** and queue once. Unmute them to render.\n\nTo try another take, change the **seed** in group 3. Turn off **Run hi-res pass** to save just the first pass. Both passes took about 14 minutes on an RTX 5080.\n\n### Make your own scene\n\nChoose a **provider** on **Context-IR Prompt** before changing the photo, direction or duration.\n\n- **claude** sends your photo and text to Anthropic and charges for a new prompt.\n- **local LLM (llm input)** keeps them on your machine. See **Models** for setup.\n\nTry a photo of your own. Clear **idea** and **dialogue** and leave **enhance** on. The writer suggests natural motion. For speech, add one line to **dialogue**.\n\n### How it works\n\n**Canvas & Timing** fits the photo to 960x768 and snaps 5 seconds to 124 frames. **Image to Video** locks frame 0 to the photo. Pass 1 takes 30 steps. **Hi-Res Pass** refines the picture at 1.5x in 4 Turbo steps and keeps the audio.\n\nOpening this example copies [the ship photo](https://github.com/bardisty/comfyui-minimax-h3-pro/raw/main/example_workflows/media/ship_deck_couple_1930s.jpg) into `ComfyUI/input/`. Australian National Maritime Museum, 1927 to 1939, Flickr Commons. No known copyright restrictions.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -36,12 +36,12 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    5725,
-    1705
+    4125,
+    1455
    ],
    "size": [
     575,
-    800
+    650
    ],
    "flags": {},
    "order": 1,
@@ -52,10 +52,10 @@
    "outputs": [],
    "title": "Models",
    "widgets_values": [
-    "## Models\n\nH3 needs minimax_h3_ref2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The character references need minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image). They use the same text encoder as H3.\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n[Photo Finish](https://github.com/bardisty/comfyui-photo-finish) can score the generated faces against the photo. This is optional.\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. Anthropic receives your text, the photo and the connected views. Writing the included prompt cost about $0.18.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Select **Local prompt LLM** below group 3 and press **Ctrl+B**. Keep the 32B text encoder for H3.\n\nChoose the matching **provider** on **Context-IR Prompt**. To edit by hand, paste the full text from **Prompt** into **idea** and edit it there. The node recognizes a finished prompt and skips the writer."
+    "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. The original ship prompt cost about $0.07.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Enable **Local prompt LLM** in group 2 with **Ctrl+B**. Keep the 32B text encoder for H3.\n\nSelect the matching **provider** on **Context-IR Prompt**."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nH3 needs minimax_h3_ref2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3). The character references need minimax_h3_image_pruned_int8_convrot in `diffusion_models/` and minimax_h3_image_vae_fp16 in `vae/`, from [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image). They use the same text encoder as H3.\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n[Photo Finish](https://github.com/bardisty/comfyui-photo-finish) can score the generated faces against the photo. This is optional.\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. Anthropic receives your text, the photo and the connected views. Writing the included prompt cost about $0.18.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Select **Local prompt LLM** below group 3 and press **Ctrl+B**. Keep the 32B text encoder for H3.\n\nChoose the matching **provider** on **Context-IR Prompt**. To edit by hand, paste the full text from **Prompt** into **idea** and edit it there. The node recognizes a finished prompt and skips the writer."
+    "text": "## Models\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\n### Optional prompt writers\n\nSkip these for the included example prompt.\n\n- **Claude** uses an API key in `ComfyUI/user/anthropic_api_key.txt`. The original ship prompt cost about $0.07.\n- **Local LLM** uses [qwen3vl_8b_fp8_scaled](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `text_encoders/`. Enable **Local prompt LLM** in group 2 with **Ctrl+B**. Keep the 32B text encoder for H3.\n\nSelect the matching **provider** on **Context-IR Prompt**."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -96,9 +96,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      1,
-      54,
-      59
+      1
      ]
     },
     {
@@ -132,7 +130,7 @@
     425
    ],
    "flags": {},
-   "order": 15,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -285,14 +283,14 @@
    "title": "Change: Canvas & Timing (H3 Pro)",
    "widgets_values": [
     "768p (native, best)",
-    6,
+    5,
     "crop to fill",
     "16:9",
     1.5
    ],
    "widgets_values_named": {
     "resolution": "768p (native, best)",
-    "seconds": 6,
+    "seconds": 5,
     "fit": "crop to fill",
     "aspect_without_image": "16:9",
     "hires_scale": 1.5
@@ -312,7 +310,7 @@
     300
    ],
    "flags": {},
-   "order": 19,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -343,11 +341,11 @@
    "id": 6,
    "type": "CLIPLoader",
    "pos": [
-    3925,
-    1360
+    2325,
+    230
    ],
    "size": [
-    375,
+    350,
     125
    ],
    "flags": {},
@@ -423,22 +421,22 @@
    "id": 7,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    3925,
+    2800,
     105
    ],
    "size": [
-    725,
-    950
+    500,
+    825
    ],
    "flags": {},
-   "order": 23,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "MiniMaxH3ProContextIR",
     "cnr_id": "minimax-h3-pro",
-    "h3pro_example": "02",
-    "h3pro_preview_height": 105
+    "h3pro_example": "01",
+    "h3pro_preview_height": 90
    },
    "inputs": [
     {
@@ -601,7 +599,7 @@
      "widget": {
       "name": "enabled"
      },
-     "link": 72
+     "link": null
     },
     {
      "localized_name": "first_frame",
@@ -625,34 +623,6 @@
     {
      "localized_name": "picture_2",
      "name": "character_refs.picture_2",
-     "shape": 7,
-     "type": "IMAGE",
-     "link": 64
-    },
-    {
-     "localized_name": "picture_3",
-     "name": "character_refs.picture_3",
-     "shape": 7,
-     "type": "IMAGE",
-     "link": 66
-    },
-    {
-     "localized_name": "picture_4",
-     "name": "character_refs.picture_4",
-     "shape": 7,
-     "type": "IMAGE",
-     "link": 68
-    },
-    {
-     "localized_name": "picture_5",
-     "name": "character_refs.picture_5",
-     "shape": 7,
-     "type": "IMAGE",
-     "link": 70
-    },
-    {
-     "localized_name": "picture_6",
-     "name": "character_refs.picture_6",
      "shape": 7,
      "type": "IMAGE",
      "link": null
@@ -684,7 +654,7 @@
    ],
    "title": "Change: Context-IR Prompt (H3 Pro)",
    "widgets_values": [
-    "On the deck of an ocean liner. The man turns to the woman and speaks to her quietly. Then cut to a close-up of the woman from the front: she turns toward him, her face lighting up in a smile, the pearls catching the light. The picture stays black and white, like the photo.",
+    "On the deck of an ocean liner. The man turns his head toward the woman and speaks to her quietly. She lifts her eyes from her hands, looks at him and smiles a little. A sea breeze stirs the hem of her dress, and the passengers behind them walk slowly along the rail. The picture stays black and white, like the photo.",
     "included example prompt",
     "claude-opus-5-5",
     "medium",
@@ -693,8 +663,8 @@
     "auto",
     "natural",
     "The man, softly: \"We'll see the harbor lights tonight.\"",
-    "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, made from the photo.",
-    "ref2va",
+    "",
+    "auto",
     true,
     31930417,
     "fixed",
@@ -703,7 +673,7 @@
     true
    ],
    "widgets_values_named": {
-    "idea": "On the deck of an ocean liner. The man turns to the woman and speaks to her quietly. Then cut to a close-up of the woman from the front: she turns toward him, her face lighting up in a smile, the pearls catching the light. The picture stays black and white, like the photo.",
+    "idea": "On the deck of an ocean liner. The man turns his head toward the woman and speaks to her quietly. She lifts her eyes from her hands, looks at him and smiles a little. A sea breeze stirs the hem of her dress, and the passengers behind them walk slowly along the rail. The picture stays black and white, like the photo.",
     "provider": "included example prompt",
     "claude_model": "claude-opus-5-5",
     "claude_effort": "medium",
@@ -712,8 +682,8 @@
     "camera": "auto",
     "motion": "natural",
     "dialogue": "The man, softly: \"We'll see the harbor lights tonight.\"",
-    "reference_notes": "<Picture 2> and <Picture 3> are the man, <Picture 4> and <Picture 5> the woman, made from the photo.",
-    "prompt_format": "ref2va",
+    "reference_notes": "",
+    "prompt_format": "auto",
     "enhance": true,
     "seed": 31930417,
     "control_after_generate": "fixed",
@@ -728,15 +698,15 @@
    "id": 8,
    "type": "PreviewAny",
    "pos": [
-    4775,
+    3425,
     105
    ],
    "size": [
-    750,
-    950
+    500,
+    825
    ],
    "flags": {},
-   "order": 25,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -769,8 +739,8 @@
    "id": 9,
    "type": "UNETLoader",
    "pos": [
-    6425,
-    1705
+    4825,
+    1455
    ],
    "size": [
     350,
@@ -785,8 +755,8 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
       "directory": "diffusion_models"
      }
     ]
@@ -821,13 +791,13 @@
      ]
     }
    ],
-   "title": "H3 ref2va model",
+   "title": "H3 model",
    "widgets_values": [
-    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "default"
    ],
    "widgets_values_named": {
-    "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "weight_dtype": "default"
    },
    "color": "#222",
@@ -837,15 +807,15 @@
    "id": 10,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    6900,
-    1705
+    5300,
+    1455
    ],
    "size": [
     325,
     200
    ],
    "flags": {},
-   "order": 16,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -892,8 +862,8 @@
    "id": 11,
    "type": "CLIPLoader",
    "pos": [
-    6425,
-    1905
+    4825,
+    1655
    ],
    "size": [
     350,
@@ -950,9 +920,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      9,
-      56,
-      61
+      9
      ]
     }
    ],
@@ -974,8 +942,8 @@
    "id": 12,
    "type": "VAELoader",
    "pos": [
-    6425,
-    2130
+    4825,
+    1880
    ],
    "size": [
     350,
@@ -1034,8 +1002,8 @@
    "id": 13,
    "type": "VAELoader",
    "pos": [
-    6425,
-    2305
+    4825,
+    2055
    ],
    "size": [
     350,
@@ -1089,21 +1057,21 @@
   },
   {
    "id": 14,
-   "type": "MiniMaxH3ProReferenceImageToVideo",
+   "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    5725,
+    4125,
     705
    ],
    "size": [
-    375,
-    425
+    350,
+    350
    ],
    "flags": {},
-   "order": 26,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProReferenceImageToVideo",
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
     "h3pro_preview_height": 76,
     "cnr_id": "minimax-h3-pro"
    },
@@ -1145,30 +1113,6 @@
      "link": 14
     },
     {
-     "localized_name": "first_frame",
-     "name": "first_frame",
-     "type": "IMAGE",
-     "link": 15
-    },
-    {
-     "localized_name": "ref_image_size",
-     "name": "ref_image_size",
-     "type": "COMBO",
-     "widget": {
-      "name": "ref_image_size"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "anchor_first_frame",
-     "name": "anchor_first_frame",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "anchor_first_frame"
-     },
-     "link": null
-    },
-    {
      "localized_name": "lock_first_frame",
      "name": "lock_first_frame",
      "type": "BOOLEAN",
@@ -1178,43 +1122,40 @@
      "link": null
     },
     {
-     "name": "character_refs",
-     "type": "COMFY_AUTOGROW_V3",
+     "localized_name": "first_frame_strength",
+     "name": "first_frame_strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "first_frame_strength"
+     },
      "link": null
     },
     {
-     "localized_name": "picture_2",
-     "name": "character_refs.picture_2",
+     "localized_name": "first_frame",
+     "name": "first_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 65
+     "link": 15
     },
     {
-     "localized_name": "picture_3",
-     "name": "character_refs.picture_3",
+     "localized_name": "last_frame",
+     "name": "last_frame",
      "shape": 7,
      "type": "IMAGE",
-     "link": 67
+     "link": null
     },
     {
-     "localized_name": "picture_4",
-     "name": "character_refs.picture_4",
+     "localized_name": "drive_audio",
+     "name": "drive_audio",
      "shape": 7,
-     "type": "IMAGE",
-     "link": 69
+     "type": "AUDIO",
+     "link": null
     },
     {
-     "localized_name": "picture_5",
-     "name": "character_refs.picture_5",
+     "localized_name": "audio_vae",
+     "name": "audio_vae",
      "shape": 7,
-     "type": "IMAGE",
-     "link": 71
-    },
-    {
-     "localized_name": "picture_6",
-     "name": "character_refs.picture_6",
-     "shape": 7,
-     "type": "IMAGE",
+     "type": "VAE",
      "link": null
     }
    ],
@@ -1238,21 +1179,19 @@
     }
    ],
    "widgets_values": [
-    "match",
     true,
-    false
+    0.999
    ],
    "widgets_values_named": {
-    "ref_image_size": "match",
-    "anchor_first_frame": true,
-    "lock_first_frame": false
+    "lock_first_frame": true,
+    "first_frame_strength": 0.999
    }
   },
   {
    "id": 15,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    5725,
+    4125,
     280
    ],
    "size": [
@@ -1260,7 +1199,7 @@
     325
    ],
    "flags": {},
-   "order": 20,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1377,7 +1316,7 @@
    "id": 16,
    "type": "RandomNoise",
    "pos": [
-    6425,
+    4825,
     105
    ],
    "size": [
@@ -1429,15 +1368,15 @@
    "id": 17,
    "type": "BasicGuider",
    "pos": [
-    6425,
+    4825,
     305
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
-   "order": 27,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1474,15 +1413,15 @@
    "id": 18,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    6900,
-    380
+    5300,
+    355
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 28,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1596,7 +1535,7 @@
    "id": 20,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    7450,
+    5850,
     755
    ],
    "size": [
@@ -1652,7 +1591,7 @@
    "id": 21,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    7925,
+    6325,
     755
    ],
    "size": [
@@ -1660,7 +1599,7 @@
     125
    ],
    "flags": {},
-   "order": 29,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1722,7 +1661,7 @@
    "id": 22,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    8425,
+    6825,
     730
    ],
    "size": [
@@ -1730,7 +1669,7 @@
     275
    ],
    "flags": {},
-   "order": 32,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1818,12 +1757,12 @@
     }
    ],
    "widgets_values": [
-    false,
+    true,
     true,
     true
    ],
    "widgets_values_named": {
-    "lock_first_frame": false,
+    "lock_first_frame": true,
     "freeze_audio": true,
     "enabled": true
    }
@@ -1832,7 +1771,7 @@
    "id": 23,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    8425,
+    6825,
     280
    ],
    "size": [
@@ -1840,7 +1779,7 @@
     350
    ],
    "flags": {},
-   "order": 21,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1849,8 +1788,8 @@
     "cnr_id": "minimax-h3-pro",
     "models": [
      {
-      "name": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
-      "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+      "name": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
       "directory": "loras"
      }
     ]
@@ -1946,7 +1885,7 @@
    "title": "Hi-res sampling (Turbo, 4 steps, 0.3)",
    "widgets_values": [
     "Hi-res pass: Turbo LoRA, 4 steps",
-    "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+    "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
     0.3,
@@ -1954,7 +1893,7 @@
    ],
    "widgets_values_named": {
     "preset": "Hi-res pass: Turbo LoRA, 4 steps",
-    "turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
     "denoise": 0.3,
@@ -1965,7 +1904,7 @@
    "id": 24,
    "type": "RandomNoise",
    "pos": [
-    9125,
+    7525,
     105
    ],
    "size": [
@@ -2017,15 +1956,15 @@
    "id": 25,
    "type": "BasicGuider",
    "pos": [
-    9125,
+    7525,
     305
    ],
    "size": [
     350,
-    75
+    50
    ],
    "flags": {},
-   "order": 34,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2061,15 +2000,15 @@
    "id": 26,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    9600,
-    380
+    8000,
+    355
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 36,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2132,15 +2071,15 @@
    "id": 27,
    "type": "VAEDecode",
    "pos": [
-    10150,
-    230
+    8550,
+    255
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
-   "order": 37,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2177,15 +2116,15 @@
    "id": 28,
    "type": "VAEDecodeAudio",
    "pos": [
-    10150,
+    8550,
     405
    ],
    "size": [
     250,
-    75
+    50
    ],
    "flags": {},
-   "order": 30,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2222,15 +2161,15 @@
    "id": 29,
    "type": "CreateVideo",
    "pos": [
-    10550,
+    8950,
     255
    ],
    "size": [
     300,
-    200
+    175
    ],
    "flags": {},
-   "order": 38,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2330,15 +2269,15 @@
    "id": 30,
    "type": "SaveVideo",
    "pos": [
-    10975,
+    9375,
     105
    ],
    "size": [
     425,
-    150
+    125
    ],
    "flags": {},
-   "order": 39,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2399,13 +2338,13 @@
    ],
    "title": "Save hi-res video",
    "widgets_values": [
-    "h3_pro_examples/ship_deck_refs",
+    "h3_pro_examples/ship_deck",
     "auto",
     "auto",
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "h3_pro_examples/ship_deck_refs",
+    "filename_prefix": "h3_pro_examples/ship_deck",
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
@@ -2417,15 +2356,15 @@
    "id": 31,
    "type": "VAEDecode",
    "pos": [
-    10150,
-    580
+    8550,
+    555
    ],
    "size": [
     275,
-    75
+    50
    ],
    "flags": {},
-   "order": 31,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2462,15 +2401,15 @@
    "id": 32,
    "type": "CreateVideo",
    "pos": [
-    10550,
-    555
+    8950,
+    530
    ],
    "size": [
     300,
-    200
+    175
    ],
    "flags": {},
-   "order": 33,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2570,15 +2509,15 @@
    "id": 33,
    "type": "SaveVideo",
    "pos": [
-    10975,
-    705
+    9375,
+    680
    ],
    "size": [
     425,
-    150
+    125
    ],
    "flags": {},
-   "order": 35,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2639,664 +2578,19 @@
    ],
    "title": "Save pass 1",
    "widgets_values": [
-    "h3_pro_examples/ship_deck_refs_pass1",
+    "h3_pro_examples/ship_deck_pass1",
     "auto",
     "auto",
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "h3_pro_examples/ship_deck_refs_pass1",
+    "filename_prefix": "h3_pro_examples/ship_deck_pass1",
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
-  },
-  {
-   "id": 34,
-   "type": "UNETLoader",
-   "pos": [
-    2325,
-    405
-   ],
-   "size": [
-    350,
-    100
-   ],
-   "flags": {},
-   "order": 12,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "UNETLoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "minimax_h3_image_pruned_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
-      "directory": "diffusion_models"
-     }
-    ]
-   },
-   "inputs": [
-    {
-     "localized_name": "unet_name",
-     "name": "unet_name",
-     "type": "COMBO",
-     "widget": {
-      "name": "unet_name"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "weight_dtype",
-     "name": "weight_dtype",
-     "type": "COMBO",
-     "widget": {
-      "name": "weight_dtype"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "MODEL",
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      55,
-      60
-     ]
-    }
-   ],
-   "title": "H3-Image model",
-   "widgets_values": [
-    "minimax_h3_image_pruned_int8_convrot.safetensors",
-    "default"
-   ],
-   "widgets_values_named": {
-    "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
-    "weight_dtype": "default"
-   },
-   "color": "#222",
-   "bgcolor": "#000"
-  },
-  {
-   "id": 35,
-   "type": "VAELoader",
-   "pos": [
-    2325,
-    605
-   ],
-   "size": [
-    350,
-    75
-   ],
-   "flags": {},
-   "order": 13,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "VAELoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "minimax_h3_image_vae_fp16.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors",
-      "directory": "vae"
-     }
-    ]
-   },
-   "inputs": [
-    {
-     "localized_name": "vae_name",
-     "name": "vae_name",
-     "type": "COMBO",
-     "widget": {
-      "name": "vae_name"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "VAE",
-     "name": "VAE",
-     "type": "VAE",
-     "links": [
-      57,
-      62
-     ]
-    }
-   ],
-   "title": "H3-Image VAE",
-   "widgets_values": [
-    "minimax_h3_image_vae_fp16.safetensors"
-   ],
-   "widgets_values_named": {
-    "vae_name": "minimax_h3_image_vae_fp16.safetensors"
-   },
-   "color": "#222",
-   "bgcolor": "#000"
-  },
-  {
-   "id": 36,
-   "type": "MiniMaxH3ProGenerateReferences",
-   "pos": [
-    2800,
-    105
-   ],
-   "size": [
-    400,
-    600
-   ],
-   "flags": {},
-   "order": 17,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProGenerateReferences",
-    "h3pro_preview_height": 178,
-    "cnr_id": "minimax-h3-pro"
-   },
-   "inputs": [
-    {
-     "localized_name": "image",
-     "name": "image",
-     "type": "IMAGE",
-     "link": 54
-    },
-    {
-     "localized_name": "model",
-     "name": "model",
-     "type": "MODEL",
-     "link": 55
-    },
-    {
-     "localized_name": "clip",
-     "name": "clip",
-     "type": "CLIP",
-     "link": 56
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 57
-    },
-    {
-     "localized_name": "enabled",
-     "name": "enabled",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "enabled"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "subject",
-     "name": "subject",
-     "type": "STRING",
-     "widget": {
-      "name": "subject"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "view_1",
-     "name": "view_1",
-     "type": "COMBO",
-     "widget": {
-      "name": "view_1"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "view_2",
-     "name": "view_2",
-     "type": "COMBO",
-     "widget": {
-      "name": "view_2"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "view_3",
-     "name": "view_3",
-     "type": "COMBO",
-     "widget": {
-      "name": "view_3"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "extra",
-     "name": "extra",
-     "type": "STRING",
-     "widget": {
-      "name": "extra"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "seed",
-     "name": "seed",
-     "type": "INT",
-     "widget": {
-      "name": "seed"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "steps",
-     "name": "steps",
-     "type": "INT",
-     "widget": {
-      "name": "steps"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "tone",
-     "name": "tone",
-     "type": "COMBO",
-     "widget": {
-      "name": "tone"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "view_1",
-     "name": "view_1",
-     "type": "IMAGE",
-     "links": [
-      64,
-      65
-     ]
-    },
-    {
-     "localized_name": "view_2",
-     "name": "view_2",
-     "type": "IMAGE",
-     "links": [
-      66,
-      67
-     ]
-    },
-    {
-     "localized_name": "view_3",
-     "name": "view_3",
-     "type": "IMAGE",
-     "links": null
-    },
-    {
-     "localized_name": "contact_sheet",
-     "name": "contact_sheet",
-     "type": "IMAGE",
-     "links": [
-      58
-     ]
-    },
-    {
-     "localized_name": "report",
-     "name": "report",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "title": "Change: Man in round glasses",
-   "widgets_values": [
-    true,
-    "the man in round glasses",
-    "front portrait",
-    "three-quarter right",
-    "off",
-    "",
-    31930001,
-    "fixed",
-    6,
-    "auto"
-   ],
-   "widgets_values_named": {
-    "enabled": true,
-    "subject": "the man in round glasses",
-    "view_1": "front portrait",
-    "view_2": "three-quarter right",
-    "view_3": "off",
-    "extra": "",
-    "seed": 31930001,
-    "control_after_generate": "fixed",
-    "steps": 6,
-    "tone": "auto"
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 37,
-   "type": "PreviewImage",
-   "pos": [
-    3325,
-    175
-   ],
-   "size": [
-    400,
-    375
-   ],
-   "flags": {},
-   "order": 22,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewImage",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "link": 58
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "links": null
-    }
-   ],
-   "title": "Pictures 2 and 3 (man)",
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
-  },
-  {
-   "id": 38,
-   "type": "MiniMaxH3ProGenerateReferences",
-   "pos": [
-    2800,
-    805
-   ],
-   "size": [
-    400,
-    600
-   ],
-   "flags": {},
-   "order": 18,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "MiniMaxH3ProGenerateReferences",
-    "h3pro_preview_height": 178,
-    "cnr_id": "minimax-h3-pro"
-   },
-   "inputs": [
-    {
-     "localized_name": "image",
-     "name": "image",
-     "type": "IMAGE",
-     "link": 59
-    },
-    {
-     "localized_name": "model",
-     "name": "model",
-     "type": "MODEL",
-     "link": 60
-    },
-    {
-     "localized_name": "clip",
-     "name": "clip",
-     "type": "CLIP",
-     "link": 61
-    },
-    {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 62
-    },
-    {
-     "localized_name": "enabled",
-     "name": "enabled",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "enabled"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "subject",
-     "name": "subject",
-     "type": "STRING",
-     "widget": {
-      "name": "subject"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "view_1",
-     "name": "view_1",
-     "type": "COMBO",
-     "widget": {
-      "name": "view_1"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "view_2",
-     "name": "view_2",
-     "type": "COMBO",
-     "widget": {
-      "name": "view_2"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "view_3",
-     "name": "view_3",
-     "type": "COMBO",
-     "widget": {
-      "name": "view_3"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "extra",
-     "name": "extra",
-     "type": "STRING",
-     "widget": {
-      "name": "extra"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "seed",
-     "name": "seed",
-     "type": "INT",
-     "widget": {
-      "name": "seed"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "steps",
-     "name": "steps",
-     "type": "INT",
-     "widget": {
-      "name": "steps"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "tone",
-     "name": "tone",
-     "type": "COMBO",
-     "widget": {
-      "name": "tone"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "view_1",
-     "name": "view_1",
-     "type": "IMAGE",
-     "links": [
-      68,
-      69
-     ]
-    },
-    {
-     "localized_name": "view_2",
-     "name": "view_2",
-     "type": "IMAGE",
-     "links": [
-      70,
-      71
-     ]
-    },
-    {
-     "localized_name": "view_3",
-     "name": "view_3",
-     "type": "IMAGE",
-     "links": null
-    },
-    {
-     "localized_name": "contact_sheet",
-     "name": "contact_sheet",
-     "type": "IMAGE",
-     "links": [
-      63
-     ]
-    },
-    {
-     "localized_name": "report",
-     "name": "report",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "title": "Change: Woman in the dark hat",
-   "widgets_values": [
-    true,
-    "the woman in the dark hat",
-    "front portrait",
-    "three-quarter left",
-    "off",
-    "",
-    31930002,
-    "fixed",
-    6,
-    "auto"
-   ],
-   "widgets_values_named": {
-    "enabled": true,
-    "subject": "the woman in the dark hat",
-    "view_1": "front portrait",
-    "view_2": "three-quarter left",
-    "view_3": "off",
-    "extra": "",
-    "seed": 31930002,
-    "control_after_generate": "fixed",
-    "steps": 6,
-    "tone": "auto"
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 39,
-   "type": "PreviewImage",
-   "pos": [
-    3325,
-    875
-   ],
-   "size": [
-    400,
-    375
-   ],
-   "flags": {},
-   "order": 24,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewImage",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "link": 63
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "images",
-     "name": "images",
-     "type": "IMAGE",
-     "links": null
-    }
-   ],
-   "title": "Pictures 4 and 5 (woman)",
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
-  },
-  {
-   "id": 40,
-   "type": "PrimitiveBoolean",
-   "pos": [
-    3325,
-    650
-   ],
-   "size": [
-    400,
-    100
-   ],
-   "flags": {},
-   "order": 14,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "localized_name": "value",
-     "name": "value",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "value"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "BOOLEAN",
-     "name": "BOOLEAN",
-     "type": "BOOLEAN",
-     "links": [
-      72
-     ]
-    }
-   ],
-   "title": "Change: Render the video",
-   "widgets_values": [
-    true
-   ],
-   "widgets_values_named": {
-    "value": true
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
   }
  ],
  "links": [
@@ -3323,6 +2617,62 @@
    8,
    0,
    "STRING"
+  ],
+  [
+   9,
+   11,
+   0,
+   14,
+   0,
+   "CLIP"
+  ],
+  [
+   10,
+   12,
+   0,
+   14,
+   1,
+   "VAE"
+  ],
+  [
+   11,
+   7,
+   0,
+   14,
+   2,
+   "STRING"
+  ],
+  [
+   12,
+   4,
+   2,
+   14,
+   3,
+   "INT"
+  ],
+  [
+   13,
+   4,
+   3,
+   14,
+   4,
+   "INT"
+  ],
+  [
+   14,
+   4,
+   4,
+   14,
+   5,
+   "INT"
+  ],
+  [
+   15,
+   4,
+   0,
+   14,
+   8,
+   "IMAGE"
   ],
   [
    16,
@@ -3613,86 +2963,6 @@
    "AUDIO"
   ],
   [
-   54,
-   3,
-   0,
-   36,
-   0,
-   "IMAGE"
-  ],
-  [
-   55,
-   34,
-   0,
-   36,
-   1,
-   "MODEL"
-  ],
-  [
-   56,
-   11,
-   0,
-   36,
-   2,
-   "CLIP"
-  ],
-  [
-   57,
-   35,
-   0,
-   36,
-   3,
-   "VAE"
-  ],
-  [
-   58,
-   36,
-   3,
-   37,
-   0,
-   "IMAGE"
-  ],
-  [
-   59,
-   3,
-   0,
-   38,
-   0,
-   "IMAGE"
-  ],
-  [
-   60,
-   34,
-   0,
-   38,
-   1,
-   "MODEL"
-  ],
-  [
-   61,
-   11,
-   0,
-   38,
-   2,
-   "CLIP"
-  ],
-  [
-   62,
-   35,
-   0,
-   38,
-   3,
-   "VAE"
-  ],
-  [
-   63,
-   38,
-   3,
-   39,
-   0,
-   "IMAGE"
-  ],
-  [
    4,
    4,
    2,
@@ -3715,14 +2985,6 @@
    7,
    3,
    "INT"
-  ],
-  [
-   72,
-   40,
-   0,
-   7,
-   18,
-   "BOOLEAN"
   ],
   [
    3,
@@ -3733,132 +2995,12 @@
    "IMAGE"
   ],
   [
-   64,
-   36,
-   0,
-   7,
-   22,
-   "IMAGE"
-  ],
-  [
    7,
    6,
    0,
-   7,
-   27,
-   "CLIP"
-  ],
-  [
-   66,
-   36,
-   1,
    7,
    23,
-   "IMAGE"
-  ],
-  [
-   68,
-   38,
-   0,
-   7,
-   24,
-   "IMAGE"
-  ],
-  [
-   70,
-   38,
-   1,
-   7,
-   25,
-   "IMAGE"
-  ],
-  [
-   9,
-   11,
-   0,
-   14,
-   0,
    "CLIP"
-  ],
-  [
-   10,
-   12,
-   0,
-   14,
-   1,
-   "VAE"
-  ],
-  [
-   11,
-   7,
-   0,
-   14,
-   2,
-   "STRING"
-  ],
-  [
-   12,
-   4,
-   2,
-   14,
-   3,
-   "INT"
-  ],
-  [
-   13,
-   4,
-   3,
-   14,
-   4,
-   "INT"
-  ],
-  [
-   14,
-   4,
-   4,
-   14,
-   5,
-   "INT"
-  ],
-  [
-   15,
-   4,
-   0,
-   14,
-   6,
-   "IMAGE"
-  ],
-  [
-   65,
-   36,
-   0,
-   14,
-   11,
-   "IMAGE"
-  ],
-  [
-   67,
-   36,
-   1,
-   14,
-   12,
-   "IMAGE"
-  ],
-  [
-   69,
-   38,
-   0,
-   14,
-   13,
-   "IMAGE"
-  ],
-  [
-   71,
-   38,
-   1,
-   14,
-   14,
-   "IMAGE"
   ],
   [
    48,
@@ -3885,7 +3027,7 @@
     0,
     0,
     725,
-    1250
+    1150
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -3904,57 +3046,45 @@
   },
   {
    "id": 3,
-   "title": "2. Check the four reference views",
+   "title": "2. Your idea & the full prompt",
    "bounding": [
     2275,
     0,
-    1500,
-    1500
-   ],
-   "color": "#5b6b7d",
-   "flags": {}
-  },
-  {
-   "id": 4,
-   "title": "3. Your idea & the full prompt",
-   "bounding": [
-    3875,
-    0,
     1700,
-    1125
-   ],
-   "color": "#5b6b7d",
-   "flags": {}
-  },
-  {
-   "id": 6,
-   "title": "4. Generate at 768p (ref2va)",
-   "bounding": [
-    5675,
-    0,
-    1625,
-    1225
+    1000
    ],
    "color": "#5b6b7d",
    "flags": {}
   },
   {
    "id": 5,
+   "title": "3. Generate at 768p",
+   "bounding": [
+    4075,
+    0,
+    1625,
+    1150
+   ],
+   "color": "#5b6b7d",
+   "flags": {}
+  },
+  {
+   "id": 4,
    "title": "Models",
    "bounding": [
-    5675,
+    4075,
+    1350,
     1600,
-    1600,
-    975
+    875
    ],
    "color": "#3f9e8c",
    "flags": {}
   },
   {
-   "id": 7,
-   "title": "5. Optional hi-res pass",
+   "id": 6,
+   "title": "4. Optional hi-res pass",
    "bounding": [
-    7400,
+    5800,
     0,
     2600,
     1100
@@ -3963,27 +3093,15 @@
    "flags": {}
   },
   {
-   "id": 8,
-   "title": "6. Review & save",
+   "id": 7,
+   "title": "5. Review & save",
    "bounding": [
-    10100,
+    8500,
     0,
     1350,
-    1300
+    1250
    ],
    "color": "#5b6b7d",
-   "flags": {}
-  },
-  {
-   "id": 9,
-   "title": "Optional local writer",
-   "bounding": [
-    3875,
-    1255,
-    475,
-    300
-   ],
-   "color": "#3f9e8c",
    "flags": {}
   }
  ],
@@ -3999,28 +3117,12 @@
   "favoritedWidgets": {
    "favorites": [
     {
-     "nodeId": "3",
-     "widgetName": "image"
-    },
-    {
-     "nodeId": "4",
-     "widgetName": "seconds"
-    },
-    {
-     "nodeId": "40",
-     "widgetName": "value"
-    },
-    {
-     "nodeId": "36",
-     "widgetName": "seed"
-    },
-    {
-     "nodeId": "38",
-     "widgetName": "seed"
-    },
-    {
      "nodeId": "7",
      "widgetName": "provider"
+    },
+    {
+     "nodeId": "3",
+     "widgetName": "image"
     },
     {
      "nodeId": "7",
@@ -4032,15 +3134,27 @@
     },
     {
      "nodeId": "7",
-     "widgetName": "reference_notes"
+     "widgetName": "camera"
     },
     {
-     "nodeId": "16",
-     "widgetName": "noise_seed"
+     "nodeId": "7",
+     "widgetName": "motion"
+    },
+    {
+     "nodeId": "7",
+     "widgetName": "sound"
+    },
+    {
+     "nodeId": "4",
+     "widgetName": "seconds"
     },
     {
      "nodeId": "19",
      "widgetName": "value"
+    },
+    {
+     "nodeId": "16",
+     "widgetName": "noise_seed"
     }
    ]
   },

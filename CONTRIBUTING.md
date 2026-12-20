@@ -35,7 +35,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 | --- | --- |
 | `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), and `progress.py`, which sends the live stage text a long node shows while it runs. |
 | `web/` | Frontend ES modules. `claude_settings.js` shows only the selected provider's settings on the prompt writers: `claude_*` when `provider` is `claude`, `temperature` and `max_tokens` when it is local. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, and while a long node runs, the stage it is on. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
-| `examples/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `examples/media/`. |
+| `example_workflows/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `example_workflows/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |
 | `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the ComfyUI/frontend compatibility suite (`comfyui-compat/`), which runs daily and on pushes that change code or examples. |
 
@@ -88,11 +88,11 @@ Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untou
 
 ### Example workflows
 
-Every workflow in `examples/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The ComfyUI compatibility job (daily, and on pushes that change code or examples) checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets. It also opens every example on both canvases and fails when a note's text overflows its box. Nodes 2.0 spaces markdown more loosely than the classic canvas, so size notes for Nodes 2.0.
+Every workflow in `example_workflows/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The ComfyUI compatibility job (daily, and on pushes that change code or examples) checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets. It also opens every example on both canvases and fails when a note's text overflows its box. Nodes 2.0 spaces markdown more loosely than the classic canvas, so size notes for Nodes 2.0.
 
 MiniMax Example 12 is the source for FilmComp Example 09. With the two repositories checked out side by side, run `python .github/scripts/sync_filmcomp_example.py` here after editing the workflow, thumbnail, dancer clip or review video. The command overwrites those four FilmComp files. Add `--check` to detect differences without writing or `--filmcomp PATH` to select another checkout. Review and commit the changes in each repository separately. Each README has its own guide.
 
-Sample media goes directly in `examples/media/` and ships in the registry package. List the file each **Load Image**, **Load Video** or **Load Audio** node opens with in the example's `extra.minimax_h3_pro_samples`, and `web/samples.js` copies it into `ComfyUI/input/` when the example opens:
+Sample media goes directly in `example_workflows/media/` and ships in the registry package. List the file each **Load Image**, **Load Video** or **Load Audio** node opens with in the example's `extra.minimax_h3_pro_samples`, and `web/samples.js` copies it into `ComfyUI/input/` when the example opens:
 
 ```json
 "minimax_h3_pro_samples": [
@@ -101,9 +101,9 @@ Sample media goes directly in `examples/media/` and ships in the registry packag
 ]
 ```
 
-The widget is `image`, `file` or `audio`, and it must still hold the file's name. A sample is copied only while its widget names it, and never over a file that's already in `ComfyUI/input/`. `check_examples.py` checks the lists against `examples/media/` and fails on a file no example uses. It also keeps each file under 5 MB and the folder under 20 MB, since every install and update downloads it. Example 12 lists its dancer clip too, so FilmComp's copy of the workflow gets the clip from this pack.
+The widget is `image`, `file` or `audio`, and it must still hold the file's name. A sample is copied only while its widget names it, and never over a file that's already in `ComfyUI/input/`. `check_examples.py` checks the lists against `example_workflows/media/` and fails on a file no example uses. It also keeps each file under 5 MB and the folder under 20 MB, since every install and update downloads it. Example 12 lists its dancer clip too, so FilmComp's copy of the workflow gets the clip from this pack.
 
-Don't leave personal paths or local file names outside `examples/media/` in a workflow. Any new sample media in `examples/media/` must be public domain or under a license that allows redistribution, with its source credited in `README.md`.
+Don't leave personal paths or local file names outside `example_workflows/media/` in a workflow. Any new sample media in `example_workflows/media/` must be public domain or under a license that allows redistribution, with its source credited in `README.md`.
 
 ## Pull requests
 
