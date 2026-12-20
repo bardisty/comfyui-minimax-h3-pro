@@ -5,10 +5,13 @@ import { showText } from "./run_info.js";
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
 const INCLUDED = "included example prompt";
+// An API import can still select the sample after the idea was edited. Watch for the original text.
+const UNMATCHED = { inputs: { idea: null } };
 const IMAGE = "MiniMaxH3ProImagePrompt";
 const REMAKE = "MiniMaxH3ProRemakePrompt";
 const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
 const CHANGED = "Your inputs have changed.";
+const MISSING_KJ = "Install KJNodes for the Set/Get connections. See Dependencies in 01.";
 const CHOOSE_WRITER = CHANGED + "\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
 const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
 
@@ -93,19 +96,28 @@ function configureExample(node) {
   if (!provider?.options || !spec?.options?.includes(INCLUDED)) return;
   const examples = spec.h3pro_examples ?? {};
   const id = node.properties?.h3pro_example;
-  const included = provider.value === INCLUDED;
-  // API-format exports lack node properties. Match their original idea the same way as the server.
   let example = Object.hasOwn(examples, id) ? examples[id] : null;
-  if (!example && included) {
-    const video = node.inputs?.some((i) => i.name === "example_video" && i.link != null);
-    example = Object.values(examples).find((s) => s.inputs.idea === inputText(node, "idea") && !!s.video === video);
+  // API exports lose node properties. Keep the recovered ID when the user switches writers and saves.
+  if (!example && (provider.value === INCLUDED || node._h3proExample === UNMATCHED)) {
+    const idea = inputText(node, "idea");
+    // Examples 03 and 06 share an idea. A disconnected video check in 06 still needs its warning.
+    const video = linked(node, "example_video") || !!videoComponents(node);
+    const match = Object.keys(examples).find((key) => {
+      const scene = examples[key];
+      return scene.inputs.idea === idea && (node.comfyClass === REMAKE || !!scene.video === video);
+    });
+    if (match) {
+      node.properties ??= {};
+      node.properties.h3pro_example = match;
+    }
+    example = match ? examples[match] : UNMATCHED;
   }
-  const available = example || included;
-  provider.options.values = spec.options.filter((v) => available || v !== INCLUDED);
+  provider.options.values = spec.options.filter((v) => example || v !== INCLUDED);
   node._h3proExample = example;
 }
 
 function changedInputs(node, scene) {
+  if (scene === UNMATCHED) return true;
   return Object.entries(scene.inputs).some(([name, v]) => name === "idea"
     ? inputText(node, name) !== v : linked(node, name) || widget(node, name)?.value !== v);
 }
@@ -139,7 +151,7 @@ function sceneStatus(node, scene) {
   if (film && node.inputs.some((_, index) => {
     const input = node.getInputNode(index);
     return input?.type === "GetNode" && !input.findSetter;
-  })) return "Install KJNodes for the Set/Get connections. See Dependencies in 01.";
+  })) return MISSING_KJ;
   if (scene.swap && faceSwitch(node)?.value === false) return "Refine face is off in 01. The face prompt will be skipped.";
   const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
   const enabled = image || switchWidget(node, "enabled")?.value;
@@ -243,7 +255,7 @@ function updateExample(node) {
   const text = sceneStatus(node, node._h3proExample);
   if (text === node._h3proHint) return; // leave the last run report in place until the state changes
   node._h3proHint = text;
-  showText(node, { text: [text] }, text.startsWith(CHANGED) ? "warn" : undefined);
+  showText(node, { text: [text] }, text === MISSING_KJ || text.startsWith(CHANGED) ? "warn" : undefined);
 }
 
 // In Examples 08 and 12 some edits affect both writers. Wrap each callback only once.
@@ -254,7 +266,10 @@ function watch(node, subject, event = "callback") {
     const callback = subject[event];
     subject[event] = function () {
       const r = callback?.apply(this, arguments);
-      for (const target of subject._h3proWatching) updateExample(target);
+      for (const target of subject._h3proWatching) {
+        if (target._h3proExample === UNMATCHED) watchExample(target);
+        else updateExample(target);
+      }
       return r;
     };
   }
@@ -263,6 +278,8 @@ function watch(node, subject, event = "callback") {
 
 // Multiline edits call the widget callback even when the frontend sends no graph change event.
 function watchExample(node) {
+  // Once an edited API import matches again, watch the controls specific to that example.
+  if (node._h3proExample === UNMATCHED) configureExample(node);
   const remake = node.comfyClass === REMAKE;
   const timing = remake ? remakeWidgets(node) : timingWidgets(node);
   // PrimitiveFloat normally shows 6.45 as 6.5. Match Trim Audio Duration's hundredths.
@@ -324,14 +341,27 @@ function sync(node) {
   node.setDirtyCanvas?.(true, true);
 }
 
+function promptWriters() {
+  const root = app.rootGraph;
+  const graphs = [root, ...(root?.subgraphs?.values?.() ?? [])];
+  return graphs.flatMap((graph) => graph?.nodes ?? []).filter((node) => NODES.has(node.comfyClass));
+}
+
 app.registerExtension({
   name: "MiniMaxH3Pro.ClaudeSettings",
   refreshComboInNodes() {
     // A model refresh restores the full schema list on every combo, including ordinary Context-IR nodes.
-    for (const node of app.rootGraph?.nodes ?? []) configureExample(node);
+    for (const node of promptWriters()) configureExample(node);
   },
   afterConfigureGraph() {
-    for (const node of app.rootGraph?.nodes ?? []) {
+    // API imports populate inputs after nodeCreated and skip onConfigure. Resolve all writers
+    // before attaching watchers because the second writer in 08 and 12 reads the first one.
+    const writers = promptWriters();
+    for (const node of writers) {
+      configureExample(node);
+      sync(node);
+    }
+    for (const node of writers) {
       if (node._h3proExample) watchExample(node);
     }
   },
