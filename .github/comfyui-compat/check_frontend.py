@@ -221,7 +221,7 @@ class Run:
                     self.fail(mode, f"{wf.name}: note {title!r} (node {node_id}) " +
                               ("could not be measured" if px is None else f"overflows its box by {px} px; make it taller"))
             if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
-                           "04_fill_the_gap_between_frames.json"):
+                           "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json"):
                 self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
@@ -243,8 +243,16 @@ class Run:
           const report = () => widget(writer, "preview_text")?.value ?? "";
           if (!report().includes("Ready to render")) return "no ready message on the prompt writer";
           const canvas = graph.nodes.find(n => n.type === "MiniMaxH3ProCanvas");
+          const length = canvas.getInputNode(canvas.findInputSlot("seconds"));
+          const trim = graph.nodes.find(n => n.type === "TrimAudioDuration");
           const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, "music"), "Piano"],
-                         [widget(canvas, "seconds"), 8]];
+                         [length ? widget(length, "value") : widget(canvas, "seconds"), 8]];
+          if (trim) {
+            const duration = widget(length, "value");
+            if (duration.value !== 6.45 || duration.options.precision < 2) return "incorrect audio length display";
+            // A shorter recording can still snap to the same 158 video frames.
+            edits.push([widget(trim, "start_index"), 0], [duration, 6.4], [widget(writer, "dialogue"), "Hello!"]);
+          }
           const images = graph.nodes.filter(n => n.type === "LoadImage").map(n => widget(n, "image"));
           if (images.length === 2) edits.push([images[0], images[1].value], [images[1], images[0].value]);
           for (const [w, edit] of edits) {
@@ -275,6 +283,8 @@ class Run:
                 texts = [s.partition("\n\n")[2] for s in texts if "Picture 2 (from Shot 1)" in s.split("\n", 1)[0]]
             if expected not in texts:
                 self.fail(mode, f"{wf.name}: the prompt preview did not return the included text")
+            if number == "05" and not any(out.get("audio") for out in entry["outputs"].values()):
+                self.fail(mode, f"{wf.name}: the trimmed recording did not reach the audio preview")
 
     def queue_current(self, page, mode, label, timeout):
         res = page.evaluate(
