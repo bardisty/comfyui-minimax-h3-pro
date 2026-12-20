@@ -143,6 +143,31 @@ REMAKE_SCENES = {
             "soundtrack": "",
         },
     },
+    "11": {
+        "video": "santa_1949.mp4",
+        "length": 294,
+        "pins": [84],
+        "edit": "Edit <Picture 1>. Turn the sunny summer afternoon into a snowy winter evening after a snowfall. "
+                "Deep fresh snow covers the whole lawn, sits in a thick layer on top of the hedges with their dark "
+                "leaves still showing below it, and lies on the window sills, on the door step and along the edge "
+                "of the roof. The sky is the soft gray of early evening, and bright lamplight glows white in every "
+                "window of the white house and in the lamp beside the door. The man dressed as Santa Claus dancing "
+                "on the lawn stays exactly the same: the same pose, at the same size and in the same place, with "
+                "his arms spread wide to both sides as in <Picture 1>, in the same Santa suit, hat, beard, belt and "
+                "boots. Everything else in <Picture 1> stays the same: the whole frame stays black and white, with "
+                "the same gray tones, the framing and the soft focus and fine grain of the 1949 16 mm film frame.",
+        "inputs": {
+            "idea": "The summer afternoon becomes a snowy winter evening after a snowfall: deep snow on the lawn, on "
+                    "top of the hedges and along the roof, a soft gray evening sky and bright lamplight in every "
+                    "window. The man dressed as Santa Claus and his dance stay exactly the same, and his arms, hands "
+                    "and legs stay clearly visible against the snow in every frame.",
+            "task": "edit (objects, setting, weather, light)",
+            "chunk_frames": 124,
+            "overlap_frames": 39,
+            "hold_frames": 17,
+            "soundtrack": "",
+        },
+    },
 }
 
 
@@ -196,7 +221,10 @@ def _matches_video(video, filename):
 
 
 def read_remake(video, edit, length, pins, n_refs, **inputs):
-    scene = REMAKE_SCENES["07"]
+    number = next((key for key, scene in REMAKE_SCENES.items() if scene["inputs"]["idea"] == inputs["idea"]), None)
+    if number is None:
+        raise _mismatch("idea")
+    scene = REMAKE_SCENES[number]
     changed = [name for name, value in scene["inputs"].items() if inputs[name] != value]
     if length != scene["length"] or not _matches_video(video, scene["video"]):
         changed.append("source clip")
@@ -207,7 +235,7 @@ def read_remake(video, edit, length, pins, n_refs, **inputs):
         changed.append("repaint instructions")
     if changed:
         raise _mismatch(", ".join(changed))
-    return Path(__file__).with_name("example_07.txt").read_text(encoding="utf-8").strip()
+    return Path(__file__).with_name(f"example_{number}.txt").read_text(encoding="utf-8").strip()
 
 
 def _caption(number):

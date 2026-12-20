@@ -389,8 +389,13 @@ def test_cook_uses_the_previewed_caption_and_approved_frame_for_both_passes():
     assert origin("MiniMaxH3ProHiResPass", "first_frame") == (graph[canvas]["id"], 8)
 
 
+@pytest.fixture(params=["07", "11"])
+def remake_example(request):
+    return request.param
+
+
 @pytest.fixture
-def dancer(monkeypatch):
+def shot(monkeypatch, remake_example):
     def unexpected(*args, **kwargs):
         pytest.fail("The included window prompts must not invoke a writer or prepare a request")
 
@@ -400,9 +405,9 @@ def dancer(monkeypatch):
         monkeypatch.setattr(remake_prompt, attr, unexpected)
     monkeypatch.setattr(remake_prompt.RemakePrompt, "_write", unexpected)
     monkeypatch.setattr(sys.modules["comfy_api.latest"], "InputImpl", SimpleNamespace(VideoFromFile=VideoFile))
-    graph = {n["type"]: n for n in workflow("07")["nodes"]}
+    graph = {n["type"]: n for n in workflow(remake_example)["nodes"]}
     writer = graph["MiniMaxH3ProRemakePrompt"]
-    assert writer["properties"]["h3pro_example"] == "07"
+    assert writer["properties"]["h3pro_example"] == remake_example
     assert writer["widgets_values"] == list(writer["widgets_values_named"].values())
     args = dict(writer["widgets_values_named"])
     args.pop("control_after_generate")
@@ -413,46 +418,56 @@ def dancer(monkeypatch):
                 example_edit=graph["PrimitiveStringMultiline"]["widgets_values_named"]["value"])
 
 
-def run_remake(dancer, **changes):
-    remake_prompt.RemakePrompt.execute(**(dancer | changes))
+def run_remake(shot, **changes):
+    remake_prompt.RemakePrompt.execute(**(shot | changes))
     return nodes.io.NodeOutput.call_args.args
 
 
-def test_dancer_includes_all_three_window_prompts(dancer):
-    prompt, pins, chunk, overlap, hold, report = run_remake(dancer)
-    assert prompt == (ROOT / "minimax_h3_pro/example_07.txt").read_text(encoding="utf-8").strip()
-    assert (pins, chunk, overlap, hold) == ("72", 124, 39, 17)
+def test_remake_includes_all_three_window_prompts(shot, remake_example):
+    prompt, pins, chunk, overlap, hold, report = run_remake(shot)
+    assert prompt == (ROOT / f"minimax_h3_pro/example_{remake_example}.txt").read_text(encoding="utf-8").strip()
+    frame = 72 if remake_example == "07" else 84
+    assert (pins, chunk, overlap, hold) == (str(frame), 124, 39, 17)
     parts = prompt.split(remake_prompt.SEPARATOR)
     assert len(set(parts)) == len(parts) == 3
-    assert all(not remake_prompt.lint(part, chunk, 1, dancer["task"]) for part in parts)
+    assert all(not remake_prompt.lint(part, chunk, 1, shot["task"]) for part in parts)
     assert remake.split_prompts(prompt, 3) == parts
-    assert "Picture 1 at 72" in report and "included example prompt" in report
+    assert f"00:{frame / 24:06.3f}" in parts[0]
+    assert ["<Picture 1> (reference only)" in part for part in parts] == [False, True, True]
+    assert f"Picture 1 at {frame}" in report and "included example prompt" in report
     for span in ("0-123", "85-208", "170-293"):
         assert "frames " + span in report
-    assert run_remake(dancer, seed=15, claude_model="unused", temperature=0)[0] == prompt
+    assert run_remake(shot, seed=15, claude_model="unused", temperature=0)[0] == prompt
 
 
 @pytest.mark.parametrize("changes", [
-    {"idea": "The dancer becomes a sailor."}, {"soundtrack": "Piano"}, {"task": list(remake_prompt.TASKS)[1]},
+    {"idea": "The dancer becomes a sailor."}, {"soundtrack": "Piano"},
     {"chunk_frames": 107}, {"overlap_frames": 56}, {"hold_frames": 34}, {"pins": "73"},
     {"ref_2": torch.zeros(1, 4, 4, 3), "pins": "72, 185"}, {"source": torch.zeros(293, 4, 4, 3)},
     {"example_edit": "Replace the dancer with a sailor."}, {"example_edit": None}, {"example_video": None},
-    {"example_video": VideoFile(ROOT / "examples/media/santa_1949.mp4")},
 ])
-def test_changed_dancer_requires_an_explicit_writer(dancer, changes):
+def test_changed_remake_requires_an_explicit_writer(shot, changes):
     with pytest.raises(ValueError, match="Choose claude or local LLM"):
-        run_remake(dancer, **changes)
+        run_remake(shot, **changes)
 
 
-def test_remake_only_checks_sample_inputs_in_included_mode(dancer):
+def test_remake_rejects_mixed_sample_clips_and_tasks(shot, remake_example):
+    other = example_prompt.REMAKE_SCENES["11" if remake_example == "07" else "07"]
+    with pytest.raises(ValueError, match="source clip"):
+        run_remake(shot, example_video=VideoFile(ROOT / "examples/media" / other["video"]))
+    with pytest.raises(ValueError, match="task"):
+        run_remake(shot, task=other["inputs"]["task"])
+
+
+def test_remake_only_checks_sample_inputs_in_included_mode(shot):
     lazy = remake_prompt.RemakePrompt.check_lazy_status
-    args = dict(dancer, llm=None, example_video=None, example_edit=None)
+    args = dict(shot, llm=None, example_video=None, example_edit=None)
     assert lazy(**args) == ["example_video", "example_edit"]
-    assert lazy(**dancer, llm=None) == []
+    assert lazy(**shot, llm=None) == []
     assert lazy(**dict(args, enabled=False)) == []
     assert lazy(**dict(args, provider="claude")) == []
     assert lazy(**dict(args, provider=nodes.PROVIDERS[1])) == ["llm"]
-    edited = run_remake(dancer)[0].replace("Santa Claus", "a sailor")
+    edited = run_remake(shot)[0].replace("Santa Claus", "a sailor")
     assert lazy(**dict(args, idea=edited)) == []
     prompt, *_, report = run_remake(args, idea=edited)
     assert prompt == edited and "as written" in report
@@ -460,8 +475,8 @@ def test_remake_only_checks_sample_inputs_in_included_mode(dancer):
     nodes.ui.PreviewText.assert_called_with(nodes.WRITER_OFF)
 
 
-def test_dancer_preview_and_sampler_share_the_repaint_pins_and_prompts():
-    wf = workflow("07")
+def test_remake_preview_and_sampler_share_the_repaint_pins_and_prompts(remake_example):
+    wf = workflow(remake_example)
     by_type = {n["type"]: n for n in wf["nodes"]}
     links = {link[0]: tuple(link[1:3]) for link in wf["links"]}
 
@@ -473,7 +488,11 @@ def test_dancer_preview_and_sampler_share_the_repaint_pins_and_prompts():
     assert origin(writer, "example_edit") == origin("MiniMaxH3ImageConditioning", "prompt")
     assert origin(writer, "example_video") == origin("GetVideoComponents", "video")
     assert origin("ImageFromBatch", "batch_index") == origin("StringFormat", "values.a")
-    assert by_type["PrimitiveInt"]["widgets_values_named"]["value"] == 72
+    frame, task = (72, "swap") if remake_example == "07" else (84, "edit")
+    assert by_type["PrimitiveInt"]["widgets_values_named"]["value"] == frame
+    assert by_type[writer]["widgets_values_named"]["task"].startswith(task)
+    lora = by_type["LoraLoaderBypassModelOnly"]["widgets_values_named"]["lora_name"]
+    assert lora == f"viggle_remake_{task}_comfyui.safetensors"
     assert origin(writer, "enabled") == (by_type["PrimitiveBoolean"]["id"], 0)
     assert by_type["PrimitiveBoolean"]["widgets_values_named"]["value"] is True
     assert origin(writer, "ref_1") == origin(sampler, "ref_1") == (by_type["VAEDecode"]["id"], 0)

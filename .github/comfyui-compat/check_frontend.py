@@ -223,7 +223,7 @@ class Run:
             if wf.name in ("01_animate_an_old_photo.json", "03_make_a_scene_from_text.json",
                            "04_fill_the_gap_between_frames.json", "05_make_a_photo_speak.json",
                            "06_hires_pass_on_a_video.json", "07_new_character_long_shot.json",
-                           "08_make_a_film_shot_from_text.json"):
+                           "08_make_a_film_shot_from_text.json", "11_change_the_world_around_a_shot.json"):
                 self.check_included_prompt(page, mode, wf)
         placed = 0
         for example, name in sorted(samples):
@@ -253,7 +253,10 @@ class Run:
           const still = find("MiniMaxH3ProImagePrompt");
           const edits = [[widget(writer, "idea"), "She waves."], [widget(writer, remake ? "soundtrack" : "music"), "Piano"]];
           if (remake) {
-            edits.push([widget(video, "file"), "knight_turbo.mp4"], [widget(find("PrimitiveInt"), "value"), 84],
+            const frame = widget(find("PrimitiveInt"), "value");
+            const task = widget(writer, "task");
+            edits.push([widget(video, "file"), "knight_turbo.mp4"], [frame, frame.value + 1],
+                       [task, task.options.values.find(v => v !== task.value)],
                        [widget(find("PrimitiveStringMultiline"), "value"), "A sailor."], [widget(writer, "chunk_frames"), 107]);
             const render = widget(find("PrimitiveBoolean"), "value");
             render.value = false;
@@ -329,7 +332,7 @@ class Run:
                 self.fail(mode, f"{wf.name}: the trimmed recording did not reach the audio preview")
             if number == "06" and not any("124 frames" in s and "2016x1152" in s for s in texts):
                 self.fail(mode, f"{wf.name}: the saved clip did not set the expected duration and hi-res size")
-            if number == "07" and not any(out.get("images") for out in entry["outputs"].values()):
+            if number in ("07", "11") and not any(out.get("images") for out in entry["outputs"].values()):
                 self.fail(mode, f"{wf.name}: the original frame did not reach the image preview")
             if number == "08":
                 caption = (self.pack / "minimax_h3_pro/example_08_caption.txt").read_text(encoding="utf-8").strip()

@@ -314,7 +314,7 @@ class RemakePrompt(io.ComfyNode):
                                tooltip="claude: Anthropic API (anthropic_api_key.txt in the ComfyUI user folder, "
                                        "ANTHROPIC_API_KEY, or ant auth login), windows written in parallel. local: the "
                                        "vision LLM connected to llm (only loaded when this is selected). "
-                                       "Example 07 includes all three window prompts. Select a writer for a new shot."),
+                                       "Examples 07 and 11 include all three window prompts. Select a writer for a new shot."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. "
                                       "qwen3vl_8b (type: stable_diffusion). Only loaded when provider is local."),
@@ -345,9 +345,9 @@ class RemakePrompt(io.ComfyNode):
                 # it as on; an API-format prompt from before 0.9.0 lacks it and has to add enabled: true
                 io.Boolean.Input("enabled", default=True, tooltip=WRITER_OFF_TOOLTIP),
                 io.Video.Input("example_video", optional=True, lazy=True, advanced=True,
-                               tooltip="Example 07 checks the original dancer clip locally before reusing its prompts."),
+                               tooltip="Examples 07 and 11 check the source clip locally before reusing the included prompts."),
                 io.String.Input("example_edit", optional=True, force_input=True, lazy=True, advanced=True,
-                                tooltip="Example 07 checks the same repaint instructions that H3-Image receives."),
+                                tooltip="Examples 07 and 11 check the same repaint instructions that H3-Image receives."),
             ],
             outputs=[io.String.Output(display_name="prompt", tooltip="One part per window, for the sampler's prompt."),
                      io.String.Output(display_name="pins", tooltip="For the sampler's pins."),
