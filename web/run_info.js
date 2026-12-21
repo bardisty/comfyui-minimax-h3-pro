@@ -8,7 +8,7 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
 // KJNodes' MiniMaxH3PromptWeight also starts with "MiniMaxH3Pro".
-// Only route progress to types that registered our report handlers.
+// Only route progress to types that registered this pack's report handlers.
 const reportTypes = new Set();
 const PROGRESS_EVENT = "minimax_h3_pro.progress"; // progress.EVENT in minimax_h3_pro/progress.py
 const LINE_HEIGHT = 15; // px per line of preview text at zoom 1

@@ -714,7 +714,7 @@ def _sol_sinks(sparse_patch, opts, n_tokens, block_size=64):
     still-image references (3-15% of tokens), but when a full driving/reference video is packed before the target
     video (e.g., Viggle Remake / `ref2va`, where `video[0]` is >50% of all tokens), sinking the entire driving video
     forces every query block to run >50% dense and makes Sol-Attn slower than dense INT8. `sol_attn_chunked` takes a
-    single contiguous sink range, so in that case we keep only the compact trailing conditioning segments immediately
+    single contiguous sink range, so in that case it keeps only the compact trailing conditioning segments immediately
     before `video` (reference pictures + target audio) exact so Sol-Attn can sparsify both the driving video and
     target video cleanly. Reordering the prefix to pack `text` into the exact sinks was measured on Remake swap/edit
     and both slowed sampling and loosened motion sync against `dense int8` without visibly improving prompt details.

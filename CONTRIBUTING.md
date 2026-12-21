@@ -1,6 +1,6 @@
 # Contributing to MiniMax H3 Pro
 
-Small fixes and ComfyUI compatibility updates can go straight to a pull request. For a new node or a change to an existing node's inputs, open an issue first so we can agree on the shape before you write the code. This pack wraps ComfyUI's native MiniMax H3 nodes (`comfy_extras.nodes_minimax_h3`) rather than replacing them.
+Small fixes and ComfyUI compatibility updates can go straight to a pull request. For a new node or a change to an existing node's inputs, open an issue first to settle the shape before you write the code. This pack wraps ComfyUI's native MiniMax H3 nodes (`comfy_extras.nodes_minimax_h3`) rather than replacing them.
 
 For security issues, use [GitHub's private advisory form](https://github.com/bardisty/comfyui-minimax-h3-pro/security/advisories/new) instead of opening a public issue (see [`SECURITY.md`](SECURITY.md)).
 
