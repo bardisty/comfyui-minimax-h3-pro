@@ -36,7 +36,7 @@ const STATUS_STYLES = {
 };
 
 const ERROR_RE =
-  /^- (?:dialogue line \d+ (?:is missing or reworded|isn't in your text)|missing field\(s\)|fields out of order|\[Shot [^\]]+\] cut time)|identity vs photo:\s*(?:no face found|0\.[0-3]\d\d)\b/im;
+  /^- (?:dialogue line \d+ (?:is missing or reworded|isn't in your text)|missing field\(s\)|(?:#\d+\s+)?(?:missing|empty) section\(s\)|fields out of order|\[Shot [^\]]+\] cut time)|identity vs photo:\s*(?:no face found|-\d+\.\d+|0\.[0-3]\d\d)\b/im;
 const WARN_RE =
   /^- |^WARNING:|below H3's trained range|isn't in the Context-IR format|runs below the hi-res|lock_first_frame is on after a ref2va|turbo_lora (?:is set, but|is a 768p LoRA, but|isn't a 768p LoRA)|denoise 1\.0 redraws|reference generation is off|all three views are off|hi-res pass is off|writing is off|off \(stock\)|not a MiniMax H3 model|Sol-Attn unavailable|identity vs photo:\s*0\.[45]\d\d\b/im;
 
@@ -59,14 +59,20 @@ function estimate(text, width) {
   return lines * LINE_HEIGHT + PADDING;
 }
 
+// node ids come from the workflow file, so escape them before they go into a selector
+const nodeSelector = (id) => `[data-node-id="${CSS.escape(String(id))}"]`;
+
 function findPreviewArea(node, text) {
   if (node.id != null) {
-    const vueArea = document.querySelector(`[data-node-id="${node.id}"] .widget-text-preview textarea`);
+    const vueArea = document.querySelector(`${nodeSelector(node.id)} .widget-text-preview textarea`);
     if (vueArea) return vueArea;
   }
   const preview = node.widgets?.find((w) => w.name === "preview_text");
-  const fromEl = preview?.element?.querySelector?.("textarea") ?? null;
+  const el = preview?.inputEl ?? preview?.element;
+  if (el?.tagName === "TEXTAREA") return el;
+  const fromEl = el?.querySelector?.("textarea") ?? null;
   if (fromEl) return fromEl;
+  // last resort, for a frontend that keeps the widget's element elsewhere
   for (const t of document.querySelectorAll("textarea")) {
     if (t.value === text) return t;
   }
@@ -88,7 +94,7 @@ function stylePreviewArea(area, status) {
 function ensureMultilineLabels(node) {
   const widgets = (node.widgets || []).filter((w) => w.type === "customtext" && MULTILINE_LABELS[w.name]);
   if (!widgets.length) return true;
-  if (node.id != null && document.querySelector(`[data-node-id="${node.id}"]`)) return true;
+  if (node.id != null && document.querySelector(nodeSelector(node.id))) return true;
   let allDone = true;
   for (const w of widgets) {
     const el = w.inputEl || w.element;

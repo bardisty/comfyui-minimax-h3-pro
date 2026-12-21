@@ -6,6 +6,7 @@ repositories, pinned to one commit so the text never changes under a workflow, a
 """
 
 import hashlib
+import http.client
 import os
 
 import torch
@@ -39,7 +40,7 @@ def load(name):
         try:
             # writes to a temporary file and moves it into place, so a failed download leaves no partial guide
             torch.hub.download_url_to_file(url, path, progress=False)
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:
             raise RuntimeError("Couldn't download MiniMax's %s prompt guide (%s). Download it yourself from %s and save it "
                                "as %s" % (name, e, url, path)) from e
     with open(path, encoding="utf-8") as f:
@@ -80,7 +81,7 @@ def load_image_pe(name):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         try:
             torch.hub.download_url_to_file(url, path, progress=False)
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:
             raise RuntimeError("Couldn't download the H3-Image prompt expander's %s prompt (%s). Download it yourself "
                                "from %s and save it as %s" % (name, e, url, path)) from e
         text = _read_verified(path, digest)

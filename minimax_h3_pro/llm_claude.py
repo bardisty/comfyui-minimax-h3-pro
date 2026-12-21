@@ -57,12 +57,24 @@ def key_file():
         return None
 
 
+def _price(model):
+    """PRICES for `model`, also for a dated snapshot of a listed model (claude-sonnet-5-5-20260715)."""
+    if not isinstance(model, str):
+        return None
+    return PRICES.get(model) or next((p for k, p in PRICES.items() if model.startswith(k + "-")), None)
+
+
 def _file_key():
     path = key_file()
-    if not path or not os.path.exists(path):
+    if not path or not os.path.isfile(path):
         return None
-    with open(path, encoding="utf-8") as f:
-        key = f.read().strip()
+    with open(path, "rb") as f:
+        raw = f.read()
+    # Windows editors may save a BOM, and PowerShell 5's `echo key > file` writes UTF-16
+    try:
+        key = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig").strip()
+    except UnicodeDecodeError:
+        raise ClaudeError("%s isn't UTF-8 or UTF-16 text; save it again with only the key in it" % path) from None
     return key or None
 
 
@@ -116,7 +128,8 @@ def _api_error(anthropic, e, model):
     if isinstance(e, anthropic.BadRequestError):
         return ClaudeError("Claude rejected the request: %s" % e.message)
     if isinstance(e, anthropic.APIStatusError):
-        return ClaudeError("Claude API error %s: %s" % (e.status_code, e.message))
+        text = e.message if str(e.message).startswith(str(e.status_code)) else "%s: %s" % (e.status_code, e.message)
+        return ClaudeError("Claude API error %s" % text)
     if isinstance(e, anthropic.APIConnectionError):
         return ClaudeError("Couldn't reach the Claude API; check the internet connection.")
     return e
@@ -144,8 +157,6 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
     )
     if model in FALLBACK_MODELS:
         request.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
-    else:
-        request.update(betas=[])
     try:
         client = _client()
         with client.beta.messages.stream(**request) as stream:
@@ -177,8 +188,8 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
     written = getattr(u, "cache_creation_input_tokens", 0) or 0
     tin = fresh + read + written
     tout = getattr(u, "output_tokens", 0) or 0
-    used = getattr(msg, "model", model)
-    price = PRICES.get(model)
+    used = getattr(msg, "model", None) or model
+    price = _price(used)  # priced as the model that answered; none for an unlisted fallback, rather than a guess
     cost = ", about $%.3f" % (((fresh + 1.25 * written) * price[0] + read * price[2] + tout * price[1]) / 1e6) \
         if price else ""
     usage = "Claude %s (%s effort): %d tokens in / %d out%s" % (used, effort, tin, tout, cost)

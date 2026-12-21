@@ -38,6 +38,18 @@ def test_parse_reply_handles_think_and_fences():
     assert image_prompt.parse_reply('{"aspect_ratio": "1:1"}') is None
 
 
+def test_parse_reply_ignores_other_braces_and_an_unopened_think():
+    want = {"expanded_caption": "A busy night market with a cook.", "aspect_ratio": "16:9"}
+    obj = '{"expanded_caption": "A busy night market with a cook.", "aspect_ratio": "16:9"}'
+    assert image_prompt.parse_reply('Note: returning {"expanded_caption": "...", "aspect_ratio": "..."}\n' + obj) == want
+    assert image_prompt.parse_reply(obj + "\n(set {aspect_ratio} automatically)") == want
+    assert image_prompt.parse_reply("Thinking about {a cook} at a wok:\n```json\n" + obj + "\n```") == want
+    # a chat template that opens <think> itself leaves only the closing tag in the reply
+    assert image_prompt.parse_reply('weighing {"expanded_caption": "draft"}</think>\n' + obj) == want
+    nested = '{"expanded_caption": "A harbor.", "aspect_ratio": "3:2", "notes": {"tone": "calm"}}'
+    assert image_prompt.parse_reply(nested)["expanded_caption"] == "A harbor."
+
+
 def test_lint_flags_short_caption_and_canvas_words():
     warnings = image_prompt.lint("A 4K portrait in 16:9 aspect ratio at 1920x1080 resolution.")
     joined = "\n".join(warnings)
@@ -46,3 +58,13 @@ def test_lint_flags_short_caption_and_canvas_words():
 
     good = " ".join("lighthouse" for _ in range(80))
     assert image_prompt.lint(good) == []
+
+
+def test_parse_reply_rejects_a_reply_cut_off_while_thinking():
+    assert image_prompt.parse_reply('<think>{"expanded_caption": "draft"}') is None
+
+
+def test_parse_reply_prefers_the_outer_object():
+    import json
+    reply = json.dumps({"expanded_caption": "outer", "aspect_ratio": "1:1", "meta": {"expanded_caption": "inner"}})
+    assert image_prompt.parse_reply(reply)["expanded_caption"] == "outer"

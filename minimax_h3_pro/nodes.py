@@ -4,6 +4,7 @@ the model-facing work to the stock implementation and adds only what it lacks.
 
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -221,7 +222,8 @@ def _prompt_key(*parts):
                 t = t.cpu()
             t = t.contiguous()
             h.update(repr(tuple(t.shape)).encode())
-            h.update(memoryview(t.numpy()).cast("B"))
+            if t.numel():  # memoryview can't cast an empty view
+                h.update(memoryview(t.numpy()).cast("B"))
         else:
             h.update(repr(part).encode("utf-8"))
         h.update(b"\0")
@@ -621,18 +623,20 @@ class H3ProContextIR(io.ComfyNode):
 
 
 def _encode_audio(audio_vae, audio, audio_t):
-    """AUDIO -> H3 audio latent [1, 32, 2, audio_t], resampled for the VAE, cut or zero-padded to the video's length."""
+    """AUDIO -> H3 audio latent [1, 32, 2, audio_t]. The waveform is cut to the video's length before encoding, so a
+    long track isn't encoded whole, and a short one is padded with silence that is encoded too (a zero latent isn't
+    silence)."""
     import comfy.audio
-    waveform, sr = audio["waveform"][:1], int(audio["sample_rate"])
-    if waveform.shape[1] == 1:
-        waveform = waveform.repeat(1, 2, 1)  # the H3 audio VAE is stereo
+    from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS
+    wav, sr = audio["waveform"][0].float(), int(audio["sample_rate"])
+    wav = wav.repeat(2, 1) if wav.shape[0] == 1 else wav[:2]  # the H3 audio VAE is stereo
+    wav = wav[:, :math.ceil(audio_t / AUDIO_LATENT_FPS * sr)]
     vae_sr = int(getattr(audio_vae, "audio_sample_rate", 32000))
-    if sr != vae_sr:
-        waveform = comfy.audio.resample(waveform, sr, vae_sr)
-    z = audio_vae.encode(waveform[:, :2].movedim(1, -1))
-    if z.shape[-1] >= audio_t:
-        return z[..., :audio_t]
-    return torch.cat([z, z.new_zeros(z.shape[:-1] + (audio_t - z.shape[-1],))], dim=-1)
+    if sr != vae_sr and wav.shape[1]:
+        wav = comfy.audio.resample(wav, sr, vae_sr)
+    n = round(audio_t / AUDIO_LATENT_FPS * vae_sr)  # whole latent frames, so the VAE neither pads nor crops
+    wav = torch.nn.functional.pad(wav, (0, max(0, n - wav.shape[1])))[:, :n]
+    return audio_vae.encode(wav[None].movedim(1, -1))[..., :audio_t]
 
 
 def _first_frame_latent(cond):
@@ -760,10 +764,10 @@ class H3ProImageToVideo(io.ComfyNode):
             lines.append("- lock_first_frame is on, but only last_frame is connected, so nothing is locked")
         if drive_audio is not None:
             got = drive_audio["waveform"].shape[-1] / float(drive_audio["sample_rate"])
-            clip = length / FPS
-            if abs(got - clip) > 0.05:
+            seconds = align_frame_count(max(5, length)) / FPS
+            if abs(got - seconds) > 0.05:
                 lines.append("- drive_audio is %.2f s; %s to the clip's %.2f s" % (
-                    got, "padded with silence" if got < clip else "cut", clip))
+                    got, "padded with silence" if got < seconds else "cut", seconds))
             else:
                 lines.append("drive_audio %.2f s, locked" % got)
         return io.NodeOutput(cond, _with_masks(latent, video, audio, lock_z, drive_audio is not None),
@@ -1087,5 +1091,28 @@ class MiniMaxH3ProExtension(ComfyExtension):
                 H3ProSamplingPreset, *ACCEL_NODES, *REFGEN_NODES, *ENCODE_NODES, *REMAKE_NODES, *REMAKE_PROMPT_NODES, *IMAGE_PROMPT_NODES, *RACE_NODES]
 
 
+MIN_COMFYUI = (0, 45, 0)  # TextGenerateV2 (0.44), model_base.MiniMaxH3Image and picture_label (0.45); keep requires-comfyui in step
+
+
+def old_comfyui(version):
+    """The version string when it is older than MIN_COMFYUI, else None (also for a version it can't read)."""
+    parts = re.findall(r"\d+", version or "")[:3]
+    if len(parts) < 3:
+        return None
+    return version if tuple(int(p) for p in parts) < MIN_COMFYUI else None
+
+
+def _warn_old_comfyui():
+    try:
+        from comfyui_version import __version__
+    except ImportError:
+        return
+    if old_comfyui(__version__):
+        logging.warning("MiniMax H3 Pro needs ComfyUI %s or newer, but this is ComfyUI %s. The local prompt writers, "
+                        "Fast Sampling and Generate Character References will fail; update ComfyUI.",
+                        ".".join(map(str, MIN_COMFYUI)), __version__)
+
+
 async def comfy_entrypoint() -> MiniMaxH3ProExtension:
+    _warn_old_comfyui()
     return MiniMaxH3ProExtension()

@@ -4,7 +4,7 @@ import types
 
 import torch
 
-from minimax_h3_pro import accelerate, encode, guides, image_prompt, llm_claude, nodes, refgen, remake, remake_prompt
+from minimax_h3_pro import accelerate, encode, guides, image_prompt, llm_claude, nodes, ref_ir, refgen, remake, remake_prompt
 
 
 def test_h3_canvas_native_and_capped():
@@ -981,7 +981,6 @@ def test_refgen_batched_strips_upstream_fast_sampling(monkeypatch):
     mb_mod = types.ModuleType("comfy.model_base")
     mb_mod.MiniMaxH3Image = FakeH3ImageBase
     monkeypatch.setitem(sys.modules, "comfy.model_base", mb_mod)
-    monkeypatch.setattr(refgen.comfy.patcher_extension, "get_all_wrappers", lambda *a, **k: [])
 
     # Stop right after the eligibility checks (inside memory_required) to confirm it did NOT bail on dit patches
     reached_memory = []
@@ -1558,3 +1557,208 @@ def test_refgen_h3_image_block_views_matches_stock_per_view():
     assert [vo["block_index"] for vo in vopts_new] == [3, 3]
     for v in range(2):
         assert torch.allclose(hs_new[v], hs_ref[v], atol=1e-6)
+
+def test_old_comfyui_floor():
+    assert nodes.old_comfyui("0.44.9") == "0.44.9"
+    assert nodes.old_comfyui("0.30.0") == "0.30.0"
+    assert nodes.old_comfyui("0.45.0") is None
+    assert nodes.old_comfyui("0.49.3") is None
+    assert nodes.old_comfyui("1.0.0") is None
+    assert nodes.old_comfyui("unknown") is None
+
+
+class _AudioVAE:
+    audio_sample_rate = 32000
+
+    def __init__(self):
+        self.seen = []
+
+    def encode(self, wav):  # [1, L, 2] -> [1, 32, 2, L / 800], each latent frame the mean of its samples
+        self.seen.append(wav.clone())
+        frames = wav[0].movedim(-1, 0).reshape(2, -1, 800).mean(-1)
+        return frames[None, None].expand(1, 32, 2, frames.shape[-1]).clone()
+
+
+def test_encode_audio_cuts_and_pads_the_waveform(monkeypatch):
+    monkeypatch.setitem(sys.modules, "comfy.audio", types.SimpleNamespace(resample=None))
+    monkeypatch.setattr(sys.modules["comfy_extras.nodes_minimax_h3"], "AUDIO_LATENT_FPS", 40, raising=False)
+    vae = _AudioVAE()
+    # a 3-minute mono track for a 207-latent-frame clip: only the clip's samples reach the VAE
+    long = {"waveform": torch.ones(1, 1, 180 * 32000), "sample_rate": 32000}
+    z = nodes._encode_audio(vae, long, 207)
+    assert z.shape == (1, 32, 2, 207) and vae.seen[-1].shape == (1, 207 * 800, 2)
+    # a short track is padded with silence before encoding, so its tail latents encode silence
+    short = {"waveform": torch.ones(1, 2, 100 * 800), "sample_rate": 32000}
+    z = nodes._encode_audio(vae, short, 120)
+    assert z.shape == (1, 32, 2, 120) and float(z[..., 99].min()) == 1.0 and float(z[..., 100:].abs().max()) == 0.0
+    # an empty waveform still gives a latent of silence
+    empty = {"waveform": torch.zeros(1, 2, 0), "sample_rate": 32000}
+    assert nodes._encode_audio(vae, empty, 10).shape == (1, 32, 2, 10)
+
+
+def test_encode_frames_accepts_2d_and_4d_masks(monkeypatch):
+    h3 = sys.modules["comfy_extras.nodes_minimax_h3"]
+    monkeypatch.setattr(h3, "AUDIO_LATENT_FPS", 40, raising=False)
+    monkeypatch.setattr(h3, "video_latent_t", lambda n: (n - 1) // 4 + 1, raising=False)
+    captured = []
+    monkeypatch.setattr(encode.comfy.nested_tensor, "NestedTensor", lambda ts: captured.append(ts) or ts)
+
+    class VAE:
+        def encode(self, frames):
+            n = frames.shape[0]
+            return torch.zeros(1, 24, (n - 1) // 4 + 1, frames.shape[1] // 16, frames.shape[2] // 16)
+
+    frames = torch.zeros(22, 64, 64, 3)
+    for mask in (torch.ones(64, 64), torch.ones(1, 1, 64, 64), torch.ones(22, 1, 64, 64)):
+        captured.clear()
+        encode.EncodeFramesAV.execute(frames, VAE(), strength=mask)
+        vmask = captured[1][0]
+        assert vmask.shape == (1, 1, 6, 4, 4) and float(vmask.min()) == 1.0
+
+
+def test_region_hires_rejects_a_plain_noise_mask():
+    class Nested:
+        is_nested = True
+
+        def __init__(self, *ts):
+            self.tensors = ts
+
+    z = torch.zeros(1, 24, 6, 4, 4)
+    latent = {"samples": Nested(z, torch.zeros(1, 32, 2, 10))}
+    footage = dict(latent, noise_mask=torch.ones(1, 1, 6, 4, 4))
+    try:
+        encode.RegionHiRes.execute(latent, footage)
+    except ValueError as e:
+        assert "plain mask" in str(e)
+    else:
+        raise AssertionError("a plain noise_mask should stop with a clear error")
+
+
+def test_claude_key_file_drops_a_bom(tmp_path, monkeypatch):
+    key = tmp_path / "anthropic_api_key.txt"
+    key.write_bytes("\ufeffsk-ant-test\n".encode("utf-8"))
+    monkeypatch.setattr(llm_claude, "key_file", lambda: str(key))
+    assert llm_claude._file_key() == "sk-ant-test"
+    key.write_bytes("sk-ant-test\r\n".encode("utf-16"))  # PowerShell 5's echo > file
+    assert llm_claude._file_key() == "sk-ant-test"
+    monkeypatch.setattr(llm_claude, "key_file", lambda: str(tmp_path))  # a folder, not a file
+    assert llm_claude._file_key() is None
+    key.write_bytes(b"\x93sk-ant\x94")  # cp1252 quotes: not UTF-8
+    monkeypatch.setattr(llm_claude, "key_file", lambda: str(key))
+    try:
+        llm_claude._file_key()
+    except llm_claude.ClaudeError as e:
+        assert "UTF-8" in str(e)
+    else:
+        raise AssertionError("an undecodable key file should say so")
+
+
+def test_claude_price_follows_the_answering_model():
+    assert llm_claude._price("claude-sonnet-5-5") == llm_claude.PRICES["claude-sonnet-5-5"]
+    assert llm_claude._price("claude-sonnet-5-5-20260715") == llm_claude.PRICES["claude-sonnet-5-5"]
+    assert llm_claude._price("claude-sonnet-5") is None
+    assert llm_claude._price(None) is None
+
+
+def test_remake_prompt_cancel_skips_every_window_not_yet_sent(monkeypatch):
+    mm = remake_prompt.comfy.model_management
+    flag = {"set": False}
+
+    class Interrupted(BaseException):
+        pass
+
+    def throw():  # ComfyUI's: raises once and clears the flag
+        if flag["set"]:
+            flag["set"] = False
+            raise Interrupted()
+
+    calls = []
+
+    def write_ir(system, user, images, model, effort, schema=None):
+        calls.append(user)
+        flag["set"] = True  # the user cancels while window 1 is being written
+        return {"user": user}, "usage"
+
+    monkeypatch.setattr(mm, "processing_interrupted", lambda: flag["set"])
+    monkeypatch.setattr(mm, "throw_exception_if_processing_interrupted", throw)
+    monkeypatch.setattr(llm_claude, "write_ir", write_ir)
+    jobs = [{"i": i, "key": i, "user": "w%d" % i, "images": []} for i in range(6)]
+    try:
+        remake_prompt.RemakePrompt._write(jobs, "task", nodes.PROVIDERS[0], "claude-opus-5-5", "high", None, 0, 0.0,
+                                          0, lambda k: None, lambda *a: None, system="system")
+    except Interrupted:
+        pass
+    else:
+        raise AssertionError("the cancel should stop the run")
+    assert calls == ["w0"]
+
+
+def test_content_keys_accept_empty_tensors():
+    empty = torch.zeros(1, 2, 0)
+    assert remake.fingerprint(empty) != remake.fingerprint(torch.zeros(1, 2, 1))
+    assert refgen._image_digest(torch.zeros(1, 0, 4, 3))
+    assert nodes._prompt_key("empty", torch.zeros(0, 4, 4, 3))
+
+
+def test_comfyui_floor_matches_pyproject():
+    try:
+        import tomllib
+    except ImportError:  # Python 3.10
+        import tomli as tomllib
+    import pathlib
+    meta = tomllib.loads((pathlib.Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert meta["tool"]["comfy"]["requires-comfyui"] == ">=" + ".".join(map(str, nodes.MIN_COMFYUI))
+
+
+def test_remake_prompts_split_on_crlf_and_pins_say_what_they_take():
+    assert remake.split_prompts("a\r\n---\r\nb", 2) == ["a", "b"]
+    for bad in ("72;230", "72.5"):
+        try:
+            remake.parse_pins(bad, 2, 300)
+        except ValueError as e:
+            assert "whole frame numbers" in str(e)
+        else:
+            raise AssertionError(bad)
+
+
+
+def test_detect_cuts_in_chunks_matches_one_pass():
+    torch.manual_seed(0)
+    frames = torch.cat([torch.full((40, 18, 32, 3), 0.2), torch.full((40, 18, 32, 3), 0.8)]) + 0.01 * torch.rand(80, 18, 32, 3)
+    assert remake_prompt.detect_cuts(frames) == [40]
+
+
+def test_encode_frames_freezes_encoded_silence_without_audio(monkeypatch):
+    h3 = sys.modules["comfy_extras.nodes_minimax_h3"]
+    monkeypatch.setattr(h3, "AUDIO_LATENT_FPS", 40, raising=False)
+    monkeypatch.setattr(h3, "video_latent_t", lambda n: (n - 1) // 4 + 1, raising=False)
+    monkeypatch.setitem(sys.modules, "comfy.audio", types.SimpleNamespace(resample=None))
+    captured = []
+    monkeypatch.setattr(encode.comfy.nested_tensor, "NestedTensor", lambda ts: captured.append(ts) or ts)
+
+    class VAE:
+        def encode(self, frames):
+            return torch.zeros(1, 24, (frames.shape[0] - 1) // 4 + 1, frames.shape[1] // 16, frames.shape[2] // 16)
+
+    class AudioVAE:  # silence encodes to a latent that isn't zero
+        audio_sample_rate = 32000
+        seen = []
+
+        def encode(self, wav):
+            self.seen.append(wav)
+            return torch.full((1, 32, 2, wav.shape[1] // 800), 0.5)
+
+    audio_vae = AudioVAE()
+    encode.EncodeFramesAV.execute(torch.zeros(22, 64, 64, 3), VAE(), audio_vae=audio_vae)
+    aud = captured[0][1]
+    assert float(aud.min()) == 0.5 and float(audio_vae.seen[0].abs().max()) == 0.0
+    captured.clear()
+    encode.EncodeFramesAV.execute(torch.zeros(22, 64, 64, 3), VAE())  # no audio VAE: the empty latent, as before
+    assert float(captured[0][1].abs().max()) == 0.0
+
+
+def test_ref_ir_sections_run_to_the_next_known_header():
+    p = ("subject_definitions:\n<Picture 1> is the first frame of [Shot 1].\n\nsummary:\nA short test.\n\n"
+         "detailed_description:\nA cinematic look.\nNote:\n" + "word " * 350 + "<Picture 1>.\n\noverall_soundscape:\nWind.")
+    warnings = ref_ir.lint(p, 5.0, 0, "effects & ambience, no music", [])
+    assert not any("detailed_description is" in w for w in warnings), warnings

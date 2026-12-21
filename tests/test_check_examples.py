@@ -215,3 +215,18 @@ def test_unused_nested_and_oversized_media(tmp_path, monkeypatch):
     ]
     assert "example_workflows/%s/speech.mp3 ships with the pack, but no example lists it in extra.minimax_h3_pro_samples" \
         % name in ce.check_media(tmp_path, {"clip.mp4", "big.mp4"})
+
+
+def test_note_links_must_point_at_a_commit():
+    note = {"id": 1, "type": "MarkdownNote",
+            "widgets_values": ["[clip](https://github.com/a/b/blob/main/media/x.mp4) and "
+                               "[raw](https://raw.githubusercontent.com/a/b/refs/heads/main/x.png)"],
+            "widgets_values_named": {"text": "https://github.com/a/b/blob/0123abc/media/x.mp4"}}
+    assert len(ce.check_note_links("wf.json", note)) == 2
+    for link in ("https://github.com/o/r/tree/main", "https://github.com/o/r/raw/refs/heads/main/a.mp4",
+                 "https://raw.githubusercontent.com/o/r/master/a.png"):
+        assert ce.check_note_links("wf.json", {"id": 3, "widgets_values": ["see %s." % link]}), link
+    assert ce.check_note_links("wf.json", {"id": 4, "widgets_values": ["https://github.com/o/mainline/blob/abc/x"]}) == []
+    pinned = {"id": 2, "type": "MarkdownNote", "widgets_values": ["https://github.com/a/b/blob/0123abc/media/x.mp4 "
+                                                                 "https://huggingface.co/a/b/resolve/main/m.safetensors"]}
+    assert ce.check_note_links("wf.json", pinned) == []

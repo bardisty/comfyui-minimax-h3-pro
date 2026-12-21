@@ -1,4 +1,3 @@
-import contextlib
 import hashlib
 import logging
 import sys
@@ -8,7 +7,6 @@ import torch
 import comfy.model_management
 import comfy.model_prefetch
 import comfy.ops
-import comfy.patcher_extension
 import comfy.sample
 import comfy.samplers
 import comfy.utils
@@ -129,7 +127,8 @@ def _image_digest(img_cpu):
     t = t.contiguous()
     h = hashlib.sha256()
     h.update(repr(tuple(t.shape)).encode())
-    h.update(memoryview(t.numpy()).cast("B"))
+    if t.numel():  # memoryview can't cast an empty view
+        h.update(memoryview(t.numpy()).cast("B"))
     return h.hexdigest()
 
 
@@ -315,8 +314,7 @@ def _run_h3_image_block_views(block, hs, t_emb, mod_segs, rope_freqs_list, view_
         container = comfy.ldm.modules.attention.AttentionTensorContainer
         opt_attn = comfy.ldm.modules.attention.optimized_attention
 
-        out_ctx = accelerate._cast_linear_once(attn.out_proj, hs[0]) if accelerate._can_nest_two_casts(attn.qkv_proj, device) else contextlib.nullcontext(None)
-        with accelerate._cast_linear_once(attn.qkv_proj, hs[0]) as qkv_prep, out_ctx as out_prep:
+        with accelerate._cast_linear_pair_once(attn.qkv_proj, attn.out_proj, hs[0], loop_ops=(block.norm1,)) as (qkv_prep, out_prep):
             for v in range(n):
                 x = hs[v]
                 segs = mod_segs[v]
@@ -382,8 +380,7 @@ def _run_h3_image_block_views(block, hs, t_emb, mod_segs, rope_freqs_list, view_
     sh2_tbl = shift_mlp.to(dtype) if shift_mlp.shape[0] <= 64 else None
     gt2_tbl = gate_mlp.to(dtype) if gate_mlp.shape[0] <= 64 else None
     fc1, fc2 = block.mlp.fc1, block.mlp.fc2
-    fc2_ctx = accelerate._cast_linear_once(fc2, hs[0]) if accelerate._can_nest_two_casts(fc1, device) else contextlib.nullcontext(None)
-    with accelerate._cast_linear_once(fc1, hs[0]) as fc1_prep, fc2_ctx as fc2_prep:
+    with accelerate._cast_linear_pair_once(fc1, fc2, hs[0], loop_ops=(block.norm2,)) as (fc1_prep, fc2_prep):
         for v in range(n):
             x = hs[v]
             segs = mod_segs[v]
@@ -408,6 +405,19 @@ def _run_h3_image_block_views(block, hs, t_emb, mod_segs, rope_freqs_list, view_
                     gt = gt2_tbl[row] if gt2_tbl is not None else gate_mlp[row].to(dtype)
                     x[a:b].addcmul_(mc[a:b], gt)
                 del mc
+
+
+def _has_patcher_entries(mapping):
+    """True when a ComfyUI `wrappers` or `callbacks` dict (`{type: {key: [fn, ...]}}`) has any non-empty list."""
+    if not isinstance(mapping, dict):
+        return False
+    for by_key in mapping.values():
+        if isinstance(by_key, dict):
+            if any(by_key.values()):
+                return True
+        elif by_key:
+            return True
+    return False
 
 
 def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, seed, steps, pbar):
@@ -444,8 +454,14 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
     t_opts = opts.get("transformer_options", {})
     if t_opts.get("patches_replace", {}).get("dit") or t_opts.get("patches"):
         return None
-    if (comfy.patcher_extension.get_all_wrappers(comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, t_opts)
-            or comfy.patcher_extension.get_all_wrappers(comfy.patcher_extension.WrappersMP.APPLY_MODEL, t_opts)):
+    if (_has_patcher_entries(getattr(model, "wrappers", None))
+            or _has_patcher_entries(t_opts.get("wrappers"))
+            or _has_patcher_entries(getattr(model, "callbacks", None))
+            or _has_patcher_entries(t_opts.get("callbacks"))):
+        return None
+    # hook LoRAs (Set CLIP Hooks and the like) are applied by the stock sampler, which this path bypasses
+    if (getattr(model, "hook_patches", None) or getattr(model, "forced_hooks", None)
+            or any(c and isinstance(c[0][1], dict) and c[0][1].get("hooks") for c in conds)):
         return None
 
     mm = comfy.model_management
@@ -490,7 +506,7 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
             for v, ((k, _), (w, h), cond) in enumerate(zip(slots, sizes, conds)):
                 lat = torch.zeros([1, 24, 1, h // 16, w // 16], device=out_device)
                 lat = comfy.sample.fix_empty_latent_channels(model, lat)
-                noise = comfy.sample.prepare_noise(lat, seed + k).to(device=device, dtype=torch.float32)
+                noise = comfy.sample.prepare_noise(lat, (seed + k) % (1 << 64)).to(device=device, dtype=torch.float32)
                 lat_in = model.model.process_latent_in(lat.to(device=device, dtype=torch.float32))
                 x_v = model_sampling.noise_scaling(sigmas[0], noise, lat_in, max_denoise=True)
                 xs.append(x_v)
@@ -505,7 +521,7 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
                 layout_v = PackedLayout(text_v.shape[1], 1, lat_h, lat_w, 0, refs=refs_block)
                 layouts.append(layout_v)
                 rope_freqs_list.append(rope_rotation_table(dm.rope_freqs(layout_v.position_ids, device), dtype))
-                cond_rows_list.append(dm._cond_video_rows({"cond_video_latents": [ref_latent], "seed": seed + k}, device))
+                cond_rows_list.append(dm._cond_video_rows({"cond_video_latents": [ref_latent], "seed": (seed + k) % (1 << 64)}, device))
                 img_updates.append(layout_v.img_update.to(device))
                 vo = dict(base_opts)
                 vo["minimax_h3_layout"] = layout_v
@@ -544,12 +560,10 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
                     hs.append(h_v)
 
                 prefetch_queue = comfy.model_prefetch.make_prefetch_queue(list(dm.blocks), device, base_opts)
-                try:
-                    for bi, block in enumerate(dm.blocks):
-                        comfy.model_prefetch.prefetch_queue_pop(prefetch_queue, device, block, malloc_scope="block")
-                        _run_h3_image_block_views(block, hs, t_emb, mod_segs, rope_freqs_list, view_opts, bi)
-                finally:
-                    comfy.model_prefetch.prefetch_queue_pop(prefetch_queue, device, None, malloc_scope="block")
+                for bi, block in enumerate(dm.blocks):
+                    comfy.model_prefetch.prefetch_queue_pop(prefetch_queue, device, block, malloc_scope="block")
+                    _run_h3_image_block_views(block, hs, t_emb, mod_segs, rope_freqs_list, view_opts, bi)
+                comfy.model_prefetch.prefetch_queue_pop(prefetch_queue, device, None, malloc_scope="block")
 
                 raw_outs = []
                 for v in range(n):
@@ -601,8 +615,10 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
 
             return [model.model.process_latent_out(x_v).to(out_device) for x_v in xs]
         finally:
-            comfy.model_prefetch.cleanup_malloc_graph()
-            model.cleanup()
+            try:
+                comfy.model_prefetch.cleanup_prefetch_queues()
+            finally:
+                model.cleanup()
 
 
 class GenerateCharacterReferences(io.ComfyNode):
@@ -706,7 +722,7 @@ class GenerateCharacterReferences(io.ComfyNode):
             try:
                 conds = _encode_views_shared_prefix(clip, tokens_list)
             except Exception as e:
-                logging.debug("MiniMax H3 Pro: shared-prefix CLIP encoding fell back to sequential (%s)", e)
+                logging.warning("MiniMax H3 Pro: shared-prefix CLIP encoding fell back to sequential (%s)", e)
                 conds = None
         if conds is None:
             conds = [clip.encode_from_tokens_scheduled(toks) for toks in tokens_list]
@@ -719,7 +735,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                 latents = _sample_views_batched(model, slots, sizes, conds, ref_z, refs_block, seed, steps,
                                                 comfy.utils.ProgressBar(steps))
             except Exception as e:
-                logging.debug("MiniMax H3 Pro: batched H3-Image sampling fell back to sequential (%s)", e)
+                logging.warning("MiniMax H3 Pro: batched H3-Image sampling fell back to sequential (%s)", e)
                 latents = None
         if latents is None:
             pbar = comfy.utils.ProgressBar(len(slots))
@@ -729,7 +745,7 @@ class GenerateCharacterReferences(io.ComfyNode):
             for (k, _), (w, h), cond in zip(slots, sizes, conds):
                 latent = {"samples": torch.zeros([1, 24, 1, h // 16, w // 16], device=out_dev)}
                 negative = nodes.ConditioningZeroOut().zero_out(cond)[0]
-                out = nodes.common_ksampler(fast_model, seed + k, steps, 1.0, "euler", "simple", cond, negative, latent)[0]
+                out = nodes.common_ksampler(fast_model, (seed + k) % (1 << 64), steps, 1.0, "euler", "simple", cond, negative, latent)[0]
                 latents.append(out["samples"])
                 pbar.update(1)
 
@@ -743,7 +759,7 @@ class GenerateCharacterReferences(io.ComfyNode):
                 decoded = decoded[..., :3].clamp(0.0, 1.0).cpu()
                 refs = [decoded[i:i + 1] for i in range(len(latents))]
             except Exception as e:
-                logging.debug("MiniMax H3 Pro: batched VAE decode fell back to sequential (%s)", e)
+                logging.warning("MiniMax H3 Pro: batched VAE decode fell back to sequential (%s)", e)
                 refs = []
         if not refs:
             for z in latents:

@@ -20,6 +20,7 @@ user-selected attention backends):
 """
 
 import contextlib
+import copy
 import inspect
 import logging
 
@@ -85,13 +86,56 @@ def _has_external_attn_override(t_opts):
     return fn is not None and not _is_our_attn_override(fn)
 
 
+def _find_accel_info(fn):
+    seen = set()
+    cur = fn
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        info = getattr(cur, "_h3pro_accel_info", None)
+        if info is not None:
+            return dict(info)
+        if hasattr(cur, "_h3pro_accel_prev"):
+            cur = cur._h3pro_accel_prev
+        elif hasattr(cur, "previous"):
+            cur = cur.previous
+        else:
+            break
+    return None
+
+
+def _strip_accel_patch(fn, seen=None):
+    """Remove H3 Pro acceleration patches from `fn` or its `.previous` chain without mutating wrappers in place."""
+    if fn is None:
+        return None, False
+    if seen is None:
+        seen = set()
+    obj_id = id(fn)
+    if obj_id in seen:
+        return fn, False
+    seen.add(obj_id)
+    if hasattr(fn, "_h3pro_accel_prev"):
+        inner, _ = _strip_accel_patch(fn._h3pro_accel_prev, seen)
+        return inner, True
+    if hasattr(fn, "previous"):
+        prev = fn.previous
+        if prev is None:
+            return fn, False
+        new_prev, removed = _strip_accel_patch(prev, seen)
+        if not removed:
+            return fn, False
+        cloned = copy.copy(fn)
+        cloned.previous = new_prev
+        return cloned, True
+    return fn, False
+
+
 def get_acceleration_info(model):
     """Return the active H3 Pro acceleration config dict on `model`, or None."""
     dit = model.model_options.get("transformer_options", {}).get("patches_replace", {}).get("dit", {})
     for fn in dit.values():
-        info = getattr(fn, "_h3pro_accel_info", None)
+        info = _find_accel_info(fn)
         if info is not None:
-            return dict(info)
+            return info
     return None
 
 
@@ -107,13 +151,12 @@ def strip_h3_acceleration(model):
     if isinstance(patches_replace, dict) and isinstance(patches_replace.get("dit"), dict):
         dit = patches_replace["dit"]
         for k in list(dit):
-            fn = dit[k]
-            if hasattr(fn, "_h3pro_accel_prev"):
-                prev = fn._h3pro_accel_prev
-                if prev is None:
+            new_fn, removed = _strip_accel_patch(dit[k])
+            if removed:
+                if new_fn is None:
                     dit.pop(k, None)
                 else:
-                    dit[k] = prev
+                    dit[k] = new_fn
         if not dit:
             patches_replace.pop("dit", None)
         if not patches_replace:
@@ -175,7 +218,7 @@ def _plan_chunks(segs, chunk_size, min_scalar_chunk=MIN_SCALAR_CHUNK):
     for a, b, row in segs:
         if a >= b:
             continue
-        if merged and isinstance(row, int) and merged[-1][2] == row and merged[-1][1] == a:
+        if merged and isinstance(row, int) and isinstance(merged[-1][2], int) and merged[-1][2] == row and merged[-1][1] == a:
             merged[-1] = (merged[-1][0], b, row)
         else:
             merged.append((a, b, row))
@@ -271,31 +314,92 @@ def _unwrap_bypass_loras(linear, device, dtype):
     return tuple(chain)
 
 
-def _can_nest_two_casts(linear, device):
-    """True when holding two `CastBiasWeightContext`s at once cannot contend for a single offload stream buffer."""
-    if hasattr(linear, "_v"):
-        return True
+def _uses_shared_stream_buffer(linear, device):
+    """True when `CastBiasWeightContext(linear, ..., device=device, offloadable=True)` can reuse a stream buffer."""
+    num_streams = getattr(mm, "NUM_STREAMS", 2)
+    if isinstance(num_streams, int) and not isinstance(num_streams, bool) and num_streams == 0:
+        return False
     weight = getattr(linear, "weight", None)
-    if weight is not None and weight.device == device:
-        return True
+    bias = getattr(linear, "bias", None)
+    if weight is not None and weight.device == device and (bias is None or bias.device == device):
+        return False
+    if hasattr(linear, "_v"):
+        # Prefetched VBAR modules were cast together in one cast_modules_with_vbar batch at increasing
+        # cast_buffer_offset values, so cast_bias_weight skips cast_modules_with_vbar. Unprefetched VBAR
+        # modules always start cast_buffer_offset at 0 and use STREAM_AIMDO_CAST_BUFFERS even with cuda_malloc.
+        return getattr(linear, "_prefetch", None) is None
     cli_args = getattr(getattr(comfy, "cli_args", None), "args", None)
-    if cli_args is not None and getattr(cli_args, "cuda_malloc", False):
+    cuda_malloc = getattr(cli_args, "cuda_malloc", False) if cli_args is not None else False
+    if isinstance(cuda_malloc, (bool, int)) and cuda_malloc:
+        return False
+    return True
+
+
+def _can_nest_two_casts(linear, device, other=None):
+    """True when holding two `CastBiasWeightContext`s at once cannot contend for a single offload stream buffer."""
+    linears = (linear,) if other is None else (linear, other)
+    if not any(_uses_shared_stream_buffer(m, device) for m in linears):
         return True
-    return getattr(mm, "NUM_STREAMS", 2) >= 2
+    num_streams = getattr(mm, "NUM_STREAMS", 2)
+    if isinstance(num_streams, int) and not isinstance(num_streams, bool):
+        return num_streams >= 2
+    return True
+
+
+def _op_uses_shared_stream_buffer(op, device):
+    """True when calling `op(x)` inside a loop will enter `CastBiasWeightContext` on a shared stream buffer."""
+    cast_base = getattr(comfy.ops, "CastWeightBiasOp", None)
+    if not isinstance(cast_base, type) or not isinstance(op, cast_base):
+        return False
+    if not (getattr(op, "comfy_cast_weights", False) or getattr(op, "weight_function", None) or getattr(op, "bias_function", None)):
+        return False
+    return _uses_shared_stream_buffer(op, device)
 
 
 @contextlib.contextmanager
-def _cast_linear_once(linear, x):
+def _cast_linear_pair_once(lin1, lin2, x, loop_ops=()):
+    """Hoist a pair of linears across a chunk/view loop, or hoist neither when their casts could share a buffer."""
+    device = x.device
+    if not _can_nest_two_casts(lin1, device, lin2):
+        yield None, None
+        return
+    uses_stream_buf = _uses_shared_stream_buffer(lin1, device) or _uses_shared_stream_buffer(lin2, device)
+    if uses_stream_buf and any(_op_uses_shared_stream_buffer(op, device) for op in loop_ops):
+        yield None, None
+        return
+    with contextlib.ExitStack() as stack:
+        prep1 = stack.enter_context(_cast_linear_once(lin1, x))
+        if prep1 is None and uses_stream_buf:
+            # lin1 will cast on every iteration, cycling offload streams and overwriting a hoisted lin2.
+            yield None, None
+            return
+        prep2 = stack.enter_context(_cast_linear_once(lin2, x))
+        if prep2 is None and prep1 is not None and uses_stream_buf:
+            # lin2 will cast on every iteration; release lin1 before the loop so it cannot be overwritten.
+            stack.close()
+            yield None, None
+            return
+        yield prep1, prep2
+
+
+@contextlib.contextmanager
+def _cast_linear_once(linear, x, loop_ops=()):
     """Prepare `linear`'s weights once across a chunk loop to avoid repeating DynamicVRAM/LoRA casts per chunk.
 
     Yields `(weight, bias, bypass_loras)` for `_linear_call`, or `None` when the module should run via its own
-    forward/linear_input_act path (training, `quantize_input` formats like FP8/NVFP4, custom forwards, or mocks).
+    forward/linear_input_act path (training, `quantize_input` formats like FP8/NVFP4, custom forwards, mocks,
+    or when an in-loop op could overwrite `linear`'s shared offload stream buffer).
     """
     if (
         getattr(mm, "in_training", False)
         or getattr(x, "requires_grad", False)
         or not hasattr(comfy.ops, "CastBiasWeightContext")
         or not hasattr(comfy.ops, "linear_input_act_")
+    ):
+        yield None
+        return
+    if loop_ops and _uses_shared_stream_buffer(linear, x.device) and any(
+        _op_uses_shared_stream_buffer(op, x.device) for op in loop_ops
     ):
         yield None
         return
@@ -434,11 +538,63 @@ def _linear_call(linear, prepared, inp, input_act=None, residual=None, residual_
     return out
 
 
+def _read_norm_weight_f32(norm, x):
+    """Return `norm.weight` on `x.device` in float32 via ComfyUI's cast path when needed, or None to fall back.
+
+    Keeps resident unpatched bf16/fp16 norms on a direct `.float()` fast path while routing VBAR-backed
+    (e.g. >16 KB fp32), meta-backed, offloaded, or weight-patched norms through `CastBiasWeightContext`
+    with a standalone copy before exiting the context.
+    """
+    weight = getattr(norm, "weight", None)
+    if weight is None or getattr(norm, "comfy_force_forward", False):
+        return None
+    if hasattr(type(norm), "forward") and getattr(norm.forward, "__func__", None) is not type(norm).forward:
+        return None
+
+    device = x.device
+    quant_cls = getattr(comfy.ops, "QuantizedTensor", None)
+    is_quant = isinstance(quant_cls, type) and isinstance(weight, quant_cls)
+    has_vbar = hasattr(norm, "_v")
+    has_fns = bool(
+        getattr(norm, "weight_function", None) or getattr(norm, "weight_lowvram_function", None)
+    )
+    cast_base = getattr(comfy.ops, "CastWeightBiasOp", None)
+    is_cast_op = isinstance(cast_base, type) and isinstance(norm, cast_base)
+    needs_cast_ctx = (
+        has_vbar
+        or has_fns
+        or is_quant
+        or weight.is_meta
+        or getattr(norm, "comfy_force_cast_weights", False)
+        or (is_cast_op and getattr(norm, "comfy_cast_weights", False) and weight.device != device)
+    )
+    if not needs_cast_ctx:
+        if weight.device == device:
+            return weight.float()
+        return mm.cast_to(weight, device=device).float()
+
+    if not is_cast_op or not hasattr(comfy.ops, "CastBiasWeightContext"):
+        return None
+    run_every_op = getattr(comfy.ops, "run_every_op", None)
+    if run_every_op is not None:
+        run_every_op()
+    with comfy.ops.CastBiasWeightContext(
+        norm, input=None, dtype=x.dtype, device=device, offloadable=True
+    ) as (w, _b):
+        if w is None:
+            return None
+        return w.to(dtype=torch.float32, copy=True)
+
+
+def _can_use_rms_adaln(ck_rms_adaln, x):
+    return ck_rms_adaln is not None and x.is_cuda
+
+
 def _mod_chunk(x_chunk, c0, c1, segs, norm, w_f32, scale, shift, dtype, ck_rms_adaln,
                sc_fused_tbl=None, sc_raw_tbl=None, sh_tbl=None):
     """Apply `norm(x) * (1 + scale) + shift` on `x[c0:c1]`, using fused `ck.rms_adaln` on scalar segments."""
     eps = norm.eps
-    use_cuda_fused = ck_rms_adaln is not None and x_chunk.is_cuda
+    use_cuda_fused = w_f32 is not None and _can_use_rms_adaln(ck_rms_adaln, x_chunk)
     for a, b, row in segs:
         if a <= c0 and c1 <= b:
             if isinstance(row, int) and use_cuda_fused:
@@ -654,6 +810,51 @@ def _can_chunk_dense_attn(attn, x, rope_freqs, ck):
     return hasattr(comfy.ldm.modules.attention, "AttentionTensorContainer")
 
 
+class _H3AccelBlockPatch:
+    """Callable DiT block patch that runs the fast block and forwards ComfyUI patch lifecycles to `prev`."""
+
+    def __init__(self, idx, prev, accel_info, fast_block_wrap, step_cache, chunk_size):
+        self._idx = idx
+        self._h3pro_accel_prev = prev
+        self._h3pro_accel_info = accel_info
+        self._fast_block_wrap = fast_block_wrap
+        self._step_cache = step_cache
+        self._chunk_size = chunk_size
+
+    def __call__(self, b_args, extra):
+        mods = b_args["mod_segments"]
+        key = id(mods)
+        if self._idx == 0 or self._step_cache.get("key") != key:
+            rle = _rle_mod_segments(mods)
+            self._step_cache["key"] = key
+            self._step_cache["mods"] = rle
+            self._step_cache["plan"] = _plan_chunks(rle, self._chunk_size)
+            self._step_cache["plan_segs"] = rle
+        else:
+            rle = self._step_cache["mods"]
+        if rle is not mods:
+            b_args = {**b_args, "mod_segments": rle}
+        prev = self._h3pro_accel_prev
+        if prev is None:
+            return self._fast_block_wrap(b_args)
+        return prev(b_args, {**extra, "original_block": self._fast_block_wrap})
+
+    def to(self, device_or_dtype):
+        to = getattr(self._h3pro_accel_prev, "to", None)
+        if callable(to):
+            self._h3pro_accel_prev = to(device_or_dtype)
+        return self
+
+    def cleanup(self):
+        cleanup = getattr(self._h3pro_accel_prev, "cleanup", None)
+        if callable(cleanup):
+            cleanup()
+
+    def models(self):
+        models = getattr(self._h3pro_accel_prev, "models", None)
+        return list(models()) if callable(models) else []
+
+
 def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_tokens=SOL_EXTRA_TOKENS,
                           chunk_size=CHUNK_SIZE, enable_sparse=True):
     """Return a cloned model patched for fast MiniMax H3 inference.
@@ -743,9 +944,13 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                 plan = _plan_chunks(segs, chunk_size)
 
             shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = block.adaln_proj(t_emb)
-            use_fused = ck_rms_adaln is not None and x.is_cuda
-            w1_f32 = mm.cast_to(block.norm1.weight, device=x.device).float() if use_fused else None
+            use_fused = _can_use_rms_adaln(ck_rms_adaln, x)
+            has_tensor_seg = any(a < b and not isinstance(row, int) for a, b, row in segs)
+            w1_f32 = _read_norm_weight_f32(block.norm1, x) if use_fused else None
+            use_fused1 = w1_f32 is not None
+            ck_rms_adaln1 = ck_rms_adaln if use_fused1 else None
             sc1_fused, sc1_raw, sh1_tbl, gt1_tbl = _prep_mod_tables(w1_f32, scale_msa, shift_msa, gate_msa, dtype)
+            norm1_in_loop = (not use_fused1) or has_tensor_seg
 
             use_sparse_now = (
                 sparse_patch is not None
@@ -764,11 +969,13 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                 fkey = _carry_sparse_pooled(sparse_patch, idx, n_tokens, heads, head_dim, x.device, opts)
 
                 def chunks():
-                    with _cast_linear_once(attn.qkv_proj, x) as qkv_prep:
+                    with _cast_linear_once(
+                        attn.qkv_proj, x, loop_ops=(block.norm1,) if norm1_in_loop else ()
+                    ) as qkv_prep:
                         for i in range(0, n_tokens, producer_chunk):
                             j = min(i + producer_chunk, n_tokens)
                             hc = _mod_chunk(
-                                x[i:j], i, j, segs, block.norm1, w1_f32, scale_msa, shift_msa, dtype, ck_rms_adaln,
+                                x[i:j], i, j, segs, block.norm1, w1_f32, scale_msa, shift_msa, dtype, ck_rms_adaln1,
                                 sc_fused_tbl=sc1_fused, sc_raw_tbl=sc1_raw, sh_tbl=sh1_tbl,
                             )
                             yield _linear_call(attn.qkv_proj, qkv_prep, hc)
@@ -788,11 +995,13 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                 heads, head_dim = attn.heads, attn.head_dim
                 inner = heads * head_dim
                 qkv = torch.empty((n_tokens, inner * 3), dtype=dtype, device=x.device)
-                with _cast_linear_once(attn.qkv_proj, x) as qkv_prep:
+                with _cast_linear_once(
+                    attn.qkv_proj, x, loop_ops=(block.norm1,) if norm1_in_loop else ()
+                ) as qkv_prep:
                     for c0 in range(0, n_tokens, chunk_size):
                         c1 = min(c0 + chunk_size, n_tokens)
                         hc = _mod_chunk(
-                            x[c0:c1], c0, c1, segs, block.norm1, w1_f32, scale_msa, shift_msa, dtype, ck_rms_adaln,
+                            x[c0:c1], c0, c1, segs, block.norm1, w1_f32, scale_msa, shift_msa, dtype, ck_rms_adaln1,
                             sc_fused_tbl=sc1_fused, sc_raw_tbl=sc1_raw, sh_tbl=sh1_tbl,
                         )
                         qkv[c0:c1] = _linear_call(attn.qkv_proj, qkv_prep, hc)
@@ -824,7 +1033,7 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                 del out
             else:
                 h = _mod_chunk(
-                    x, 0, n_tokens, segs, block.norm1, w1_f32, scale_msa, shift_msa, dtype, ck_rms_adaln,
+                    x, 0, n_tokens, segs, block.norm1, w1_f32, scale_msa, shift_msa, dtype, ck_rms_adaln1,
                     sc_fused_tbl=sc1_fused, sc_raw_tbl=sc1_raw, sh_tbl=sh1_tbl,
                 )
                 attn_fn = args_in.get("attention") or block.attn
@@ -835,19 +1044,21 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                     x[a:b].addcmul_(attn_out[a:b], gt)
                 del attn_out
 
-            w2_f32 = mm.cast_to(block.norm2.weight, device=x.device).float() if use_fused else None
+            w2_f32 = _read_norm_weight_f32(block.norm2, x) if use_fused else None
+            use_fused2 = w2_f32 is not None
+            ck_rms_adaln2 = ck_rms_adaln if use_fused2 else None
             sc2_fused, sc2_raw, sh2_tbl, gt2_tbl = _prep_mod_tables(w2_f32, scale_mlp, shift_mlp, gate_mlp, dtype)
             eps2 = block.norm2.eps
             fc1, fc2 = block.mlp.fc1, block.mlp.fc2
-            fc2_ctx = _cast_linear_once(fc2, x) if _can_nest_two_casts(fc1, x.device) else contextlib.nullcontext(None)
-            with _cast_linear_once(fc1, x) as fc1_prep, fc2_ctx as fc2_prep:
+            norm2_in_loop = (not use_fused2) or has_tensor_seg
+            with _cast_linear_pair_once(fc1, fc2, x, loop_ops=(block.norm2,) if norm2_in_loop else ()) as (fc1_prep, fc2_prep):
                 for kind, c0, c1, info in plan:
                     if kind == "scalar":
                         row = info
-                        if use_fused:
+                        if use_fused2:
                             sc = sc2_fused[row] if sc2_fused is not None else (w2_f32 * (1.0 + scale_mlp[row].float()) - 1.0).to(dtype)
                             sh = sh2_tbl[row] if sh2_tbl is not None else shift_mlp[row].to(dtype)
-                            hc = ck_rms_adaln(x[c0:c1], sc, sh, eps=eps2)
+                            hc = ck_rms_adaln2(x[c0:c1], sc, sh, eps=eps2)
                         else:
                             sc_raw = sc2_raw[row] if sc2_raw is not None else (1.0 + scale_mlp[row].to(dtype))
                             sh = sh2_tbl[row] if sh2_tbl is not None else shift_mlp[row].to(dtype)
@@ -861,7 +1072,7 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                             x[c0:c1].copy_(res)
                     else:
                         hc = _mod_chunk(
-                            x[c0:c1], c0, c1, info, block.norm2, w2_f32, scale_mlp, shift_mlp, dtype, ck_rms_adaln,
+                            x[c0:c1], c0, c1, info, block.norm2, w2_f32, scale_mlp, shift_mlp, dtype, ck_rms_adaln2,
                             sc_fused_tbl=sc2_fused, sc_raw_tbl=sc2_raw, sh_tbl=sh2_tbl,
                         )
                         f1 = _linear_call(fc1, fc1_prep, hc)
@@ -874,26 +1085,7 @@ def apply_h3_acceleration(model, mode="auto", sigmas=None, tau=SOL_TAU, extra_to
                         del mc
             return {"img": x}
 
-        def block_patch(b_args, extra):
-            mods = b_args["mod_segments"]
-            key = id(mods)
-            if idx == 0 or step_cache.get("key") != key:
-                rle = _rle_mod_segments(mods)
-                step_cache["key"] = key
-                step_cache["mods"] = rle
-                step_cache["plan"] = _plan_chunks(rle, chunk_size)
-                step_cache["plan_segs"] = rle
-            else:
-                rle = step_cache["mods"]
-            if rle is not mods:
-                b_args = {**b_args, "mod_segments": rle}
-            if prev is None:
-                return fast_block_wrap(b_args)
-            return prev(b_args, {**extra, "original_block": fast_block_wrap})
-
-        block_patch._h3pro_accel_prev = prev
-        block_patch._h3pro_accel_info = accel_info
-        return block_patch
+        return _H3AccelBlockPatch(idx, prev, accel_info, fast_block_wrap, step_cache, chunk_size)
 
     for i, block in enumerate(dm.blocks):
         prev = blocks_replace.get(("double_block", i))
@@ -961,7 +1153,7 @@ class H3ProFastSampling(io.ComfyNode):
             display_name="Fast Sampling (H3 Pro)",
             category=CATEGORY,
             search_aliases=["minimax h3 pro", "accelerate", "speed", "fast", "int8", "sparse", "sol-attn", "vram", "optimize"],
-            description="Speeds up MiniMax H3 sampling roughly 2-5x on NVIDIA and AMD ROCm GPUs and cuts peak VRAM "
+            description="Speeds up MiniMax H3 sampling roughly 2-6x on NVIDIA and AMD ROCm GPUs and cuts peak VRAM "
                         "spikes on hi-res passes. "
                         "Place it anywhere along a MiniMax H3 model wire. Works with ComfyUI's stock nodes, Sampling "
                         "Preset, KSampler, Remake Chunked Sampler, and H3-Image, and one node right after UNETLoader "
@@ -970,7 +1162,7 @@ class H3ProFastSampling(io.ComfyNode):
                 io.Model.Input("model", tooltip="A MiniMax H3 video or H3-Image model (from UNETLoader, a LoRA loader, "
                                                 "or ModelSamplingMiniMaxH3)."),
                 io.Combo.Input("speed", options=MODES, default=MODES[0],
-                               tooltip="auto: fastest (roughly 2-5x faster on video on NVIDIA and AMD ROCm GPUs, "
+                               tooltip="auto: fastest (roughly 2-6x faster on video on NVIDIA and AMD ROCm GPUs, "
                                        "lower peak VRAM on hi-res passes). "
                                        "Uses full INT8 attention on early steps, then sparse attention (Sol-Attn) while "
                                        "keeping your prompt, references, and audio full (on Remake and other runs with a "

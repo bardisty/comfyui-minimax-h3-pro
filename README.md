@@ -78,7 +78,7 @@ Claude sends your photo and text to Anthropic. Writing the original prompt cost 
 
 ## Requirements
 
-- **Software.** Python 3.10+ and a ComfyUI build with the built-in **MiniMax H3 Image to Video** node. Search for that node before installing. The [benchmarks](#speed) used ComfyUI 0.49.2.
+- **Software.** Python 3.10+ and ComfyUI 0.45.0 or newer, which has the built-in MiniMax H3 and H3-Image nodes this pack builds on. The local prompt writers, Fast Sampling and Generate Character References use ComfyUI internals that older builds lack, and the pack logs a warning at startup on an older ComfyUI. The [benchmarks](#speed) used ComfyUI 0.49.2.
 - **Disk.** The five [Quick start](#quick-start) files take about **42 GB**. Allow extra space for outputs. You can reuse matching files you already have.
 - **Memory.** The examples were run on an **RTX 5080 with 16 GB VRAM and 64 GB system RAM**. Minimum requirements and peak usage are unmeasured. For 8 or 12 GB VRAM or 32 GB system RAM, see [ways to reduce memory use](#out-of-memory).
 

@@ -69,7 +69,8 @@ class EncodeFramesAV(io.ComfyNode):
                                   tooltip="Per-frame refine strength (0-1) at the frames' size, e.g. a soft mask "
                                           "around a face. Without it everything is refined."),
                     io.Audio.Input("audio", optional=True, tooltip="The shot's soundtrack (frozen, not regenerated)."),
-                    io.Vae.Input("audio_vae", optional=True, tooltip="The H3 audio VAE, needed for audio."),
+                    io.Vae.Input("audio_vae", optional=True, tooltip="The H3 audio VAE, needed for audio. Without audio, connect it "
+                                                                "to freeze true silence instead of an empty latent."),
                     io.Float.Input("fps", optional=True, force_input=True, tooltip=FPS_TOOLTIP)],
             outputs=[io.Latent.Output(tooltip="The joint audio-video latent with its strength mask, for a refine."),
                      io.Int.Output(display_name="frame_count",
@@ -93,10 +94,14 @@ class EncodeFramesAV(io.ComfyNode):
             if audio_vae is None:
                 raise ValueError("audio needs the H3 audio VAE connected to audio_vae")
             aud = _encode_audio(audio_vae, audio, audio_t).float().to(z.device)
+        elif audio_vae is not None:  # a zero latent isn't silence: encode silence for the frozen track
+            silence = {"waveform": torch.zeros(1, 2, 0), "sample_rate": int(getattr(audio_vae, "audio_sample_rate", 32000))}
+            aud = _encode_audio(audio_vae, silence, audio_t).float().to(z.device)
         else:
             aud = z.new_zeros((1, 32, 2, audio_t))
         if strength is not None:
             sm = strength.float()
+            sm = sm.reshape(-1, sm.shape[-2], sm.shape[-1])  # MASK may be [H, W] or [B, 1, H, W] too
             if sm.shape[0] == 1:
                 vmask = _mask_to_latent_grid(sm, z.shape[2], z.shape[3], z.shape[4]).to(z.device)
             else:
@@ -144,6 +149,9 @@ class RegionHiRes(io.ComfyNode):
         z, aud = footage["samples"].tensors
         if "noise_mask" not in footage:
             raise ValueError("footage needs a strength mask (connect strength on Frames to AV Latent)")
+        if not getattr(footage["noise_mask"], "is_nested", False):
+            raise ValueError("footage's strength mask was replaced by a plain mask (e.g. Set Latent Noise Mask); "
+                             "connect the region to strength on Frames to AV Latent instead")
         vmask, amask = footage["noise_mask"].tensors
         if tuple(up.shape[2:]) != tuple(z.shape[2:]):
             raise ValueError("the upscaled preview is %s latent cells (t, h, w) but the footage is %s; upscale the preview "

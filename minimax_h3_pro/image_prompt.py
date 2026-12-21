@@ -27,8 +27,6 @@ MAX_MP = 20.0
 
 # words that set a canvas, which H3-Image renders as content (a "4K" badge) rather than obeying
 _CANVAS_RE = re.compile(r"\b(?:\d+\s?k|uhd|aspect ratio|megapixels?|\d{3,5}\s?[x×]\s?\d{3,5}|resolution)\b", re.I)
-_THINK_RE = re.compile(r"<think>.*?</think>", re.S)
-_JSON_RE = re.compile(r"\{.*\}", re.S)
 
 
 def canvas(ratio, megapixels):
@@ -50,16 +48,24 @@ def user_message(task, idea, ratio):
 
 
 def parse_reply(text):
-    """The expander's JSON object from a local LLM's reply, which may wrap it in thinking or a code fence."""
-    text = _THINK_RE.sub("", text).strip()
-    for m in reversed(list(_JSON_RE.finditer(text))):
+    """The expander's JSON object from a local LLM's reply, which may wrap it in thinking, a code fence or prose with
+    braces of its own. The last object with a caption wins. Thinking ends at the last </think>, since a chat template
+    can open it before the reply starts."""
+    if "<think>" in text and "</think>" not in text:
+        return None  # cut off while thinking: anything in it is a draft
+    text = text.rsplit("</think>", 1)[-1]
+    decoder = json.JSONDecoder()
+    found, pos = None, 0
+    for start in [i for i, c in enumerate(text) if c == "{"]:
+        if start < pos:
+            continue  # inside an object already read: a nested dict never wins over its parent
         try:
-            obj = json.loads(m.group(0))
+            obj, pos = decoder.raw_decode(text, start)
         except json.JSONDecodeError:
             continue
         if isinstance(obj, dict) and isinstance(obj.get("expanded_caption"), str):
-            return obj
-    return None
+            found = obj
+    return found
 
 
 def lint(caption):
