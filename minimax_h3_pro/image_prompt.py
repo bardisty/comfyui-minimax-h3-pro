@@ -49,11 +49,21 @@ def user_message(task, idea, ratio):
 
 def parse_reply(text):
     """The expander's JSON object from a local LLM's reply, which may wrap it in thinking, a code fence or prose with
-    braces of its own. The last object with a caption wins. Thinking ends at the last </think>, since a chat template
-    can open it before the reply starts."""
-    if "<think>" in text and "</think>" not in text:
-        return None  # cut off while thinking: anything in it is a draft
-    text = text.rsplit("</think>", 1)[-1]
+    braces of its own. The last object with a non-blank caption wins. Thinking ends at its first </think>; a chat
+    template can open it before the reply starts, so without <think> a reply that has nothing after the tag is read
+    whole, which keeps a caption that merely mentions the tag."""
+    if "<think>" in text:
+        if "</think>" not in text:
+            return None  # cut off while thinking: anything in it is a draft
+        return _last_caption(text.split("</think>", 1)[1])
+    if "</think>" in text:
+        found = _last_caption(text.split("</think>", 1)[1])
+        if found is not None:
+            return found
+    return _last_caption(text)
+
+
+def _last_caption(text):
     decoder = json.JSONDecoder()
     found, pos = None, 0
     for start in [i for i, c in enumerate(text) if c == "{"]:
@@ -63,7 +73,8 @@ def parse_reply(text):
             obj, pos = decoder.raw_decode(text, start)
         except json.JSONDecodeError:
             continue
-        if isinstance(obj, dict) and isinstance(obj.get("expanded_caption"), str):
+        caption = obj.get("expanded_caption") if isinstance(obj, dict) else None
+        if isinstance(caption, str) and caption.strip():
             found = obj
     return found
 

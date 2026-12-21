@@ -409,7 +409,9 @@ class RemakePrompt(io.ComfyNode):
             for i, (a, nf) in enumerate(windows):
                 frames = source[a:a + nf]
                 pics = picture_lines(pin_list, len(refs), a, nf, free if i else 0)
-                user = user_message(task, idea, i, len(windows), a, nf, total,
+                # the sampler pads a window past the shot's end, but the writer only sees, and the output only keeps,
+                # the real frames: describe up to the shot's last frame
+                user = user_message(task, idea, i, len(windows), a, min(nf, total - a), total,
                                     [c - a for c in cuts if a < c < a + nf], pics, i > 0, soundtrack)
                 sheet = contact_sheet(frames, a)
                 images = [("<Picture %d>:" % (j + 1), r) for j, r in enumerate(refs)] + \
@@ -435,7 +437,7 @@ class RemakePrompt(io.ComfyNode):
             lines.append("#%d: frames %d-%d%s" % (i + 1, a, min(a + nf, total) - 1,
                                                   ", " + ", ".join("Picture %d at %d" % (j + 1, f + a) for j, f in pinned)
                                                   if pinned else ""))
-            lines += ["- #%d %s" % (i + 1, w) for w in lint(part, nf, len(refs), task)]
+            lines += ["- #%d %s" % (i + 1, w) for w in lint(part, min(nf, total - a), len(refs), task)]
         report = "\n".join(lines)
         prompt = SEPARATOR.join(parts)
         return io.NodeOutput(prompt, ", ".join(map(str, pin_list)), int(chunk_frames), int(overlap_frames),

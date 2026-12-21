@@ -75,6 +75,9 @@ def _file_key():
         key = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig").strip()
     except UnicodeDecodeError:
         raise ClaudeError("%s isn't UTF-8 or UTF-16 text; save it again with only the key in it" % path) from None
+    if any(c.isspace() or not c.isprintable() for c in key):
+        raise ClaudeError("%s holds more than the key (spaces, extra lines or a note); save it again with only the key "
+                          "in it" % path)
     return key or None
 
 

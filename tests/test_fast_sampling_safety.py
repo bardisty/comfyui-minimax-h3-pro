@@ -1486,3 +1486,17 @@ def test_plan_chunks_accepts_a_tensor_row_before_a_scalar_row():
         covered.append((c0, c1))
     assert covered[0][0] == 0 and covered[-1][1] == 400
     assert all(a[1] == b[0] for a, b in zip(covered, covered[1:]))
+
+
+
+@pytest.mark.parametrize("where", ["seamless_tiling", "additional_models"])
+def test_sample_views_batched_falls_back_for_tiling_and_attached_models(monkeypatch, where):
+    pf = _StandinModelPrefetch(compile_allocs=False)
+    model, _dm, slots, sizes, conds, steps, pbar = _setup_batched_refgen_env(monkeypatch, pf, n_blocks=1, steps=1)
+    monkeypatch.setattr(refgen, "_run_h3_image_block_views", lambda *_a, **_kw: None)
+    if where == "seamless_tiling":
+        model.model_options["transformer_options"]["seamless_tiling"] = (True, False)
+    else:
+        model.additional_models = {"multigpu": [object()]}
+    assert refgen._sample_views_batched(model, slots, sizes, conds, None, None, 0, steps, pbar) is None
+    assert model.pre_run_calls == 0

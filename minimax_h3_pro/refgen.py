@@ -459,6 +459,9 @@ def _sample_views_batched(model, slots, sizes, conds, ref_latent, refs_block, se
             or _has_patcher_entries(getattr(model, "callbacks", None))
             or _has_patcher_entries(t_opts.get("callbacks"))):
         return None
+    # seamless tiling and attached models (multi-GPU clones and the like) are handled by the stock sampler only
+    if t_opts.get("seamless_tiling") or any((getattr(model, "additional_models", None) or {}).values()):
+        return None
     # hook LoRAs (Set CLIP Hooks and the like) are applied by the stock sampler, which this path bypasses
     if (getattr(model, "hook_patches", None) or getattr(model, "forced_hooks", None)
             or any(c and isinstance(c[0][1], dict) and c[0][1].get("hooks") for c in conds)):

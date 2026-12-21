@@ -68,3 +68,12 @@ def test_parse_reply_prefers_the_outer_object():
     import json
     reply = json.dumps({"expanded_caption": "outer", "aspect_ratio": "1:1", "meta": {"expanded_caption": "inner"}})
     assert image_prompt.parse_reply(reply)["expanded_caption"] == "outer"
+
+
+def test_parse_reply_keeps_a_caption_that_mentions_the_closing_tag_and_skips_blank_ones():
+    assert image_prompt.parse_reply('{"expanded_caption": "a sign reading </think>"}')["expanded_caption"] == \
+        "a sign reading </think>"
+    assert image_prompt.parse_reply('<think>{"a": 1}</think>{"expanded_caption": "x </think> y"}')["expanded_caption"] \
+        == "x </think> y"
+    assert image_prompt.parse_reply('{"expanded_caption": "  "}') is None
+    assert image_prompt.parse_reply('{"expanded_caption": "real"} {"expanded_caption": ""}')["expanded_caption"] == "real"

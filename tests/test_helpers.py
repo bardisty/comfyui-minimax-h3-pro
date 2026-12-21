@@ -1643,6 +1643,15 @@ def test_claude_key_file_drops_a_bom(tmp_path, monkeypatch):
     assert llm_claude._file_key() == "sk-ant-test"
     monkeypatch.setattr(llm_claude, "key_file", lambda: str(tmp_path))  # a folder, not a file
     assert llm_claude._file_key() is None
+    monkeypatch.setattr(llm_claude, "key_file", lambda: str(key))
+    for extra in ("sk-ant-abc\n# my key\n", "sk-ant abc", "s\x00k\x00-\x00a\x00"):
+        key.write_bytes(extra.encode("utf-8"))
+        try:
+            llm_claude._file_key()
+        except llm_claude.ClaudeError as e:
+            assert "only the key" in str(e), extra
+        else:
+            raise AssertionError("a key file with more than the key should say so: %r" % extra)
     key.write_bytes(b"\x93sk-ant\x94")  # cp1252 quotes: not UTF-8
     monkeypatch.setattr(llm_claude, "key_file", lambda: str(key))
     try:
@@ -1762,3 +1771,8 @@ def test_ref_ir_sections_run_to_the_next_known_header():
          "detailed_description:\nA cinematic look.\nNote:\n" + "word " * 350 + "<Picture 1>.\n\noverall_soundscape:\nWind.")
     warnings = ref_ir.lint(p, 5.0, 0, "effects & ambience, no music", [])
     assert not any("detailed_description is" in w for w in warnings), warnings
+
+
+def test_remake_prompt_describes_a_short_shot_to_its_last_frame():
+    msg = remake_prompt.user_message("swap (people)", "idea", 0, 1, 0, 30, 30, [], [], False)
+    assert "to 00:01.208 in window time" in msg  # frame 29 at 24 fps, not the padded window's 00:03.708
