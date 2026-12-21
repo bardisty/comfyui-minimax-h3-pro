@@ -2,6 +2,31 @@
 
 What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-minimax-h3-pro/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.8.2 are only on that page.
 
+## 0.11.0: Safer Fast Sampling, Remake under --gpu-only and ComfyUI 0.45 or newer
+
+This update fixes garbled Fast Sampling video on low-VRAM setups, a Remake Chunked Sampler crash under --gpu-only, and smaller issues from a full review of the pack. The pack now needs ComfyUI 0.45.0 or newer and logs a warning at startup on older versions. Saved workflows load and run as before.
+
+### Before you update
+
+- **Update ComfyUI to 0.45.0 or newer** first. Older builds lack parts of ComfyUI used by the local prompt writers, Fast Sampling and Generate Character References. On an older version, the pack still loads but logs a warning.
+- **Leave saved workflows as they are.** They need no changes.
+- **Expect slower runs from Generate Character References** when you connect it after Stopwatch, a hook LoRA or another node that wraps the model. It now renders views one at a time instead of skipping those nodes.
+
+### Fixed
+
+- **Fast Sampling** no longer garbles video after the first chunk on low-VRAM setups, such as `--novram` on AMD ROCm or a single offload stream. It now works with Apply MiniMax H3 Fun ControlNet ahead of it, and setting it to `off (stock)` removes all of its speed patches even after a ControlNet. Feathered audio masks no longer stop the run.
+- **Remake Chunked Sampler** runs under `--gpu-only` instead of stopping at the first window. It warns when `rerender_window` is past the last window and splits prompts when `---` lines use Windows line breaks.
+- **Remake Prompt** skips windows that haven't been sent to Claude yet when you cancel. Before, most windows of a long shot were still written and billed. When a shot is shorter than its window, it describes the shot only up to its last frame. A malformed `pins` value now produces a clear error message.
+- **Generate Character References** applies Stopwatch, EasyCache and hook LoRAs to every view and accepts the largest seed. After a failed batch, it cleans up before retrying one view at a time.
+- **Frames to AV Latent** accepts single-frame and four-dimensional masks, and it cuts a long soundtrack to the clip's length before encoding. When `audio_vae` is connected without `audio`, it freezes real silence instead of an empty latent.
+- **Image to Video** cuts `drive_audio` to the clip's length before encoding and pads a short track with real silence.
+- **H3-Image Prompt** handles local LLM replies that include extra braces, thinking tags or a nested object, and asks you to retry when a reply is blank or cut off.
+- **Context-IR Prompt**, **H3-Image Prompt** and **Remake Prompt** base the Claude cost line on the model that answered. They also read key files saved as UTF-16 or with a byte order mark, and name other key file problems instead of reporting a connection error.
+- **Region Hi-Res Latent** stops with a clear message when its footage has a plain noise mask.
+- **Run reports** show negative identity scores and missing prompt sections in red.
+- **Race Results** centers its captions on older Pillow versions.
+- **Example 04** links to the original carriage shot again.
+
 ## 0.10.1: KJNodes compatibility and saved workflow links
 
 This update fixes a conflict with the MiniMax H3 Prompt Weight node in KJNodes. Opening a saved workflow leaves sample links unchanged and still copies missing samples automatically.
