@@ -142,8 +142,3 @@ def test_fl2va_alignment_uses_last_shot():
         seconds=5.167,
     )
     assert "Picture 2 (from Shot 2) aligns with the 5.17-second mark" in prompt
-
-
-def test_format_prompt_wraps_plain_text():
-    out = context_ir.format_prompt("A quiet harbor at sunrise.", "t2va", 5.167)
-    assert out == "integrated_multimodal_description: [Shot 1] A quiet harbor at sunrise."

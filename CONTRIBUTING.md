@@ -1,6 +1,6 @@
 # Contributing to MiniMax H3 Pro
 
-Small fixes and ComfyUI compatibility updates can go straight to a pull request. For a new node or a change to an existing node's inputs, open an issue first so we can agree on the shape before you write the code. This pack wraps ComfyUI's native MiniMax H3 nodes (`comfy_extras.nodes_minimax_h3`) rather than replacing them.
+Small fixes and ComfyUI compatibility updates can go straight to a pull request. For a new node or a change to an existing node's inputs, open an issue first to settle the shape before you write the code. This pack wraps ComfyUI's native MiniMax H3 nodes (`comfy_extras.nodes_minimax_h3`) rather than replacing them.
 
 For security issues, use [GitHub's private advisory form](https://github.com/bardisty/comfyui-minimax-h3-pro/security/advisories/new) instead of opening a public issue (see [`SECURITY.md`](SECURITY.md)).
 
@@ -18,7 +18,7 @@ Clone your fork into `ComfyUI/custom_nodes/comfyui-minimax-h3-pro` (or symlink y
 pip install -r requirements.txt
 ```
 
-The pack needs Python 3.10 or newer. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
+The pack needs Python 3.10 or newer and ComfyUI 0.45.0 or newer (`requires-comfyui` in `pyproject.toml`). If you use a ComfyUI internal that a newer release added, raise both the floor there and `MIN_COMFYUI` in `minimax_h3_pro/nodes.py`. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
 
 You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. On Python 3.10, the release-note tests use `tomli` to read the project version.
 
@@ -33,7 +33,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 | Path | What's in it |
 | --- | --- |
-| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), and `progress.py`, which sends the live stage text a long node shows while it runs. |
+| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), `example_prompt.py`, which hands an example its included prompt (`example_*.txt`) while its inputs still match, and `progress.py`, which sends the live stage text a long node shows while it runs. |
 | `web/` | Frontend ES modules. `claude_settings.js` shows only the selected provider's settings on the prompt writers: `claude_*` when `provider` is `claude`, `temperature` and `max_tokens` when it is local. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, and while a long node runs, the stage it is on. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
 | `example_workflows/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `example_workflows/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |
@@ -83,7 +83,7 @@ ComfyUI stores widget values by position in saved workflows, so append new widge
 This pack publishes to the Comfy Registry, which runs an automated static security scan on every release. Earlier versions triggered the scan on `os.environ` lookups in `llm_claude.py` and guide downloads in `guides.py`, so be careful with anything that looks like credential access or network I/O:
 
 - Let the `anthropic` SDK read `ANTHROPIC_API_KEY` on its own instead of reading `os.environ` in runtime code.
-- Avoid `subprocess`, `eval`, `exec`, and new network calls. They tend to trigger Registry rejections.
+- Avoid `subprocess`, `eval`, `exec`, and new network calls. They tend to trigger Registry rejections. The scan has flagged `urllib.request.urlopen`, `aiohttp` sessions, `subprocess.Popen`, `os.environ` lookups and any `raw.githubusercontent.com` URL; it accepted `torch.hub.download_url_to_file` with a `github.com` URL. `tests/test_registry_scan.py` fails on the flagged patterns in shipped code.
 - Don't commit MiniMax's prompt guides or weights into this repo. `guides.py` fetches MiniMax's reference files on first use, pinned to a commit or SHA-256 hash.
 
 ### Speed patches

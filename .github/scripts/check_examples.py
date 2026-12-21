@@ -9,6 +9,7 @@ example_workflows/media/ is listed somewhere, and the folder stays small, since 
 
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -177,6 +178,18 @@ def check_media(media, used):
     return found
 
 
+# a GitHub link to a branch, which can break when a folder moves; notes link samples at a commit
+BRANCH_LINK = re.compile(r"https://(?:github\.com/[^/\s]+/[^/\s]+/(?:blob|raw|tree)"
+                         r"|raw\.githubusercontent\.com/[^/\s]+/[^/\s]+)/(?:refs/heads/)?(?:main|master)\b[^\s)\]]*")
+
+
+def check_note_links(where, node):
+    texts = [v for v in node.get("widgets_values") or [] if isinstance(v, str)]
+    texts += [v for v in (node.get("widgets_values_named") or {}).values() if isinstance(v, str)]
+    return ["%s: node %s links to a branch, not a commit: %s" % (where, node["id"], m.group(0))
+            for t in texts for m in BRANCH_LINK.finditer(t)]
+
+
 def main():
     problems, used = [], set()
     media = ROOT / "example_workflows" / "media"
@@ -203,6 +216,8 @@ def main():
             problems.extend(check_wiring("%s subgraph %r" % (path.name, subgraph.get("name")), subgraph))
             nodes.extend(subgraph.get("nodes", []))
         for node in nodes:
+            if node.get("type") in ("Note", "MarkdownNote"):
+                problems.extend(check_note_links(path.name, node))
             pack = pack_id(node["type"])
             got = node.get("properties", {}).get("cnr_id")
             if pack and got != pack:

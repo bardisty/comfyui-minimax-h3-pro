@@ -42,6 +42,20 @@ def test_report_warnings_show_amber():
         assert classify(text) == "warn", text
 
 
+def test_identity_scores():
+    assert classify("view_1 front portrait        identity vs photo: -0.123") == "error"
+    assert classify("view_1 front portrait        identity vs photo: 0.214") == "error"
+    assert classify("view_1 front portrait        identity vs photo: no face found") == "error"
+    assert classify("view_1 front portrait        identity vs photo: 0.512") == "warn"
+    assert classify("view_1 front portrait        identity vs photo: 0.812") == "ok"
+
+
+def test_missing_sections_show_red():
+    assert classify("3 references\n- missing section(s): Subject") == "error"
+    assert classify("3 windows\n- #2 empty section(s): Motion") == "error"
+    assert classify("3 references\n- empty section(s), so the prompt is incomplete: Style") == "error"
+
+
 def test_plain_reports_stay_green():
     for text in [
         "image to video, first frame locked\ndrive_audio 6.45 s, locked",

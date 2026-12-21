@@ -20,8 +20,6 @@ _SHOT_RE = re.compile(r"\[Shot (\d+)\]")
 _CUT_RE = re.compile(r"\[Shot (\d+)\]\s*At (\d+):(\d+(?:\.\d+)?)")
 _NEGATIVE_RE = re.compile(r"\b(no|not|\w+n['’]t|do not|never|without|avoid|nothing)\b[^.,;\n]{0,40}", re.IGNORECASE)
 _FIELD_RE = re.compile(r"^\s*(integrated_multimodal_description|overall_soundscape|non_diegetic_music)\s*:", re.MULTILINE)
-_FIELD_VAL_RE = re.compile(r"^\s*(%s):[ \t]*\n*[ \t]*" % "|".join(FIELDS), re.MULTILINE)
-_FIELD_SEP_RE = re.compile(r"\n*^(%s): " % "|".join(FIELDS[1:]), re.MULTILINE)
 _CLEAN_PREFIX_RE = re.compile(r"^\s*(%s)\s*:\s*" % "|".join(FIELDS))
 _CLEAN_NL_RE = re.compile(r"[ \t]*\n+[ \t]*")
 _DESC_PREFIX_RE = re.compile(r"^\s*integrated_multimodal_description\s*:")
@@ -87,20 +85,6 @@ def strip_wrapping(text):
     if starts:
         text = text[min(starts):]
     return text.strip()
-
-
-def format_prompt(text, mode, seconds):
-    """Make the text a well-formed Context-IR prompt without rewriting its content."""
-    body = _ALIGN_RE.sub("", strip_wrapping(text), count=1).strip()
-    # "field:\n[Shot 1]" -> "field: [Shot 1]", one blank line between fields, as in the official examples
-    body = _FIELD_VAL_RE.sub(r"\1: ", body)
-    body = _FIELD_SEP_RE.sub(r"\n\n\1: ", body)
-    if not _FIELD_RE.search(body):
-        if not body.startswith("[Shot 1]"):
-            body = "[Shot 1] " + body
-        body = "integrated_multimodal_description: " + body
-    line = alignment_line(mode, seconds, last_shot(body))
-    return (line + "\n\n" + body) if line else body
 
 
 _MUSIC_RE = re.compile(r"\b(music|musical|score|soundtrack|song|melod\w*|piano|guitar|violin|cello|strings|orchestra\w*|"

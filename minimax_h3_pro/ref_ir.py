@@ -11,7 +11,8 @@ FIELDS = ("subject_definitions", "summary", "retention_analysis", "detailed_desc
 _FIELD_RE = re.compile(r"^\s*(%s)\s*:" % "|".join(FIELDS), re.MULTILINE)
 _CLEAN_PREFIX_RE = re.compile(r"^\s*(%s)\s*:\s*" % "|".join(FIELDS))
 _LENGTH_RE = re.compile(r"Length: integrated_multimodal_description must be at least \d+ words\.")
-_SECTION_RES = {f: re.compile(r"^%s:\s*(.*?)(?=^\w+:\s*$|\Z)" % f, re.MULTILINE | re.DOTALL) for f in FIELDS}
+_SECTION_RES = {f: re.compile(r"^%s:\s*(.*?)(?=^(?:%s):\s*$|\Z)" % (f, "|".join(FIELDS)), re.MULTILINE | re.DOTALL)
+                for f in FIELDS}
 VISIBLE_MARKERS = ("fully_preserved", "partially_preserved", "attribute_transfer", "weak_reference")
 
 SCHEMA = {

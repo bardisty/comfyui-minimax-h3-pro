@@ -112,12 +112,20 @@ def caption(text, width, height):
     from PIL import Image, ImageDraw, ImageFont
     img = Image.new("RGB", (width, height), (16, 16, 16))
     draw = ImageDraw.Draw(img)
+    def font_at(size):
+        try:
+            return ImageFont.load_default(size=size)
+        except TypeError:  # Pillow before 10.1 has one fixed-size default font
+            return ImageFont.load_default()
+
     size = max(12, int(height * 0.5))
-    font = ImageFont.load_default(size=size)
+    font = font_at(size)
     while size > 12 and draw.textlength(text, font=font) > width * 0.94:
         size -= 2
-        font = ImageFont.load_default(size=size)
-    draw.text((width / 2, height / 2), text, fill=(240, 240, 240), font=font, anchor="mm")
+        font = font_at(size)
+    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)  # no anchor: the bitmap font ignores it
+    draw.text(((width - (right - left)) / 2 - left, (height - (bottom - top)) / 2 - top), text, fill=(240, 240, 240),
+              font=font)
     return torch.frombuffer(bytearray(img.tobytes()), dtype=torch.uint8).view(height, width, 3).float() / 255.0
 
 

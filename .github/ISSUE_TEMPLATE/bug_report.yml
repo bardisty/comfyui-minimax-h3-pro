@@ -36,4 +36,4 @@ body:
     id: workflow
     attributes:
       label: Workflow or example
-      description: Name the example workflow (01-10) or attach/describe the workflow setup. For sampling issues, note whether Fast Sampling was wired and set to auto, dense int8, or off (stock).
+      description: Name the example workflow (01-12) or attach/describe the workflow setup. For sampling issues, note whether Fast Sampling was wired and set to auto, dense int8, or off (stock).

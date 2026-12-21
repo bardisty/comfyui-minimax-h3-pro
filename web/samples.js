@@ -18,17 +18,17 @@ const PACK = decodeURIComponent(import.meta.url.match(/\/extensions\/([^/?#]+)\/
 // samples whose copy failed this session, so the warning shows once per file
 const warned = new Set();
 
-// a relative path with forward slashes, inside its folder: workflows come from anywhere
-const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$)|^\/|\\|:/.test(p);
+// only media/<file name>, as check_examples.py allows: workflows come from anywhere
+const isSample = (p) => typeof p === "string" && /^media\/[^/\\:]+$/.test(p) && !/^media\/\.\.?$/.test(p);
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
 
 function savedValue(node, widget, expected) {
   const named = node.widgets_values_named;
-  if (named && typeof named === "object" && widget in named) return named[widget];
+  if (named && typeof named === "object" && Object.hasOwn(named, widget)) return named[widget];
   const values = node.widgets_values;
   if (Array.isArray(values)) return values.includes(expected) ? expected : undefined;
-  return values && typeof values === "object" ? values[widget] : undefined;
+  return values && typeof values === "object" && Object.hasOwn(values, widget) ? values[widget] : undefined;
 }
 
 // asked on every open, so a sample deleted while ComfyUI runs is copied again (switching tabs doesn't open a graph again)
@@ -81,7 +81,7 @@ async function prepareSamples(graph, samples) {
   let stale = false; // a sample is in the input folder but not on its loader's list yet
   for (const s of samples) {
     const node = (graph.nodes ?? []).find((n) => String(n?.id) === String(s?.nodeId));
-    if (!node || !isRelative(s?.file)) continue;
+    if (!node || !isSample(s?.file)) continue;
     const name = baseName(s.file);
     if (savedValue(node, s.widget, name) !== name) continue; // it loads something else now
     if (queued.has(name)) continue;

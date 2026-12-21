@@ -95,7 +95,7 @@ def bounce_index(m, n):
 
 def split_prompts(prompt, n):
     """One prompt for every window, or one per window separated by lines holding only ---."""
-    parts = [p.strip() for p in re.split(r"(?m)^[ \t]*---[ \t]*$", prompt)]
+    parts = [p.strip() for p in re.split(r"(?m)^[ \t]*---[ \t]*\r?$", prompt)]
     parts = [p for p in parts if p]
     if not parts:
         raise ValueError("the prompt is empty")
@@ -108,7 +108,11 @@ def split_prompts(prompt, n):
 
 
 def parse_pins(pins, n_refs, total):
-    p = [int(x) for x in pins.replace(",", " ").split()]
+    try:
+        p = [int(x) for x in pins.replace(",", " ").split()]
+    except ValueError:
+        raise ValueError("pins takes whole frame numbers separated by commas or spaces, e.g. '72, 230', not %r" % pins) \
+            from None
     if len(p) not in (0, n_refs):
         raise ValueError("give one pin per reference picture or none: %d pins, %d pictures" % (len(p), n_refs))
     bad = [x for x in p if not 0 <= x < total]
@@ -317,7 +321,7 @@ def _encode_unique_prompts(clip, unique_keys, n_refs):
         try:
             conds = refgen._encode_views_shared_prefix(clip, tokens_list)
         except Exception as e:
-            logging.debug("MiniMax H3 Pro: Remake shared-prefix CLIP encoding fell back to sequential (%s)", e)
+            logging.warning("MiniMax H3 Pro: Remake shared-prefix CLIP encoding fell back to sequential (%s)", e)
             conds = None
     if conds is None:
         conds = [clip.encode_from_tokens_scheduled(toks) for toks in tokens_list]
@@ -329,7 +333,8 @@ def fingerprint(t):
     every run even when nothing changed, so the cache keys on content."""
     t = t.detach().cpu().float().contiguous()
     h = hashlib.blake2b(repr(tuple(t.shape)).encode(), digest_size=16)
-    h.update(memoryview(t.numpy()).cast("B"))
+    if t.numel():  # memoryview can't cast an empty view
+        h.update(memoryview(t.numpy()).cast("B"))
     return h.hexdigest()
 
 
@@ -391,7 +396,8 @@ class RemakeHoldSampler(io.ComfyNode):
                              tooltip="The render's short edge; the long edge follows the source's aspect ratio. 480 "
                                      "suits 16 GB cards."),
                 io.Int.Input("chunk_frames", default=124, min=MIN_FRAMES, max=MAX_FRAMES, step=17,
-                             tooltip="Frames per window, 17n+5. A shorter shot renders in one window."),
+                             tooltip="Frames per window, 17n+5. A shot this long or shorter renders in one window; one a few "
+                                     "frames longer needs a second full window, so trim it to render in one."),
                 io.Int.Input("overlap_frames", default=39, min=22, max=328, step=17,
                              tooltip="Frames each window shares with the previous one: the hold plus the previous "
                                      "window's tail, which is replaced. 39 suits hold_frames 17."),
@@ -448,6 +454,9 @@ class RemakeHoldSampler(io.ComfyNode):
         # known before any window renders, so they go to the log now and to the report after the window list
         warnings = pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1]) + \
             schedule_warnings(prompts, sigmas)
+        if int(rerender_window) > len(windows):
+            warnings.append("rerender_window is %d, but this shot has %d window%s, so no window is re-rolled" % (
+                int(rerender_window), len(windows), "" if len(windows) == 1 else "s"))
         for note in warnings:
             logging.warning("MiniMax H3 Pro, Remake Chunked Sampler: %s", note)
 
@@ -537,7 +546,8 @@ class RemakeHoldSampler(io.ComfyNode):
                 positive = node_helpers.conditioning_set_values(text_cache[(prompts[i], nf)], values)
 
                 za = za_by_window.pop(i)
-                video = torch.zeros(1, 24, latn, h // 16, w // 16)
+                # on the audio latent's device: the sampler concatenates the two before it moves them (--gpu-only)
+                video = torch.zeros(1, 24, latn, h // 16, w // 16, device=za.device)
                 vmask = torch.ones_like(video)
                 if carry:
                     video[:, :, :carry] = master_v[:, :, lat0:lat0 + carry].to(video)

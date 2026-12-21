@@ -39,6 +39,9 @@ comfy = _stub("comfy")
 for sub in ("model_management", "nested_tensor", "ops", "patcher_extension", "sample", "samplers", "utils"):
     setattr(comfy, sub, _stub("comfy." + sub))
 comfy.model_prefetch = _stub("comfy.model_prefetch", pause_malloc_graph=contextlib.nullcontext)
+# no run is ever cancelled under the stubs; tests that cancel patch these
+comfy.model_management.processing_interrupted = lambda: False
+comfy.model_management.throw_exception_if_processing_interrupted = lambda: None
 
 ldm = _stub("comfy.ldm")
 ldm_modules = _stub("comfy.ldm.modules")

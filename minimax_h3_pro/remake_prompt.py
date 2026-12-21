@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import torch
 
+import comfy.model_management
 from comfy_api.latest import io, ui
 from comfy_execution.graph import ExecutionBlocker
 
@@ -140,8 +141,9 @@ def detect_cuts(frames, floor=0.15, ratio=5.0):
     the shot's typical motion. Only a hint for the writer, which checks it against the contact sheet."""
     if frames.shape[0] < 2:
         return []
-    g = frames[..., :3].float().mean(-1, keepdim=True).movedim(-1, 1)
-    g = torch.nn.functional.interpolate(g, size=(36, 64), mode="area")
+    # a few dozen frames at a time, so a long 1080p source never gets a full-size float copy
+    g = torch.cat([torch.nn.functional.interpolate(frames[i:i + 32, ..., :3].float().mean(-1, keepdim=True).movedim(-1, 1),
+                                                   size=(36, 64), mode="area") for i in range(0, frames.shape[0], 32)])
     d = (g[1:] - g[:-1]).abs().mean(dim=(1, 2, 3))
     typical = float(d.median())
     return [i + 1 for i, v in enumerate(d.tolist()) if v > floor and v > ratio * typical]
@@ -407,7 +409,9 @@ class RemakePrompt(io.ComfyNode):
             for i, (a, nf) in enumerate(windows):
                 frames = source[a:a + nf]
                 pics = picture_lines(pin_list, len(refs), a, nf, free if i else 0)
-                user = user_message(task, idea, i, len(windows), a, nf, total,
+                # the sampler pads a window past the shot's end, but the writer only sees, and the output only keeps,
+                # the real frames: describe up to the shot's last frame
+                user = user_message(task, idea, i, len(windows), a, min(nf, total - a), total,
                                     [c - a for c in cuts if a < c < a + nf], pics, i > 0, soundtrack)
                 sheet = contact_sheet(frames, a)
                 images = [("<Picture %d>:" % (j + 1), r) for j, r in enumerate(refs)] + \
@@ -433,7 +437,7 @@ class RemakePrompt(io.ComfyNode):
             lines.append("#%d: frames %d-%d%s" % (i + 1, a, min(a + nf, total) - 1,
                                                   ", " + ", ".join("Picture %d at %d" % (j + 1, f + a) for j, f in pinned)
                                                   if pinned else ""))
-            lines += ["- #%d %s" % (i + 1, w) for w in lint(part, nf, len(refs), task)]
+            lines += ["- #%d %s" % (i + 1, w) for w in lint(part, min(nf, total - a), len(refs), task)]
         report = "\n".join(lines)
         prompt = SEPARATOR.join(parts)
         return io.NodeOutput(prompt, ", ".join(map(str, pin_list)), int(chunk_frames), int(overlap_frames),
@@ -450,6 +454,10 @@ class RemakePrompt(io.ComfyNode):
             lock = threading.Lock()  # the prompt cache is a plain dict shared by the window threads
 
             def one(job):
+                # After a cancel, windows not yet sent are skipped; ones already sent to Claude still finish. This
+                # reads the flag without clearing it, so every worker sees it, and the caller raises once below.
+                if comfy.model_management.processing_interrupted():
+                    return None
                 with lock:
                     hit = recall(job["key"])
                 if hit is not None:
@@ -465,7 +473,11 @@ class RemakePrompt(io.ComfyNode):
             # the first window alone, so the others read the system prompt (MiniMax's guide) from Claude's cache
             first = [one(jobs[0])]
             with ThreadPoolExecutor(max(1, min(4, len(jobs) - 1))) as ex:
-                return first + list(ex.map(one, jobs[1:]))
+                results = first + list(ex.map(one, jobs[1:]))
+            comfy.model_management.throw_exception_if_processing_interrupted()
+            if any(r is None for r in results):  # skipped after a cancel whose flag something else cleared
+                raise comfy.model_management.InterruptProcessingException()
+            return results
         from comfy_extras.nodes_textgen import TextGenerateV2
         system = system_prompt(task, False)
         sampling = ({"sampling_mode": "on", "temperature": temperature, "top_k": 64, "top_p": 0.95, "min_p": 0.05,
