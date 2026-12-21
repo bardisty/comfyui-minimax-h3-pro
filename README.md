@@ -334,9 +334,6 @@ ComfyUI also ships the same INT8 and Sol-Attn kernels as two experimental nodes,
 
 ### Full RTX 5080 benchmarks
 
-<details>
-<summary>View the speed chart and similarity scores for the 2K pass</summary>
-
 The chart also measures similarity to the stock 2K render. PSNR covers all 124 frames and SSIM samples every fourth frame. Higher scores mean a closer match to stock.
 
 <picture>
@@ -344,8 +341,6 @@ The chart also measures similarity to the stock 2K render. PSNR covers all 124 f
   <source media="(prefers-color-scheme: light)" srcset="docs/images/benchmarks_light.png">
   <img alt="On an RTX 5080 with ComfyUI 0.49.2, a 2K hi-res pass takes 104.3 s per step with stock attention, 21.8 s with stock's INT8 and sparse attention nodes and 17.9 s with Fast Sampling auto. Dense INT8 attention stays closest to stock detail." src="docs/images/benchmarks_light.png">
 </picture>
-
-</details>
 
 **What changes on screen?** In this 2K test, every setup kept the framing and motion. Dense INT8 attention stays closest to stock detail. Against the stock render, `dense int8`, stock's INT8 node and SageAttention all score SSIM 0.97. `auto` and stock's sparse node both score 0.88. Starting from noise at 768p can change poses and framing even with the same seed, and sparse attention also varies slightly from run to run.
 
