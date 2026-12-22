@@ -1120,6 +1120,47 @@ def describe_acceleration(model, mode="auto", enable_sparse=True):
     return ", fast blocks"
 
 
+def _gpu_has_kernels(ck, device):
+    """Whether comfy_kitchen has INT8 and Sol-Attn kernels for this GPU, or None when there is no telling."""
+    try:
+        if getattr(torch.version, "hip", None):
+            hip = ck.backends.hip  # loaded by comfy_kitchen under ROCm; the kernels need matrix cores (WMMA)
+            return bool(hip.has_wmma()) if hip.is_available() else None
+        return torch.cuda.get_device_capability(device) >= (7, 5)
+    except Exception:
+        return None
+
+
+def _missing_kernels(device, what, runs):
+    """The report line for kernels that aren't running on a CUDA or ROCm device: the cause, what fixes it and what
+    `runs` instead."""
+    ck = _kitchen()
+    need, are, they = ("need", "are", "they need") if " and " in what else ("needs", "is", "it needs")
+    if ck is None:
+        return "- %s %s ComfyUI's comfy_kitchen package, which isn't installed or failed to import; %s" % (what, need, runs)
+    supported = _gpu_has_kernels(ck, device)
+    # The GPU before PyTorch: builds for CUDA 13 dropped the GTX 10 series and older, so an update would leave their
+    # owners without a working ComfyUI. That advice is only for a GPU known to be new enough.
+    if supported is False:
+        return ("- %s can't run on this GPU: %s an NVIDIA GTX 16 or RTX 20-series or newer, or an AMD Radeon "
+                "RX 7000-series or newer under ROCm; %s" % (what, they, runs))
+    cuda = str(getattr(torch.version, "cuda", None) or "")
+    if supported and cuda and int(cuda.split(".")[0]) < 13:  # ComfyUI turns its CUDA kernels off there
+        return ("- %s %s CUDA 13 or newer, but PyTorch is built for CUDA %s; update PyTorch to a cu130 or newer build "
+                "(%s)" % (what, need, cuda, runs))
+    reason = None
+    try:
+        if what == "Sol-Attn":
+            from comfy_extras.nodes_sparse_attention import SparseAttnPatch
+            if not hasattr(SparseAttnPatch, "sol_attn_chunked"):
+                return "- Sol-Attn needs ComfyUI 0.47 or newer; %s" % runs
+        reason = ck.list_backends()["hip" if getattr(torch.version, "hip", None) else "cuda"]["unavailable_reason"]
+    except Exception:  # another ComfyUI or comfy_kitchen: say less rather than fail
+        pass
+    detail = " (%s)" % " ".join(reason.split()) if reason else ""
+    return "- %s %s unavailable on this setup%s; %s" % (what, are, detail, runs)
+
+
 def _node_summary(base_model, mode, prev_info=None):
     if mode == "off (stock)":
         return "off (stock): removed upstream Fast Sampling" if prev_info else "off (stock): model left untouched"
@@ -1129,19 +1170,19 @@ def _node_summary(base_model, mode, prev_info=None):
     desc = describe_acceleration(base_model, mode, enable_sparse=not is_img).lstrip(", ")
     line = "%s (H3-Image): %s" % (mode, desc) if is_img else "%s: %s" % (mode, desc)
     t_opts = base_model.model_options.get("transformer_options", {})
-    device = getattr(getattr(base_model, "load_device", None), "type", None)
+    if _has_external_attn_override(t_opts):
+        return line
+    load_device = getattr(base_model, "load_device", None)
+    device = getattr(load_device, "type", None)
     both = mode == "auto" and not is_img  # Sol-Attn applies only to auto on H3 video
     kernels = "INT8 attention and Sol-Attn" if both else "INT8 attention"
-    if device not in (None, "cuda") and not _has_external_attn_override(t_opts) and desc == "fast blocks":
+    if device not in (None, "cuda") and desc == "fast blocks":
         return line + ("\n- %s %s an NVIDIA GPU (CUDA) or an AMD GPU with ROCm; on %s only the fast blocks run, a "
                        "smaller speedup that hasn't been measured there" % (kernels, "need" if both else "needs", device))
-    if device == "cuda" and not _has_external_attn_override(t_opts) and desc == "fast blocks":
-        return line + ("\n- %s can't run on this GPU: %s an NVIDIA GTX 16 or RTX 20-series or newer, or an AMD Radeon "
-                       "RX 7000-series or newer under ROCm, and ComfyUI's comfy_kitchen package; only the fast blocks "
-                       "run" % (kernels, "they need" if both else "it needs"))
-    if mode == "auto" and not is_img and not _has_external_attn_override(t_opts) and "Sol-Attn" not in desc:
-        line += ("\n- Sol-Attn unavailable on this setup; running dense INT8" if "INT8" in desc
-                 else "\n- Sol-Attn unavailable on this setup")
+    if desc == "fast blocks":
+        return line + "\n" + _missing_kernels(load_device, kernels, "only the fast blocks run")
+    if both and "Sol-Attn" not in desc:
+        return line + "\n" + _missing_kernels(load_device, "Sol-Attn", "running dense INT8")
     return line
 
 

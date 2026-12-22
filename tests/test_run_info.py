@@ -39,6 +39,10 @@ def test_report_warnings_show_amber():
         "no hold, new from frame 0 [rendered]\n- Picture 1 is 1024x768, another shape than the 1280x720 shot",
         "A (stock): 8 steps in 1:32\n- B (H3 Pro): not timed (no sampler ran with this Stopwatch's model in this run)",
         "writing is off (enabled, or the switch wired to it, is false), so the nodes after this one are skipped; turn it on to write the prompt and render",
+        "auto: fast blocks\n- INT8 attention and Sol-Attn need ComfyUI's comfy_kitchen package, which isn't installed or failed to import; only the fast blocks run",
+        "auto: fast blocks\n- INT8 attention and Sol-Attn need CUDA 13 or newer, but PyTorch is built for CUDA 12.8; update PyTorch to a cu130 or newer build (only the fast blocks run)",
+        "auto: fast blocks\n- INT8 attention and Sol-Attn are unavailable on this setup (HIP extension not built); only the fast blocks run",
+        "auto: fast (INT8)\n- Sol-Attn needs ComfyUI 0.47 or newer; running dense INT8",
     ]:
         assert classify(text) == "warn", text
 
@@ -64,5 +68,7 @@ def test_plain_reports_stay_green():
         "124 frames, padded to 124 with the last frame",
         "3 windows, 294 frames (12.2s) at 640x480, 17-frame latent hold at each join:\n#1: frames 0-123, seed 0, "
         "no hold, new from frame 0 [rendered]",
+        "auto: fast (INT8 + Sol-Attn)",
+        "dense int8: fast (INT8)",
     ]:
         assert classify(text) == "ok", text
