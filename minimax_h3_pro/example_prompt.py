@@ -308,7 +308,7 @@ def _check_refine_source(hidden, video):
     canvas = upstream(writer.get("length"), "MiniMaxH3ProCanvas")
     clip = upstream(canvas.get("first_frame"), "GetVideoComponents").get("video")
     if clip and (video is None or writer.get("example_video") != clip):
-        raise ValueError("Example 06 needs the same Finished video connected to example_video and Get Video Components. "
+        raise ValueError("Example 06 needs the same clip connected to example_video and Get Video Components. "
                          "Reconnect it, paste your clip's full prompt into idea, or select a writer. No API call was made.")
 
 

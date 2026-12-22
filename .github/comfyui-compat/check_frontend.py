@@ -411,11 +411,17 @@ class Run:
               if (n.type === "PreviewImage" && n.getInputNode(0)?.type === "VAEDecode") n.mode = 2;
             }
           } else if (video) {
+            const converter = find("MiniMaxH3ProVideoTo24");
+            const file = converter.findInputSlot("video");
+            converter.disconnectInput(file);
+            if (report().includes("Ready to render")) return "no notice after disconnecting the clip from Video to 24 fps";
+            video.connect(0, converter, file);
+            if (!report().includes("Ready to render")) return "no ready message after reconnecting the clip";
             for (const [target, name] of [[writer, "example_video"], [find("GetVideoComponents"), "video"]]) {
               const slot = target.findInputSlot(name);
               target.disconnectInput(slot);
               if (!report().includes("example_video")) return "missing notice after disconnecting " + name;
-              video.connect(0, target, slot);
+              converter.connect(0, target, slot);
               if (!report().includes("Ready to render")) return "no ready message after reconnecting " + name;
             }
             edits.push([widget(video, "file"), "dancer_1949.mp4"], [widget(length, "expression"), "a / 12"]);

@@ -25,6 +25,7 @@ const MIN_WIDTH = {
   MiniMaxH3ProHiResSize: 350,
   MiniMaxH3ProRegionHiRes: 300,
   MiniMaxH3ProSamplingPreset: 575,
+  MiniMaxH3ProVideoTo24: 325,
 };
 // fresh Context-IR Prompt and H3-Image Prompt tall enough for a few lines in idea
 const MIN_HEIGHT = { MiniMaxH3ProContextIR: 760, MiniMaxH3ProImagePrompt: 520 };

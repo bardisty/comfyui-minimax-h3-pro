@@ -15,14 +15,16 @@ FPS_TOOLTIP = ("The source video's frame rate (Get Video Components). H3 works a
                "with an error instead of changing the video's speed.")
 
 
+def is_24_fps(fps):
+    """Whether H3 can take footage at this rate as it is, which includes 23.976 fps."""
+    return abs(float(fps) - 24) <= 0.05
+
+
 def check_fps(fps):
     """Stop on a source that isn't 24 fps, H3's rate, instead of silently changing its speed."""
-    if fps is None:
-        return
-    fps = float(fps)
-    if abs(fps - 24) > 0.05:
-        raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.3fx as long; convert it "
-                         "to 24 fps first (for example ffmpeg -i in.mp4 -r 24 out.mp4)" % (fps, fps / 24))
+    if fps is not None and not is_24_fps(fps):
+        raise ValueError("this video is %.3f fps, but H3 works at 24 fps and would play it %.3fx as long; put Video to "
+                         "24 fps right after Load Video" % (fps, fps / 24))
 
 
 def _mask_to_latent_grid(mask, latent_t, lat_h, lat_w):

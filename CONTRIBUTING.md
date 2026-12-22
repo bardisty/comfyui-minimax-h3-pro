@@ -20,11 +20,11 @@ pip install -r requirements.txt
 
 The pack needs Python 3.10 or newer and ComfyUI 0.45.0 or newer (`requires-comfyui` in `pyproject.toml`). If you use a ComfyUI internal that a newer release added, raise both the floor there and `MIN_COMFYUI` in `minimax_h3_pro/nodes.py`. The compatibility tests run on that oldest version, too. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
 
-You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. `tests/test_llm_claude.py` runs the real `anthropic` SDK against a local server, so it needs no key and spends no credit; without the SDK, pytest skips it. On Python 3.10, the release-note tests use `tomli` to read the project version.
+You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. `tests/test_llm_claude.py` runs the real `anthropic` SDK against a local server, so it needs no key and spends no credit; without the SDK, pytest skips it. `av` reads a real clip for the **Video to 24 fps** tests, and pytest skips those without it. On Python 3.10, the release-note tests use `tomli` to read the project version.
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt numpy pillow pytest ruff "tomli; python_version < '3.11'"
+python -m pip install -r requirements.txt numpy pillow av pytest ruff "tomli; python_version < '3.11'"
 ```
 
 Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.*`, and `tools/` are in `.gitignore`, and the Claude nodes read keys from `ComfyUI/user/anthropic_api_key.txt` or `ANTHROPIC_API_KEY`.
@@ -33,7 +33,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 | Path | What's in it |
 | --- | --- |
-| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), `example_prompt.py`, which hands an example its included prompt (`example_*.txt`) while its inputs still match, and `progress.py`, which sends the live stage text a long node shows while it runs. |
+| `minimax_h3_pro/` | Node definitions (`nodes.py`, `accelerate.py`, `encode.py`, `refgen.py`, `remake.py`, `race.py`, `video.py`) and prompt writers (`context_ir.py`, `ref_ir.py`, `remake_prompt.py`, `image_prompt.py`, `llm_claude.py`, `guides.py`), `example_prompt.py`, which hands an example its included prompt (`example_*.txt`) while its inputs still match, and `progress.py`, which sends the live stage text a long node shows while it runs. |
 | `web/` | Frontend ES modules. `claude_settings.js` shows only the selected provider's settings on the prompt writers: `claude_*` when `provider` is `claude`, `temperature` and `max_tokens` when it is local. Choosing the local writer also turns on its bypassed loader. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, the stage a long node is on while it runs, and the reason when a node fails. `models.js` selects a workflow's models in the subfolders they're kept in. `canvas_settings.js` hides the older `hires_scale` on **Canvas & Timing** while none of its `hires_` outputs is connected. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
 | `example_workflows/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `example_workflows/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |

@@ -1,8 +1,8 @@
 {
  "id": "0cc95fd8-b003-442d-a75d-f6b73e150626",
  "revision": 0,
- "last_node_id": 32,
- "last_link_id": 47,
+ "last_node_id": 33,
+ "last_link_id": 48,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Start here",
    "widgets_values": [
-    "## Turn summer into winter\n\n**Queue the example as it is.** The Santa clip, repaint instructions and three video prompts are included. You can skip Example 07. You need the seven files in **Models** between groups 3 and 4. No API key, local prompt writer or other node pack is required.\n\n### Set the look in one frame\n\nGroup 1 picks frame 84, where Santa has his arms wide open. In group 2, **Repaint instructions** tell H3-Image to put snow on the lawn and light in the windows. Compare **Original frame** and **Repainted frame**. Check that Santa's pose and the framing match.\n\n### Two sentences guide the video\n\nRead **idea** on **Remake Prompt** in group 3. The first sentence describes the winter evening. The second tells Remake to keep Santa and his dance. Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** After you queue, it shows the full prompts for three overlapping parts of the shot, called windows. A line with three hyphens separates them. Each window starts at zero.\n\n### Try autumn instead\n\n1. Turn **Render the video** off. Replace **Repaint instructions** with “Edit `<Picture 1>`. Cover the lawn with dry autumn leaves. Keep Santa, his pose, the house and the black-and-white film grain unchanged.” Queue and compare the frames.\n2. Set **idea** to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Choose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup.\n3. Turn **Render the video** on. To check the prompts first, select the green **Prompt** node and press the blue play button above it. Claude can charge for this step. Queue to render.\n\nFor your own 24 fps clip, pick a clear **Reference frame** in group 1, counting from zero. Update both text fields and choose a writer. The video keeps your original audio.\n\nOpening this example copies [santa_1949.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/santa_1949.mp4) into `ComfyUI/input/` if missing. Example 07 made this clip from [Exercise and Health](https://archive.org/details/Exercise1949), Coronet Instructional Films, 1949. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Turn summer into winter\n\n**Queue the example as it is.** The Santa clip, repaint instructions and three video prompts are included. You can skip Example 07. You need the seven files in **Models** between groups 3 and 4. No API key, local prompt writer or other node pack is required.\n\n### Set the look in one frame\n\nGroup 1 picks frame 84, where Santa has his arms wide open. In group 2, **Repaint instructions** tell H3-Image to put snow on the lawn and light in the windows. Compare **Original frame** and **Repainted frame**. Check that Santa's pose and the framing match.\n\n### Two sentences guide the video\n\nRead **idea** on **Remake Prompt** in group 3. The first sentence describes the winter evening. The second tells Remake to keep Santa and his dance. Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** After you queue, it shows the full prompts for three overlapping parts of the shot, called windows. A line with three hyphens separates them. Each window starts at zero.\n\n### Try autumn instead\n\n1. Turn **Render the video** off. Replace **Repaint instructions** with “Edit `<Picture 1>`. Cover the lawn with dry autumn leaves. Keep Santa, his pose, the house and the black-and-white film grain unchanged.” Queue and compare the frames.\n2. Set **idea** to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Choose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup.\n3. Turn **Render the video** on. To check the prompts first, select the green **Prompt** node and press the blue play button above it. Claude can charge for this step. Queue to render.\n\nFor your own clip, pick a clear **Reference frame** in group 1, counted from zero after **Video to 24 fps**. Update both text fields and choose a writer. The video keeps your original audio.\n\nOpening this example copies [santa_1949.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/santa_1949.mp4) into `ComfyUI/input/` if missing. Example 07 made this clip from [Exercise and Health](https://archive.org/details/Exercise1949), Coronet Instructional Films, 1949. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Turn summer into winter\n\n**Queue the example as it is.** The Santa clip, repaint instructions and three video prompts are included. You can skip Example 07. You need the seven files in **Models** between groups 3 and 4. No API key, local prompt writer or other node pack is required.\n\n### Set the look in one frame\n\nGroup 1 picks frame 84, where Santa has his arms wide open. In group 2, **Repaint instructions** tell H3-Image to put snow on the lawn and light in the windows. Compare **Original frame** and **Repainted frame**. Check that Santa's pose and the framing match.\n\n### Two sentences guide the video\n\nRead **idea** on **Remake Prompt** in group 3. The first sentence describes the winter evening. The second tells Remake to keep Santa and his dance. Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** After you queue, it shows the full prompts for three overlapping parts of the shot, called windows. A line with three hyphens separates them. Each window starts at zero.\n\n### Try autumn instead\n\n1. Turn **Render the video** off. Replace **Repaint instructions** with “Edit `<Picture 1>`. Cover the lawn with dry autumn leaves. Keep Santa, his pose, the house and the black-and-white film grain unchanged.” Queue and compare the frames.\n2. Set **idea** to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Choose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup.\n3. Turn **Render the video** on. To check the prompts first, select the green **Prompt** node and press the blue play button above it. Claude can charge for this step. Queue to render.\n\nFor your own 24 fps clip, pick a clear **Reference frame** in group 1, counting from zero. Update both text fields and choose a writer. The video keeps your original audio.\n\nOpening this example copies [santa_1949.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/santa_1949.mp4) into `ComfyUI/input/` if missing. Example 07 made this clip from [Exercise and Health](https://archive.org/details/Exercise1949), Coronet Instructional Films, 1949. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Turn summer into winter\n\n**Queue the example as it is.** The Santa clip, repaint instructions and three video prompts are included. You can skip Example 07. You need the seven files in **Models** between groups 3 and 4. No API key, local prompt writer or other node pack is required.\n\n### Set the look in one frame\n\nGroup 1 picks frame 84, where Santa has his arms wide open. In group 2, **Repaint instructions** tell H3-Image to put snow on the lawn and light in the windows. Compare **Original frame** and **Repainted frame**. Check that Santa's pose and the framing match.\n\n### Two sentences guide the video\n\nRead **idea** on **Remake Prompt** in group 3. The first sentence describes the winter evening. The second tells Remake to keep Santa and his dance. Leave **provider** on **included example prompt**.\n\n**The green Prompt preview starts blank.** After you queue, it shows the full prompts for three overlapping parts of the shot, called windows. A line with three hyphens separates them. Each window starts at zero.\n\n### Try autumn instead\n\n1. Turn **Render the video** off. Replace **Repaint instructions** with “Edit `<Picture 1>`. Cover the lawn with dry autumn leaves. Keep Santa, his pose, the house and the black-and-white film grain unchanged.” Queue and compare the frames.\n2. Set **idea** to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Choose **claude** or **local LLM (llm input)** in **provider**. See **Models** for setup.\n3. Turn **Render the video** on. To check the prompts first, select the green **Prompt** node and press the blue play button above it. Claude can charge for this step. Queue to render.\n\nFor your own clip, pick a clear **Reference frame** in group 1, counted from zero after **Video to 24 fps**. Update both text fields and choose a writer. The video keeps your original audio.\n\nOpening this example copies [santa_1949.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/santa_1949.mp4) into `ComfyUI/input/` if missing. Example 07 made this clip from [Exercise and Health](https://archive.org/details/Exercise1949), Coronet Instructional Films, 1949. Public domain, Prelinger Archives.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -96,12 +96,11 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      1,
-      46
+      48
      ]
     }
    ],
-   "title": "Change: Source clip (24 fps)",
+   "title": "Change: Source clip",
    "widgets_values": [
     "santa_1949.mp4",
     "image"
@@ -114,18 +113,58 @@
    "bgcolor": "#2c4557"
   },
   {
+   "id": 33,
+   "type": "MiniMaxH3ProVideoTo24",
+   "pos": [
+    1325,
+    105
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProVideoTo24",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "video",
+     "name": "video",
+     "type": "VIDEO",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1,
+      46
+     ]
+    }
+   ]
+  },
+  {
    "id": 4,
    "type": "GetVideoComponents",
    "pos": [
     1325,
-    255
+    330
    ],
    "size": [
     300,
     125
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -194,7 +233,7 @@
     105
    ],
    "flags": {},
-   "order": 3,
+   "order": 4,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -247,7 +286,7 @@
     150
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -314,7 +353,7 @@
     125
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -380,7 +419,7 @@
     150
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -458,7 +497,7 @@
     100
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -526,7 +565,7 @@
     125
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -607,7 +646,7 @@
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -665,7 +704,7 @@
     275
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -776,7 +815,7 @@
     75
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -814,7 +853,7 @@
     325
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -945,7 +984,7 @@
     100
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -991,7 +1030,7 @@
     400
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1030,7 +1069,7 @@
     100
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1080,7 +1119,7 @@
     100
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1148,7 +1187,7 @@
     100
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1222,7 +1261,7 @@
     200
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1276,7 +1315,7 @@
     75
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1333,7 +1372,7 @@
     75
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1390,7 +1429,7 @@
     125
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 4,
    "showAdvanced": null,
    "properties": {
@@ -1470,7 +1509,7 @@
     900
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1767,7 +1806,7 @@
     900
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1808,7 +1847,7 @@
     75
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1855,7 +1894,7 @@
     100
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1903,7 +1942,7 @@
     675
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2152,7 +2191,7 @@
     200
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2260,7 +2299,7 @@
     150
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2347,7 +2386,7 @@
     400
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2398,7 +2437,7 @@
     400
    ],
    "flags": {},
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2429,7 +2468,7 @@
  "links": [
   [
    1,
-   3,
+   33,
    0,
    4,
    0,
@@ -2789,7 +2828,7 @@
   ],
   [
    46,
-   3,
+   33,
    0,
    24,
    21,
@@ -2802,6 +2841,14 @@
    32,
    0,
    "IMAGE"
+  ],
+  [
+   48,
+   3,
+   0,
+   33,
+   0,
+   "VIDEO"
   ]
  ],
  "groups": [

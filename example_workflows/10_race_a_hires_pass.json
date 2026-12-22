@@ -1,8 +1,8 @@
 {
  "id": "7c2e5a90-3b1f-4d6e-8a2c-1e5f0b7d3a10",
  "revision": 0,
- "last_node_id": 44,
- "last_link_id": 68,
+ "last_node_id": 45,
+ "last_link_id": 69,
  "nodes": [
   {
    "id": 1,
@@ -96,11 +96,11 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      1
+      69
      ]
     }
    ],
-   "title": "Change: Finished video (24 fps)",
+   "title": "Change: Finished video",
    "widgets_values": [
     "knight_turbo.mp4",
     "image"
@@ -113,8 +113,8 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 4,
-   "type": "GetVideoComponents",
+   "id": 45,
+   "type": "MiniMaxH3ProVideoTo24",
    "pos": [
     1375,
     105
@@ -124,7 +124,46 @@
     150
    ],
    "flags": {},
-   "order": 10,
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProVideoTo24",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "video",
+     "name": "video",
+     "type": "VIDEO",
+     "link": 69
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "GetVideoComponents",
+   "pos": [
+    1375,
+    330
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -195,7 +234,7 @@
     475
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -366,7 +405,7 @@
     200
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -453,7 +492,7 @@
     100
    ],
    "flags": {},
-   "order": 3,
+   "order": 4,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -521,7 +560,7 @@
     125
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -601,7 +640,7 @@
     75
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -662,7 +701,7 @@
     75
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -719,7 +758,7 @@
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -776,7 +815,7 @@
     300
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -858,7 +897,7 @@
     235
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -966,7 +1005,7 @@
     150
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1036,7 +1075,7 @@
     900
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1151,7 +1190,7 @@
     350
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1263,7 +1302,7 @@
     100
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1316,7 +1355,7 @@
     100
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1390,7 +1429,7 @@
     100
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1457,7 +1496,7 @@
     125
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1534,7 +1573,7 @@
     75
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1583,7 +1622,7 @@
     100
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1645,7 +1684,7 @@
     75
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1689,7 +1728,7 @@
     125
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1760,7 +1799,7 @@
     75
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1804,7 +1843,7 @@
     200
    ],
    "flags": {},
-   "order": 34,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1912,7 +1951,7 @@
     125
    ],
    "flags": {},
-   "order": 37,
+   "order": 38,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1999,7 +2038,7 @@
     125
    ],
    "flags": {},
-   "order": 32,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2065,7 +2104,7 @@
     300
    ],
    "flags": {},
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2122,7 +2161,7 @@
     100
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2184,7 +2223,7 @@
     75
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2228,7 +2267,7 @@
     125
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2299,7 +2338,7 @@
     75
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2343,7 +2382,7 @@
     200
    ],
    "flags": {},
-   "order": 35,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2451,7 +2490,7 @@
     125
    ],
    "flags": {},
-   "order": 38,
+   "order": 39,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2538,7 +2577,7 @@
     125
    ],
    "flags": {},
-   "order": 33,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2604,7 +2643,7 @@
     300
    ],
    "flags": {},
-   "order": 36,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2667,7 +2706,7 @@
     200
    ],
    "flags": {},
-   "order": 39,
+   "order": 40,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2776,7 +2815,7 @@
     125
    ],
    "flags": {},
-   "order": 40,
+   "order": 41,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2863,7 +2902,7 @@
     125
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2916,7 +2955,7 @@
     200
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2996,7 +3035,7 @@
     700
    ],
    "flags": {},
-   "order": 41,
+   "order": 42,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -3004,10 +3043,10 @@
    "outputs": [],
    "title": "How Example 03 got this prompt",
    "widgets_values": [
-    "## What I gave Claude\n\n**Idea**\n\nLive-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.\n\n**Dialogue**\n\nworker: [English] Want rainbow sprinkles on the cotton candy?\n\nknight: [English] Obviously. I am not a barbarian.\n\n**Music cue**\n\nPlayful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.\n\n### Use your own clip\n\nLoad a short **24 fps** clip in **Finished video**. Paste the full prompt that made it into the blue **Shared prompt** node to the right. This note is for reference. Changing the dialogue in the prompt leaves the recorded voices intact.\n\n**No prompt?** In [Example 06](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video), load the same clip and choose a writer. Describe the shot, then replace or clear the sample dialogue and music. Select the green **Prompt** node, press the blue play button above it and copy its text here."
+    "## What I gave Claude\n\n**Idea**\n\nLive-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.\n\n**Dialogue**\n\nworker: [English] Want rainbow sprinkles on the cotton candy?\n\nknight: [English] Obviously. I am not a barbarian.\n\n**Music cue**\n\nPlayful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.\n\n### Use your own clip\n\nLoad a short clip in **Finished video**. **Video to 24 fps** converts other frame rates. Paste the full prompt that made it into the blue **Shared prompt** node to the right. This note is for reference. Changing the dialogue in the prompt leaves the recorded voices intact.\n\n**No prompt?** In [Example 06](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video), load the same clip and choose a writer. Describe the shot, then replace or clear the sample dialogue and music. Select the green **Prompt** node, press the blue play button above it and copy its text here."
    ],
    "widgets_values_named": {
-    "text": "## What I gave Claude\n\n**Idea**\n\nLive-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.\n\n**Dialogue**\n\nworker: [English] Want rainbow sprinkles on the cotton candy?\n\nknight: [English] Obviously. I am not a barbarian.\n\n**Music cue**\n\nPlayful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.\n\n### Use your own clip\n\nLoad a short **24 fps** clip in **Finished video**. Paste the full prompt that made it into the blue **Shared prompt** node to the right. This note is for reference. Changing the dialogue in the prompt leaves the recorded voices intact.\n\n**No prompt?** In [Example 06](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video), load the same clip and choose a writer. Describe the shot, then replace or clear the sample dialogue and music. Select the green **Prompt** node, press the blue play button above it and copy its text here."
+    "text": "## What I gave Claude\n\n**Idea**\n\nLive-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.\n\n**Dialogue**\n\nworker: [English] Want rainbow sprinkles on the cotton candy?\n\nknight: [English] Obviously. I am not a barbarian.\n\n**Music cue**\n\nPlayful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.\n\n### Use your own clip\n\nLoad a short clip in **Finished video**. **Video to 24 fps** converts other frame rates. Paste the full prompt that made it into the blue **Shared prompt** node to the right. This note is for reference. Changing the dialogue in the prompt leaves the recorded voices intact.\n\n**No prompt?** In [Example 06](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video), load the same clip and choose a writer. Describe the shot, then replace or clear the sample dialogue and music. Select the green **Prompt** node, press the blue play button above it and copy its text here."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -3024,7 +3063,7 @@
     325
    ],
    "flags": {},
-   "order": 42,
+   "order": 43,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -3052,7 +3091,7 @@
     400
    ],
    "flags": {},
-   "order": 43,
+   "order": 44,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -3072,7 +3111,7 @@
  "links": [
   [
    1,
-   3,
+   45,
    0,
    4,
    0,
@@ -3613,6 +3652,14 @@
    44,
    1,
    "INT"
+  ],
+  [
+   69,
+   3,
+   0,
+   45,
+   0,
+   "VIDEO"
   ]
  ],
  "groups": [

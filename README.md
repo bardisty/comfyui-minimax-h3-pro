@@ -17,7 +17,7 @@
   <a href="#nodes">Nodes</a>
 </p>
 
-**MiniMax H3 Pro** is a free, open-source community project independent of MiniMax. Its [16 nodes](#nodes) extend ComfyUI's built-in H3 support for generating, editing and refining video. Each of the [12 workflows](#examples) includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
+**MiniMax H3 Pro** is a free, open-source community project independent of MiniMax. Its [17 nodes](#nodes) extend ComfyUI's built-in H3 support for generating, editing and refining video. Each of the [12 workflows](#examples) includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
 
 On an RTX 5080, [Fast Sampling](#speed) ran **3.3x faster** at 768p from text and **5.8x faster** on a 2K hi-res pass. I compared time per step with ComfyUI's default attention, excluding the first step.
 
@@ -485,7 +485,7 @@ If a download link in an older workflow returns 404, look for the same file in [
 | I changed the idea but got the knight again | Older copies of 03 and 06 use a **Write a new prompt** switch. Turn it on to use your chosen writer, or click **Templates** in the sidebar and open the updated example. |
 | The run stopped after a repaint or reference sheet | Turn **Render the video** back on. In a custom graph, check `enabled` on the writer. |
 | Faces or fine details look soft | Try `dense int8`. If identity changes across cuts, check [the reference views](#02-keep-faces-through-a-cut). |
-| My video plays at the wrong speed or the node reports an fps error | Supply 24 fps footage to **Frames to AV Latent** and Remake. Connect the source `fps` so the nodes can check it. |
+| My video plays at the wrong speed or the node reports an fps error | Put **Video to 24 fps** right after **Load Video**. Connect the `fps` of **Get Video Components** so the nodes can check it. |
 | Repeating a benchmark takes no time | ComfyUI reused the previous result. Change **Shared seed** to run both branches again. |
 
 ### Frequently asked questions
@@ -636,7 +636,7 @@ Leave `provider` on `included example prompt` and queue once. In group 2, compar
 
 **Use your own video**
 
-Load a **24 fps** clip in **Finished video**. The workflow counts the frames and sets the duration automatically. The included prompt checks for the original knight clip, so choose one of these options for your own take.
+Load your clip in **Finished video**. **Video to 24 fps** converts it if it has another frame rate. The workflow counts the frames and sets the duration automatically. The included prompt checks for the original knight clip, so choose one of these options for your own take.
 
 - **Have the original prompt?** Copy the full text from the green **Prompt** preview in the workflow that created the clip. Paste it into `idea` in Example 06. This skips the writer.
 - **No prompt?** [Choose a writer](#credentials), describe the shot in `idea` and replace or clear the knight's `dialogue` and `music`. With the default wiring the writer sees only your text. The saved video keeps your clip's audio.
@@ -667,7 +667,7 @@ Claude used that sentence, the repaint and frames from the clip to write **over 
 2. In **Remake Prompt**, set `idea` to “The dancer becomes a sailor in a white uniform and cap.” [Choose Claude or a local vision model](#credentials) in `provider`. The writer sees your text, the repaint and a contact sheet for each window. Writing the three original prompts with Claude cost about $0.25.
 3. Turn **Render the video** on. [Check the prompts](#check-a-prompt-before-rendering) before you queue the render.
 
-For your own 24 fps clip, choose a clear **Reference frame** in group 1. Counting starts at zero. The same control sets the frame to repaint and the frame where Remake uses it as a keyframe. Update the person and background in **Repaint instructions** to match your shot.
+For your own clip, choose a clear **Reference frame** in group 1. Counting starts at zero, after **Video to 24 fps** has converted the clip. The same control sets the frame to repaint and the frame where Remake uses it as a keyframe. Update the person and background in **Repaint instructions** to match your shot.
 
 <details>
 <summary>Why are there three prompts?</summary>
@@ -768,7 +768,7 @@ The **5.9x** figure compares the average time for steps 2 through 4. The **5.6x*
 
 - **Run both rows again.** Change **Shared seed** in group 2. Queueing unchanged settings can reuse both results and their times.
 - **Compare attention modes.** Keep the seed and change only `speed` in group 4B to `dense int8`. ComfyUI can then reuse the cached stock result.
-- **Use your own clip.** Load a short **24 fps** video in group 1. The workflow counts its frames to set the duration and trims any padding before saving. Replace the knight text in **Shared prompt** with the full prompt for your clip. Changing dialogue here leaves the recorded voices intact.
+- **Use your own clip.** Load a short video in group 1. **Video to 24 fps** converts other frame rates. The workflow counts its frames to set the duration and trims any padding before saving. Replace the knight text in **Shared prompt** with the full prompt for your clip. Changing dialogue here leaves the recorded voices intact.
 - **Need a prompt?** Load the same clip in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video), choose a writer and describe the shot. Replace or clear the sample dialogue and music. [Preview without rendering](#check-a-prompt-before-rendering), then copy the green **Prompt** text into **Shared prompt** in 10.
 
 ### 11. Change the world around a long shot
@@ -795,7 +795,7 @@ Claude used the idea, the repaint and frames from the clip to write **over 3,200
 2. Set `idea` to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Keep `task` on `edit (objects, setting, weather, light)` and [choose Claude or a local vision model](#credentials) in `provider`. Writing the three winter prompts with Claude cost about $0.27.
 3. Turn **Render the video** on. [Check the prompts](#check-a-prompt-before-rendering) before you queue the render.
 
-For your own 24 fps clip, pick a clear **Reference frame** in group 1, counting from zero. Update both text fields and choose a writer. To edit the prompts by hand, paste all three parts from **Prompt** into `idea` and keep the `---` lines between them.
+For your own clip, pick a clear **Reference frame** in group 1, counting from zero after **Video to 24 fps** has converted it. Update both text fields and choose a writer. To edit the prompts by hand, paste all three parts from **Prompt** into `idea` and keep the `---` lines between them.
 
 ### 12. Composite Santa back into the film
 
@@ -832,7 +832,7 @@ Leave both providers on `included example prompt`. The green text previews start
 <details>
 <summary><strong>Adapt the workflow to your own footage and choose an export resolution</strong></summary>
 
-1. In 01, load one short, continuous take at a constant frame rate. A mostly static background with small camera shifts works best. Use 24 fps footage for Remake.
+1. In 01, load one short, continuous take at a constant frame rate. A mostly static background with small camera shifts works best. Use 24 fps footage for Remake. FilmComp reads the original file, so convert other frame rates first. Connect **Load Video**, **Video to 24 fps** and **Save Video** in a new workflow, then load the saved copy here.
 2. Replace the sentence in **Change the character here**. For example, “Turn the man leaning on the tree into a park ranger.” Choose a writer as shown above.
 3. Pick a clear reference frame, counting from zero. This sets the camera reference, repaint, swap pin, head reference and comparison frame.
 4. Turn off **Replace ground and shadow** and **Use face exclusions** until you've adapted the ground matte in 09 and the frame ranges in 13. Set **Match monochrome print** independently for your footage.
@@ -895,7 +895,7 @@ Select a muted green player and press Ctrl+M to enable it.
 
 ## Nodes
 
-All **16 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing. If a node fails, the box says why.
+All **17 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing. If a node fails, the box says why.
 
 [Canvas and prompts](#canvas-and-prompts)&emsp;[Generation](#generation-and-character-references)&emsp;[Sampling and refinement](#sampling-hi-res-and-refinement)&emsp;[Long shots](#long-shots-viggle-remake)&emsp;[Benchmarking](#benchmarking)
 
@@ -943,6 +943,19 @@ All **16 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 </details>
 
 ### Generation and character references
+
+**Video to 24 fps** brings a clip to the only frame rate H3 works at. Put it right after **Load Video**. Examples 06, 07, 10 and 11 have it in place.
+
+- **How it converts.** It picks the frame filmed nearest to each 24 fps frame, so speed, length and sound stay the same. Phone clips whose frame rate varies stay in sync, too.
+- **What you may notice.** Dropping every fifth frame of a 30 fps clip can make a fast pan stutter slightly. A clip below 24 fps repeats frames.
+- **24 fps clips** pass through untouched, including 23.976 fps.
+
+<details>
+<summary>View the Video to 24 fps node</summary>
+
+<img src="docs/images/nodes/video_to_24.webp" width="369" alt="Video to 24 fps node with its video input and output">
+
+</details>
 
 **Image to Video** uses ComfyUI's native H3 conditioning. Leave both frame inputs disconnected for text-to-video.
 
@@ -1040,7 +1053,7 @@ At `0`, `steps` and `denoise` use the preset's value, which their labels show as
 
 **Frames to AV Latent** prepares an existing video for refinement in H3's joint audio and video latent.
 
-- **Frame rate.** Use 24 fps footage. A connected `fps` input with another value raises an error.
+- **Frame rate.** Use 24 fps footage or [**Video to 24 fps**](#generation-and-character-references). A connected `fps` input with another value raises an error.
 - **Soundtrack.** Connect audio to keep it frozen during refinement.
 - **Length.** The node repeats the last frame to reach H3's `17k+5` grid. Trim the decoded result to the original `frame_count` output.
 - **Regional control.** Connect a `strength` mask. A value of `0` preserves a region and `1` refines it fully. The mask applies at the footage's own size. **MiniMax H3 Latent Upscale With Model** drops it during resizing. For regional refinement, encode the footage at the target size and use **Region Hi-Res Latent**.
@@ -1064,7 +1077,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Overlap.** `overlap_frames` sets how much footage adjacent windows share. With `hold_frames` at 17, each new window holds a cycle of the previous window's raw latent from before its degraded tail. This keeps motion smooth across joins.
 - **Keyframes.** Use `pins` to assign each picture to a frame. It acts as a keyframe in the window containing that frame and a look reference elsewhere. Repaint a pinned frame at the shot's aspect ratio, for example with **Scale Image to Total Pixels**, so it lines up with the frame. The sampler warns when the shapes differ.
 - **Schedule.** The swap and edit LoRAs each have their own 6-step schedule, which the `sigmas` tooltip lists. The sampler warns when `sigmas` is the other task's schedule.
-- **Frame rate.** Connect **Get Video Components**' `fps` to `fps` here and on **Remake Prompt**, so footage that isn't 24 fps stops with an error before Claude writes or the sampler renders.
+- **Frame rate.** Connect **Get Video Components**' `fps` to `fps` here and on **Remake Prompt**, so footage that isn't 24 fps stops with an error before Claude writes or the sampler renders. [**Video to 24 fps**](#generation-and-character-references) converts it.
 - **Prompt timing.** Timestamps restart in each window. Give `prompt` one part per window, separated by lines containing only `---`. **Remake Prompt** writes these parts automatically. Check `window_map` for the window boundaries.
 - **Retries.** Keep `seed` fixed and set `rerender_window` (counting from 1) and `rerender_seed`. Later windows depend on the new result and may render again. The sampler keeps up to 48 windows in memory. Restarting ComfyUI clears them.
 

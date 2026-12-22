@@ -85,6 +85,13 @@ function faceSwitch(node) {
   return widget(source(preview, "switch"), "value");
 }
 
+// Load Video behind example_video, also when Video to 24 fps sits in between.
+const CONVERTER = "MiniMaxH3ProVideoTo24";
+function clipFile(node) {
+  const clip = source(node, "example_video");
+  return widget(clip?.type === CONVERTER ? source(clip, "video") : clip, "file");
+}
+
 const frameWidget = (node, name) => widget(source(source(node, name), name), "image");
 
 function videoComponents(node) {
@@ -106,7 +113,7 @@ function timingWidgets(node) {
     recording: widget(source(trim, "audio"), "audio"),
     start: number(trim, "start_index"),
     duration: number(trim, "duration"),
-    video: widget(source(node, "example_video"), "file"),
+    video: clipFile(node),
   };
 }
 
@@ -114,7 +121,7 @@ function remakeWidgets(node) {
   const pins = source(node, "pins");
   const edit = textWidgets(node, "example_edit");
   return {
-    video: widget(source(node, "example_video"), "file"),
+    video: clipFile(node),
     edit: edit.text,
     editFormat: edit.format,
     frame: widget(source(pins, "values.a"), "value"),
@@ -255,7 +262,7 @@ function sceneStatus(node, scene) {
     const components = videoComponents(node);
     const video = source(node, "example_video");
     if (!video || (components && video !== source(components, "video"))) {
-      return CHANGED + "\nConnect Finished video to both example_video and Get Video Components.";
+      return CHANGED + "\nConnect the same clip to both example_video and Get Video Components.";
     }
     if (timing.video?.value !== scene.video) {
       return CHANGED + "\nPaste your clip's full prompt into idea, or describe the shot and select a writer.";
@@ -323,6 +330,8 @@ function watchExample(node) {
   }
   const upstream = [...Object.values(textWidgets(node, "idea")), localLoader(node)?.file];
   if (node._h3proExample.video && !remake) watch(node, videoComponents(node), "onConnectionsChange");
+  const clip = source(node, "example_video");
+  if (clip?.type === CONVERTER) watch(node, clip, "onConnectionsChange");
   if (node._h3proExample.portraits) {
     node._h3proExample.portraits.forEach((expected, index) => {
       const generator = source(node, "character_refs.picture_" + (2 + index * 2));
