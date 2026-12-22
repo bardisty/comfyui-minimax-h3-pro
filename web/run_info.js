@@ -22,6 +22,7 @@ const ADDED = "h3pro_preview_height"; // node property: the height the preview a
 const MIN_WIDTH = {
   MiniMaxH3ProEncodeFrames: 300,
   MiniMaxH3ProFastSampling: 300,
+  MiniMaxH3ProHiResSize: 350,
   MiniMaxH3ProRegionHiRes: 300,
   MiniMaxH3ProSamplingPreset: 575,
 };

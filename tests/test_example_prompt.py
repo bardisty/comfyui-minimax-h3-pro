@@ -504,10 +504,11 @@ def test_cook_uses_the_previewed_caption_and_approved_frame_for_both_passes():
     assert origin("PhotoFinishQAGate", "text") == caption
     previews = {links[n["inputs"][0]["link"]] for n in wf["nodes"] if n["type"] == "PreviewAny" and not n["mode"]}
     assert previews == {caption, (graph[video]["id"], 0)}
-    canvas = "MiniMaxH3ProCanvas"
-    assert origin(canvas, "first_frame") == (graph["PhotoFinishQAGate"]["id"], 0)
+    canvas, size = "MiniMaxH3ProCanvas", "MiniMaxH3ProHiResSize"
+    # both sizes are fitted from the approved still, so pass 2 keeps its detail
+    assert origin(canvas, "first_frame") == origin(size, "first_frame") == (graph["PhotoFinishQAGate"]["id"], 0)
     assert origin(video, "first_frame") == origin("MiniMaxH3ProImageToVideo", "first_frame") == (graph[canvas]["id"], 0)
-    assert origin("MiniMaxH3ProHiResPass", "first_frame") == (graph[canvas]["id"], 8)
+    assert origin("MiniMaxH3ProHiResPass", "first_frame") == (graph[size]["id"], 2)
 
 
 @pytest.fixture(params=["07", "11", "12"])

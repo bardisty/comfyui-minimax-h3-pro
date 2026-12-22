@@ -29,6 +29,7 @@
   ],
   "frontend": {
     "extensions": [
+      "MiniMaxH3Pro.CanvasSettings",
       "MiniMaxH3Pro.ClaudeSettings",
       "MiniMaxH3Pro.Models",
       "MiniMaxH3Pro.RunInfo",

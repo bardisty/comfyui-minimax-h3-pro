@@ -27,7 +27,8 @@ def test_report_warnings_show_amber():
         "image to video\n- lock_first_frame is on, but only last_frame is connected, so nothing is locked",
         "image to video, first frame locked\n- drive_audio is 4.10 s; padded with silence to the clip's 5.17 s",
         "2560x1440, first frame locked, audio frozen\n- first_frame is 1024x768, resized to 2560x1440; connect "
-        "Canvas & Timing's hires_first_frame to keep the photo's detail",
+        "Hi-Res Size's hires_first_frame to keep the photo's detail",
+        "2016x1152, 1.5x the 1344x768 canvas\n- first_frame is only canvas-sized, so the hi-res keyframe gets no extra detail",
         "2560x1440, first frame free, audio frozen\n- last_frame is connected, but pass 1's conditioning has no last "
         "frame to replace, so it isn't used",
         "first frame + 2 references (<Picture 1> to <Picture 3>)\n- the prompt cites up to <Picture 4>, but 3 images "

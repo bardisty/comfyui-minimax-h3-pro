@@ -54,6 +54,11 @@ def h3_canvas(width, height, short_edge):
     return (max(GRID, round(nom_w / GRID) * GRID), max(GRID, round(nom_h / GRID) * GRID))
 
 
+def hires_size(width, height, scale):
+    """The hi-res pass's (width, height): the canvas times `scale`, each side a multiple of 32."""
+    return tuple(max(GRID, round(side * scale / GRID) * GRID) for side in (width, height))
+
+
 def fit_image(image, width, height, fit):
     img = image[:1, ..., :3]
     if img.shape[2] == width and img.shape[1] == height:
@@ -61,6 +66,10 @@ def fit_image(image, width, height, fit):
     samples = img.movedim(-1, 1)
     crop = "center" if fit == FITS[0] else "disabled"
     return comfy.utils.common_upscale(samples, width, height, "lanczos", crop).movedim(1, -1).clamp(0.0, 1.0)
+
+
+OLD_HIRES_TOOLTIP = ("For older workflows. Use the same output on Hi-Res Size, so that changing the hi-res size doesn't "
+                     "render pass 1 again.")
 
 
 class H3ProCanvas(io.ComfyNode):
@@ -88,10 +97,10 @@ class H3ProCanvas(io.ComfyNode):
                                        "stretch: the stock node's behavior, distorts when the aspect differs."),
                 io.Combo.Input("aspect_without_image", options=list(ASPECTS), default="16:9",
                                tooltip="Canvas aspect when no keyframe is connected (text-to-video)."),
+                # web/canvas_settings.js hides it while no hires_ output is connected
                 io.Float.Input("hires_scale", default=1.5, min=1.0, max=2.5, step=0.05,
-                               tooltip="Size of the optional hi-res pass relative to the canvas (768p x 1.5 = about 2K). The "
-                                       "latent upscaler is trained at 2/2.25/2.5x and degrades below 1.5x; 1.5x avoided "
-                                       "artifacts in dark skies that 2x showed in community tests."),
+                               tooltip="Only for the hires_ outputs, which older workflows use. A change here renders pass 1 "
+                                       "again; Hi-Res Size sets the same scale without that."),
             ],
             outputs=[
                 io.Image.Output(display_name="first_frame", tooltip="The first frame fitted to the canvas."),
@@ -100,12 +109,10 @@ class H3ProCanvas(io.ComfyNode):
                 io.Int.Output(display_name="height", tooltip="Canvas height, a multiple of 32."),
                 io.Int.Output(display_name="length", tooltip="Frame count on H3's 17k+5 grid."),
                 io.Float.Output(display_name="seconds", tooltip="The real duration after snapping to the frame grid."),
-                io.Int.Output(display_name="hires_width", tooltip="Width of the hi-res pass, for MiniMax H3 Latent Upscale With Model's width."),
-                io.Int.Output(display_name="hires_height", tooltip="Height of the hi-res pass, for MiniMax H3 Latent Upscale With Model's height."),
-                io.Image.Output(display_name="hires_first_frame",
-                                tooltip="The first frame at the hi-res size, for Hi-Res Pass's first_frame."),
-                io.Image.Output(display_name="hires_last_frame",
-                                tooltip="The last frame at the hi-res size, for Hi-Res Pass's last_frame."),
+                io.Int.Output(display_name="hires_width", tooltip=OLD_HIRES_TOOLTIP),
+                io.Int.Output(display_name="hires_height", tooltip=OLD_HIRES_TOOLTIP),
+                io.Image.Output(display_name="hires_first_frame", tooltip=OLD_HIRES_TOOLTIP),
+                io.Image.Output(display_name="hires_last_frame", tooltip=OLD_HIRES_TOOLTIP),
             ],
         )
 
@@ -122,13 +129,12 @@ class H3ProCanvas(io.ComfyNode):
         actual = length / FPS
         first = fit_image(first_frame, width, height, fit) if first_frame is not None else None
         last = fit_image(last_frame, width, height, fit) if last_frame is not None else None
-        hires_w = max(GRID, round(width * hires_scale / GRID) * GRID)
-        hires_h = max(GRID, round(height * hires_scale / GRID) * GRID)
+        hires_w, hires_h = hires_size(width, height, hires_scale)
         # fitted from the source image, so the hi-res keyframes keep the detail that the canvas-sized copy lost
         same_hires = (hires_w, hires_h) == (width, height)
         hires_first = first if same_hires else (fit_image(first_frame, hires_w, hires_h, fit) if first_frame is not None else None)
         hires_last = last if same_hires else (fit_image(last_frame, hires_w, hires_h, fit) if last_frame is not None else None)
-        info = "%dx%d, %d frames = %.3f s; hi-res pass %dx%d" % (width, height, length, actual, hires_w, hires_h)
+        info = "%dx%d, %d frames = %.3f s" % (width, height, length, actual)
         if length < 107:
             info += "\n- under ~4.5 s is below H3's trained range"
         for name, frame in (("first_frame", first_frame), ("last_frame", last_frame)):
@@ -139,6 +145,56 @@ class H3ProCanvas(io.ComfyNode):
                                                                     "cropped" if fit == FITS[0] else "STRETCHED")
         return io.NodeOutput(first, last, width, height, length, actual, hires_w, hires_h, hires_first, hires_last,
                              ui=ui.PreviewText(info))
+
+
+class H3ProHiResSize(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="MiniMaxH3ProHiResSize",
+            display_name="Hi-Res Size (H3 Pro)",
+            category=CATEGORY,
+            search_aliases=["minimax h3 pro", "hires fix", "upscale", "2k", "resolution", "hires scale"],
+            description="Sets the size of the hi-res pass and fits the keyframes to it. It's separate from Canvas & Timing so "
+                        "that changing the size runs only the hi-res pass again, not pass 1.",
+            inputs=[
+                io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Int.Input("height", default=768, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
+                             tooltip="From Canvas & Timing."),
+                io.Image.Input("first_frame", optional=True,
+                               tooltip="The original image that goes into Canvas & Timing's first_frame, not the fitted one "
+                                       "that comes out, so the hi-res keyframe keeps its detail."),
+                io.Image.Input("last_frame", optional=True,
+                               tooltip="The original image that goes into Canvas & Timing's last_frame."),
+                io.Float.Input("hires_scale", default=1.5, min=1.0, max=2.5, step=0.05,
+                               tooltip="Size of the hi-res pass relative to the canvas (768p x 1.5 = about 2K). The "
+                                       "latent upscaler is trained at 2/2.25/2.5x and degrades below 1.5x; 1.5x avoided "
+                                       "artifacts in dark skies that 2x showed in community tests."),
+                io.Combo.Input("fit", options=FITS, default=FITS[0], advanced=True,
+                               tooltip="How the frames fit the size. Use the same setting as on Canvas & Timing."),
+            ],
+            outputs=[
+                io.Int.Output(display_name="hires_width", tooltip="For MiniMax H3 Latent Upscale With Model's width."),
+                io.Int.Output(display_name="hires_height", tooltip="For MiniMax H3 Latent Upscale With Model's height."),
+                io.Image.Output(display_name="hires_first_frame",
+                                tooltip="The first frame at the hi-res size, for Hi-Res Pass's first_frame."),
+                io.Image.Output(display_name="hires_last_frame",
+                                tooltip="The last frame at the hi-res size, for Hi-Res Pass's last_frame."),
+            ],
+        )
+
+    @classmethod
+    def execute(cls, width, height, hires_scale, fit=FITS[0], first_frame=None, last_frame=None) -> io.NodeOutput:
+        hires_w, hires_h = hires_size(width, height, hires_scale)
+        info = "%dx%d, %gx the %dx%d canvas" % (hires_w, hires_h, hires_scale, width, height)
+        frames = []
+        for name, frame in (("first_frame", first_frame), ("last_frame", last_frame)):
+            frames.append(None if frame is None else fit_image(frame, hires_w, hires_h, fit))
+            if frame is not None and (hires_w, hires_h) != (width, height) == (frame.shape[2], frame.shape[1]):
+                info += ("\n- %s is only canvas-sized, so the hi-res keyframe gets no extra detail; if the original image is "
+                         "larger, connect that instead of Canvas & Timing's %s" % (name, name))
+        return io.NodeOutput(hires_w, hires_h, *frames, ui=ui.PreviewText(info))
 
 
 # The two writers are shared with Remake. Included prompts are specific to the shipped scenes. web/claude_settings.js
@@ -910,9 +966,9 @@ class H3ProHiResPass(io.ComfyNode):
                 io.Vae.Input("vae", lazy=True, tooltip="The H3 video VAE."),
                 io.Latent.Input("samples", lazy=True, tooltip="The upscaled AV latent (MiniMax H3 Latent Upscale With Model)."),
                 io.Image.Input("first_frame", optional=True, lazy=True,
-                               tooltip="The first frame fitted at the hi-res size: Canvas & Timing's hires_first_frame."),
+                               tooltip="The first frame fitted at the hi-res size: Hi-Res Size's hires_first_frame."),
                 io.Image.Input("last_frame", optional=True, lazy=True,
-                               tooltip="The last frame fitted at the hi-res size: Canvas & Timing's hires_last_frame. "
+                               tooltip="The last frame fitted at the hi-res size: Hi-Res Size's hires_last_frame. "
                                        "Used only when pass 1's Image to Video has a last frame too."),
                 io.Boolean.Input("lock_first_frame", default=True,
                                  tooltip="Keep the hi-res first frame out of denoising, so the video still starts on "
@@ -962,14 +1018,14 @@ class H3ProHiResPass(io.ComfyNode):
                 iw, ih, w, h = image.shape[2], image.shape[1], lat_w * 16, lat_h * 16
                 if abs(iw / ih - w / h) > 0.02:
                     resized.append("- %s is %dx%d but the upscaled latent is %dx%d, another shape, so it was cropped and "
-                                   "resized; wire Canvas & Timing's hires_width and hires_height into MiniMax H3 Latent "
+                                   "resized; wire Hi-Res Size's hires_width and hires_height into MiniMax H3 Latent "
                                    "Upscale With Model, and its hires_%s here" % (name, iw, ih, w, h, name))
                 elif iw > w:
                     resized.append("- %s is %dx%d but the latent is only %dx%d, so the hi-res pass runs below the hi-res "
-                                   "size; wire Canvas & Timing's hires_width and hires_height into MiniMax H3 Latent "
+                                   "size; wire Hi-Res Size's hires_width and hires_height into MiniMax H3 Latent "
                                    "Upscale With Model" % (name, iw, ih, w, h))
                 else:
-                    resized.append("- %s is %dx%d, resized to %dx%d; connect Canvas & Timing's hires_%s to keep the "
+                    resized.append("- %s is %dx%d, resized to %dx%d; connect Hi-Res Size's hires_%s to keep the "
                                    "photo's detail" % (name, iw, ih, w, h, name))
                 image = fit_image(image, lat_w * 16, lat_h * 16, FITS[0])
             return vae.encode(image)
@@ -988,7 +1044,7 @@ class H3ProHiResPass(io.ComfyNode):
                 elif tuple(kf["latent"].shape[-2:]) != (lat_h, lat_w):
                     which = "first" if kf["resolved_frame_index"] == 0 else (
                         "last" if kf["resolved_frame_index"] == last_index else None)
-                    fix = ("connect Canvas & Timing's hires_%s_frame to %s_frame on this node" % (which, which) if which
+                    fix = ("connect Hi-Res Size's hires_%s_frame to %s_frame on this node" % (which, which) if which
                            else "connect that keyframe's image at the hi-res size")
                     raise ValueError("pass 1 has a keyframe at frame %d (%dx%d latent pixels), but the hi-res pass is "
                                      "%dx%d; %s" % (kf["resolved_frame_index"], kf["latent"].shape[-1],
@@ -1220,7 +1276,7 @@ class MiniMaxH3ProExtension(ComfyExtension):
         from .remake_prompt import NODES as REMAKE_PROMPT_NODES
         from .image_prompt import NODES as IMAGE_PROMPT_NODES
         from .race import NODES as RACE_NODES
-        return [H3ProCanvas, H3ProContextIR, H3ProImageToVideo, H3ProReferenceImageToVideo, H3ProHiResPass,
+        return [H3ProCanvas, H3ProContextIR, H3ProImageToVideo, H3ProReferenceImageToVideo, H3ProHiResSize, H3ProHiResPass,
                 H3ProSamplingPreset, *ACCEL_NODES, *REFGEN_NODES, *ENCODE_NODES, *REMAKE_NODES, *REMAKE_PROMPT_NODES, *IMAGE_PROMPT_NODES, *RACE_NODES]
 
 
