@@ -167,7 +167,4 @@ def lint(prompt, seconds, n_refs, sound, lines):
         if hits:
             warnings.append("music is off but the prompt mentions: " + ", ".join(hits))
     warnings += context_ir.speech_warnings(prompt, sound, seconds)
-    for line in lines or []:
-        if line["text"] not in prompt:
-            warnings.append("dialogue line %d is missing or reworded: %s" % (line["n"], line["text"][:60]))
-    return warnings
+    return warnings + context_ir.dialogue_warnings(prompt, lines)

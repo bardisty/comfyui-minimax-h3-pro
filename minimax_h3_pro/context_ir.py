@@ -137,11 +137,34 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
         hits = sorted({m.group(0).lower() for m in _MUSIC_RE.finditer(body.split("non_diegetic_music:")[0])})
         if hits:
             warnings.append("music is off but the description/soundscape mentions: " + ", ".join(hits))
-    for line in lines or []:
-        if line["text"] not in prompt:
-            warnings.append("dialogue line %d is missing or reworded: %s" % (line["n"], line["text"][:60]))
+    warnings += dialogue_warnings(prompt, lines)
     warnings += speech_warnings(prompt, sound, seconds)
     return warnings
+
+
+def dialogue_warnings(prompt, lines):
+    """The user's lines that H3 wouldn't speak as given. It speaks what is inside <d>...</d>; plain quotes are how its
+    prompts mark text that is visible in the picture."""
+    spoken, warnings = " ".join(_SPOKEN_RE.findall(prompt)), []
+    for line in lines or []:
+        if line["text"] not in spoken:
+            problem = "isn't marked as speech (<d>...</d>)" if line["text"] in prompt else "is missing or reworded"
+            warnings.append("dialogue line %d %s: %s" % (line["n"], problem, line["text"][:60]))
+    return warnings
+
+
+def tag_speech(description, lines):
+    """Put the user's lines that a writer left in plain quotes into <d>[Language] ...</d>. Only lines that name their
+    language, since the tag needs it. -> (the description, how many lines were tagged)"""
+    tagged = 0
+    for line in lines:
+        if not line["language"] or line["text"] in " ".join(_SPOKEN_RE.findall(description)):
+            continue
+        words = re.sub("['’]", "['’]", re.escape(line["text"]))  # an LLM may curl a straight apostrophe
+        speech = "<d>[%s] %s</d>" % (line["language"], line["text"])
+        description, found = re.subn(r"[\"“]\s*(?:\[[^\]]*\]\s*)?%s\s*[\"”]" % words, lambda _: speech, description, count=1)
+        tagged += found
+    return description, tagged
 
 
 def speech_seconds(prompt):

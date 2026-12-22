@@ -154,6 +154,44 @@ def test_a_reply_without_any_of_the_dialogue_stops_the_run(reply, references, ll
     nodes.H3ProContextIR.execute(**context_ir_inputs(), **references, llm=object())  # no dialogue asked for: fine
 
 
+QUOTED = PROMPT.replace("A baker lifts a tray.", "She asks: “Want rainbow sprinkles?” He says, \"Obviously.\" He nods.")
+
+
+@pytest.mark.parametrize("reply, references, name", [
+    (QUOTED, {}, "integrated_multimodal_description"),
+    (SECTIONS.replace("detailed_description text", "She asks: “Want rainbow sprinkles?” He says, \"Obviously.\""),
+     {"first_frame": torch.zeros(1, 8, 8, 3), "character_refs": {"picture_2": torch.zeros(1, 8, 8, 3)}}, "detailed_description"),
+], ids=["base", "references"])
+def test_quoted_dialogue_gets_its_speech_tags(reply, references, name, llm, monkeypatch):
+    """H3 speaks what is in <d>...</d>; plain quotes mark text in the picture."""
+    llm.reply = reply
+    queued(monkeypatch, nodes.H3ProContextIR)
+    nodes.ui.PreviewText.reset_mock()
+    nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), **references, llm=object())
+    (fields, _), = nodes._PROMPTS.values()
+    assert "asks: <d>[English] Want rainbow sprinkles?</d> He says, <d>[English] Obviously.</d>" in fields[name]
+    report = nodes.ui.PreviewText.call_args.args[0]
+    assert "added the speech tags that the LLM left out of 2 dialogue lines" in report and "- dialogue line" not in report
+
+
+def test_quoted_dialogue_without_a_language_stops_the_run(llm, monkeypatch):
+    llm.reply = QUOTED
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match=r"without H3's speech tags.*\[English\]"):
+        nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue="Want rainbow sprinkles?\nObviously."), llm=object())
+
+
+def test_tag_speech_leaves_everything_else_alone():
+    from minimax_h3_pro import context_ir
+    lines = context_ir.parse_dialogue("girl: [English] It's melting!\nboy: [French] Oui.")
+    text = "A sign reads “OPEN”. She says: “It’s melting!” He says: <d>[French] Oui.</d>"
+    fixed = "A sign reads “OPEN”. She says: <d>[English] It's melting!</d> He says: <d>[French] Oui.</d>"
+    assert context_ir.tag_speech(text, lines) == (fixed, 1)
+    assert context_ir.tag_speech(fixed, lines) == (fixed, 0)
+    (warning, _) = context_ir.dialogue_warnings("“It's melting!”", lines)
+    assert "line 1 isn't marked as speech" in warning and classify("- " + warning) == "error"
+
+
 def test_some_missing_dialogue_goes_on_and_says_what_to_do(llm, monkeypatch):
     llm.reply = HALF
     queued(monkeypatch, nodes.H3ProContextIR)

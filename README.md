@@ -423,7 +423,7 @@ You can skip this section for all 12 examples as supplied. To write a new prompt
 
 1. Save [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`. Keep the required 32B H3 text encoder in place.
 2. Set `provider` to `local LLM (llm input)` on each writer. This turns on the bypassed **Local prompt LLM** loader (**Optional local writer** in 12) if its file is installed. The writer tells you when the file is missing. In your own graph, connect the loader's `CLIP` output to `llm` on the writer.
-3. Review the text for missing dialogue or unwanted cuts. If the reply isn't a complete prompt or leaves out all of your dialogue, the run stops before rendering and says why. Try a new `seed` or a stronger model, or a higher `max_tokens` if the reply was cut off.
+3. Review the text for missing dialogue or unwanted cuts. Start each line in `dialogue` with its language, such as `[English]`, so the node can add H3's speech tags when the model forgets them. If the reply isn't a complete prompt or leaves out all of your dialogue, the run stops before rendering and says why. Try a new `seed` or a stronger model, or a higher `max_tokens` if the reply was cut off.
 
 ### Claude
 
