@@ -88,7 +88,15 @@ This pack publishes to the Comfy Registry, which runs an automated static securi
 
 ### Speed patches
 
-Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untouched so users always have a stock baseline when troubleshooting. If an upstream node already set a custom attention backend, leave it alone. For performance pull requests, include before-and-after timings with your GPU model, workflow, and steady time per step after step 1 (step 1 includes moving the model onto the GPU).
+Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untouched so users always have a stock baseline when troubleshooting. If an upstream node already set a custom attention backend, leave it alone. [`check_fast_sampling.py`](.github/comfyui-compat/check_fast_sampling.py) samples a tiny random H3 model through a real ComfyUI and fails when Fast Sampling's predictions differ from stock's, or when one of its fast paths silently falls back. The compatibility job runs it on the CPU. If you change `accelerate.py`, and before a release, also run it on a GPU, where INT8 attention, Sol-Attn and the fused kernels run. The second command offloads every weight through a single stream, the setup most likely to corrupt weights kept loaded across chunks:
+
+```bash
+# with the Python your ComfyUI uses
+python .github/comfyui-compat/check_fast_sampling.py --comfyui PATH/TO/ComfyUI --pack-dir . --device cuda
+python .github/comfyui-compat/check_fast_sampling.py --comfyui PATH/TO/ComfyUI --pack-dir . --device cuda --novram --async-offload 1
+```
+
+For performance pull requests, include before-and-after timings with your GPU model, workflow, and steady time per step after step 1 (step 1 includes moving the model onto the GPU).
 
 ### Example workflows
 

@@ -165,6 +165,10 @@ jobs:
           --config pack/.github/comfyui-compat/compat.json --log server.log
           --pack-name "${{ github.event.repository.name }}"
 
+      - name: Fast Sampling matches ComfyUI's own H3 model
+        if: (success() || failure()) && steps.seen.outputs.cache-hit != 'true'
+        run: python pack/.github/comfyui-compat/check_fast_sampling.py --comfyui ComfyUI --pack-dir pack
+
       - name: Cache the browser
         if: (success() || failure()) && steps.seen.outputs.cache-hit != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
