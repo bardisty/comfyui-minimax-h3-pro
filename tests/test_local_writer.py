@@ -20,10 +20,12 @@ REFUSAL = "I'm sorry, I can't help with that."
 @pytest.fixture
 def llm(tmp_path, monkeypatch):
     """A local LLM that answers with `reply`; `calls` counts how often it was asked."""
-    state = types.SimpleNamespace(reply=PROMPT, calls=0)
+    state = types.SimpleNamespace(reply=PROMPT, calls=0, seeds=[], asked=None)
 
     def generate(**kwargs):
         state.calls += 1
+        state.asked = kwargs["prompt"]
+        state.seeds.append(kwargs["sampling_mode"].get("seed"))
         reply = state.reply(state.calls) if callable(state.reply) else state.reply
         return types.SimpleNamespace(args=(reply,))
 
@@ -174,20 +176,59 @@ def test_quoted_dialogue_gets_its_speech_tags(reply, references, name, llm, monk
     assert "added the speech tags that the LLM left out of 2 dialogue lines" in report and "- dialogue line" not in report
 
 
-def test_quoted_dialogue_without_a_language_stops_the_run(llm, monkeypatch):
-    llm.reply = QUOTED
+def test_dialogue_in_an_unclear_language_stops_before_the_llm_loads(llm, monkeypatch):
     queued(monkeypatch, nodes.H3ProContextIR)
-    with pytest.raises(RuntimeError, match=r"without H3's speech tags.*\[English\]"):
-        nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue="Want rainbow sprinkles?\nObviously."), llm=object())
+    inputs = context_ir_inputs(dialogue="worker: Rainbow sprinkles?\nknight: Obviously.")
+    advice = r"language of dialogue line 1\. .*such as: worker: \[English\] Rainbow sprinkles\?"
+    with pytest.raises(ValueError, match=advice):
+        nodes.H3ProContextIR.check_lazy_status(**inputs, llm=None)
+    with pytest.raises(ValueError, match=advice):
+        nodes.H3ProContextIR.execute(**inputs, llm=object())
+    assert llm.calls == 0
+    nodes.H3ProContextIR.execute(**{**inputs, "enhance": False}, llm=None)  # nothing is written, so nothing to ask
+
+
+def test_untagged_dialogue_that_cannot_be_repaired_stops_the_run(llm, monkeypatch):
+    llm.reply = PROMPT.replace("A baker lifts a tray.", "She asks for Want rainbow sprinkles? He says Obviously. loudly.")
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match="without H3's speech tags in 3 tries"):
+        nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), llm=object())
+
+
+@pytest.mark.parametrize("dialogue, languages", [
+    ("The man, softly: We'll see the harbor lights tonight.", ["English"]),       # Examples 01 and 02
+    ("It’s melting!", ["English"]),                                                 # a curly apostrophe
+    ("worker: Is that all?\nknight: Obviously.", ["English", "English"]),           # follows the other line
+    ("knight: [French] Oui.\nqueen: Bon.", ["French", "French"]),
+    ("a: [French] Oui.\nb: Do you know him?\nc: Hm.", ["French", "English", ""]),   # two languages: no guess
+    ("Obviously.", [""]), ("De tout mon amour.", [""]), ("Ich will das nicht.", [""]), ("Vieni qui, amore.", [""]),
+    ("今天天气很好", [""]), ("", []),
+])
+def test_languages_are_named_only_when_clear(dialogue, languages):
+    from minimax_h3_pro import context_ir
+    assert [x["language"] for x in context_ir.name_languages(context_ir.parse_dialogue(dialogue))] == languages
+
+
+def test_every_example_works_with_the_local_writer():
+    import json
+    import pathlib
+    for path in sorted(pathlib.Path(nodes.__file__).parents[1].glob("example_workflows/*.json")):
+        for node in json.loads(path.read_text(encoding="utf-8"))["nodes"]:
+            if node["type"] == "MiniMaxH3ProContextIR":
+                assert all(x["language"] for x in nodes._local_lines(node["widgets_values_named"]["dialogue"])), path.name
 
 
 def test_tag_speech_leaves_everything_else_alone():
     from minimax_h3_pro import context_ir
     lines = context_ir.parse_dialogue("girl: [English] It's melting!\nboy: [French] Oui.")
-    text = "A sign reads “OPEN”. She says: “It’s melting!” He says: <d>[French] Oui.</d>"
+    text = "A sign reads “OPEN”. She says: ‘It’s melting!’ He says: <d>[French] Oui.</d>"
     fixed = "A sign reads “OPEN”. She says: <d>[English] It's melting!</d> He says: <d>[French] Oui.</d>"
     assert context_ir.tag_speech(text, lines) == (fixed, 1)
     assert context_ir.tag_speech(fixed, lines) == (fixed, 0)
+    lights = context_ir.parse_dialogue("[English] We'll see the lights tonight.")
+    for end in (",”", "”", ".”", "\""):
+        assert context_ir.tag_speech("He says: “We’ll see the lights tonight%s softly." % end, lights) == (
+            "He says: <d>[English] We'll see the lights tonight.</d> softly.", 1)
     (warning, _) = context_ir.dialogue_warnings("“It's melting!”", lines)
     assert "line 1 isn't marked as speech" in warning and classify("- " + warning) == "error"
 
@@ -204,6 +245,122 @@ def test_some_missing_dialogue_goes_on_and_says_what_to_do(llm, monkeypatch):
     llm.reply = HALF.replace("The knight nods.", "He says: <d>[English] Obviously.</d>")
     nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES, seed=8), llm=object())
     assert "change seed" not in nodes.ui.PreviewText.call_args.args[0]
+
+
+BOTH = HALF.replace("The knight nods.", "He says: <d>[English] Obviously.</d>")
+REFERENCES = {"first_frame": torch.zeros(1, 8, 8, 3), "character_refs": {"picture_2": torch.zeros(1, 8, 8, 3)}}
+
+
+def report_of(run):
+    nodes.ui.PreviewText.reset_mock()
+    run()
+    return nodes.ui.PreviewText.call_args.args[0]
+
+
+def test_dialogue_left_out_is_asked_for_again(llm, monkeypatch):
+    llm.reply = lambda call: [PROMPT, HALF, BOTH][call - 1]
+    queued(monkeypatch, nodes.H3ProContextIR)
+    stages = []
+    monkeypatch.setattr(nodes.progress, "say", lambda node, text: stages.append(text))
+    run = lambda: nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), llm=object())
+    report = report_of(run)
+    assert llm.seeds == [7, 8, 9]
+    assert "local LLM, 3 tries to get the dialogue right" in report and "- dialogue line" not in report
+    assert stages[-2:] == ["writing the prompt with the local LLM, try %d of 3 to get the dialogue right" % n for n in (2, 3)]
+    run()                                                  # kept under the seed on the node, so a rerun asks nothing
+    assert llm.calls == 3
+
+
+def test_the_reply_with_the_most_dialogue_counts(llm, monkeypatch):
+    llm.reply = lambda call: [PROMPT, HALF, PROMPT][call - 1]
+    queued(monkeypatch, nodes.H3ProContextIR)
+    report = report_of(lambda: nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), llm=object()))
+    assert llm.calls == 3 and "- dialogue line 2 is missing" in report and "dialogue line 1" not in report
+
+
+def test_dialogue_in_the_wrong_order_is_asked_for_again(llm, monkeypatch):
+    swapped = PROMPT.replace("A baker lifts a tray.", "<d>[English] Obviously.</d> <d>[English] Want rainbow sprinkles?</d>")
+    llm.reply = lambda call: BOTH if call == 2 else swapped
+    queued(monkeypatch, nodes.H3ProContextIR)
+    inputs = context_ir_inputs(dialogue=LINES)
+    assert "2 tries to get the dialogue right" in report_of(lambda: nodes.H3ProContextIR.execute(**inputs, llm=object()))
+    llm.reply = swapped  # every time: the scene still speaks, so it goes on and says so
+    report = report_of(lambda: nodes.H3ProContextIR.execute(**{**inputs, "seed": 90}, llm=object()))
+    assert "- dialogue lines are spoken in another order than yours" in report and "change seed for a new prompt" in report
+
+
+def test_a_line_said_twice_is_in_order():
+    from minimax_h3_pro import context_ir
+    lines = context_ir.parse_dialogue("a: [English] No.\nb: [English] Yes.\na: [English] No.")
+    say = lambda *words: " ".join("<d>[English] %s</d>" % w for w in words)
+    assert context_ir.dialogue_warnings(say("No.", "Yes.", "No."), lines) == []
+    assert context_ir.dialogue_warnings(say("Yes.", "No.", "No."), lines) != []
+
+
+def test_an_incomplete_second_reply_keeps_the_first(llm, monkeypatch):
+    llm.reply = lambda call: HALF if call == 1 else REFUSAL
+    queued(monkeypatch, nodes.H3ProContextIR)
+    report = report_of(lambda: nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), llm=object()))
+    assert llm.calls == 3 and "- dialogue line 2 is missing" in report
+
+
+@pytest.mark.parametrize("changed, calls", [({}, 3), ({"temperature": 0.0}, 1)])  # greedy decoding repeats itself
+def test_giving_up_says_how_often_it_tried(changed, calls, llm, monkeypatch):
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match="left out all of your dialogue%s, so" % (" in 3 tries" if calls == 3 else "")):
+        nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES, **changed), llm=object())
+    assert llm.calls == calls
+
+
+def test_references_retry_too(llm, monkeypatch):
+    spoken = SECTIONS.replace("detailed_description text", "<d>[English] Want rainbow sprinkles?</d> <d>[English] Obviously.</d>")
+    llm.reply = lambda call: spoken if call == 2 else SECTIONS
+    queued(monkeypatch, nodes.H3ProContextIR)
+    report = report_of(lambda: nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), **REFERENCES, llm=object()))
+    assert llm.seeds == [7, 8] and "2 tries to get the dialogue right" in report
+
+
+@pytest.mark.parametrize("references", [{}, REFERENCES], ids=["base", "references"])
+def test_the_dialogue_comes_last_and_ready_to_copy(references, llm, monkeypatch):
+    llm.reply = SECTIONS if references else PROMPT
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match="left out all"):
+        nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES, reference_notes="Picture 2 is him."), **references,
+                                     llm=object())
+    *_, rule, first, second = llm.asked.split("\n")
+    assert rule.startswith("Dialogue: people speak in this video. The description must contain both of these lines")
+    assert first.endswith("<d>[English] Want rainbow sprinkles?</d>") and second.endswith("<d>[English] Obviously.</d>")
+    assert llm.asked.count("Want rainbow sprinkles?") == 1
+
+
+def test_lines_to_copy():
+    from minimax_h3_pro import context_ir
+
+    def rows(dialogue):
+        return context_ir.lines_to_copy(context_ir.name_languages(context_ir.parse_dialogue(dialogue))).split("\n")
+    rule, row = rows("The man, softly: We'll see the harbor lights tonight.")
+    assert "this line, copied" in rule and row == "The man, softly: <d>[English] We'll see the harbor lights tonight.</d>"
+    rule, *spoken = rows("knight: [English] No.\n[French] Oui.\nknight: [English] Fine.")
+    assert "all 3 of these lines" in rule
+    assert spoken == ["The knight: <d>[English] No.</d>", "A speaker of your choice: <d>[French] Oui.</d>",
+                      "The knight: <d>[English] Fine.</d>"]
+
+
+def test_claude_gets_the_same_request_as_before():
+    """Its prompts are kept by the request, so any change would charge for new ones."""
+    from minimax_h3_pro import context_ir
+    lines = context_ir.parse_dialogue(LINES)
+    base = context_ir.user_message("A parlor.", "t2va", 5, 124, 1344, 768, lines=lines, structured=True)
+    refs = ref_ir.user_message("A parlor.", 5, 124, 1344, 768, 1, "", "auto", "", "auto", "auto", lines)
+    for request in (base, refs):
+        assert request.endswith("\nUser idea: A parlor.") and "ready" not in request
+        assert "Dialogue: these lines are spoken, in this order, each exactly as written inside <d>[Language] ...</d>" in request
+
+
+def test_a_curled_apostrophe_is_not_a_changed_line():
+    from minimax_h3_pro import context_ir
+    lines = context_ir.parse_dialogue("[English] It's melting!")
+    assert context_ir.dialogue_warnings("She says: <d>[English] It’s melting!</d>", lines) == []
 
 
 def test_a_reply_without_music_is_complete(llm, monkeypatch):

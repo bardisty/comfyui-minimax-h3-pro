@@ -340,27 +340,66 @@ def _incomplete_reply(node, reply, missing):
                         % (node, ", ".join(missing), 'The reply starts: "%s"' % start if start else "The reply was empty."))
 
 
-def _spoken(description, lines):
-    """A local LLM's description with the user's lines in speech tags -> (description, report lines). Stops when none of
-    the dialogue would be spoken: such a prompt reads as finished, but the scene would render without a voice. One with
-    only some lines missing goes on, and its report names them."""
-    if not lines:
-        return description, []
-    description, tagged = context_ir.tag_speech(description, lines)
-    if "<d>" not in description:
-        if any(line["text"] in description for line in lines):
-            raise RuntimeError("Context-IR Prompt: the local LLM wrote your dialogue without H3's speech tags, so H3 may "
-                               "show it as text instead of speaking it. Start each line in dialogue with its language, "
-                               "such as [English], and the tags are added for you, or change seed and run it again.")
-        raise RuntimeError("Context-IR Prompt: the local LLM left out all of your dialogue, so nobody would speak. "
-                           "Change seed and run it again, or use a stronger model.")
-    return description, ["added the speech tags that the LLM left out of %d dialogue line%s" % (
-        tagged, "" if tagged == 1 else "s")] if tagged else []
+def _local_lines(dialogue):
+    """The dialogue rows for a local LLM, each with its language. Asking for it here costs nothing; without it the tag
+    can't be written, and the LLM is likely to leave it out or make it up."""
+    lines = context_ir.name_languages(context_ir.parse_dialogue(dialogue))
+    for line in lines:
+        if not line["language"]:
+            speaker = line["speaker"] + ": " if line.get("speaker") else ""
+            raise ValueError("Context-IR Prompt can't tell the language of dialogue line %d. Write it before the words, such "
+                             "as: %s[English] %s" % (line["n"], speaker, line["text"]))
+    return lines
+
+
+LOCAL_TRIES = 3
+
+
+def _write_local(cls, ask, rules, name, lines, seed, temperature):
+    """The local LLM's prompt -> (fields, report lines). `ask` takes a seed and returns the reply, `rules` is the module
+    that reads it (context_ir or ref_ir) and `name` its description field. A small model sometimes leaves dialogue out or
+    mixes up its order, so it is asked again with the next seeds, and the reply with the fewest mistakes counts."""
+    best, tries = None, LOCAL_TRIES if lines and temperature > 0 else 1  # greedy decoding gives the same reply again
+    for i in range(tries):
+        progress.say(cls, "writing the prompt with the local LLM" + (
+            ", try %d of %d to get the dialogue right" % (i + 1, tries) if i else ""))
+        reply = ask((seed + i) % (1 << 64))
+        missing = rules.missing_fields(reply)
+        if missing:
+            if best is None:
+                raise _incomplete_reply("Context-IR Prompt", reply, missing)
+            continue
+        fields = rules.parse_fields(reply)
+        fields[name], tagged = context_ir.tag_speech(fields[name], lines)
+        left = len(context_ir.dialogue_warnings(fields[name], lines))
+        if best is None or left < best[0]:
+            best = left, fields, tagged
+        if not left:
+            break
+    left, fields, tagged = best
+    _check_spoken(fields[name], lines, i + 1)
+    return fields, ["local LLM" + (", %d tries to get the dialogue right" % (i + 1) if i else "")] + (
+        ["added the speech tags that the LLM left out of %d dialogue line%s" % (tagged, "" if tagged == 1 else "s")]
+        if tagged else [])
+
+
+def _check_spoken(description, lines, tries):
+    """Stops when none of the dialogue would be spoken: such a prompt reads as finished, but the scene would render
+    without a voice. One with only some lines missing goes on, and its report names them."""
+    if not lines or "<d>" in description:
+        return
+    asked = " in %d tries" % tries if tries > 1 else ""
+    if any(line["text"] in description for line in lines):
+        raise RuntimeError("Context-IR Prompt: the local LLM wrote your dialogue without H3's speech tags%s, so H3 may "
+                           "show it as text instead of speaking it. Change seed and run it again, or use a stronger "
+                           "model." % asked)
+    raise RuntimeError("Context-IR Prompt: the local LLM left out all of your dialogue%s, so nobody would speak. "
+                       "Change seed and run it again, or use a stronger model." % asked)
 
 
 def _dialogue_advice(warnings, provider):
     """What to do about lines that the writer left out or changed, after the warnings that name them."""
-    if not any(w.startswith("dialogue line ") for w in warnings):
+    if not any(w.startswith("dialogue line") for w in warnings):
         return []
     return ["to fix the dialogue, change seed for a new prompt%s, or paste this prompt into idea and correct it there"
             % (" (Claude charges for it)" if provider == PROVIDERS[0] else "")]
@@ -547,13 +586,13 @@ class H3ProContextIR(io.ComfyNode):
         writer = _local_writer(getattr(cls, "hidden", None))
         if writer is None:
             return None
-        seconds, lines = length / FPS, context_ir.parse_dialogue(dialogue)
+        seconds, lines = length / FPS, _local_lines(dialogue)
         if refs or prompt_format == "ref2va":
             from . import ref_ir
             images = [first_frame, *refs]
             request = (ref_ir.system_prompt(False),
                        ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
-                                           camera, motion, lines))
+                                           camera, motion, lines, structured=False))
         else:
             images = [first_frame, last_frame]
             mode = context_ir.task_mode(first_frame is not None, last_frame is not None)
@@ -594,7 +633,8 @@ class H3ProContextIR(io.ComfyNode):
                                     local_key)
         mode = context_ir.task_mode(first_frame is not None, last_frame is not None)
         seconds = length / FPS
-        lines = context_ir.parse_dialogue(dialogue)
+        local = provider == PROVIDERS[1] and enhance and not finished
+        lines = _local_lines(dialogue) if local else context_ir.parse_dialogue(dialogue)
         notes = []
         if _finished(idea, True):
             raise ValueError("this is a finished ref2va prompt (it has subject_definitions:), but no character "
@@ -637,16 +677,13 @@ class H3ProContextIR(io.ComfyNode):
             else:
                 if llm is None:
                     raise ValueError(NO_LLM)
-                progress.say(cls, "writing the prompt with the local LLM")
-                text = cls._local(llm, idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
-                                  first_frame, last_frame, seed, temperature, max_tokens)
-                missing = context_ir.missing_fields(text)
-                if missing:
-                    raise _incomplete_reply("Context-IR Prompt", text, missing)
-                fields = context_ir.parse_fields(text)
-                name = "integrated_multimodal_description"
-                fields[name], tagged = _spoken(fields[name], lines)
-                notes += ["local LLM"] + tagged
+                system, user = context_ir.system_prompt(False), context_ir.user_message(
+                    idea, mode, seconds, length, width, height, sound, music, camera, motion, lines, structured=False)
+                images = [img for _, img in cls._images(mode, first_frame, last_frame)]
+                fields, written = _write_local(
+                    cls, lambda s: cls._local(llm, system, user, images, s, temperature, max_tokens), context_ir,
+                    "integrated_multimodal_description", lines, seed, temperature)
+                notes += written
                 if key:
                     _remember(key, fields, "local LLM")
         notes += _missing_sound(fields, sound, not enhance and not finished)
@@ -674,7 +711,8 @@ class H3ProContextIR(io.ComfyNode):
                              if refs else "prompt_format is ref2va, which needs first_frame connected (it becomes "
                              "<Picture 1>); set prompt_format to auto for a prompt without references")
         seconds = length / FPS
-        lines = context_ir.parse_dialogue(dialogue)
+        local = provider == PROVIDERS[1] and enhance and not finished
+        lines = _local_lines(dialogue) if local else context_ir.parse_dialogue(dialogue)
         images = [("<Picture 1> (exact first frame):", first_frame[:1])] + \
                  [("<Picture %d> (identity reference):" % (i + 2), r[:1]) for i, r in enumerate(refs)]
         notes = []
@@ -696,7 +734,7 @@ class H3ProContextIR(io.ComfyNode):
         else:
             claude = provider == PROVIDERS[0]
             user = ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
-                                       camera, motion, lines)
+                                       camera, motion, lines, structured=claude)
             system = ref_ir.system_prompt(claude)
             key = _prompt_key("ref", system, user, ref_ir.SCHEMA, [label for label, _ in images], idea, length,
                               width, height, sound, music, camera, motion, dialogue, seed, provider, claude_model,
@@ -718,21 +756,10 @@ class H3ProContextIR(io.ComfyNode):
             else:
                 if llm is None:
                     raise ValueError(NO_LLM)
-                progress.say(cls, "writing the prompt with the local LLM")
-                from comfy_extras.nodes_textgen import TextGenerateV2
-                sampling = ({"sampling_mode": "on", "temperature": temperature, "top_k": 64, "top_p": 0.95, "min_p": 0.05,
-                             "repetition_penalty": 1.05, "presence_penalty": 0.0, "seed": seed}
-                            if temperature > 0 else {"sampling_mode": "off"})
-                out = TextGenerateV2.execute(
-                    clip=llm, prompt=user, max_length=max(max_tokens, 2000), sampling_mode=sampling, thinking=False,
-                    use_default_template=True, system_prompt=system,
-                    images={"image%d" % (i + 1): img for i, (_, img) in enumerate(images)})
-                missing = ref_ir.missing_fields(out.args[0])
-                if missing:
-                    raise _incomplete_reply("Context-IR Prompt", out.args[0], missing)
-                fields = ref_ir.parse_fields(out.args[0])
-                fields["detailed_description"], tagged = _spoken(fields["detailed_description"], lines)
-                notes += ["local LLM"] + tagged
+                fields, written = _write_local(
+                    cls, lambda s: cls._local(llm, system, user, [img for _, img in images], s, temperature,
+                                              max(max_tokens, 2000)), ref_ir, "detailed_description", lines, seed, temperature)
+                notes += written
                 if key:
                     _remember(key, fields, "local LLM")
         notes += _missing_sound(fields, sound, not enhance and not finished)
@@ -769,23 +796,20 @@ class H3ProContextIR(io.ComfyNode):
         except llm_claude.ClaudeError as e:
             raise RuntimeError("Context-IR: %s" % e) from e
 
-    @classmethod
-    def _local(cls, llm, idea, mode, seconds, frames, width, height, sound, music, camera, motion, lines,
-               first_frame, last_frame, seed, temperature, max_tokens):
+    @staticmethod
+    def _local(llm, system, user, images, seed, temperature, max_tokens):
         from comfy_extras.nodes_textgen import TextGenerateV2
 
-        images = {"image%d" % (i + 1): img for i, (_, img) in enumerate(cls._images(mode, first_frame, last_frame))}
         if temperature > 0:
             sampling = {"sampling_mode": "on", "temperature": temperature, "top_k": 64, "top_p": 0.95, "min_p": 0.05,
                         "repetition_penalty": 1.05, "presence_penalty": 0.0, "seed": seed}
         else:
             sampling = {"sampling_mode": "off"}
         out = TextGenerateV2.execute(
-            clip=llm, prompt=context_ir.user_message(idea, mode, seconds, frames, width, height, sound, music, camera,
-                                                     motion, lines, structured=False),
-            max_length=max_tokens, sampling_mode=sampling, thinking=False, use_default_template=True,
-            system_prompt=context_ir.system_prompt(False), images=images or None)
-        return context_ir.strip_wrapping(out.args[0])
+            clip=llm, prompt=user, max_length=max_tokens, sampling_mode=sampling, thinking=False,
+            use_default_template=True, system_prompt=system,
+            images={"image%d" % (i + 1): img for i, img in enumerate(images)} or None)
+        return out.args[0]
 
 
 def _encode_audio(audio_vae, audio, audio_t):
