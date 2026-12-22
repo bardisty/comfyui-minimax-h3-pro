@@ -3,6 +3,7 @@ vision LLM or Claude stands in for it here. Field names, instruction wording and
 official prompt guide.
 """
 
+import math
 import re
 
 FIELDS = ("integrated_multimodal_description", "overall_soundscape", "non_diegetic_music")
@@ -27,6 +28,10 @@ _FENCE_RE = re.compile(r"```[a-zA-Z]*\n(.*?)```", re.DOTALL)
 _SPEAKER_RE = re.compile(r"^([A-Za-z][^:\"“\[\]]{0,40}):\s+(.+)$")
 _LANG_RE = re.compile(r"^\[([A-Za-z]+)[^\]]*\]\s*(.+)$")
 _SPOKEN_RE = re.compile(r"<d>.*?</d>", re.DOTALL)
+_LANG_TAG_RE = re.compile(r"</?d>|\[[^\]]*\]")
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+# fast speech, in words and in Chinese, Japanese or Korean characters a second: conversation is nearer 2.5 and 5
+FAST_WORDS, FAST_CHARACTERS = 3.3, 7.0
 
 
 _QUOTED_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”')
@@ -91,6 +96,13 @@ _MUSIC_RE = re.compile(r"\b(music|musical|score|soundtrack|song|melod\w*|piano|g
                        r"synth\w*|drums?|percussion)\b", re.IGNORECASE)
 
 
+def missing_fields(text):
+    """The fields a writer's reply has to have for H3 to get a prompt: the description, with text in it, and the
+    soundscape after it, which a reply that was cut off lacks. A reply without music is fine (it becomes N/A)."""
+    found = parse_fields(text) if _FIELD_RE.search(_ALIGN_RE.sub("", strip_wrapping(text), count=1)) else {}
+    return [f for f in FIELDS[:2] if f not in found or (f == FIELDS[0] and not found[f])]
+
+
 def lint(prompt, mode, seconds, sound=None, lines=None):
     """Warnings for prompt problems that lower quality without raising any error."""
     warnings = []
@@ -128,15 +140,31 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
     for line in lines or []:
         if line["text"] not in prompt:
             warnings.append("dialogue line %d is missing or reworded: %s" % (line["n"], line["text"][:60]))
-    warnings += speech_warnings(prompt, sound)
+    warnings += speech_warnings(prompt, sound, seconds)
     return warnings
 
 
-def speech_warnings(prompt, sound):
+def speech_seconds(prompt):
+    """(word count, about how long the prompt's spoken lines take when said fast). Chinese, Japanese and Korean count
+    by character; a script written without spaces that isn't one of those counts as few words, so it never looks long."""
+    spoken = " ".join(_LANG_TAG_RE.sub(" ", s) for s in _SPOKEN_RE.findall(prompt))
+    characters = len(_CJK_RE.findall(spoken))
+    # split at spaces, not with \w, which breaks Hindi and Thai words at their vowel signs
+    words = sum(any(c.isalnum() for c in w) for w in _CJK_RE.sub(" ", spoken).split())
+    return words + characters, words / FAST_WORDS + characters / FAST_CHARACTERS
+
+
+def speech_warnings(prompt, sound, seconds):
     """The sound setting only replaces the soundscape and music fields; spoken lines in the description stay."""
-    if sound == "silent" and "<d>" in prompt:
+    if "<d>" not in prompt:
+        return []
+    if sound == "silent":
         return ["sound is silent, but the prompt has spoken lines (<d>...</d>), and H3 will still voice them; remove "
                 "them for a silent video"]
+    words, needed = speech_seconds(prompt)
+    if needed > seconds:
+        return ["the dialogue may not fit: %d spoken words take about %.0f s even said fast, and the clip is %.1f s; "
+                "shorten the lines or raise seconds on Canvas & Timing" % (words, math.ceil(needed), seconds)]
     return []
 
 

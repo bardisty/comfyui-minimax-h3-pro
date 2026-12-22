@@ -106,6 +106,13 @@ def parse_fields(text):
     return out
 
 
+def missing_fields(text):
+    """The sections a writer's reply lacks: the first four need text, and a reply without a soundscape was cut off.
+    A reply without music is fine (it becomes N/A)."""
+    found = parse_fields(text)
+    return [f for f in FIELDS[:5] if f not in found or (f != "overall_soundscape" and not found[f])]
+
+
 def assemble(fields):
     parts = []
     for f in FIELDS:
@@ -159,7 +166,7 @@ def lint(prompt, seconds, n_refs, sound, lines):
         hits = sorted({m.group(0).lower() for m in context_ir._MUSIC_RE.finditer(prompt.split("non_diegetic_music:")[0])})
         if hits:
             warnings.append("music is off but the prompt mentions: " + ", ".join(hits))
-    warnings += context_ir.speech_warnings(prompt, sound)
+    warnings += context_ir.speech_warnings(prompt, sound, seconds)
     for line in lines or []:
         if line["text"] not in prompt:
             warnings.append("dialogue line %d is missing or reworded: %s" % (line["n"], line["text"][:60]))

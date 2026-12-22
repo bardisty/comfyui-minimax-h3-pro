@@ -1,0 +1,159 @@
+"""The local prompt writer: its prompts are kept like Claude's, so a rerun or a restart doesn't load the LLM again, and a
+reply that isn't a whole prompt stops the run instead of rendering from it."""
+
+import sys
+import types
+
+import pytest
+import torch
+
+from minimax_h3_pro import guides, image_prompt, nodes, ref_ir, remake_prompt
+
+LOCAL = nodes.PROVIDERS[1]
+PROMPT = ("integrated_multimodal_description: [Shot 1] A baker lifts a tray.\n\noverall_soundscape: Oven hum.\n\n"
+          "non_diegetic_music: N/A")
+SECTIONS = "\n\n".join("%s:\n%s text" % (f, f) for f in ref_ir.FIELDS)
+REFUSAL = "I'm sorry, I can't help with that."
+
+
+@pytest.fixture
+def llm(tmp_path, monkeypatch):
+    """A local LLM that answers with `reply`; `calls` counts how often it was asked."""
+    state = types.SimpleNamespace(reply=PROMPT, calls=0)
+
+    def generate(**kwargs):
+        state.calls += 1
+        reply = state.reply(state.calls) if callable(state.reply) else state.reply
+        return types.SimpleNamespace(args=(reply,))
+
+    monkeypatch.setitem(sys.modules, "comfy_extras.nodes_textgen",
+                        types.SimpleNamespace(TextGenerateV2=types.SimpleNamespace(execute=generate)))
+    monkeypatch.setattr(nodes, "_prompt_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(nodes, "_PROMPTS", {})
+    monkeypatch.setattr(guides, "load_image_pe", lambda name: "instructions {}")
+    return state
+
+
+def queued(monkeypatch, node, clip_name="qwen3vl_8b.safetensors"):
+    """Queue `node` as node 7 with a CLIPLoader on llm, as ComfyUI hands it over in the hidden inputs."""
+    graph = {"5": {"class_type": "CLIPLoader", "inputs": {"clip_name": clip_name, "type": "stable_diffusion"}},
+             "7": {"class_type": "writer", "inputs": {"llm": ["5", 0], "idea": "a baker"}}}
+    monkeypatch.setattr(node, "hidden", types.SimpleNamespace(unique_id="7", prompt=graph, extra_pnginfo=None), raising=False)
+
+
+def context_ir_inputs(**changed):
+    return {**dict(idea="a baker", width=1344, height=768, length=124, provider=LOCAL, claude_model="claude-sonnet-5-6",
+                   claude_effort="medium", sound="auto", music="", camera="auto", motion="auto", dialogue="", enhance=True,
+                   seed=7, temperature=0.6, max_tokens=1400), **changed}
+
+
+def image_inputs(**changed):
+    return {**dict(idea="a baker", aspect_ratio="16:9", megapixels=4.0, hires_scale=2.0, provider=LOCAL,
+                   claude_model="claude-sonnet-5-6", claude_effort="medium", enhance=True, seed=7, temperature=1.0,
+                   max_tokens=4096), **changed}
+
+
+SOURCE, PAINTED = torch.rand(200, 16, 24, 3), torch.rand(1, 16, 24, 3)
+
+
+def remake_inputs(**changed):
+    return {**dict(idea="she becomes a sailor", task=list(remake_prompt.TASKS)[0], source=SOURCE, ref_1=PAINTED, pins="72",
+                   chunk_frames=124, overlap_frames=39, hold_frames=17, provider=LOCAL, claude_model="claude-sonnet-5-6",
+                   claude_effort="medium", soundtrack="", seed=7, temperature=0.6, max_tokens=3000), **changed}
+
+
+WRITERS = [
+    (nodes.H3ProContextIR, context_ir_inputs, PROMPT, 1),
+    (image_prompt.H3ProImagePrompt, image_inputs, '{"expanded_caption": "A baker.", "aspect_ratio": "16:9"}', 1),
+    (remake_prompt.RemakePrompt, remake_inputs, SECTIONS, 2),
+]
+
+
+@pytest.mark.parametrize("node, inputs, reply, writes", WRITERS, ids=["context_ir", "image", "remake"])
+def test_a_written_prompt_is_reused_without_the_llm(node, inputs, reply, writes, llm, monkeypatch):
+    llm.reply = reply
+    queued(monkeypatch, node)
+    assert node.check_lazy_status(**inputs(), llm=None) == ["llm"]
+    node.execute(**inputs(), llm=object())
+    assert llm.calls == writes
+    monkeypatch.setattr(nodes, "_PROMPTS", {})  # as after a restart
+    assert node.check_lazy_status(**inputs(), llm=None) == []
+    node.execute(**inputs(), llm=None)
+    assert llm.calls == writes
+    # Claude's settings are hidden for a local writer, so they don't count; anything that the LLM sees does
+    assert node.check_lazy_status(**inputs(claude_effort="max"), llm=None) == []
+    for changed in ({"seed": 8}, {"idea": "a sailor"}, {"temperature": 0.1}, {"max_tokens": 2048}):
+        assert node.check_lazy_status(**inputs(**changed), llm=None) == ["llm"], changed
+    queued(monkeypatch, node, clip_name="another.safetensors")
+    assert node.check_lazy_status(**inputs(), llm=None) == ["llm"]
+
+
+@pytest.mark.parametrize("node, inputs, reply, writes", WRITERS, ids=["context_ir", "image", "remake"])
+def test_nothing_is_kept_for_an_llm_the_node_cannot_name(node, inputs, reply, writes, llm, monkeypatch):
+    llm.reply = reply
+    monkeypatch.setattr(node, "hidden", None, raising=False)
+    node.execute(**inputs(), llm=object())
+    node.execute(**inputs(), llm=object())
+    assert llm.calls == 2 * writes
+
+
+def test_references_are_part_of_the_kept_prompt(llm, monkeypatch):
+    llm.reply = SECTIONS
+    first, maya, other = (torch.full((1, 8, 8, 3), v) for v in (0.1, 0.5, 0.9))
+    queued(monkeypatch, nodes.H3ProContextIR)
+    inputs = context_ir_inputs(first_frame=first)
+    nodes.H3ProContextIR.execute(**inputs, llm=object(), character_refs={"picture_2": maya})
+
+    def lazy(ref):  # ComfyUI gives check_lazy_status each reference with its slot's full name
+        return nodes.H3ProContextIR.check_lazy_status(
+            **inputs, llm=None, character_refs={"picture_2": (ref, "character_refs.picture_2")})
+
+    assert lazy(maya) == []
+    assert lazy(other) == ["llm"]
+
+
+@pytest.mark.parametrize("empty", [(None, "character_refs"), ({}, "character_refs"), {}, None])
+def test_no_references_reach_check_lazy_status_as_a_tuple(empty, llm, monkeypatch):
+    queued(monkeypatch, nodes.H3ProContextIR)
+    assert nodes.H3ProContextIR.check_lazy_status(**context_ir_inputs(), llm=None, character_refs=empty) == ["llm"]
+    nodes.H3ProContextIR.execute(**context_ir_inputs(), llm=object())
+    assert nodes.H3ProContextIR.check_lazy_status(**context_ir_inputs(), llm=None, character_refs=empty) == []
+
+
+@pytest.mark.parametrize("reply, missing", [
+    (REFUSAL, "integrated_multimodal_description, overall_soundscape"),
+    ("integrated_multimodal_description: [Shot 1] A baker lifts a", "overall_soundscape"),
+    ("integrated_multimodal_description:\noverall_soundscape: Oven hum.", "integrated_multimodal_description"),
+    ("", "integrated_multimodal_description"),
+])
+def test_an_incomplete_reply_stops_the_run(reply, missing, llm, monkeypatch):
+    llm.reply = reply
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match="isn't a complete prompt") as error:
+        nodes.H3ProContextIR.execute(**context_ir_inputs(), llm=object())
+    assert missing in str(error.value) and "max_tokens" in str(error.value)
+    assert " ".join(reply.split())[:40] in str(error.value)
+    assert nodes.H3ProContextIR.check_lazy_status(**context_ir_inputs(), llm=None) == ["llm"]  # not kept
+
+
+def test_a_reply_without_music_is_complete(llm, monkeypatch):
+    llm.reply = "integrated_multimodal_description: [Shot 1] A baker.\noverall_soundscape: Oven hum."
+    queued(monkeypatch, nodes.H3ProContextIR)
+    nodes.H3ProContextIR.execute(**context_ir_inputs(), llm=object())
+
+
+def test_an_incomplete_reply_stops_a_reference_prompt(llm, monkeypatch):
+    llm.reply = REFUSAL
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match="subject_definitions.*can't help"):
+        nodes.H3ProContextIR.execute(**context_ir_inputs(first_frame=PAINTED), llm=object(),
+                                     character_refs={"picture_2": PAINTED})
+
+
+def test_remake_names_the_window_and_keeps_the_ones_before_it(llm, monkeypatch):
+    llm.reply = lambda call: SECTIONS if call != 2 else SECTIONS.split("detailed_description")[0]
+    queued(monkeypatch, remake_prompt.RemakePrompt)
+    with pytest.raises(RuntimeError, match="window 2.*detailed_description, overall_soundscape"):
+        remake_prompt.RemakePrompt.execute(**remake_inputs(), llm=object())
+    remake_prompt.RemakePrompt.execute(**remake_inputs(), llm=object())
+    assert llm.calls == 3  # window 1 came from the first run
