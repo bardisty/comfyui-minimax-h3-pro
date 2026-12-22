@@ -284,6 +284,15 @@ class Run:
                 return "disconnected video misidentified as Example 03";
               const [source, slot] = example_video;
               app.rootGraph.getNodeById(source).connect(slot, node, node.findInputSlot("example_video"));
+            } else if (example === "05") {
+              // Up to ComfyUI 0.47, the frontend rounds the imported 6.45 s to 6.5, which no longer fits the prompt.
+              const length = Object.keys(output).find(id => output[id].class_type === "PrimitiveFloat");
+              const control = app.rootGraph.getNodeById(length).widgets.find(w => w.name === "value");
+              if (control.value !== output[length].inputs.value) {
+                if (node._h3proStatus !== "warn" || !hint().includes("inputs have changed"))
+                  return "no warning for a rounded length";
+                set(control, output[length].inputs.value);
+              }
             }
             if (node.properties.h3pro_example !== example || !hint().includes("Ready to render"))
               return "missing example guidance on " + id;

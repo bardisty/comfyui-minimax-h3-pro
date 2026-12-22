@@ -64,6 +64,7 @@ def check_workflow_tabs(page, event):
         }""", tab["node"])
         assert actual == [tab["workflow_id"], text, status], (text, actual)
 
+    frontend = page.evaluate("window.__COMFYUI_FRONTEND_VERSION__.split('.').map(Number)")
     name = "stage-" + uuid.uuid4().hex[:6]
     first = open_tab(name)
     send(event, first, text="Rendering A")
@@ -74,6 +75,11 @@ def check_workflow_tabs(page, event):
     send(event, first, text="Finishing A")
     send("executed", first, output={"text": ["Report A"]})
     send("execution_success", first)
+    if frontend < [1, 59, 15]:
+        # Up to ComfyUI 0.46, the frontend gives a background tab's report to the open tab's node with the same id, on
+        # stock nodes too. B's next stage has to replace it.
+        expect(second, "Report A", "ok")
+        send(event, second, text="Rendering B")
     expect(second, "Rendering B", None)
     send("execution_interrupted", second, executed=[])
     expect(second, "Run stopped.\nLast stage: Rendering B", "warn")
@@ -81,7 +87,11 @@ def check_workflow_tabs(page, event):
     page.get_by_test_id("workflow-tab").filter(has_text=name).click(timeout=5000)
     page.wait_for_function("id => window.app.rootGraph.id === id", arg=first["workflow_id"], timeout=5000)
     page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-    expect(first, "Report A", "ok")
+    if frontend < [1, 61]:
+        # Up to ComfyUI 0.47, opening a tab again builds its nodes anew, and a finished report isn't put back.
+        expect(first, None, None)
+    else:
+        expect(first, "Report A", "ok")
     retry = dict(first, prompt_id=str(uuid.uuid4()))
     send(event, retry, text="Retrying A")
     send("execution_error", retry, node_id=retry["node"], node_type="MiniMaxH3ProCanvas",
