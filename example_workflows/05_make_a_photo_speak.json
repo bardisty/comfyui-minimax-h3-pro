@@ -3540,6 +3540,14 @@
     {
      "nodeId": "16",
      "widgetName": "noise_seed"
+    },
+    {
+     "nodeId": "29",
+     "widgetName": "filename_prefix"
+    },
+    {
+     "nodeId": "32",
+     "widgetName": "filename_prefix"
     }
    ]
   },

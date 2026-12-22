@@ -3057,6 +3057,10 @@
     {
      "nodeId": "23",
      "widgetName": "noise_seed"
+    },
+    {
+     "nodeId": "29",
+     "widgetName": "filename_prefix"
     }
    ]
   },

@@ -4310,6 +4310,18 @@
     {
      "nodeId": "31",
      "widgetName": "noise_seed"
+    },
+    {
+     "nodeId": "40",
+     "widgetName": "filename_prefix"
+    },
+    {
+     "nodeId": "41",
+     "widgetName": "filename_prefix"
+    },
+    {
+     "nodeId": "14",
+     "widgetName": "filename_prefix"
     }
    ]
   }
