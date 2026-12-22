@@ -117,21 +117,30 @@ def image_block(image):
                                         "data": base64.standard_b64encode(buf.getvalue()).decode("ascii")}}
 
 
+def _reason(e):
+    """The API's own words for an SDK status error. `e.message` wraps them, differently per SDK version
+    ("Error code: 400 - {...}" in 0.x)."""
+    error = e.body.get("error") if isinstance(e.body, dict) else None
+    message = error.get("message") if isinstance(error, dict) else None
+    return message or e.message.removeprefix("Error code: ")
+
+
 def _api_error(anthropic, e, model):
     """A ClaudeError that says what to do about an SDK error; other exceptions pass through unchanged."""
     if isinstance(e, anthropic.AuthenticationError):
         return ClaudeError("Claude rejected the credentials: check the key in %s or ANTHROPIC_API_KEY (or sign in "
                            "again with `ant auth login`)." % (key_file() or "anthropic_api_key.txt"))
     if isinstance(e, anthropic.PermissionDeniedError):
-        return ClaudeError("Claude: this key can't use %s: %s" % (model, e.message))
+        return ClaudeError("Claude: this key can't use %s: %s" % (model, _reason(e)))
     if isinstance(e, anthropic.NotFoundError):
-        return ClaudeError("Claude: unknown model %r: %s" % (model, e.message))
+        return ClaudeError("Claude: unknown model %r: %s" % (model, _reason(e)))
     if isinstance(e, anthropic.RateLimitError):
-        return ClaudeError("Claude rate limit reached; try again shortly: %s" % e.message)
+        return ClaudeError("Claude rate limit reached; try again shortly: %s" % _reason(e))
     if isinstance(e, anthropic.BadRequestError):
-        return ClaudeError("Claude rejected the request: %s" % e.message)
+        return ClaudeError("Claude rejected the request: %s" % _reason(e))
     if isinstance(e, anthropic.APIStatusError):
-        text = e.message if str(e.message).startswith(str(e.status_code)) else "%s: %s" % (e.status_code, e.message)
+        text = _reason(e)
+        text = text if text.startswith(str(e.status_code)) else "%s: %s" % (e.status_code, text)
         return ClaudeError("Claude API error %s" % text)
     if isinstance(e, anthropic.APIConnectionError):
         return ClaudeError("Couldn't reach the Claude API; check the internet connection.")
