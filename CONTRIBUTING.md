@@ -18,7 +18,7 @@ Clone your fork into `ComfyUI/custom_nodes/comfyui-minimax-h3-pro` (or symlink y
 pip install -r requirements.txt
 ```
 
-The pack needs Python 3.10 or newer and ComfyUI 0.45.0 or newer (`requires-comfyui` in `pyproject.toml`). If you use a ComfyUI internal that a newer release added, raise both the floor there and `MIN_COMFYUI` in `minimax_h3_pro/nodes.py`. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
+The pack needs Python 3.10 or newer and ComfyUI 0.45.0 or newer (`requires-comfyui` in `pyproject.toml`). If you use a ComfyUI internal that a newer release added, raise both the floor there and `MIN_COMFYUI` in `minimax_h3_pro/nodes.py`. The compatibility tests run on that oldest version, too. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
 
 You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. `tests/test_llm_claude.py` runs the real `anthropic` SDK against a local server, so it needs no key and spends no credit; without the SDK, pytest skips it. On Python 3.10, the release-note tests use `tomli` to read the project version.
 
@@ -37,11 +37,11 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 | `web/` | Frontend ES modules. `claude_settings.js` shows only the selected provider's settings on the prompt writers: `claude_*` when `provider` is `claude`, `temperature` and `max_tokens` when it is local. `run_info.js` shows each node's `ui.PreviewText` run summary on the node itself, and while a long node runs, the stage it is on. `samples.js` copies an example's sample media into `ComfyUI/input/` as the example opens. |
 | `example_workflows/` | Template workflows (`.json`), their thumbnails (`.jpg`), and public-domain sample media under `example_workflows/media/`. |
 | `tests/` | Unit tests for pure helpers and CPU-runnable logic, with ComfyUI stubs in `tests/conftest.py`. |
-| `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the ComfyUI/frontend compatibility suite (`comfyui-compat/`), which runs daily and on pushes that change code or examples. |
+| `.github/` | CI workflows, the example validator (`scripts/check_examples.py`), and the ComfyUI/frontend compatibility suite (`comfyui-compat/`), which runs daily and on pull requests that change the pack. |
 
 ## Running checks
 
-On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 (with the oldest `anthropic` SDK that `requirements.txt` allows) and 3.13 (with the newest) alongside the validation steps on Python 3.12. The required `checks` job waits for all three to pass.
+On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 (with the oldest `anthropic` SDK that `requirements.txt` allows) and 3.13 (with the newest) alongside the validation steps on Python 3.12. When the pull request changes the pack, its examples or dependencies, or the compatibility checks themselves, CI also runs the ComfyUI compatibility tests. The required `checks` job passes only when all of them do.
 
 ```bash
 python -m compileall -q __init__.py minimax_h3_pro tests
@@ -64,9 +64,11 @@ for f in web/*.js; do cp "$f" "/tmp/$(basename "$f" .js).mjs" && node --check "/
 Get-ChildItem web\*.js | ForEach-Object { $m = "$env:TEMP\$($_.BaseName).mjs"; Copy-Item $_.FullName $m; node --check $m }
 ```
 
-If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The compatibility job ([`.github/workflows/comfyui-compat.yml`](.github/workflows/comfyui-compat.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
+If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The compatibility job ([`.github/workflows/comfyui-compat-tests.yml`](.github/workflows/comfyui-compat-tests.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
 
-Compatibility checks run on pushes that change the pack, examples, dependencies or compatibility checks themselves. For forks, GitHub runs the same checks on the pull request using a GitHub-hosted runner. A new commit cancels an older run on that branch or pull request. Only scheduled and manual runs open or close compatibility issues.
+The compatibility tests run on the newest ComfyUI, with the frontend it pins and with the newest frontend, and on the oldest ComfyUI the pack supports. Versions that already passed with the same code are skipped. Pull requests always use a GitHub-hosted runner, and a new commit cancels the older run on that pull request.
+
+[`comfyui-compat.yml`](.github/workflows/comfyui-compat.yml) runs the same tests once a day and keeps an issue open while they fail. If a new ComfyUI or frontend release breaks the pack, pull requests that change the pack can't merge until it's fixed. Pull requests that only change docs or tests still can. To test other versions, start that workflow from the Actions tab.
 
 Pin external GitHub Actions to full commit SHAs with the release tag in a comment. Dependabot checks for updates weekly.
 
@@ -100,7 +102,7 @@ For performance pull requests, include before-and-after timings with your GPU mo
 
 ### Example workflows
 
-Every workflow in `example_workflows/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The ComfyUI compatibility job (daily, and on pushes that change code or examples) checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets. It also opens every example on both canvases and fails when a note's text overflows its box. Nodes 2.0 spaces markdown more loosely than the classic canvas, so size notes for Nodes 2.0.
+Every workflow in `example_workflows/` needs a matching `.jpg` thumbnail with the same base name, and every node from a custom pack needs `properties.cnr_id` set so ComfyUI's missing-node dialog offers the right pack. Run `python .github/scripts/check_examples.py` after saving a workflow from ComfyUI or editing its JSON by hand. It also checks the wiring (each link must join an output and an input that both list it, and the link's type must fit both slots) and the sample lists described below. The ComfyUI compatibility job (daily, and on pull requests that change the pack) checks each example node against the node's real schema, too: its inputs must have the schema's names and order, and its saved widget values must line up with the node's widgets. It also opens every example on both canvases and fails when a note's text overflows its box. Nodes 2.0 spaces markdown more loosely than the classic canvas, so size notes for Nodes 2.0.
 
 #### Sync FilmComp Example 09
 
