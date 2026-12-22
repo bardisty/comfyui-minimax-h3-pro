@@ -35,6 +35,7 @@ SEPARATOR = "\n---\n"
 _TIME_RE = re.compile(r"\b(\d{2}):(\d{2}\.\d{3})\b")
 _DIM_RE = re.compile(r"\bdim(ly)?\b", re.IGNORECASE)
 _SPOKEN_RE = re.compile(r"<d>.*?</d>", re.DOTALL)
+_TAG_RE = re.compile(r"^\[video editing[^\]]*\]\s*", re.IGNORECASE)
 # the default of a lazy input that isn't connected: ComfyUI leaves an unconnected input out of check_lazy_status and
 # passes None for a connected one that hasn't run yet, so only a connected input is worth asking for
 _UNSET = object()
@@ -237,6 +238,14 @@ def fold_ascii(text):
     return "".join(parts)
 
 
+def tag_summary(fields, task):
+    """A writer's fields with the task's tag at the start of the summary: the sampler picks its schedule from it."""
+    summary, tag = (fields.get("summary") or "").strip(), TASKS[task]["tag"]
+    if not summary or summary.startswith(tag):
+        return fields
+    return {**fields, "summary": "%s %s" % (tag, _TAG_RE.sub("", summary))}
+
+
 def lint(prompt, length, n_refs, task):
     """Warnings for a window's prompt: what Remake's guide asks for and a terse rewrite tends to drop."""
     warnings = []
@@ -299,7 +308,8 @@ class RemakePrompt(io.ComfyNode):
                                         "checked: paste the prompt from a run here to edit it by hand."),
                 io.Combo.Input("task", options=list(TASKS), default=list(TASKS)[0],
                                tooltip="swap: people become other people, with the swap LoRA. edit: objects, the "
-                                       "setting, the weather or the light change, with the edit LoRA."),
+                                       "setting, the weather or the light change, with the edit LoRA. Pick the matching file "
+                                       "in Load LoRA; the sampler picks the schedule."),
                 io.Image.Input("source", tooltip="The source shot's frames at 24 fps, the same ones the sampler gets."),
                 io.Image.Input("ref_1", tooltip="<Picture 1>, the same picture as the sampler's ref_1."),
                 io.String.Input("pins", default="",
@@ -375,6 +385,17 @@ class RemakePrompt(io.ComfyNode):
             return ["llm"]
         jobs = cls._jobs(cls._shot(**inputs), idea=idea, provider=provider, **inputs)
         return [] if all(_recall(job["key"]) for job in jobs) else ["llm"]
+
+    @classmethod
+    def validate_inputs(cls, chunk_frames, overlap_frames, hold_frames):
+        """Called when Run is pressed, because this node waits for the repaint. A connected input is None here."""
+        if None in (chunk_frames, overlap_frames, hold_frames):
+            return True
+        try:
+            remake.plan_windows(chunk_frames + 1, chunk_frames, overlap_frames, hold_frames)
+        except ValueError as e:
+            return str(e)
+        return True
 
     @staticmethod
     def _shot(source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, ref_2=None, ref_3=None, ref_4=None, fps=None,
@@ -455,7 +476,7 @@ class RemakePrompt(io.ComfyNode):
                                  max_tokens, _recall, _remember)
             parts, notes = [], []
             for job, (fields, note) in zip(jobs, results):
-                parts.append(fold_ascii(ref_ir.assemble(fields)))
+                parts.append(fold_ascii(ref_ir.assemble(tag_summary(fields, task))))
                 notes.append("#%d: %s" % (job["i"] + 1, note))
 
         lines = head + notes
