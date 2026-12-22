@@ -16,6 +16,10 @@
     {
       "from": "example_workflows/media/ship_deck_couple_1930s.jpg",
       "to": ""
+    },
+    {
+      "from": ".github/comfyui-compat/uneven_30_to_20_fps.mp4",
+      "to": ""
     }
   ],
   "smoke_prompts": [
@@ -24,6 +28,14 @@
       "expect_text": [
         2
       ],
+      "timeout": 120
+    },
+    {
+      "file": "smoke_video.json",
+      "expect_text": {
+        "2": "uneven frame rate, 25 fps on average, to 24 fps: 50 frames became 48, 2.000 s",
+        "4": "24"
+      },
       "timeout": 120
     }
   ],

@@ -361,14 +361,15 @@ def test_refine_uses_one_clip_for_timing_frames_and_sound(example):
             assert slot["link"] in graph[source]["outputs"][output]["links"]
 
     assert graph["LoadVideo"]["widgets_values_named"]["file"] == "knight_turbo.mp4"
-    connected("LoadVideo", 0, "GetVideoComponents", "video")
+    connected("LoadVideo", 0, "MiniMaxH3ProVideoTo24", "video")
+    connected("MiniMaxH3ProVideoTo24", 0, "GetVideoComponents", "video")
     connected("GetVideoComponents", 0, "GetImageSize", "image")
     connected("GetImageSize", 2, "ComfyMathExpression", "values.a")
     assert graph["ComfyMathExpression"]["widgets_values"] == ["a / 24"]
     connected("ComfyMathExpression", 0, "MiniMaxH3ProCanvas", "seconds")
     connected("GetVideoComponents", 0, "MiniMaxH3ProCanvas", "first_frame")
     if example == "06":
-        connected("LoadVideo", 0, "MiniMaxH3ProContextIR", "example_video")
+        connected("MiniMaxH3ProVideoTo24", 0, "MiniMaxH3ProContextIR", "example_video")
         connected("MiniMaxH3ProCanvas", 4, "MiniMaxH3ProContextIR", "length")
         connected("MiniMaxH3ProCanvas", 4, "MiniMaxH3ProImageToVideo", "length")
         connected("ImageFromBatch", 0, "CreateVideo", "images")

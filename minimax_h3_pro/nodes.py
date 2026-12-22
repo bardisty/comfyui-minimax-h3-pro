@@ -1276,8 +1276,10 @@ class MiniMaxH3ProExtension(ComfyExtension):
         from .remake_prompt import NODES as REMAKE_PROMPT_NODES
         from .image_prompt import NODES as IMAGE_PROMPT_NODES
         from .race import NODES as RACE_NODES
+        from .video import NODES as VIDEO_NODES
         return [H3ProCanvas, H3ProContextIR, H3ProImageToVideo, H3ProReferenceImageToVideo, H3ProHiResSize, H3ProHiResPass,
-                H3ProSamplingPreset, *ACCEL_NODES, *REFGEN_NODES, *ENCODE_NODES, *REMAKE_NODES, *REMAKE_PROMPT_NODES, *IMAGE_PROMPT_NODES, *RACE_NODES]
+                H3ProSamplingPreset, *ACCEL_NODES, *REFGEN_NODES, *ENCODE_NODES, *REMAKE_NODES, *REMAKE_PROMPT_NODES, *IMAGE_PROMPT_NODES, *VIDEO_NODES,
+                *RACE_NODES]
 
 
 MIN_COMFYUI = (0, 45, 0)  # TextGenerateV2 (0.44), model_base.MiniMaxH3Image and picture_label (0.45); keep requires-comfyui in step

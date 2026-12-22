@@ -227,10 +227,13 @@ def main():
             fail(f"{path.name} failed in {err.get('node_type')}: {err.get('exception_message', '').strip()}")
             continue
         outputs = entry.get("outputs", {})
-        for nid in item.get("expect_text", []):
+        expected = item.get("expect_text", [])  # node ids, or node id -> what its report has to say
+        for nid in expected:
             text = outputs.get(str(nid), {}).get("text")
             if not text or not any(str(t).strip() for t in text):
                 fail(f"{path.name}: node {nid} ({prompt[str(nid)]['class_type']}) returned no report text")
+            elif isinstance(expected, dict) and not any(expected[nid] in str(t) for t in text):
+                fail(f"{path.name}: node {nid} ({prompt[str(nid)]['class_type']}) reported {text}, not {expected[nid]!r}")
         print(f"{path.name} ran")
 
     for w in warns:

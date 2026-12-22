@@ -1,8 +1,8 @@
 {
  "id": "ea854cc0-0515-4af4-9979-bd8cf53eb7b0",
  "revision": 0,
- "last_node_id": 32,
- "last_link_id": 52,
+ "last_node_id": 33,
+ "last_link_id": 53,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Start here",
    "widgets_values": [
-    "## Refine a video you already like\n\n**Queue the example as it is.** Start with the saved knight clip from Example 03. Four Turbo steps bring out detail in the visor and chain mail. The original soundtrack stays in place. You need the six files in **Models** below group 4. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the short idea, dialogue and music cue from Example 03. Leave **provider** on **included example prompt** to reuse the exact text that made this take.\n2. **The green Prompt preview is blank until you queue.** To read the full prompt without rendering, select it and press the blue play button above it.\n\n### Refine your own take\n\nLoad a finished **24 fps** clip in group 1. The workflow counts the frames and sets the duration for you. In group 2, choose one option.\n\n- **Have the original prompt?** Copy the full text from the green **Prompt** in the workflow that made your clip. Paste it into **idea** here, replacing the knight scene. Clear **dialogue** and **music**. A finished prompt skips the writer.\n- **No prompt?** Choose **claude** or **local LLM (llm input)** in **provider**. Describe what you see in **idea**. Replace or clear the knight's **dialogue** and **music**. The writer gets only your text. Your clip keeps its original sound.\n\n### Check the result\n\nCompare the same frame in **Finished video** and **Save video** in group 5. The sample goes from 1344x768 to 2016x1152 in about three minutes on an RTX 5080. Start with **denoise** at 0.3. Lower it if faces or details change too much.\n\nOpening this example copies [knight_turbo.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/knight_turbo.mp4) into `ComfyUI/input/` if missing. [Compare the results and learn how to lock a starting photo](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Refine a video you already like\n\n**Queue the example as it is.** Start with the saved knight clip from Example 03. Four Turbo steps bring out detail in the visor and chain mail. The original soundtrack stays in place. You need the six files in **Models** below group 4. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the short idea, dialogue and music cue from Example 03. Leave **provider** on **included example prompt** to reuse the exact text that made this take.\n2. **The green Prompt preview is blank until you queue.** To read the full prompt without rendering, select it and press the blue play button above it.\n\n### Refine your own take\n\nLoad a finished clip in group 1. **Video to 24 fps** converts other frame rates. The workflow counts the frames and sets the duration for you. In group 2, choose one option.\n\n- **Have the original prompt?** Copy the full text from the green **Prompt** in the workflow that made your clip. Paste it into **idea** here, replacing the knight scene. Clear **dialogue** and **music**. A finished prompt skips the writer.\n- **No prompt?** Choose **claude** or **local LLM (llm input)** in **provider**. Describe what you see in **idea**. Replace or clear the knight's **dialogue** and **music**. The writer gets only your text. Your clip keeps its original sound.\n\n### Check the result\n\nCompare the same frame in **Finished video** and **Save video** in group 5. The sample goes from 1344x768 to 2016x1152 in about three minutes on an RTX 5080. Start with **denoise** at 0.3. Lower it if faces or details change too much.\n\nOpening this example copies [knight_turbo.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/knight_turbo.mp4) into `ComfyUI/input/` if missing. [Compare the results and learn how to lock a starting photo](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Refine a video you already like\n\n**Queue the example as it is.** Start with the saved knight clip from Example 03. Four Turbo steps bring out detail in the visor and chain mail. The original soundtrack stays in place. You need the six files in **Models** below group 4. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the short idea, dialogue and music cue from Example 03. Leave **provider** on **included example prompt** to reuse the exact text that made this take.\n2. **The green Prompt preview is blank until you queue.** To read the full prompt without rendering, select it and press the blue play button above it.\n\n### Refine your own take\n\nLoad a finished **24 fps** clip in group 1. The workflow counts the frames and sets the duration for you. In group 2, choose one option.\n\n- **Have the original prompt?** Copy the full text from the green **Prompt** in the workflow that made your clip. Paste it into **idea** here, replacing the knight scene. Clear **dialogue** and **music**. A finished prompt skips the writer.\n- **No prompt?** Choose **claude** or **local LLM (llm input)** in **provider**. Describe what you see in **idea**. Replace or clear the knight's **dialogue** and **music**. The writer gets only your text. Your clip keeps its original sound.\n\n### Check the result\n\nCompare the same frame in **Finished video** and **Save video** in group 5. The sample goes from 1344x768 to 2016x1152 in about three minutes on an RTX 5080. Start with **denoise** at 0.3. Lower it if faces or details change too much.\n\nOpening this example copies [knight_turbo.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/knight_turbo.mp4) into `ComfyUI/input/` if missing. [Compare the results and learn how to lock a starting photo](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Refine a video you already like\n\n**Queue the example as it is.** Start with the saved knight clip from Example 03. Four Turbo steps bring out detail in the visor and chain mail. The original soundtrack stays in place. You need the six files in **Models** below group 4. No API key, local writer or other node pack is required.\n\n### Where is the included prompt?\n\n1. In group 2, **Context-IR Prompt** shows the short idea, dialogue and music cue from Example 03. Leave **provider** on **included example prompt** to reuse the exact text that made this take.\n2. **The green Prompt preview is blank until you queue.** To read the full prompt without rendering, select it and press the blue play button above it.\n\n### Refine your own take\n\nLoad a finished clip in group 1. **Video to 24 fps** converts other frame rates. The workflow counts the frames and sets the duration for you. In group 2, choose one option.\n\n- **Have the original prompt?** Copy the full text from the green **Prompt** in the workflow that made your clip. Paste it into **idea** here, replacing the knight scene. Clear **dialogue** and **music**. A finished prompt skips the writer.\n- **No prompt?** Choose **claude** or **local LLM (llm input)** in **provider**. Describe what you see in **idea**. Replace or clear the knight's **dialogue** and **music**. The writer gets only your text. Your clip keeps its original sound.\n\n### Check the result\n\nCompare the same frame in **Finished video** and **Save video** in group 5. The sample goes from 1344x768 to 2016x1152 in about three minutes on an RTX 5080. Start with **denoise** at 0.3. Lower it if faces or details change too much.\n\nOpening this example copies [knight_turbo.mp4](https://raw.githubusercontent.com/bardisty/comfyui-minimax-h3-pro/45b8d02eab7fe5263d72586c7e929259d89ca342/example_workflows/media/knight_turbo.mp4) into `ComfyUI/input/` if missing. [Compare the results and learn how to lock a starting photo](https://github.com/bardisty/comfyui-minimax-h3-pro#06-add-a-hi-res-pass-to-a-finished-video).\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Adjust these settings for your own shot. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder, including masters and review copies. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process frames or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -96,12 +96,11 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      6,
-      47
+      53
      ]
     }
    ],
-   "title": "Change: Finished video (24 fps)",
+   "title": "Change: Finished video",
    "widgets_values": [
     "knight_turbo.mp4",
     "image"
@@ -114,8 +113,8 @@
    "bgcolor": "#2c4557"
   },
   {
-   "id": 4,
-   "type": "GetVideoComponents",
+   "id": 33,
+   "type": "MiniMaxH3ProVideoTo24",
    "pos": [
     1325,
     105
@@ -125,7 +124,47 @@
     150
    ],
    "flags": {},
-   "order": 10,
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProVideoTo24",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "video",
+     "name": "video",
+     "type": "VIDEO",
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "VIDEO",
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      6,
+      47
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "GetVideoComponents",
+   "pos": [
+    1325,
+    330
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -194,7 +233,7 @@
     475
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -368,7 +407,7 @@
     175
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -455,7 +494,7 @@
     125
    ],
    "flags": {},
-   "order": 3,
+   "order": 4,
    "mode": 4,
    "showAdvanced": null,
    "properties": {
@@ -535,7 +574,7 @@
     875
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -576,7 +615,7 @@
     875
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -867,7 +906,7 @@
     100
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -935,7 +974,7 @@
     200
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -989,7 +1028,7 @@
     125
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1069,7 +1108,7 @@
     75
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1129,7 +1168,7 @@
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1186,7 +1225,7 @@
     350
    ],
    "flags": {},
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1316,7 +1355,7 @@
     275
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1397,7 +1436,7 @@
     75
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1453,7 +1492,7 @@
     275
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1561,7 +1600,7 @@
     125
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1631,7 +1670,7 @@
     275
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1741,7 +1780,7 @@
     350
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1874,7 +1913,7 @@
     100
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1926,7 +1965,7 @@
     50
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1971,7 +2010,7 @@
     125
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2042,7 +2081,7 @@
     50
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2086,7 +2125,7 @@
     125
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2151,7 +2190,7 @@
     175
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2259,7 +2298,7 @@
     125
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2346,7 +2385,7 @@
     125
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2399,7 +2438,7 @@
     200
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2487,7 +2526,7 @@
   ],
   [
    6,
-   3,
+   33,
    0,
    4,
    0,
@@ -2823,7 +2862,7 @@
   ],
   [
    47,
-   3,
+   33,
    0,
    11,
    25,
@@ -2868,6 +2907,14 @@
    32,
    1,
    "INT"
+  ],
+  [
+   53,
+   3,
+   0,
+   33,
+   0,
+   "VIDEO"
   ]
  ],
  "groups": [
