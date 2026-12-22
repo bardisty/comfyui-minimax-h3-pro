@@ -1076,15 +1076,17 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Window size.** Set `chunk_frames` to fit available VRAM. Try 124 frames at `short_edge` 480 on a 16 GB card. A single window covers up to 345 frames.
 - **Overlap.** `overlap_frames` sets how much footage adjacent windows share. With `hold_frames` at 17, each new window holds a cycle of the previous window's raw latent from before its degraded tail. This keeps motion smooth across joins.
 - **Keyframes.** Use `pins` to assign each picture to a frame. It acts as a keyframe in the window containing that frame and a look reference elsewhere. Repaint a pinned frame at the shot's aspect ratio, for example with **Scale Image to Total Pixels**, so it lines up with the frame. The sampler warns when the shapes differ.
-- **Schedule.** The swap and edit LoRAs each have their own 6-step schedule, which the `sigmas` tooltip lists. The sampler warns when `sigmas` is the other task's schedule.
+- **Schedule.** The swap and edit LoRAs each have their own 6-step schedule. The sampler picks the one that fits the prompt, by the tag at the start of its summary: `[video editing + character replacement]` for swap or `[video editing]` for edit. **Remake Prompt** writes that tag. To use your own steps or sampler, connect `sigmas` or `sampler`. If the prompt doesn't fit the LoRA or the connected `sigmas`, the node says so before the first window renders.
 - **Frame rate.** Connect **Get Video Components**' `fps` to `fps` here and on **Remake Prompt**, so footage that isn't 24 fps stops with an error before Claude writes or the sampler renders. [**Video to 24 fps**](#generation-and-character-references) converts it.
 - **Prompt timing.** Timestamps restart in each window. Give `prompt` one part per window, separated by lines containing only `---`. **Remake Prompt** writes these parts automatically. Check `window_map` for the window boundaries.
-- **Retries.** Keep `seed` fixed and set `rerender_window` (counting from 1) and `rerender_seed`. Later windows depend on the new result and may render again. The sampler keeps up to 48 windows in memory. Restarting ComfyUI clears them.
+- **Check the look first.** Set `windows_to_render` to 1 to render only the first window. Set it back to 0 for the whole shot, and the sampler reuses the finished window. **Remake Prompt** still writes every window's prompt before the first one renders. In Example 12, the compositing needs the whole shot. Check the first windows there by playing just the green **Raw swap before compositing** preview in 06.
+- **Retries.** Keep `seed` fixed and give single windows another seed in `window_seeds`, counting from 1. `2:900` renders window 2 again with seed 900. If you like it, `2:900, 3:901` keeps it while you try window 3. Each window continues the one before it, so every window after a changed one renders again. Work from the first window to the last, with `windows_to_render` at the window you're working on.
+- **Finished windows.** The sampler keeps up to 48 of them in memory, even if you stop a run. Restarting ComfyUI clears them, and so can running another workflow in between. The report lists each window's seed and render time. From the second window on, the node also estimates how long the rest will take.
 
 <details>
 <summary>View the Remake Chunked Sampler node</summary>
 
-<img src="docs/images/nodes/remake_latent_hold.webp" width="454" alt="Remake Chunked Sampler, latent hold node with its model, text encoder, VAE, source and picture inputs, the prompt, and the window and re-render settings">
+<img src="docs/images/nodes/remake_latent_hold.webp" width="454" alt="Remake Chunked Sampler, latent hold node with its model, text encoder, VAE, source and picture inputs, the prompt, and the window and retry settings">
 
 </details>
 

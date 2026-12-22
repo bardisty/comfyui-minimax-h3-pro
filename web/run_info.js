@@ -50,6 +50,9 @@ function classifyStatus(text) {
   return "ok";
 }
 
+// a stage has no color of its own, but warnings that are known before a long render show under it in amber
+const stageStatus = (text) => (/^- /m.test(text) ? "warn" : null);
+
 function textOf(output) {
   const text = output?.text;
   if (text == null) return "";
@@ -153,7 +156,7 @@ function fit(node, height) {
   node.setDirtyCanvas?.(true, true);
 }
 
-// status: from the text for a report; null for a stage still running, which gets no color and no dot
+// status: from the text for a report; stageStatus for a stage still running, where null is no color and no dot
 export function showText(node, output, status) {
   const text = textOf(output);
   if (!text) return;
@@ -230,7 +233,7 @@ function showStage({ node: nodeId, text, prompt_id: promptId, workflow_id: workf
   const stage = { workflowId: workflowId || app.rootGraph?.id, nodeId: String(nodeId), text, promptId };
   staged.set(stageKey(stage.workflowId, stage.nodeId), stage);
   const node = stageNode(stage);
-  if (node) showText(node, { text: [text] }, null);
+  if (node) showText(node, { text: [text] }, stageStatus(text));
 }
 
 const ENDED = {
@@ -286,7 +289,7 @@ function reviveStages() {
     const node = stageNode(stage);
     if (!node) continue;
     if (!stage.ended) {
-      showText(node, { text: [stage.text] }, null);
+      showText(node, { text: [stage.text] }, stageStatus(stage.text));
       continue;
     }
     staged.delete(key);

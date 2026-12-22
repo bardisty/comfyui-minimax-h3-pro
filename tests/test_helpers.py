@@ -436,7 +436,7 @@ def test_remake_warns_on_the_other_tasks_schedule():
     assert remake.schedule_warnings([edit_prompt, edit_prompt], edit) == []
     assert remake.schedule_warnings(["no tag at all"], edit) == []
     warn = remake.schedule_warnings([edit_prompt], swap)
-    assert len(warn) == 1 and "written for edit" in warn[0] and "0.983607" in warn[0]
+    assert len(warn) == 1 and "written for edit" in warn[0] and "disconnect sigmas" in warn[0]
     assert "written for swap" in remake.schedule_warnings([swap_prompt], edit)[0]
     mixed = remake.schedule_warnings([swap_prompt, edit_prompt, edit_prompt], swap)  # one window per prompt part
     assert len(mixed) == 1 and mixed[0].startswith("windows 2, 3 are written for edit (their summaries start")

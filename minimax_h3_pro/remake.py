@@ -20,6 +20,7 @@ import collections
 import hashlib
 import logging
 import re
+import time
 import weakref
 
 import torch
@@ -28,12 +29,14 @@ import comfy.model_management
 import comfy.nested_tensor
 import comfy.patcher_extension
 import comfy.sample
+import comfy.samplers
 import comfy.utils
 import node_helpers
 from comfy_api.latest import io, ui
 
 from . import progress, ref_ir, refgen
 from .encode import FPS_TOOLTIP, check_fps
+from .race import clock
 
 CATEGORY = "MiniMax H3 Pro"
 FPS, AUDIO_SR, AUDIO_LATENT_FPS = 24, 32000, 40
@@ -44,6 +47,9 @@ SCHEDULES = {"swap": (1.0, 0.990476, 0.965243, 0.923077, 0.8, 0.631579, 0.0),
 TASK_TAGS = {"swap": "[video editing + character replacement]", "edit": "[video editing]"}
 CACHE_SIZE = 48
 _CACHE = collections.OrderedDict()
+_LORA_RE = re.compile(r"viggle_remake_(swap|edit)", re.IGNORECASE)
+_WINDOW_SEED_RE = re.compile(r"(\d+)\s*:\s*(\d+)")
+_EULER = None
 
 
 def frames_to_latents(fc):
@@ -121,6 +127,22 @@ def parse_pins(pins, n_refs, total):
     return p
 
 
+def parse_window_seeds(text):
+    """{window, counted from 1: seed} from pairs like '2:900, 3:901'. A lone 0 is none: a workflow saved when this was
+    the number input rerender_window loads its 0 here."""
+    text = str(text).strip()
+    if text in ("", "0"):
+        return {}
+    pairs = [(int(w), int(s)) for w, s in _WINDOW_SEED_RE.findall(text)]
+    if _WINDOW_SEED_RE.sub("", text).strip(" ,;\r\n\t") or any(w < 1 for w, _ in pairs):
+        raise ValueError("window_seeds takes a window, a colon and its seed, e.g. '2:900' or '2:900, 3:901', counting "
+                         "windows from 1; got %r" % text)
+    seeds = dict(pairs)
+    if len(seeds) < len(pairs):
+        raise ValueError("window_seeds gives a window two seeds: %r" % text)
+    return seeds
+
+
 def window_pins(pins, start, length, free_from):
     """(picture index, frame within the window) for each pin in the window's redrawn part."""
     return [(j, p - start) for j, p in enumerate(pins) if start + free_from <= p < start + length]
@@ -158,6 +180,36 @@ def _stretch(image, w, h):
     return comfy.utils.common_upscale(image.movedim(-1, 1), w, h, "lanczos", "disabled").movedim(1, -1)
 
 
+def prompt_task(prompt):
+    """'swap' or 'edit' from the tag at the start of the prompt's summary, else None. A tag quoted elsewhere in the
+    prompt doesn't count."""
+    summary = ref_ir.parse_fields(prompt).get("summary", "").lstrip()
+    return next((t for t, tag in TASK_TAGS.items() if summary.startswith(tag)), None)
+
+
+def schedule_for(prompts):
+    """The task whose schedule the prompts ask for, for a sampler without sigmas connected."""
+    tasks = [prompt_task(p) for p in prompts]
+    if None in tasks:
+        raise ValueError("sigmas isn't connected, so the schedule follows the prompt, but %s summary doesn't start with "
+                         "%s (swap) or %s (edit). Add the tag that fits, or connect Manual Sigmas"
+                         % ("the prompt's" if not any(tasks) else "window %d's" % (tasks.index(None) + 1),
+                            TASK_TAGS["swap"], TASK_TAGS["edit"]))
+    if len(set(tasks)) > 1:
+        raise ValueError("sigmas isn't connected, so the schedule follows the prompt, but some windows are written for "
+                         "swap and others for edit. Use one task for the whole shot, or connect Manual Sigmas")
+    return tasks[0]
+
+
+def _written_for(wrong, n):
+    """(who, whose summary) for a warning about the windows in `wrong`, of n."""
+    if len(wrong) == n:  # one prompt repeated for every window, or every window's own
+        return "the prompt is", "its summary starts"
+    if len(wrong) == 1:
+        return "window %d is" % wrong[0], "its summary starts"
+    return "windows %s are" % ", ".join(map(str, wrong)), "their summaries start"
+
+
 def schedule_warnings(prompts, sigmas):
     """The task each window's prompt was written for (its summary tag) against the schedule given: swap's sigmas under
     an edit prompt, or the other way round, means the LoRA, the schedule and the prompt don't all match."""
@@ -167,22 +219,53 @@ def schedule_warnings(prompts, sigmas):
     if given is None:
         return []
 
-    def task(prompt):  # from the start of the summary only: a tag quoted elsewhere in the prompt doesn't count
-        summary = ref_ir.parse_fields(prompt).get("summary", "").lstrip()
-        return next((t for t, tag in TASK_TAGS.items() if summary.startswith(tag)), None)
-
-    wrong = [i + 1 for i, p in enumerate(prompts) if task(p) not in (None, given)]
+    wrong = [i + 1 for i, p in enumerate(prompts) if prompt_task(p) not in (None, given)]
     if not wrong:
         return []
     want = "edit" if given == "swap" else "swap"
-    if len(wrong) == len(prompts):  # one prompt repeated for every window, or every window's own
-        who, summary = "the prompt is", "its summary starts"
-    elif len(wrong) == 1:
-        who, summary = "window %d is" % wrong[0], "its summary starts"
-    else:
-        who, summary = "windows %s are" % ", ".join(map(str, wrong)), "their summaries start"
-    return ["%s written for %s (%s %s), but sigmas is %s's schedule; with the %s LoRA use %s"
-            % (who, want, summary, TASK_TAGS[want], given, want, ", ".join("%g" % s for s in SCHEDULES[want]))]
+    who, summary = _written_for(wrong, len(prompts))
+    return ["%s written for %s (%s %s), but sigmas is %s's schedule; disconnect sigmas to use the one that fits"
+            % (who, want, summary, TASK_TAGS[want], given)]
+
+
+def remake_lora(hidden):
+    """'swap' or 'edit': the Viggle Remake LoRA on the model wire of the queued graph, by its file name. None when it
+    has another name, when both are loaded, or when the graph isn't known."""
+    graph = getattr(hidden, "prompt", None) or {}
+    todo = [graph.get(str(getattr(hidden, "unique_id", "")), {}).get("inputs", {}).get("model")]
+    seen, found = set(), set()
+    while todo:
+        value = todo.pop()
+        if isinstance(value, str):
+            found.update(m.lower() for m in _LORA_RE.findall(value))
+        elif isinstance(value, list) and len(value) == 2 and str(value[0]) not in seen:  # a link: [node id, output]
+            seen.add(str(value[0]))
+            todo += graph.get(str(value[0]), {}).get("inputs", {}).values()
+    return found.pop() if len(found) == 1 else None
+
+
+def lora_warnings(prompts, lora):
+    """The task each window's prompt was written for against the Remake LoRA that is loaded."""
+    wrong = [i + 1 for i, p in enumerate(prompts) if lora and prompt_task(p) not in (None, lora)]
+    if not wrong:
+        return []
+    want = "edit" if lora == "swap" else "swap"
+    who, summary = _written_for(wrong, len(prompts))
+    return ["%s written for %s (%s %s), but the %s LoRA is loaded; pick viggle_remake_%s_comfyui.safetensors in Load LoRA"
+            % (who, want, summary, TASK_TAGS[want], lora, want)]
+
+
+def euler():
+    """The sampler for a node without one connected: always the same object, because the window cache keys on it."""
+    global _EULER
+    if _EULER is None:
+        _EULER = comfy.samplers.sampler_object("euler")
+    return _EULER
+
+
+def time_left(seconds):
+    minutes = round(seconds / 60)
+    return "about %d min left" % minutes if minutes else "less than a minute left"
 
 
 def pin_aspect_warnings(refs, pins, src_w, src_h):
@@ -373,7 +456,7 @@ class RemakeHoldSampler(io.ComfyNode):
                         "of chunk_frames, each starting from a held 17-frame cycle of the previous window's raw "
                         "latent, so the joins don't jump. The pictures set the new look, pins place them as "
                         "keyframes, and the source soundtrack is kept.",
-            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo, io.Hidden.prompt],
             inputs=[
                 io.Model.Input("model", tooltip="MiniMax H3 fl2va with a Viggle Remake LoRA (swap or edit) from Load "
                                                 "LoRA (Bypass, Model Only). Fast Sampling may sit anywhere on this wire."),
@@ -407,35 +490,49 @@ class RemakeHoldSampler(io.ComfyNode):
                 io.Float.Input("keyframe_until", default=0.9, min=0.0, max=1.0, step=0.01,
                                tooltip="Pinned pictures condition every step whose sigma is at least this; below it "
                                        "they act as plain references. 0.9 releases them for the last two of six steps."),
-                io.Sampler.Input("sampler", tooltip="KSamplerSelect, euler."),
-                io.Sigmas.Input("sigmas", tooltip="Manual Sigmas: 1.0, 0.990476, 0.965243, 0.923077, 0.8, 0.631579, 0 "
-                                                  "for swap; 1.0, 0.983607, 0.96, 0.923077, 0.857143, 0.705882, 0 for "
-                                                  "edit."),
                 io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff,
                              control_after_generate=io.ControlAfterGenerate.fixed,
-                             tooltip="Window i renders with seed + i. Keep it fixed so finished windows come from "
-                                     "the cache and rerender_window can re-roll one window."),
-                io.Int.Input("rerender_window", default=0, min=0, max=64,
-                             tooltip="1-based window to re-roll with rerender_seed (0 = off). Later windows follow it."),
-                io.Int.Input("rerender_seed", default=0, min=0, max=0xffffffffffffffff,
-                             tooltip="The seed for the window in rerender_window."),
+                             tooltip="The first window's seed; each later window adds 1. Keep it fixed so finished "
+                                     "windows come from the cache, and re-roll single windows in window_seeds."),
+                io.String.Input("window_seeds", default="", placeholder="e.g. 2:900, 3:901",
+                                tooltip="Other seeds for single windows, counted from 1: 2:900 renders window 2 again with "
+                                        "seed 900, and 2:900, 3:901 keeps that one while you re-roll window 3. Each window "
+                                        "starts from the one before it, so the windows after a changed one render again."),
+                io.Int.Input("windows_to_render", default=0, min=0, max=999,
+                             tooltip="0 renders the whole shot. 1 renders only the first window, so you can check the look "
+                                     "first; 2 the first two, and so on. Set it back to 0 for the rest: finished windows "
+                                     "come from the cache."),
                 io.Audio.Input("audio", optional=True, tooltip="The soundtrack to keep, usually the source's own. "
                                                                "Silence when not connected."),
                 io.Image.Input("ref_2", optional=True, tooltip="<Picture 2>."),
                 io.Image.Input("ref_3", optional=True, tooltip="<Picture 3>."),
                 io.Image.Input("ref_4", optional=True, tooltip="<Picture 4>."),
                 io.Float.Input("fps", optional=True, force_input=True, tooltip=FPS_TOOLTIP),
+                io.Sampler.Input("sampler", optional=True, tooltip="Optional: euler when not connected."),
+                io.Sigmas.Input("sigmas", optional=True,
+                                tooltip="Optional: when not connected, the 6-step schedule of the LoRA that the prompt is "
+                                        "written for (swap or edit), read from the tag at the start of its summary."),
             ],
-            outputs=[io.Image.Output(display_name="frames", tooltip="The re-rendered shot."),
+            outputs=[io.Image.Output(display_name="frames", tooltip="The re-rendered shot, or the windows rendered so far."),
                      io.Audio.Output(display_name="audio", tooltip="The kept soundtrack, cut to the shot."),
                      io.String.Output(display_name="window_map",
                                       tooltip="The windows, their frames, seeds and pins; also shown on the node.")],
         )
 
     @classmethod
+    def validate_inputs(cls, window_seeds):
+        """Called when Run is pressed, because this node often waits minutes for a repaint and the prompts. A connected
+        input is None here. ComfyUI lists the error once for every input named, so this names only the one it checks."""
+        try:
+            parse_window_seeds(window_seeds or "")
+        except ValueError as e:
+            return str(e)
+        return True
+
+    @classmethod
     def execute(cls, model, clip, vae, audio_vae, source, prompt, ref_1, pins, short_edge, chunk_frames,
-                overlap_frames, hold_frames, keyframe_until, sampler, sigmas, seed, rerender_window, rerender_seed,
-                audio=None, ref_2=None, ref_3=None, ref_4=None, fps=None) -> io.NodeOutput:
+                overlap_frames, hold_frames, keyframe_until, sampler=None, sigmas=None, seed=0, window_seeds="",
+                windows_to_render=0, audio=None, ref_2=None, ref_3=None, ref_4=None, fps=None) -> io.NodeOutput:
         # first, so a failure before the first real stage shows as one, not as the last run's report
         progress.say(cls, "starting")
         from comfy_extras.nodes_custom_sampler import Guider_Basic
@@ -445,20 +542,33 @@ class RemakeHoldSampler(io.ComfyNode):
         total = int(source.shape[0])
         windows, padded = plan_windows(total, int(chunk_frames), int(overlap_frames), int(hold_frames))
         prompts = split_prompts(prompt, len(windows))
+        seeds = parse_window_seeds(window_seeds)
+        count = min(int(windows_to_render) or len(windows), len(windows))
+        end = sum(windows[count - 1])           # the last rendered window's end, which may be padding
+        shown = min(end, total)
+        schedule = ""
+        if sigmas is None:
+            task = schedule_for(prompts)
+            sigmas, schedule = torch.tensor(SCHEDULES[task]), ", %s schedule" % task
+        sampler = euler() if sampler is None else sampler
         refs_in = [r for r in (ref_1, ref_2, ref_3, ref_4) if r is not None]
         pin_list = parse_pins(pins, len(refs_in), total)
         hold = int(hold_frames) // 17 * 5
         dev = comfy.model_management.intermediate_device()
         w, h = canvas(source.shape[2], source.shape[1], int(short_edge))
 
-        # known before any window renders, so they go to the log now and to the report after the window list
+        # known before any window renders, so they show under every stage, in time to stop the run, and in the report
         warnings = pin_aspect_warnings(refs_in, pin_list, source.shape[2], source.shape[1]) + \
-            schedule_warnings(prompts, sigmas)
-        if int(rerender_window) > len(windows):
-            warnings.append("rerender_window is %d, but this shot has %d window%s, so no window is re-rolled" % (
-                int(rerender_window), len(windows), "" if len(windows) == 1 else "s"))
+            schedule_warnings(prompts, sigmas) + lora_warnings(prompts, remake_lora(getattr(cls, "hidden", None)))
+        extra = sorted(k for k in seeds if k > len(windows))
+        if extra:
+            warnings.append("window_seeds has a seed for window %s, but this shot has %d window%s" % (
+                ", ".join(map(str, extra)), len(windows), "" if len(windows) == 1 else "s"))
         for note in warnings:
             logging.warning("MiniMax H3 Pro, Remake Chunked Sampler: %s", note)
+
+        def say(stage):
+            progress.say(cls, "\n".join([stage, *("- " + note for note in warnings)]))
 
         # loaded models keep their identity while their loaders are unchanged; frames and pictures key by content
         owners = [model, clip, vae, audio_vae, sampler]
@@ -468,8 +578,8 @@ class RemakeHoldSampler(io.ComfyNode):
                                       float(keyframe_until), [float(s) for s in sigmas.flatten()])).encode()).digest()
 
         plan = []
-        for i, (a, nf) in enumerate(windows):
-            seed_i = (int(rerender_seed) if int(rerender_window) == i + 1 else int(seed) + i) % (1 << 64)
+        for i, (a, nf) in enumerate(windows[:count]):
+            seed_i = seeds.get(i + 1, int(seed) + i) % (1 << 64)
             carry = 0 if i == 0 else hold
             lat0, latn = a // 17 * 5, frames_to_latents(nf)
             kf = window_pins(pin_list, a, nf, frame_at_latent(carry) if carry else 0)
@@ -487,7 +597,7 @@ class RemakeHoldSampler(io.ComfyNode):
         m = None
 
         if uncached:
-            progress.say(cls, "encoding the shot and the pictures (video VAE)")
+            say("encoding the shot and the pictures (video VAE)")
             src = _resize(source[..., :3], w, h, "bicubic")
             if padded > total:
                 src = src[bounce_index(total, padded)]
@@ -503,7 +613,7 @@ class RemakeHoldSampler(io.ComfyNode):
             z_by_window = _encode_source_windows(vae, src, uncached)
             del src
 
-            progress.say(cls, "encoding the soundtrack (audio VAE)")
+            say("encoding the soundtrack (audio VAE)")
             silent_cache = {}
             for item in uncached:
                 nf = item["nf"]
@@ -516,17 +626,20 @@ class RemakeHoldSampler(io.ComfyNode):
                         silent_cache[nf] = za
 
             unique_keys = list(dict.fromkeys((prompts[item["i"]], item["nf"]) for item in uncached))
-            progress.say(cls, "encoding the prompt%s (Qwen3-VL-32B)" % ("" if len(unique_keys) == 1 else "s"))
+            say("encoding the prompt%s (Qwen3-VL-32B)" % ("" if len(unique_keys) == 1 else "s"))
             text_cache = _encode_unique_prompts(clip, unique_keys, len(refs))
 
             m = model.clone()
             m.add_wrapper_with_key(comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, "h3pro_remake_keyframe_until",
                                    _release_keyframes(float(keyframe_until)))
 
-        master_v = torch.zeros([1, 24, frames_to_latents(padded), h // 16, w // 16], device=dev)
-        lines = ["%d window%s, %d frames (%.1fs) at %dx%d, %d-frame latent hold at each join:" % (
-            len(windows), "" if len(windows) == 1 else "s", total, total / FPS, w, h, int(hold_frames))]
-        pbar = comfy.utils.ProgressBar(len(windows))
+        master_v = torch.zeros([1, 24, frames_to_latents(end), h // 16, w // 16], device=dev)
+        part = count < len(windows)
+        lines = ["%s%d window%s, %s%d frames (%.1fs) at %dx%d%s, %d-frame latent hold at each join:" % (
+            "%d of " % count if part else "", len(windows), "" if len(windows) == 1 else "s",
+            "%d of " % shown if part else "", total, shown / FPS, w, h, schedule, int(hold_frames))]
+        pbar = comfy.utils.ProgressBar(count)
+        todo, took = len(uncached), None
         for item in plan:
             i, a, nf = item["i"], item["a"], item["nf"]
             seed_i, carry = item["seed_i"], item["carry"]
@@ -534,8 +647,9 @@ class RemakeHoldSampler(io.ComfyNode):
             out_v = item["cached"]
             state = "cached"
             if out_v is None:
-                progress.say(cls, "window %d of %d: rendering frames %d-%d" % (i + 1, len(windows), a,
-                                                                              min(a + nf, total) - 1))
+                # the last window's time, not the average: the first one's includes loading the model
+                say("window %d of %d: rendering frames %d-%d%s" % (
+                    i + 1, len(windows), a, min(a + nf, total) - 1, ", " + time_left(took * todo) if took else ""))
                 z = z_by_window.pop(i)
                 blocks = [{"kind": "video", "latent_t": z.shape[2], "latent_h": h // 16, "latent_w": w // 16,
                            "ref_audio_t": 0, "latent": z, "audio_latent": None}, *ref_blocks]
@@ -560,12 +674,14 @@ class RemakeHoldSampler(io.ComfyNode):
                 guider.set_conds(positive)
                 noise = _Noise(seed_i, [b["latent"].shape for b in blocks + keyframes])
                 callback = latent_preview.prepare_callback(m, sigmas.shape[-1] - 1, {})
+                started = time.monotonic()
                 out = guider.sample(noise.generate_noise({"samples": samples}), samples, sampler, sigmas,
                                     denoise_mask=mask, callback=callback,
                                     disable_pbar=not comfy.utils.PROGRESS_BAR_ENABLED, seed=seed_i)
                 out_v = out.unbind()[0].to(dev)
                 _cache_put(key, owners, out_v)
-                state = "rendered"
+                took, todo = time.monotonic() - started, todo - 1
+                state = "rendered in " + clock(took)
             master_v[:, :, lat0 + carry:lat0 + latn] = out_v[:, :, carry:].to(master_v)
             b = min(a + nf, total) - 1
             held = "held %d-%d" % (a, frame_at_latent(carry) + a - 1) if carry else "no hold"
@@ -573,18 +689,20 @@ class RemakeHoldSampler(io.ComfyNode):
             lines.append("#%d: frames %d-%d, seed %d, %s, new from frame %d%s [%s]" % (
                 i + 1, a, b, seed_i, held, a + frame_at_latent(carry), pinned, state))
             pbar.update(1)
+        if part:
+            lines.append("- the shot stops at frame %d; set windows_to_render to 0 for the rest" % (shown - 1))
         lines += ["- " + x for x in warnings]
 
-        progress.say(cls, "decoding the shot (video VAE)")
+        say("decoding the shot (video VAE)")
         frames = vae.decode(master_v)
         if frames.dim() == 5:
             frames = frames.reshape(-1, *frames.shape[-3:])
-        frames = frames[:total]
+        frames = frames[:shown]
         if audio is not None:
             sr = audio["sample_rate"]
-            out_audio = {"waveform": audio["waveform"][..., :round(total / FPS * sr)], "sample_rate": sr}
+            out_audio = {"waveform": audio["waveform"][..., :round(shown / FPS * sr)], "sample_rate": sr}
         else:
-            out_audio = {"waveform": torch.zeros(1, 2, round(total / FPS * AUDIO_SR)), "sample_rate": AUDIO_SR}
+            out_audio = {"waveform": torch.zeros(1, 2, round(shown / FPS * AUDIO_SR)), "sample_rate": AUDIO_SR}
         text = "\n".join(lines)
         return io.NodeOutput(frames, out_audio, text, ui=ui.PreviewText(text))
 
