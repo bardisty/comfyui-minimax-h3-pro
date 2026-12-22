@@ -79,7 +79,7 @@ Claude sends your photo and text to Anthropic. Writing the original prompt cost 
 ## Requirements
 
 - **Software.** Python 3.10+ and ComfyUI 0.45.0 or newer, which has the built-in MiniMax H3 and H3-Image nodes this pack builds on. The local prompt writers, Fast Sampling and Generate Character References use ComfyUI internals that older builds lack, and the pack logs a warning at startup on an older ComfyUI. The [benchmarks](#speed) used ComfyUI 0.49.2.
-- **Disk.** The five [Quick start](#quick-start) files take about **42 GB**. Allow extra space for outputs. You can reuse matching files you already have.
+- **Disk.** The five [Quick start](#quick-start) files take about **42 GB**. Allow extra space for outputs. You can reuse matching files you already have, including ones in subfolders.
 - **Memory.** The examples were run on an **RTX 5080 with 16 GB VRAM and 64 GB system RAM**. Minimum requirements and peak usage are unmeasured. For 8 or 12 GB VRAM or 32 GB system RAM, see [ways to reduce memory use](#out-of-memory).
 
 ### GPU support
@@ -149,7 +149,7 @@ Restart ComfyUI. The only extra Python package is `anthropic`, used by the Claud
 ### Make it your own
 
 - **Start with one sentence.** On **Context-IR Prompt**, set `provider` to [Claude or a local model](#credentials). Clear `dialogue` and `music`, then replace `idea` with “A tired astronaut at a roadside diner on Mars taps her empty cup on the counter.” [Preview the prompt](#check-a-prompt-before-rendering) before rendering.
-- **Change a line without a writer.** Copy the full text from **Prompt** or [the included knight prompt](minimax_h3_pro/example_03.txt) into `idea`. Clear the separate `dialogue` and `music` fields. In the pasted text, replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding `<d>[English]` and `</d>` tags. The node recognizes a finished prompt and skips the writer.
+- **Change a line without a writer.** Copy the full text from **Prompt** or [the included knight prompt](minimax_h3_pro/example_03.txt) into `idea`. In the pasted text, replace `Obviously. I am not a barbarian.` with `Of course. Make it two.` Keep the surrounding `<d>[English]` and `</d>` tags. The node recognizes a finished prompt, skips the writer and ignores the separate `dialogue` and `music` fields.
 - **Try another take.** Change only the **RandomNoise** seed in group 3 to reuse the same prompt. When you like a take, load the saved video in [Example 06](#06-add-a-hi-res-pass-to-a-finished-video) and paste the full text from the green **Prompt** preview into `idea` there. The only extra model is the [0.69 GB latent upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors).
 
 ## Examples
@@ -389,23 +389,24 @@ The **Prompt** preview shows the full text H3 uses. To change the action, edit y
 ### Direct the shot
 
 - **Action.** Give the subject a starting pose, an action and a reaction. H3 has no negative prompt. Write “the camera stays fixed” to hold the frame. Try `camera` set to `static` and `motion` set to `subtle` for a living portrait.
-- **Dialogue.** Enter one line per speaker, for example `knight: [English] Obviously. I am not a barbarian.` Read the lines aloud against the clip duration. If the last word gets cut off, shorten the line or increase `seconds`. To keep a particular voice, [use a recording](#05-make-a-photo-speak-a-recording).
+- **Dialogue.** Enter one line per speaker, for example `knight: [English] Obviously. I am not a barbarian.` The report warns when the lines are too long for the clip, even for a fast speaker. If the last word still gets cut off, shorten the line or increase `seconds`. To keep a particular voice, [use a recording](#05-make-a-photo-speak-a-recording).
 - **Sound.** Choose `effects & ambience, no music` for natural sound. For silence, select `silent` and clear the dialogue. Remove any `<d>` lines from a finished prompt, since speech lives in the scene description. To export without an audio track, disconnect `audio` on **Create Video**.
 - **Cuts and faces.** Describe one continuous shot if you want the camera to stay with the subject. For a cut to a new angle, use [character references](#02-keep-faces-through-a-cut) and check the picture numbers and cut times.
 
 ### Check a prompt before rendering
 
-Keep the green prompt preview active and mute the red video outputs with <kbd>Ctrl</kbd>+<kbd>M</kbd>.
+Select a green preview node, such as **Prompt**, and press the blue play button above it. ComfyUI runs only the nodes that preview needs, so no video is rendered. Nothing has to be muted.
 
-- In [01](#01-animate-an-old-photo) and [04](#04-fill-the-gap-between-two-frames), mute **Save pass 1** and **Save hi-res video**. Look for the fitted frames in group 1 and **Prompt** in group 2.
-- In [02](#02-keep-faces-through-a-cut), mute **Save pass 1** and **Save hi-res video**. Leave **Render the video** on to see the four portraits in group 2 and **Prompt** in group 3. Turn it off to check just the portraits.
-- In [03](#03-make-a-scene-from-text) and [06](#06-add-a-hi-res-pass-to-a-finished-video), mute **Save video**. Look for **Prompt** beside **Context-IR Prompt** in group 2.
-- In [05](#05-make-a-photo-speak-a-recording), mute **Save pass 1** and **Save hi-res video**. Play **Trimmed recording** in group 1 and compare it with the words in **Prompt** in group 2.
-- In [07](#07-animate-a-new-character-through-a-long-shot) and [11](#11-change-the-world-around-a-long-shot), leave **Render the video** on and mute **Save video**. Compare the original frame and repaint in group 2, then read all three window prompts in group 3. Turn **Render the video** off to check only the repaint.
-- In [08](#08-make-a-film-shot-from-text), mute **Save the finished 2K shot** and **Write the ProRes master**. Leave **Before the 2K pass** muted. Queue to read **Keyframe caption** in group 1. Approve the still in group 3 to save it and see **Video prompt** in group 4. For the caption alone, also mute **Save the keyframe** and **Video prompt** before queueing.
-- In [12](#12-composite-santa-back-into-the-film), read the [swap prompts](minimax_h3_pro/example_12.txt) and [face prompt](minimax_h3_pro/example_12_face.txt) before queueing. The live **Face prompt** in 11 depends on the rendered swap. To check just the repaint, turn off `enabled` on **Remake Prompt** in 05, then turn it back on for the swap.
+| Example | What to preview |
+| --- | --- |
+| [01](#01-animate-an-old-photo), [03](#03-make-a-scene-from-text), [04](#04-fill-the-gap-between-two-frames), [06](#06-add-a-hi-res-pass-to-a-finished-video) | **Prompt**. In 01 and 04, the fitted frames work the same way. |
+| [02](#02-keep-faces-through-a-cut) | **Pictures 2 and 3** and **Pictures 4 and 5** make just those portraits. **Prompt** makes all four, then shows the full text. Leave **Render the video** on. |
+| [05](#05-make-a-photo-speak-a-recording) | **Trimmed recording** plays the excerpt without running a writer. Compare it with the words in **Prompt**. |
+| [07](#07-animate-a-new-character-through-a-long-shot), [11](#11-change-the-world-around-a-long-shot) | **Repainted frame** runs just the repaint. **Prompt** adds the text for all three windows. Leave **Render the video** on. |
+| [08](#08-make-a-film-shot-from-text) | **Keyframe caption** shows the caption. **Video prompt** renders the still and waits for you to approve it in **QA Gate**. |
+| [12](#12-composite-santa-back-into-the-film) | **Repainted frame** in 04, then **Swap prompts** in 05. **Face prompt** in 11 depends on the rendered swap, so read the [included face prompt](minimax_h3_pro/example_12_face.txt) instead. |
 
-Green text previews start blank. After you queue, check each writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste the full prompt into `idea` and make your changes there. Unmute the video outputs and queue again to render.
+Green text previews start blank. Check each writer's report for warnings. Claude can still charge for writing a new prompt. To edit the text directly, paste the full prompt into `idea` and make your changes there. When you're ready to render, queue the whole workflow. It reuses the prompt you just checked.
 
 | Control | What happens when you turn it off |
 | --- | --- |
@@ -421,8 +422,8 @@ You can skip this section for all 12 examples as supplied. To write a new prompt
 ### Local prompt writing
 
 1. Save [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`. Keep the required 32B H3 text encoder in place.
-2. Select **Local prompt LLM** (**Optional local writer** in 12) and press <kbd>Ctrl</kbd>+<kbd>B</kbd> to enable the bypassed loader. In your own graph, connect the loader's `CLIP` output to `llm` on the writer.
-3. Set `provider` to `local LLM (llm input)` on each writer. You should see `temperature` and `max_tokens` in place of the Claude settings. Review the text for missing dialogue or unwanted cuts.
+2. Set `provider` to `local LLM (llm input)` on each writer. This turns on the bypassed **Local prompt LLM** loader (**Optional local writer** in 12) if its file is installed. The writer tells you when the file is missing. In your own graph, connect the loader's `CLIP` output to `llm` on the writer.
+3. Review the text for missing dialogue or unwanted cuts. If the model's reply isn't a complete prompt, the run stops before rendering and shows how the reply starts. Try a new `seed`, a higher `max_tokens` or a stronger model.
 
 ### Claude
 
@@ -441,7 +442,7 @@ For **offline use**, all 12 examples work as supplied once you have the required
 - **Video prompt guides.** Claude writers download these on first use from a pinned commit of [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) and cache them in `ComfyUI/user/minimax_h3_pro/guides/`.
 - **H3-Image expander prompts.** `system_prompt.txt` and `task_prompt.txt` are downloaded from [MiniMaxAI/MiniMax-H3-Image-PE](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE), verified against MiniMax's published SHA-256 hashes, and cached in `ComfyUI/user/minimax_h3_pro/guides/h3_image_pe/`.
 
-Claude prompts and captions are cached in `ComfyUI/user/minimax_h3_pro/prompts/` across restarts. Repeating the same request reuses the text. Changing the idea, images, settings or the writer's `seed` can trigger a new API call, as can an update to the writer's instructions.
+Prompts and captions from Claude and local models are kept in `ComfyUI/user/minimax_h3_pro/prompts/` across restarts. Repeating the same request reuses the text without calling Claude or loading the local model. Changing the idea, images, settings or the writer's `seed` writes a new prompt, as can an update to the writer's instructions. With Claude, that's a new API call.
 
 ## Troubleshooting
 
@@ -471,8 +472,9 @@ If a download link in an older workflow returns 404, look for the same file in [
 
 | Symptom | What to try |
 | --- | --- |
-| A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Select the file in its loader if you keep it in a subfolder. |
+| A model is missing | Check the file and folder in [Quick start](#quick-start) or [Additional downloads](#additional-downloads). Refresh the model list or restart ComfyUI. Files in subfolders are found by name when you open the workflow. If two folders hold a file with the same name, select one in the loader. |
 | A sample is missing or the preview shows the wrong file | [Restore the original sample](#restore-a-sample). Rename any different file with the same name first. |
+| A node says `Run failed` | The reason is in the same box. For memory errors, see [Out of memory](#out-of-memory). |
 | ComfyUI asks for Claude credentials | [Switch each active writer to local](#local-prompt-writing), use a finished prompt or [configure Claude](#claude). Enabling the local loader alone leaves the provider unchanged. |
 | Example 01, 03, 04 or 05 says the included prompt no longer matches | [Choose a writer](#credentials) for your changes or reopen the original template to reset the settings. If you replaced a photo or recording, [restore the sample](#restore-a-sample). In 04, check the frame order. In 05, check the start time (13.55) and length (6.45). |
 | Example 02 stops after the portraits | Turn on **Render the video** in group 2. If the prompt no longer matches, check the ship photo and [picture order](#02-keep-faces-through-a-cut). Choose a writer for changed subjects, views or dialogue. |
@@ -619,8 +621,8 @@ Leave `provider` on `included example prompt` to run without an API key or local
 **To use your own recording**
 
 1. Load your portrait and recording in group 1. Set `start_index` to the start of the line, or `0` if the file starts there. **Length (seconds)** controls both the trim and the video duration.
-2. Mute **Save pass 1**, **Save hi-res video** and **Prompt** with <kbd>Ctrl</kbd>+<kbd>M</kbd>. Queue once and play **Trimmed recording**. You can adjust the trim and listen again without running a writer.
-3. Type the words you hear into `dialogue` and describe [how the person speaks](#write-your-own-scene) in `idea`. [Choose a writer](#credentials) and unmute **Prompt**. Queue once to check the text. Unmute both saves when you're ready to render.
+2. Select **Trimmed recording** and press the blue play button above it, then play the excerpt. You can adjust the trim and listen again without running a writer.
+3. Type the words you hear into `dialogue` and describe [how the person speaks](#write-your-own-scene) in `idea`. [Choose a writer](#credentials). Select **Prompt** and press the play button to check the text. Queue when you're ready to render.
 
 Claude receives the portrait and text. The recording stays on your ComfyUI machine. Writing the original prompt cost about $0.07. Changing the recording, trim, portrait or direction with the included prompt selected stops the run before sampling.
 
@@ -636,7 +638,7 @@ Leave `provider` on `included example prompt` and queue once. In group 2, compar
 
 Load a **24 fps** clip in **Finished video**. The workflow counts the frames and sets the duration automatically. The included prompt checks for the original knight clip, so choose one of these options for your own take.
 
-- **Have the original prompt?** Copy the full text from the green **Prompt** preview in the workflow that created the clip. Paste it into `idea` in Example 06 and clear `dialogue` and `music`. This skips the writer.
+- **Have the original prompt?** Copy the full text from the green **Prompt** preview in the workflow that created the clip. Paste it into `idea` in Example 06. This skips the writer.
 - **No prompt?** [Choose a writer](#credentials), describe the shot in `idea` and replace or clear the knight's `dialogue` and `music`. With the default wiring the writer sees only your text. The saved video keeps your clip's audio.
 
 **If you started with a photo**, connect that photo to `first_frame` on **Canvas & Timing** in place of the video frames. Connect its `first_frame` output to **Context-IR Prompt** and **Image to Video**. Connect `hires_first_frame` to **Hi-Res Pass** and turn on `lock_first_frame` there to keep the photo as frame 0.
@@ -663,7 +665,7 @@ Claude used that sentence, the repaint and frames from the clip to write **over 
 
 1. Turn **Render the video** off. In **Repaint instructions**, replace “a man dressed as Santa Claus” with “a sailor in a white uniform and cap”. Queue once and check the sailor's pose, size and position against the original frame.
 2. In **Remake Prompt**, set `idea` to “The dancer becomes a sailor in a white uniform and cap.” [Choose Claude or a local vision model](#credentials) in `provider`. The writer sees your text, the repaint and a contact sheet for each window. Writing the three original prompts with Claude cost about $0.25.
-3. Turn **Render the video** on. To [check the prompts before sampling](#check-a-prompt-before-rendering), mute **Save video** and queue once. Unmute it and queue again to render.
+3. Turn **Render the video** on. [Check the prompts](#check-a-prompt-before-rendering) before you queue the render.
 
 For your own 24 fps clip, choose a clear **Reference frame** in group 1. Counting starts at zero. The same control sets the frame to repaint and the frame where Remake uses it as a keyframe. Update the person and background in **Repaint instructions** to match your shot.
 
@@ -698,7 +700,7 @@ Leave both `provider` menus on `included example prompt`. You'll need [seven mod
 
 - **Keep the still and change her line.** [Choose a writer](#credentials) in group 4 only. Replace `dialogue` with `cook: [English] Hungry? Grab a bowl.` The writer sees your approved frame and text.
 - **Direct a new shot.** Choose a writer in both groups. In group 1, try “A baker holds up a fresh loaf in the morning light.” In group 4, try “She breaks it in half and smiles as steam rises.” Clear the cook's dialogue. If you select Claude for both, Anthropic receives the still idea first, then the approved frame and video instructions.
-- **Edit the text yourself.** Paste the caption into `idea` in group 1 and turn off `enhance` there. Paste the full video prompt into `idea` in group 4 and clear `dialogue`. Edit the words inside the `<d>` tags to change what she says.
+- **Edit the text yourself.** Paste the caption into `idea` in group 1 and turn off `enhance` there. Paste the full video prompt into `idea` in group 4. Edit the words inside the `<d>` tags to change what she says.
 
 **How the two passes work**
 
@@ -791,7 +793,7 @@ Claude used the idea, the repaint and frames from the clip to write **over 3,200
 
 1. Turn **Render the video** off. Replace **Repaint instructions** with “Edit `<Picture 1>`. Cover the lawn with dry autumn leaves. Keep Santa, his pose, the house and the black-and-white film grain unchanged.” Queue and compare the two frames.
 2. Set `idea` to “Dry autumn leaves cover the lawn. Santa keeps dancing exactly as before.” Keep `task` on `edit (objects, setting, weather, light)` and [choose Claude or a local vision model](#credentials) in `provider`. Writing the three winter prompts with Claude cost about $0.27.
-3. Turn **Render the video** on. To [check the prompts before sampling](#check-a-prompt-before-rendering), mute **Save video** and queue. Unmute it and queue again to render.
+3. Turn **Render the video** on. [Check the prompts](#check-a-prompt-before-rendering) before you queue the render.
 
 For your own 24 fps clip, pick a clear **Reference frame** in group 1, counting from zero. Update both text fields and choose a writer. To edit the prompts by hand, paste all three parts from **Prompt** into `idea` and keep the `---` lines between them.
 
@@ -852,8 +854,7 @@ Skip this setup for the included prompts. For a new character, **Claude** sends 
 **To write prompts locally**
 
 1. Put [Qwen3-VL 8B](https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors) in `ComfyUI/models/text_encoders/`.
-2. In 05, select **Optional local writer** and press Ctrl+B to enable it.
-3. Set `provider` to `local LLM (llm input)` on both prompt writers in 05 and 11.
+2. Set `provider` to `local LLM (llm input)` on both prompt writers in 05 and 11. This turns on **Optional local writer** in 05.
 
 </details>
 
@@ -894,7 +895,7 @@ Select a muted green player and press Ctrl+M to enable it.
 
 ## Nodes
 
-All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing.
+All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing. If a node fails, the box says why.
 
 [Canvas and prompts](#canvas-and-prompts)&emsp;[Generation](#generation-and-character-references)&emsp;[Sampling and refinement](#sampling-hi-res-and-refinement)&emsp;[Long shots](#long-shots-viggle-remake)&emsp;[Benchmarking](#benchmarking)
 
@@ -921,7 +922,7 @@ All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of e
 - **Creative controls.** Set `sound`, `music`, `camera`, `motion` and verbatim `dialogue` to override the idea. The node enforces `sound` by setting disallowed music or soundscape fields to `N/A`.
 - **Output.** Finished prompts skip generation. The node adds the alignment line and returns a lint report on every run.
 - **Off switch.** With `enabled` off, the node writes nothing, makes no Claude call and skips every node after it, so a run stops there. Nodes that don't wait on it, such as the video model loaders, still run, and the next run reuses what they loaded. Example 02 wires it to **Render the video** so you can check the reference views first.
-- **Checks.** Review negative phrasing, unwanted music, missing or altered dialogue, short descriptions and cut timestamps beyond the end of the clip.
+- **Checks.** Review negative phrasing, unwanted music, missing or altered dialogue, dialogue too long for the clip, short descriptions and cut timestamps beyond the end of the clip.
 
 <details>
 <summary>View the Context-IR Prompt node</summary>
