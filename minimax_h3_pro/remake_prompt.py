@@ -288,7 +288,7 @@ class RemakePrompt(io.ComfyNode):
             description="Writes Viggle Remake's six-section prompt for every window of the shot, with Claude or a local "
                         "vision LLM looking at the painted pictures and a contact sheet of each window. Connect all of "
                         "its outputs to Remake Chunked Sampler, so the windows, pins and prompt always agree.",
-            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo, io.Hidden.prompt],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="What changes, in your own words, e.g. 'the dancer becomes a man dressed as Santa Claus'. "
@@ -319,7 +319,8 @@ class RemakePrompt(io.ComfyNode):
                                        "Examples 07, 11 and 12 include all three window prompts. Select a writer for a new shot."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. "
-                                      "qwen3vl_8b (type: stable_diffusion). Only loaded when provider is local."),
+                                      "qwen3vl_8b (type: stable_diffusion). Only loaded when provider is local and it "
+                                      "still has a window to write."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
                                tooltip="Opus 5.6 writes the most accurate prompts, a few cents a window. Sonnet 5.6 comes "
                                        "next, ahead of Opus 5.5, at half the price. The report gives the cost."),
@@ -332,10 +333,9 @@ class RemakePrompt(io.ComfyNode):
                                         "described."),
                 io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff,
                              control_after_generate=io.ControlAfterGenerate.fixed,
-                             tooltip="Change it for new prompts. With Claude and the same seed and inputs, each window "
-                                     "reuses the prompt already written (kept in ComfyUI/user/minimax_h3_pro/prompts/), "
-                                     "also after a restart, so only windows whose frames or pictures changed are written "
-                                     "again. A local LLM writes every window each run."),
+                             tooltip="Change it for new prompts. With the same seed and inputs, each window reuses the "
+                                     "prompt already written (kept in ComfyUI/user/minimax_h3_pro/prompts/), also after a "
+                                     "restart, so only windows whose frames or pictures changed are written again."),
                 io.Image.Input("ref_2", optional=True, tooltip="<Picture 2>, as on the sampler."),
                 io.Image.Input("ref_3", optional=True, tooltip="<Picture 3>, as on the sampler."),
                 io.Image.Input("ref_4", optional=True, tooltip="<Picture 4>, as on the sampler."),
@@ -362,14 +362,61 @@ class RemakePrompt(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, provider=None, idea="", llm=_UNSET, enabled=True, example_video=_UNSET,
-                          example_edit=_UNSET, **kwargs):
-        from .nodes import PROVIDERS
+                          example_edit=_UNSET, **inputs):
+        from .nodes import PROVIDERS, _local_writer, _recall
         if not enabled or "subject_definitions:" in (idea or ""):
             return []
         if provider == example_prompt.PROVIDER:
             return [name for name, value in (("example_video", example_video), ("example_edit", example_edit))
                     if value is None]
-        return ["llm"] if provider == PROVIDERS[1] and llm is None else []
+        if provider != PROVIDERS[1] or llm is not None:
+            return []
+        if _local_writer(getattr(cls, "hidden", None)) is None:
+            return ["llm"]
+        jobs = cls._jobs(cls._shot(**inputs), idea=idea, provider=provider, **inputs)
+        return [] if all(_recall(job["key"]) for job in jobs) else ["llm"]
+
+    @staticmethod
+    def _shot(source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, ref_2=None, ref_3=None, ref_4=None, fps=None,
+              **_):
+        """-> (frame count, windows, pictures, pins, the first frame that a window redraws), checked."""
+        remake.check_fps(fps)
+        total = int(source.shape[0])
+        windows, _ = remake.plan_windows(total, int(chunk_frames), int(overlap_frames), int(hold_frames))
+        refs = [r[:1] for r in (ref_1, ref_2, ref_3, ref_4) if r is not None]
+        return total, windows, refs, remake.parse_pins(pins, len(refs), total), \
+            remake.frame_at_latent(int(hold_frames) // 17 * 5)
+
+    @classmethod
+    def _jobs(cls, shot, source, idea, task, soundtrack, seed, provider, claude_model, claude_effort, temperature=0.6,
+              max_tokens=3000, **_):
+        """What the writer gets for each window, with the cache key of its prompt (None when the local LLM isn't known)."""
+        from .nodes import PROVIDERS, _local_writer, _prompt_key
+        total, windows, refs, pin_list, free = shot
+        claude = provider == PROVIDERS[0]
+        writer = None if claude else _local_writer(getattr(cls, "hidden", None))
+        cuts = detect_cuts(source)
+        # the system prompt is part of the key, so a cached prompt goes stale when the writer's rules change
+        system = system_prompt(task, claude)
+        jobs = []
+        for i, (a, nf) in enumerate(windows):
+            frames = source[a:a + nf]
+            pics = picture_lines(pin_list, len(refs), a, nf, free if i else 0)
+            # the sampler pads a window past the shot's end, but the writer only sees, and the output only keeps,
+            # the real frames: describe up to the shot's last frame
+            user = user_message(task, idea, i, len(windows), a, min(nf, total - a), total,
+                                [c - a for c in cuts if a < c < a + nf], pics, i > 0, soundtrack)
+            sheet = contact_sheet(frames, a)
+            images = [("<Picture %d>:" % (j + 1), r) for j, r in enumerate(refs)] + \
+                     [("Contact sheet of <Video 1> for this window:", sheet)]
+            if claude:
+                key = _prompt_key("remake", system, user, ref_ir.SCHEMA, [label for label, _ in images], task, seed,
+                                  provider, claude_model, claude_effort, sheet, *refs)
+            else:
+                key = _prompt_key("remake-local", writer, system, user, seed, temperature, max_tokens, sheet, *refs) \
+                    if writer else None
+            jobs.append({"i": i, "user": user, "images": images, "key": key, "nf": nf})
+        return jobs
 
     @classmethod
     def execute(cls, idea, task, source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, provider, claude_model,
@@ -377,16 +424,12 @@ class RemakePrompt(io.ComfyNode):
                 llm=None, fps=None, enabled=True, example_video=None, example_edit=None) -> io.NodeOutput:
         # first, so a failure before the first real stage shows as one, not as the last run's report
         progress.say(cls, "starting")
-        from .nodes import NO_LLM, PROVIDERS, WRITER_OFF, _prompt_key, _recall, _remember
+        from .nodes import NO_LLM, PROVIDERS, WRITER_OFF, _recall, _remember
         if not enabled:
             blocked = ExecutionBlocker(None)
             return io.NodeOutput(blocked, blocked, blocked, blocked, blocked, blocked, ui=ui.PreviewText(WRITER_OFF))
-        remake.check_fps(fps)
-        total = int(source.shape[0])
-        windows, _ = remake.plan_windows(total, int(chunk_frames), int(overlap_frames), int(hold_frames))
-        refs = [r[:1] for r in (ref_1, ref_2, ref_3, ref_4) if r is not None]
-        pin_list = remake.parse_pins(pins, len(refs), total)
-        free = remake.frame_at_latent(int(hold_frames) // 17 * 5)
+        shot = cls._shot(source, ref_1, pins, chunk_frames, overlap_frames, hold_frames, ref_2, ref_3, ref_4, fps)
+        total, windows, refs, pin_list, free = shot
         head = ["%s, %d window%s over %d frames (%.1f s)" % (TASKS[task]["short"], len(windows),
                                                              "" if len(windows) == 1 else "s", total, total / FPS)]
 
@@ -400,32 +443,16 @@ class RemakePrompt(io.ComfyNode):
             parts = remake.split_prompts(prompt, len(windows))
             notes = ["Used the included example prompt for each window. No API call or local LLM needed."]
         else:
-            if provider != PROVIDERS[0] and llm is None:
+            jobs = cls._jobs(shot, source, idea, task, soundtrack, seed, provider, claude_model, claude_effort, temperature,
+                             max_tokens)
+            # check_lazy_status leaves the LLM out when every window is already written
+            if provider != PROVIDERS[0] and llm is None and not all(job["key"] and _recall(job["key"]) for job in jobs):
                 raise ValueError(NO_LLM)
-            cuts = detect_cuts(source)
-            # the system prompt is part of the key, so a cached prompt goes stale when the writer's rules change
-            system = system_prompt(task, True) if provider == PROVIDERS[0] else None
-            jobs = []
-            for i, (a, nf) in enumerate(windows):
-                frames = source[a:a + nf]
-                pics = picture_lines(pin_list, len(refs), a, nf, free if i else 0)
-                # the sampler pads a window past the shot's end, but the writer only sees, and the output only keeps,
-                # the real frames: describe up to the shot's last frame
-                user = user_message(task, idea, i, len(windows), a, min(nf, total - a), total,
-                                    [c - a for c in cuts if a < c < a + nf], pics, i > 0, soundtrack)
-                sheet = contact_sheet(frames, a)
-                images = [("<Picture %d>:" % (j + 1), r) for j, r in enumerate(refs)] + \
-                         [("Contact sheet of <Video 1> for this window:", sheet)]
-                key = _prompt_key("remake", system, user, ref_ir.SCHEMA, [label for label, _ in images], task, seed,
-                                  provider,
-                                  claude_model if provider == PROVIDERS[0] else (temperature, max_tokens),
-                                  claude_effort, sheet, *refs)
-                jobs.append({"i": i, "user": user, "images": images, "key": key, "nf": nf})
             stage = writing_stage(jobs, provider == PROVIDERS[0], _recall)
             if stage:
                 progress.say(cls, stage)
             results = cls._write(jobs, task, provider, claude_model, claude_effort, llm, seed, temperature,
-                                 max_tokens, _recall, _remember, system)
+                                 max_tokens, _recall, _remember)
             parts, notes = [], []
             for job, (fields, note) in zip(jobs, results):
                 parts.append(fold_ascii(ref_ir.assemble(fields)))
@@ -447,7 +474,7 @@ class RemakePrompt(io.ComfyNode):
     def _write(cls, jobs, task, provider, model, effort, llm, seed, temperature, max_tokens, recall, remember,
                system=None):
         """-> [(fields, report note)] per job, in order: Claude windows in parallel, cached ones reused."""
-        from .nodes import PROVIDERS
+        from .nodes import CLAUDE_REUSED, LOCAL_REUSED, PROVIDERS, _incomplete_reply
         if provider == PROVIDERS[0]:
             from . import llm_claude
             system = system or system_prompt(task, True)  # the one the cache keys were made with
@@ -461,7 +488,7 @@ class RemakePrompt(io.ComfyNode):
                 with lock:
                     hit = recall(job["key"])
                 if hit is not None:
-                    return hit[0], hit[1] + " (reused: same seed and inputs as an earlier run)"
+                    return hit[0], hit[1] + CLAUDE_REUSED
                 try:
                     fields, usage = llm_claude.write_ir(system, job["user"], job["images"], model, effort,
                                                         schema=ref_ir.SCHEMA)
@@ -485,12 +512,22 @@ class RemakePrompt(io.ComfyNode):
                     if temperature > 0 else {"sampling_mode": "off"})
         out = []
         for job in jobs:
+            hit = recall(job["key"]) if job["key"] else None
+            if hit is not None:
+                out.append((hit[0], hit[1] + LOCAL_REUSED))
+                continue
             progress.say(cls, "writing window %d of %d with the local LLM" % (job["i"] + 1, len(jobs)))
             reply = TextGenerateV2.execute(
                 clip=llm, prompt=job["user"], max_length=max_tokens, sampling_mode=sampling, thinking=False,
                 use_default_template=True, system_prompt=system,
                 images={"image%d" % (k + 1): img for k, (_, img) in enumerate(job["images"])})
-            out.append((ref_ir.parse_fields(reply.args[0]), "local LLM"))
+            missing = ref_ir.missing_fields(reply.args[0])
+            if missing:
+                raise _incomplete_reply("Remake Prompt, window %d" % (job["i"] + 1), reply.args[0], missing)
+            fields = ref_ir.parse_fields(reply.args[0])
+            if job["key"]:
+                remember(job["key"], fields, "local LLM")
+            out.append((fields, "local LLM"))
         return out
 
 

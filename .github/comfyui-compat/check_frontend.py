@@ -16,6 +16,7 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
      expect_text lists must report. With stage_event set, the run also starts by sending that event (the pack's live
      stage text) to the pack's nodes, which must show it, and each node's report must then replace it
   6. switches tabs while a simulated run is in progress and checks reports, interruptions and errors
+  7. opens workflows whose models are in subfolders, and chooses the local prompt writer with and without its model
 Any uncaught error from one of the pack's scripts fails the run.
 
 usage: python check_frontend.py --url http://127.0.0.1:8188 --pack-dir PATH --config compat.json [--shots DIR]
@@ -31,7 +32,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from check_interactions import check_registration, check_saved_provider, check_workflow_tabs
+from check_interactions import (check_local_loader, check_model_subfolders, check_registration, check_saved_provider,
+                                check_workflow_tabs)
 
 MARK = "compat check: report line"
 STAGE_MARK = "compat check: stage text"
@@ -709,6 +711,14 @@ class Run:
             check_workflow_tabs(page, self.fe["stage_event"])
             print(f"[{mode}] workflow tabs, interruption and failure reports passed")
 
+    def check_models(self, page, mode):
+        if "MiniMaxH3Pro.Models" not in self.fe.get("extensions", []):
+            return
+        check_model_subfolders(page)
+        example = self.pack / self.cfg.get("examples_dir", "example_workflows") / "03_make_a_scene_from_text.json"
+        check_local_loader(page, json.loads(example.read_text(encoding="utf-8")))
+        print(f"[{mode}] models in subfolders and the local writer's loader passed")
+
     def main(self):
         with urllib.request.urlopen(self.url + "/object_info", timeout=60) as r:
             info = json.loads(r.read())
@@ -728,7 +738,7 @@ class Run:
                     self.fail(mode, f"ComfyUI did not finish loading in the browser: {e}")
                     continue
                 for step in (self.check_extensions, self.check_nodes, self.check_examples_load,
-                             self.run_graphs, self.check_progress):
+                             self.run_graphs, self.check_progress, self.check_models):
                     try:
                         step(page, mode)
                     except Exception as e:  # noqa: BLE001

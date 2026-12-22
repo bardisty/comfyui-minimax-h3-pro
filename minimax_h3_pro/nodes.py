@@ -183,10 +183,12 @@ def _enforce_sound(fields, sound):
             notes.append("- sound is '%s', so the %s field was replaced with N/A; pick a sound setting that includes "
                          "it to keep it" % (sound, name))
     return out, notes
-# The prompts Claude already wrote, keyed by everything a prompt depends on, in memory and in
+
+
+# The prompts Claude or a local LLM already wrote, keyed by everything a prompt depends on, in memory and in
 # ComfyUI/user/minimax_h3_pro/prompts/ so that they outlast a restart. ComfyUI's own cache reruns a node when anything
 # upstream changes, such as the hi-res scale on Canvas & Timing, and is empty after a restart; either would pay Claude
-# again for the same prompt.
+# again, or load the local LLM again, for the same prompt.
 _PROMPTS = {}
 _PROMPTS_MAX = 32
 _PROMPT_FILES_MAX = 500
@@ -249,6 +251,65 @@ def _remember(key, fields, note):
         pass  # a prompt that can't be saved is still used for this run
 
 
+CLAUDE_REUSED = " (reused, Claude not called: same seed and inputs as an earlier run)"
+LOCAL_REUSED = " (reused, the LLM wasn't loaded: same seed and inputs as an earlier run)"
+
+
+def _is_link(value):
+    return isinstance(value, list) and len(value) == 2 and isinstance(value[0], str) and isinstance(value[1], int)
+
+
+def _local_writer(hidden):
+    """The LLM connected to llm as this run was queued, for the cache key of what it writes: its loader and every node
+    and setting before it, so another model never gets this one's prompts. None when llm isn't connected or the graph
+    isn't known; the prompt isn't kept then."""
+    graph = getattr(hidden, "prompt", None) or {}
+
+    def source(link):
+        node = graph[link[0]]
+        return node["class_type"], link[1], sorted((name, source(value) if _is_link(value) else value)
+                                                   for name, value in node["inputs"].items())
+
+    link = graph.get(str(getattr(hidden, "unique_id", "")), {}).get("inputs", {}).get("llm")
+    return repr(source(link)) if _is_link(link) else None
+
+
+def _incomplete_reply(node, reply, missing):
+    """The error for a local LLM's reply that isn't a whole prompt. Going on would render for minutes from text that
+    H3 can't use."""
+    start = " ".join((reply or "").split())
+    start = start[:200] + ("..." if len(start) > 200 else "")
+    return RuntimeError("%s: the local LLM's reply isn't a complete prompt (it has no %s). Run it again with a new seed, "
+                        "raise max_tokens, or use a stronger model. %s"
+                        % (node, ", ".join(missing), 'The reply starts: "%s"' % start if start else "The reply was empty."))
+
+
+def _spoken(description, lines):
+    """A local LLM's description with the user's lines in speech tags -> (description, report lines). Stops when none of
+    the dialogue would be spoken: such a prompt reads as finished, but the scene would render without a voice. One with
+    only some lines missing goes on, and its report names them."""
+    if not lines:
+        return description, []
+    description, tagged = context_ir.tag_speech(description, lines)
+    if "<d>" not in description:
+        if any(line["text"] in description for line in lines):
+            raise RuntimeError("Context-IR Prompt: the local LLM wrote your dialogue without H3's speech tags, so H3 may "
+                               "show it as text instead of speaking it. Start each line in dialogue with its language, "
+                               "such as [English], and the tags are added for you, or change seed and run it again.")
+        raise RuntimeError("Context-IR Prompt: the local LLM left out all of your dialogue, so nobody would speak. "
+                           "Change seed and run it again, or use a stronger model.")
+    return description, ["added the speech tags that the LLM left out of %d dialogue line%s" % (
+        tagged, "" if tagged == 1 else "s")] if tagged else []
+
+
+def _dialogue_advice(warnings, provider):
+    """What to do about lines that the writer left out or changed, after the warnings that name them."""
+    if not any(w.startswith("dialogue line ") for w in warnings):
+        return []
+    return ["to fix the dialogue, change seed for a new prompt%s, or paste this prompt into idea and correct it there"
+            % (" (Claude charges for it)" if provider == PROVIDERS[0] else "")]
+
+
 def _dialogue_note(lines):
     """How the dialogue rows were read: a colon early in a row makes the words before it the speaker."""
     rows = ["%d) %s\"%s\"" % (l["n"], (l["speaker"] + ": ") if l.get("speaker") else "",
@@ -256,14 +317,20 @@ def _dialogue_note(lines):
     return "dialogue read as: " + "  ".join(rows)
 
 
-def _as_written(warnings, enhance):
+def _as_written(warnings, finished):
     """For text used as written, a dialogue line missing from it wasn't lost: nothing writes dialogue in."""
-    why = ("dialogue is only written in when enhance is on" if not enhance
-           else "a finished prompt keeps its own lines")
-    return [w.replace(" is missing or reworded:", " isn't in your text (%s):" % why)
+    return [w.replace(" is missing or reworded:", " isn't in your text (dialogue is only written in when enhance is on):")
              .replace("; run it again with a new seed, or write them in",
-                      "; write them in" + ("" if enhance else ", or turn enhance on to have them written"))
+                      "; write them in" + ("" if finished else ", or turn enhance on to have them written"))
             for w in warnings]
+
+
+def _as_written_note(finished, dialogue, music, camera, motion):
+    """The report line for text used as written, naming the filled-in settings that only a writer reads."""
+    note = "used your finished prompt as written" if finished else "enhance is off: used your text as written"
+    unused = [name for name, filled in (("dialogue", dialogue.strip()), ("music", music.strip()),
+                                        ("camera", camera != "auto"), ("motion", motion != "auto")) if filled]
+    return note + (" (not used, since only a writer reads them: %s)" % ", ".join(unused) if unused else "")
 
 
 WRITER_OFF_TOOLTIP = ("Off: the prompt isn't written (no Claude call) and every node after this one is skipped, so a "
@@ -294,8 +361,8 @@ class H3ProContextIR(io.ComfyNode):
             hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo, io.Hidden.prompt],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
-                                placeholder="What happens, in your own words. A finished Context-IR prompt passes through "
-                                            "unchanged.",
+                                placeholder="What happens, in your own words. A finished Context-IR prompt is used as "
+                                            "written; of the settings below, only sound still applies.",
                                 tooltip="What happens, in your own words. A finished Context-IR prompt (one that already has "
                                         "the fields) is never rewritten, only given the correct alignment line and sound setting."),
                 io.Int.Input("width", default=1344, min=32, max=nodes.MAX_RESOLUTION, step=GRID, force_input=True,
@@ -324,7 +391,8 @@ class H3ProContextIR(io.ComfyNode):
                                        "Examples 01 through 06, 08 and 12 include prompts. Select a writer to change the scene."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b "
-                                      "(type: stable_diffusion). Only loaded when provider is local."),
+                                      "(type: stable_diffusion). Only loaded when provider is local and it hasn't "
+                                      "written this prompt yet."),
                 io.Audio.Input("example_audio", optional=True, lazy=True, advanced=True,
                                tooltip="Example 05 checks the trimmed recording against the included prompt locally. "
                                        "Neither Claude nor the local writer receives audio. For lip sync, connect the "
@@ -378,8 +446,8 @@ class H3ProContextIR(io.ComfyNode):
                              control_after_generate=io.ControlAfterGenerate.fixed,
                              tooltip="Change it for a different take. Claude has no seed, but a new value asks it again "
                                      "and pays for a new prompt. With the same seed, idea, settings, canvas, length and "
-                                     "images, the node reuses the prompt Claude already wrote (kept in ComfyUI/user/"
-                                     "minimax_h3_pro/prompts/), also after a restart."),
+                                     "images, the node reuses the prompt Claude or the local LLM already wrote (kept in "
+                                     "ComfyUI/user/minimax_h3_pro/prompts/), also after a restart."),
                 io.Float.Input("temperature", default=0.6, min=0.0, max=2.0, step=0.01,
                                tooltip="Local LLM only; 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=1400, min=256, max=8192, tooltip="Local LLM only."),
@@ -395,7 +463,7 @@ class H3ProContextIR(io.ComfyNode):
     @classmethod
     def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, idea="", llm=_UNSET, character_refs=None,
                           prompt_format="auto", enabled=True, example_audio=_UNSET, example_video=_UNSET,
-                          example_caption=_UNSET, example_swap=_UNSET, **kwargs):
+                          example_caption=_UNSET, example_swap=_UNSET, **inputs):
         if not enabled:
             return []
         # a finished prompt in either format needs no LLM: it passes through, or execute stops on the wrong format
@@ -406,7 +474,37 @@ class H3ProContextIR(io.ComfyNode):
             return [name for name, value in (("example_audio", example_audio), ("example_video", example_video),
                                              ("example_caption", example_caption), ("example_swap", example_swap))
                     if value is None]
-        return ["llm"] if provider == PROVIDERS[1] and llm is None else []
+        if provider != PROVIDERS[1] or llm is not None:
+            return []
+        # ComfyUI hands this method each reference as (image, slot name), and (None, name) when none is connected
+        slots = character_refs if isinstance(character_refs, dict) else {}
+        refs = {name: ref[0] if isinstance(ref, tuple) else ref for name, ref in slots.items()}
+        key = cls._local_key(idea=idea, refs=_ordered_refs(refs), prompt_format=prompt_format, **inputs)
+        return [] if key and _recall(key) else ["llm"]
+
+    @classmethod
+    def _local_key(cls, idea, refs, prompt_format, width=None, height=None, length=None, sound=None, music="",
+                   camera=None, motion=None, dialogue="", seed=0, temperature=0.0, max_tokens=0, first_frame=None,
+                   last_frame=None, reference_notes="", **_):
+        """The cache key of the prompt a local LLM writes: the LLM, the request it gets and its sampling settings. None
+        when the LLM isn't known (see _local_writer)."""
+        writer = _local_writer(getattr(cls, "hidden", None))
+        if writer is None:
+            return None
+        seconds, lines = length / FPS, context_ir.parse_dialogue(dialogue)
+        if refs or prompt_format == "ref2va":
+            from . import ref_ir
+            images = [first_frame, *refs]
+            request = (ref_ir.system_prompt(False),
+                       ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
+                                           camera, motion, lines))
+        else:
+            images = [first_frame, last_frame]
+            mode = context_ir.task_mode(first_frame is not None, last_frame is not None)
+            request = (context_ir.system_prompt(False),
+                       context_ir.user_message(idea, mode, seconds, length, width, height, sound, music, camera, motion,
+                                               lines, structured=False))
+        return _prompt_key("local", writer, request, seed, temperature, max_tokens, *images)
 
     @classmethod
     def execute(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
@@ -419,8 +517,13 @@ class H3ProContextIR(io.ComfyNode):
             return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), ui=ui.PreviewText(WRITER_OFF))
         ref_names = _ref_names(character_refs)
         refs = [character_refs[name] for name in ref_names]
+        finished = _finished(idea, False) or _finished(idea, True)
         # A pasted prompt or enhance off still uses the user's own text, regardless of the selected provider.
-        included = provider == example_prompt.PROVIDER and enhance and not (_finished(idea, False) or _finished(idea, True))
+        included = provider == example_prompt.PROVIDER and enhance and not finished
+        local_key = None
+        if provider == PROVIDERS[1] and enhance and not finished:
+            local_key = cls._local_key(idea, refs, prompt_format, width, height, length, sound, music, camera, motion,
+                                       dialogue, seed, temperature, max_tokens, first_frame, last_frame, reference_notes)
         if included:
             progress.say(cls, "checking the scene against the included prompt")
             prompt = example_prompt.read(first_frame, last_frame, ref_names, length, example_audio=example_audio,
@@ -431,7 +534,8 @@ class H3ProContextIR(io.ComfyNode):
         if refs or prompt_format == "ref2va":
             return cls._execute_ref(idea, width, height, length, provider, claude_model, claude_effort, sound, music,
                                     camera, motion, dialogue, enhance, seed, temperature, max_tokens, first_frame, llm,
-                                    refs, reference_notes, ref_names, last_frame is not None, prompt if included else None)
+                                    refs, reference_notes, ref_names, last_frame is not None, prompt if included else None,
+                                    local_key)
         mode = context_ir.task_mode(first_frame is not None, last_frame is not None)
         seconds = length / FPS
         lines = context_ir.parse_dialogue(dialogue)
@@ -441,16 +545,14 @@ class H3ProContextIR(io.ComfyNode):
                              "references are connected; connect them, or set prompt_format to ref2va")
         if not enhance and not idea.strip():
             raise ValueError("idea is empty: write the scene, or paste a finished prompt")
-        if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
+        if enhance and not finished and music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
             notes.append("- music is set, but sound is '%s', so it isn't used" % sound)
         if included:
             fields = context_ir.parse_fields(prompt)
             notes.append("Used the included example prompt. No API call or local LLM needed.")
-        elif _finished(idea, False) or not enhance:
+        elif finished or not enhance:
             fields = context_ir.parse_fields(idea)
-            notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
-                         "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
-                         "dialogue apply only when the LLM writes the prompt)")
+            notes.append(_as_written_note(finished, dialogue, music, camera, motion))
             if mode == "t2va" and (context_ir._ALIGN_RE.search(idea) or "Picture 1" in idea):
                 notes.append("- the prompt refers to Picture 1, but no frame is connected, so it runs as text-to-video "
                              "without its alignment line; connect the frame the video starts from to first_frame")
@@ -466,12 +568,11 @@ class H3ProContextIR(io.ComfyNode):
                        llm_claude.IR_SCHEMA,
                        [label for label, _ in cls._images(mode, first_frame, last_frame)]) if claude else None
             key = _prompt_key("base", request, idea, mode, length, width, height, sound, music, camera, motion, dialogue,
-                              seed, provider, claude_model if claude else (temperature, max_tokens),
-                              claude_effort, first_frame, last_frame)
-            cached = _recall(key) if claude else None
+                              seed, provider, claude_model, claude_effort, first_frame, last_frame) if claude else local_key
+            cached = _recall(key) if key else None
             if cached is not None:
                 fields, note = cached
-                notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
+                notes.append(note + (CLAUDE_REUSED if claude else LOCAL_REUSED))
             elif claude:
                 progress.say(cls, "writing the prompt with Claude")
                 fields, usage = cls._claude(request, mode, first_frame, last_frame, claude_model, claude_effort)
@@ -483,21 +584,25 @@ class H3ProContextIR(io.ComfyNode):
                 progress.say(cls, "writing the prompt with the local LLM")
                 text = cls._local(llm, idea, mode, seconds, length, width, height, sound, music, camera, motion, lines,
                                   first_frame, last_frame, seed, temperature, max_tokens)
+                missing = context_ir.missing_fields(text)
+                if missing:
+                    raise _incomplete_reply("Context-IR Prompt", text, missing)
                 fields = context_ir.parse_fields(text)
-                if not fields.get("integrated_multimodal_description") or "overall_soundscape" not in fields:
-                    notes.append("- the local LLM's output wasn't Context-IR; fell back to your text")
-                    fields = context_ir.parse_fields(idea)
-                else:
-                    notes.append("local LLM")
-        notes += _missing_sound(fields, sound, not enhance and not _finished(idea, False))
+                name = "integrated_multimodal_description"
+                fields[name], tagged = _spoken(fields[name], lines)
+                notes += ["local LLM"] + tagged
+                if key:
+                    _remember(key, fields, "local LLM")
+        notes += _missing_sound(fields, sound, not enhance and not finished)
         fields, changed = _enforce_sound(fields, sound)
         notes += changed
-        if lines and enhance and not _finished(idea, False):
+        if lines and enhance and not finished:
             notes.append(_dialogue_note(lines))
         prompt = context_ir.assemble(fields, mode, seconds)
-        warnings = context_ir.lint(prompt, mode, seconds, sound, lines)
-        if _finished(idea, False) or not enhance:
-            warnings = _as_written(warnings, enhance)
+        # a finished prompt has its own lines, so it isn't checked for the ones still in dialogue
+        warnings = context_ir.lint(prompt, mode, seconds, sound, None if finished else lines)
+        warnings = _as_written(warnings, finished) if finished or not enhance else \
+            warnings + _dialogue_advice(warnings, provider)
         report = "\n".join(["%s (%s), %.3f s, sound: %s" % (TASK_NAMES[mode], mode, seconds, sound)]
                            + notes + ["- " + w for w in warnings])
         return io.NodeOutput(prompt, report, ui=ui.PreviewText(report))
@@ -505,8 +610,9 @@ class H3ProContextIR(io.ComfyNode):
     @classmethod
     def _execute_ref(cls, idea, width, height, length, provider, claude_model, claude_effort, sound, music, camera, motion,
                      dialogue, enhance, seed, temperature, max_tokens, first_frame, llm, refs, reference_notes,
-                     ref_names=(), has_last=False, included_prompt=None):
+                     ref_names=(), has_last=False, included_prompt=None, local_key=None):
         from . import ref_ir
+        finished = _finished(idea, True)
         if first_frame is None:
             raise ValueError("the ref2va format needs first_frame connected (it becomes <Picture 1>)"
                              if refs else "prompt_format is ref2va, which needs first_frame connected (it becomes "
@@ -523,29 +629,26 @@ class H3ProContextIR(io.ComfyNode):
                                                              else "prompt_format is ref2va"))
         if not enhance and not idea.strip():
             raise ValueError("idea is empty: write the scene, or paste a finished prompt")
-        if music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
+        if enhance and not finished and music.strip() and not context_ir.SOUND_MODES[sound]["music"]:
             notes.append("- music is set, but sound is '%s', so it isn't used" % sound)
         if included_prompt is not None:
             fields = ref_ir.parse_fields(included_prompt)
             notes.append("Used the included example prompt. No API call or local LLM needed.")
-        elif _finished(idea, True) or not enhance:
+        elif finished or not enhance:
             fields = ref_ir.parse_fields(idea)
-            notes.append("used your text as written (camera, motion, music and dialogue apply only when the LLM writes "
-                         "the prompt)" if enhance else "enhance is off: used your text as written (camera, motion, music and "
-                         "dialogue apply only when the LLM writes the prompt)")
+            notes.append(_as_written_note(finished, dialogue, music, camera, motion))
         else:
             claude = provider == PROVIDERS[0]
             user = ref_ir.user_message(idea, seconds, length, width, height, len(refs), reference_notes, sound, music,
                                        camera, motion, lines)
-            system = ref_ir.system_prompt(True) if claude else None
+            system = ref_ir.system_prompt(claude)
             key = _prompt_key("ref", system, user, ref_ir.SCHEMA, [label for label, _ in images], idea, length,
-                              width, height, sound, music, camera, motion, dialogue, seed, provider,
-                              claude_model if claude else (temperature, max_tokens), claude_effort, reference_notes,
-                              first_frame, *refs)
-            cached = _recall(key) if claude else None
+                              width, height, sound, music, camera, motion, dialogue, seed, provider, claude_model,
+                              claude_effort, reference_notes, first_frame, *refs) if claude else local_key
+            cached = _recall(key) if key else None
             if cached is not None:
                 fields, note = cached
-                notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
+                notes.append(note + (CLAUDE_REUSED if claude else LOCAL_REUSED))
             elif claude:
                 from . import llm_claude
                 progress.say(cls, "writing the prompt with Claude")
@@ -566,23 +669,29 @@ class H3ProContextIR(io.ComfyNode):
                             if temperature > 0 else {"sampling_mode": "off"})
                 out = TextGenerateV2.execute(
                     clip=llm, prompt=user, max_length=max(max_tokens, 2000), sampling_mode=sampling, thinking=False,
-                    use_default_template=True, system_prompt=ref_ir.system_prompt(False),
+                    use_default_template=True, system_prompt=system,
                     images={"image%d" % (i + 1): img for i, (_, img) in enumerate(images)})
+                missing = ref_ir.missing_fields(out.args[0])
+                if missing:
+                    raise _incomplete_reply("Context-IR Prompt", out.args[0], missing)
                 fields = ref_ir.parse_fields(out.args[0])
-                notes.append("local LLM")
-        notes += _missing_sound(fields, sound, not enhance and not _finished(idea, True))
+                fields["detailed_description"], tagged = _spoken(fields["detailed_description"], lines)
+                notes += ["local LLM"] + tagged
+                if key:
+                    _remember(key, fields, "local LLM")
+        notes += _missing_sound(fields, sound, not enhance and not finished)
         fields, changed = _enforce_sound(fields, sound)
         notes += changed
-        if lines and enhance and not _finished(idea, True):
+        if lines and enhance and not finished:
             notes.append(_dialogue_note(lines))
         mapping = ["%s becomes <Picture %d>, because a slot before it is empty" % (name, i + 2)
                    for i, name in enumerate(ref_names) if name != "picture_%d" % (i + 2)]
         if has_last:
             notes.append("- last_frame is ignored: the ref2va format has no last frame")
         prompt = ref_ir.assemble(fields)
-        warnings = ref_ir.lint(prompt, seconds, len(refs), sound, lines)
-        if _finished(idea, True) or not enhance:
-            warnings = _as_written(warnings, enhance)
+        warnings = ref_ir.lint(prompt, seconds, len(refs), sound, None if finished else lines)
+        warnings = _as_written(warnings, finished) if finished or not enhance else \
+            warnings + _dialogue_advice(warnings, provider)
         report = "\n".join(["image + references to video (ref2va), first frame + %d reference%s, %.3f s, sound: %s"
                             % (len(refs), "" if len(refs) == 1 else "s", seconds, sound)]
                            + mapping + notes + ["- " + w for w in warnings])
@@ -687,6 +796,9 @@ def _with_masks(latent, video, audio, lock_z, freeze_audio):
     return out
 
 
+NO_DRIVE_VAE = "drive_audio needs the H3 audio VAE connected to audio_vae"
+
+
 class H3ProImageToVideo(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -729,16 +841,21 @@ class H3ProImageToVideo(io.ComfyNode):
         )
 
     @classmethod
+    def validate_inputs(cls, drive_audio=_UNSET, audio_vae=_UNSET):
+        """Called when Run is pressed. A connected input is None here, since nothing has run yet."""
+        return NO_DRIVE_VAE if drive_audio is None and audio_vae is _UNSET else True
+
+    @classmethod
     def execute(cls, clip, vae, prompt, width, height, length, lock_first_frame, first_frame_strength=0.999,
                 first_frame=None, last_frame=None, drive_audio=None, audio_vae=None) -> io.NodeOutput:
+        if drive_audio is not None and audio_vae is None:
+            raise ValueError(NO_DRIVE_VAE)
         cond, latent = MiniMaxH3ImageToVideo.execute(clip, vae, prompt, width, height, length,
                                                      first_frame=first_frame, last_frame=last_frame).args
         if abs(first_frame_strength - 0.999) > 1e-6:
             cond = node_helpers.conditioning_set_values(cond, {"minimax_visual_cond_noise_aug": first_frame_strength})
         video, audio = latent["samples"].tensors
         if drive_audio is not None:
-            if audio_vae is None:
-                raise ValueError("drive_audio needs the H3 audio VAE connected to audio_vae")
             audio = _encode_audio(audio_vae, drive_audio, audio.shape[-1]).to(audio)
         # the stock node already encoded the first frame as a one-frame causal latent, which is what the target's
         # first latent frame decodes to
@@ -1012,6 +1129,9 @@ PRESETS = {
 }
 
 
+NO_TURBO_LORA = "the '%s' preset needs a Turbo LoRA selected in turbo_lora"
+
+
 class H3ProSamplingPreset(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -1049,11 +1169,23 @@ class H3ProSamplingPreset(io.ComfyNode):
         )
 
     @classmethod
+    def validate_inputs(cls, preset, turbo_lora):
+        """Called when Run is pressed, because a hi-res pass's preset runs only after pass 1 has rendered. A connected
+        input is None here. ComfyUI leaves checking a list to the method that names its input."""
+        if preset is not None and preset not in PRESETS:
+            return "there is no preset named %r; pick one from the list" % preset
+        if turbo_lora not in (None, "none") and turbo_lora not in folder_paths.get_filename_list("loras"):
+            return "%s isn't in ComfyUI/models/loras; pick the file in turbo_lora" % turbo_lora
+        if turbo_lora == "none" and preset is not None and PRESETS[preset]["lora"]:
+            return NO_TURBO_LORA % preset
+        return True
+
+    @classmethod
     def execute(cls, model, preset, turbo_lora, lora_strength, steps, denoise=0.0, scheduler="simple") -> io.NodeOutput:
         p = PRESETS[preset]
         if p["lora"]:
             if turbo_lora == "none":
-                raise ValueError("The '%s' preset needs a Turbo LoRA selected in turbo_lora" % preset)
+                raise ValueError(NO_TURBO_LORA % preset)
             if lora_strength > 0:
                 model = nodes.LoraLoaderModelOnly().load_lora_model_only(model, turbo_lora, lora_strength)[0]
         model = MiniMaxH3SigmaShift.execute(model, *p["shift"]).args[0]

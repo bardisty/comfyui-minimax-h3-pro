@@ -114,7 +114,7 @@ class H3ProImagePrompt(io.ComfyNode):
                         "expander instructions (MiniMax-H3-Image-PE, downloaded on first use) run on Claude or a local "
                         "LLM, and picks the aspect ratio. Gives the canvas for a draft and for a hi-res pass at that "
                         "ratio. Connect caption to MiniMax H3 Image Conditioning.",
-            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo, io.Hidden.prompt],
             inputs=[
                 io.String.Input("idea", multiline=True, default="",
                                 placeholder="The picture, in your own words. Put text that must appear in the image in "
@@ -138,7 +138,8 @@ class H3ProImagePrompt(io.ComfyNode):
                                        "loaded when this is selected). Example 08 includes a caption for its 16:9 still."),
                 io.Clip.Input("llm", optional=True, lazy=True,
                               tooltip="An LLM from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b (type: "
-                                      "stable_diffusion). Only loaded when provider is local."),
+                                      "stable_diffusion). Only loaded when provider is local and it hasn't written "
+                                      "this caption yet."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
                                tooltip="Opus 5.6 writes the most accurate captions for a few cents each. Sonnet 5.6 comes "
                                        "next, ahead of Opus 5.5, at half the price. The report gives each caption's cost."),
@@ -150,8 +151,8 @@ class H3ProImagePrompt(io.ComfyNode):
                 io.Int.Input("seed", default=0, min=0, max=0xffffffffffffffff,
                              control_after_generate=io.ControlAfterGenerate.fixed,
                              tooltip="Change it for a different caption. With the same seed, idea and settings the node "
-                                     "reuses the caption Claude already wrote (kept in ComfyUI/user/minimax_h3_pro/"
-                                     "prompts/), also after a restart."),
+                                     "reuses the caption Claude or the local LLM already wrote (kept in ComfyUI/user/"
+                                     "minimax_h3_pro/prompts/), also after a restart."),
                 io.Float.Input("temperature", default=1.0, min=0.0, max=2.0, step=0.01,
                                tooltip="Local LLM only; MiniMax samples its expander at 1.0. 0 is greedy decoding."),
                 io.Int.Input("max_tokens", default=4096, min=512, max=16384, tooltip="Local LLM only."),
@@ -166,15 +167,30 @@ class H3ProImagePrompt(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, llm=_UNSET, **kwargs):
-        return ["llm"] if provider == PROVIDERS[1] and enhance and llm is None else []
+    def check_lazy_status(cls, provider=PROVIDERS[0], enhance=True, llm=_UNSET, **inputs):
+        if provider != PROVIDERS[1] or not enhance or llm is not None:
+            return []
+        from .nodes import _recall
+        key = cls._local_key(**inputs)
+        return [] if key and _recall(key) else ["llm"]
+
+    @classmethod
+    def _local_key(cls, idea="", aspect_ratio=AUTO, seed=0, temperature=0.0, max_tokens=0, **_):
+        """The cache key of the caption a local LLM writes, or None when the LLM isn't known (see _local_writer)."""
+        from .nodes import _local_writer, _prompt_key
+        writer = _local_writer(getattr(cls, "hidden", None))
+        if writer is None:
+            return None
+        # the expander's instructions go in by their commit, so looking a caption up never downloads them
+        return _prompt_key("h3image-local", writer, guides.IMAGE_PE_COMMIT, user_message("{}", idea, aspect_ratio), seed,
+                           temperature, max_tokens)
 
     @classmethod
     def execute(cls, idea, aspect_ratio, megapixels, hires_scale, provider, claude_model, claude_effort, enhance, seed,
                 temperature=1.0, max_tokens=4096, llm=None) -> io.NodeOutput:
         # first, so a failure before the first real stage shows as one, not as the last run's report
         progress.say(cls, "starting")
-        from .nodes import NO_LLM, _prompt_key, _recall, _remember
+        from .nodes import CLAUDE_REUSED, LOCAL_REUSED, NO_LLM, _prompt_key, _recall, _remember
         if not idea.strip():
             raise ValueError("idea is empty: describe the picture")
         notes = []
@@ -193,11 +209,12 @@ class H3ProImagePrompt(io.ComfyNode):
             request = (guides.load_image_pe("system"),
                        user_message(guides.load_image_pe("task"), idea, aspect_ratio)) if claude else None
             key = _prompt_key("h3image", guides.IMAGE_PE_COMMIT, SCHEMA, request, idea, aspect_ratio, seed, provider,
-                              claude_model if claude else (temperature, max_tokens), claude_effort)
-            cached = _recall(key) if claude else None
+                              claude_model, claude_effort) if claude else \
+                cls._local_key(idea, aspect_ratio, seed, temperature, max_tokens)
+            cached = _recall(key) if key else None
             if cached is not None:
                 fields, note = cached
-                notes.append(note + " (reused, Claude not called: same seed and inputs as an earlier run)")
+                notes.append(note + (CLAUDE_REUSED if claude else LOCAL_REUSED))
             elif claude:
                 progress.say(cls, "writing the caption with Claude")
                 fields, usage = cls._claude(request, aspect_ratio, claude_model, claude_effort)
@@ -213,6 +230,8 @@ class H3ProImagePrompt(io.ComfyNode):
                                        "answers with a JSON object). Run it again with a new seed, raise max_tokens, "
                                        "or use a stronger model")
                 notes.append("local LLM")
+                if key:
+                    _remember(key, fields, "local LLM")
             caption = fields["expanded_caption"].strip()
             ratio = fields.get("aspect_ratio")
             if aspect_ratio != AUTO:

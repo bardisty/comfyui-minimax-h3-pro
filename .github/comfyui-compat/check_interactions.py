@@ -94,7 +94,96 @@ def check_workflow_tabs(page, event):
         expect(first, "Report A", "ok")
     retry = dict(first, prompt_id=str(uuid.uuid4()))
     send(event, retry, text="Retrying A")
-    send("execution_error", retry, node_id=retry["node"], node_type="MiniMaxH3ProCanvas",
-         exception_message="Test failure", exception_type="ValueError", traceback=[], executed=[])
-    expect(retry, "Run failed.\nLast stage: Retrying A", "error")
+
+    def fail(tab, reason):
+        send("execution_error", tab, node_id=tab["node"], node_type="MiniMaxH3ProCanvas", exception_message=reason,
+             exception_type="ValueError", traceback=[], executed=[])
+
+    fail(retry, "Test failure\n")
+    expect(retry, "Run failed.\nTest failure\nLast stage: Retrying A", "error")
+    # the first stage says nothing the reason doesn't, and a node that has no stages says why it failed, too
+    retry = dict(first, prompt_id=str(uuid.uuid4()))
+    send(event, retry, text="starting")
+    fail(retry, "No models")
+    expect(retry, "Run failed.\nNo models", "error")
+    retry = dict(first, prompt_id=str(uuid.uuid4()))
+    fail(retry, "No stages")
+    expect(retry, "Run failed.\nNo stages", "error")
+    fail(second, "In the other tab")
+    expect(retry, "Run failed.\nNo stages", "error")
     page.keyboard.press("Escape")
+
+
+def check_model_subfolders(page):
+    """A model kept in a subfolder is selected as its workflow opens; anything unclear stays as it was saved."""
+    problem = page.evaluate("""async () => {
+      const spec = LiteGraph.registered_node_types.UNETLoader.nodeData.input.required.unet_name;
+      const list = Array.isArray(spec[0]) ? spec[0] : spec[1].options;
+      const original = [...list];
+      list.splice(0, list.length, "h3/kept.safetensors", "a/twice.safetensors", "b/twice.safetensors", "root.safetensors");
+      const cases = [["kept.safetensors", "h3/kept.safetensors"], ["other\\\\kept.safetensors", "h3/kept.safetensors"],
+        ["twice.safetensors", "twice.safetensors"], ["root.safetensors", "root.safetensors"],
+        ["old/root.safetensors", "root.safetensors"], ["gone.safetensors", "gone.safetensors"]];
+      const loader = (name, i) => ({id: i + 1, type: "UNETLoader", pos: [0, i * 120], size: [300, 82], flags: {}, order: i,
+        mode: 0, inputs: [], outputs: [{name: "MODEL", type: "MODEL", links: null}], properties: {},
+        widgets_values: [name, "default"]});
+      const canvas = {id: 99, type: "MiniMaxH3ProCanvas", pos: [400, 0], size: [300, 300], flags: {}, order: 9, mode: 0,
+        properties: {}};
+      const open = async (extra) => {
+        await app.loadGraphData({id: crypto.randomUUID(), last_node_id: 99, last_link_id: 0, links: [], groups: [],
+          version: 0.4, nodes: [...cases.map(([name], i) => loader(name, i)), ...extra]}, true, true, "models-" + extra.length);
+        return cases.map((_, i) => app.rootGraph.getNodeById(i + 1).widgets.find(w => w.name === "unet_name").value);
+      };
+      try {
+        const selected = await open([canvas]);
+        for (const [i, [saved, want]] of cases.entries()) {
+          if (selected[i] !== want) return `${saved} opened as ${selected[i]}, expected ${want}`;
+        }
+        const others = await open([]);
+        if (others.some((name, i) => name !== cases[i][0])) return "changed a workflow without a node of this pack";
+      } finally {
+        list.splice(0, list.length, ...original);
+      }
+    }""")
+    page.keyboard.press("Escape")
+    assert not problem, problem
+
+
+def check_local_loader(page, example):
+    """Example 03 ships with its local LLM bypassed. Choosing the local writer turns it on when its file is there."""
+    problem = page.evaluate("""async example => {
+      const file = "qwen3vl_8b_fp8_scaled.safetensors";
+      const spec = LiteGraph.registered_node_types.CLIPLoader.nodeData.input.required.clip_name;
+      const list = Array.isArray(spec[0]) ? spec[0] : spec[1].options;
+      const original = [...list];
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      try {
+        for (const installed of [false, true]) {
+          list.splice(0, list.length, ...original.filter(f => f !== file), ...(installed ? [file] : []));
+          await app.loadGraphData(structuredClone(example), true, true, "loader-" + installed);
+          const writer = app.rootGraph.nodes.find(n => n.type === "MiniMaxH3ProContextIR");
+          const loader = writer.getInputNode(writer.findInputSlot("llm"));
+          const provider = writer.widgets.find(w => w.name === "provider");
+          const says = (text, status) => writer._h3proStatus === status
+            && writer.widgets.find(w => w.name === "preview_text").value.includes(text);
+          if (loader.mode !== 4) return "the example's loader isn't bypassed";
+          provider.value = "local LLM (llm input)";
+          provider.callback?.(provider.value);
+          if (!installed) {
+            if (loader.mode !== 4) return "turned on a loader whose file is missing";
+            if (!says(file, "warn")) return "no warning about the missing local LLM";
+            continue;
+          }
+          if (loader.mode !== 0) return "the loader stayed bypassed";
+          if (!says("writes the prompt", "ok")) return "no ready message for the local LLM";
+          loader.mode = 4;  // as Ctrl+B does
+          window.dispatchEvent(new KeyboardEvent("keyup", {key: "b", ctrlKey: true}));
+          await frame();
+          if (!says("loader is off", "warn")) return "no warning after bypassing the loader";
+        }
+      } finally {
+        list.splice(0, list.length, ...original);
+      }
+    }""", example)
+    page.keyboard.press("Escape")
+    assert not problem, problem

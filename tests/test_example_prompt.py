@@ -275,12 +275,15 @@ def test_included_prompt_checks_the_recording_and_exact_trim(scene):
 
 
 @pytest.mark.parametrize("example, media", [("05", "example_audio"), ("06", "example_video"), ("08", "example_caption")])
-def test_only_the_included_prompt_requests_the_sample_media(scene, media):
+def test_only_the_included_prompt_requests_the_sample_media(scene, media, monkeypatch):
     lazy = nodes.H3ProContextIR.check_lazy_status
     args = scene | {media: None, "llm": None}
     assert lazy(**args) == [media]
     assert lazy(**dict(args, provider="claude")) == []
-    assert lazy(**dict(args, provider=nodes.PROVIDERS[1])) == ["llm"]
+    # the local writer may look its own prompt up first; it still asks for llm, never for the sample media
+    with monkeypatch.context() as local:
+        local.setattr(nodes.H3ProContextIR, "_local_key", lambda **inputs: None)
+        assert lazy(**dict(args, provider=nodes.PROVIDERS[1])) == ["llm"]
     assert lazy(**dict(args, enabled=False)) == []
     assert lazy(**dict(args, enhance=False)) == []
     prompt, _ = run(scene)

@@ -7,6 +7,8 @@ import comfy.utils
 from comfy_api.latest import io, ui
 
 CATEGORY = "MiniMax H3 Pro"
+NO_AUDIO_VAE = "audio needs the H3 audio VAE connected to audio_vae"
+_UNSET = object()  # an input that isn't connected
 
 
 FPS_TOOLTIP = ("The source video's frame rate (Get Video Components). H3 works at 24 fps, so any other rate stops "
@@ -78,10 +80,17 @@ class EncodeFramesAV(io.ComfyNode):
         )
 
     @classmethod
+    def validate_inputs(cls, audio=_UNSET, audio_vae=_UNSET):
+        """Called when Run is pressed. A connected input is None here, since nothing has run yet."""
+        return NO_AUDIO_VAE if audio is None and audio_vae is _UNSET else True
+
+    @classmethod
     def execute(cls, frames, vae, strength=None, audio=None, audio_vae=None, fps=None) -> io.NodeOutput:
         from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS, video_latent_t
         from .nodes import _encode_audio
         check_fps(fps)
+        if audio is not None and audio_vae is None:
+            raise ValueError(NO_AUDIO_VAE)
         orig = frames.shape[0]
         n = max(5, orig + (5 - orig) % 17)
         if n > orig:
@@ -91,8 +100,6 @@ class EncodeFramesAV(io.ComfyNode):
             raise ValueError("unexpected latent length %d for %d frames; is this the H3 video VAE?" % (z.shape[2], n))
         audio_t = round(n / 24 * AUDIO_LATENT_FPS)
         if audio is not None:
-            if audio_vae is None:
-                raise ValueError("audio needs the H3 audio VAE connected to audio_vae")
             aud = _encode_audio(audio_vae, audio, audio_t).float().to(z.device)
         elif audio_vae is not None:  # a zero latent isn't silence: encode silence for the frozen track
             silence = {"waveform": torch.zeros(1, 2, 0), "sample_rate": int(getattr(audio_vae, "audio_sample_rate", 32000))}
