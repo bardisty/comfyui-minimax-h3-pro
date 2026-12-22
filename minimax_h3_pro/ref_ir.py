@@ -68,9 +68,10 @@ def system_prompt(structured):
                         "REFERENCE 2: MiniMax's base prompt guide, for shots, camera, speakers and sound.\n\n" + guides[1]])
 
 
-def user_message(idea, seconds, frames, width, height, n_refs, notes, sound, music_hint, camera, motion, lines):
+def user_message(idea, seconds, frames, width, height, n_refs, notes, sound, music_hint, camera, motion, lines,
+                 structured=True):
     base = context_ir.user_message(idea, "i2va", seconds, frames, width, height, sound, music_hint, camera, motion, lines,
-                                   structured=True)
+                                   structured=True, copy_lines=not structured)
     # the base message describes an image-to-video task, so its task line is swapped for the reference layout
     body = _LENGTH_RE.sub("Length: detailed_description must be 350-550 words.", base.split("\n", 1)[1])
     refs = ", ".join("<Picture %d>" % (i + 2) for i in range(n_refs))
@@ -84,6 +85,8 @@ def user_message(idea, seconds, frames, width, height, n_refs, notes, sound, mus
     out = task + "\n" + body
     if notes.strip():
         out += "\nReference notes from the user (who is who): " + notes.strip()
+    if lines and not structured:
+        out += "\n" + context_ir.lines_to_copy(lines)
     return out
 
 

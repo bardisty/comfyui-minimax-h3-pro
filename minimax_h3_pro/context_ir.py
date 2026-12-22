@@ -145,12 +145,30 @@ def lint(prompt, mode, seconds, sound=None, lines=None):
 def dialogue_warnings(prompt, lines):
     """The user's lines that H3 wouldn't speak as given. It speaks what is inside <d>...</d>; plain quotes are how its
     prompts mark text that is visible in the picture."""
+    prompt = prompt.replace("’", "'")  # an LLM may curl a straight apostrophe
     spoken, warnings = " ".join(_SPOKEN_RE.findall(prompt)), []
     for line in lines or []:
-        if line["text"] not in spoken:
-            problem = "isn't marked as speech (<d>...</d>)" if line["text"] in prompt else "is missing or reworded"
+        text = line["text"].replace("’", "'")
+        if text not in spoken:
+            problem = "isn't marked as speech (<d>...</d>)" if text in prompt else "is missing or reworded"
             warnings.append("dialogue line %d %s: %s" % (line["n"], problem, line["text"][:60]))
+    at = 0
+    for line in [] if warnings else lines or []:
+        at = spoken.find(line["text"].replace("’", "'"), at)
+        if at < 0:
+            return ["dialogue lines are spoken in another order than yours"]
+        at += len(line["text"])
     return warnings
+
+
+def name_languages(lines):
+    """The user's lines for a local LLM, which can't be trusted to name a language itself. A line that doesn't is English
+    when it has one of the common words that only English has, and otherwise in the one language that the other lines are
+    in. A line that is still unclear keeps an empty language."""
+    named = [item["language"] or ("English" if _ENGLISH_RE.search(item["text"].replace("’", "'")) else "") for item in lines]
+    spoken = set(named) - {""}
+    other = spoken.pop() if len(spoken) == 1 else ""
+    return [dict(item, language=language or other) for item, language in zip(lines, named)]
 
 
 def tag_speech(description, lines):
@@ -160,9 +178,11 @@ def tag_speech(description, lines):
     for line in lines:
         if not line["language"] or line["text"] in " ".join(_SPOKEN_RE.findall(description)):
             continue
-        words = re.sub("['’]", "['’]", re.escape(line["text"]))  # an LLM may curl a straight apostrophe
+        # an LLM may curl a straight apostrophe, and end the quote with a comma or nothing where the line has a period
+        words = re.sub("['’]", "['’]", re.escape(line["text"].rstrip(".,"))) + "[.,]?"
         speech = "<d>[%s] %s</d>" % (line["language"], line["text"])
-        description, found = re.subn(r"[\"“]\s*(?:\[[^\]]*\]\s*)?%s\s*[\"”]" % words, lambda _: speech, description, count=1)
+        quoted = r"[\"“‘']\s*(?:\[[^\]]*\]\s*)?%s\s*[\"”’']" % words
+        description, found = re.subn(quoted, lambda _: speech, description, count=1)
         tagged += found
     return description, tagged
 
@@ -267,6 +287,14 @@ MOTION_MODES = {
 }
 
 
+# common words of spoken English that French, German, Spanish, Italian, Portuguese and Dutch don't have
+_ENGLISH_RE = re.compile(
+    r"\b(?:the|and|you|your|you're|you'll|this|that|that's|these|those|what|what's|with|have|haven't|it's|i'm|i'll|i've|i'd|"
+    r"we'll|we're|don't|doesn't|didn't|can't|won't|isn't|not|my|they|she|where|when|why|how|there|here|yes|hello|please|"
+    r"know|think|just|never|always|could|would|should|again|tonight|today|tomorrow|good|sorry|thank|thanks|"
+    r"were|from|about|right|okay)\b", re.IGNORECASE)
+
+
 def parse_dialogue(text):
     """Rows like 'girl: Look, it's melting!' or '[French] De tout mon amour.' -> [{n, speaker, language, text}].
     The words are kept verbatim; only wrapping quotes are removed."""
@@ -288,8 +316,26 @@ def parse_dialogue(text):
     return out
 
 
+def lines_to_copy(lines):
+    """The dialogue for a local LLM, ready to copy, after name_languages. It goes at the end of the request: a small
+    model follows what it read last, and with the scene there it often described the scene and left the lines out."""
+    rows = []
+    for item in lines:
+        speaker = item.get("speaker") or "a speaker of your choice"
+        if item.get("speaker") and speaker.lower().split()[0] not in ("the", "a", "an"):
+            speaker = "the " + speaker
+        rows.append("%s: <d>[%s] %s</d>" % (speaker[:1].upper() + speaker[1:], item["language"], item["text"]))
+    which = {1: "this line", 2: "both of these lines, in this order"}.get(
+        len(rows), "all %d of these lines, in this order" % len(rows))
+    return ("Dialogue: people speak in this video. The description must contain %s, copied exactly with the <d> tags, at "
+            "the moment it is spoken, with the speaker's ID and voice outside the tags. H3 speaks only the words inside the "
+            "tags, so write them out instead of saying that someone speaks.\n%s" % (which, "\n".join(rows)))
+
+
 def user_message(idea, mode, seconds, frames, width, height, sound="auto", music_hint="", camera="auto",
-                 motion="auto", lines=None, structured=False):
+                 motion="auto", lines=None, structured=False, copy_lines=None):
+    """The request for one scene. structured is for Claude. copy_lines is for a local LLM and leaves the dialogue to the
+    end, as lines_to_copy; ref_ir, which adds more after this, passes it and ends with the lines itself."""
     line = alignment_line(mode, seconds, shot=1)
     task = {
         "t2va": "text-to-video (no keyframes)",
@@ -313,7 +359,7 @@ def user_message(idea, mode, seconds, frames, width, height, sound="auto", music
                  "Camera: %s (already decided; write it as type + amplitude + speed)." % camera)
     if MOTION_MODES.get(motion):
         parts.append("Motion: " + MOTION_MODES[motion])
-    if lines:
+    if lines and structured and not copy_lines:
         rows = []
         for item in lines:
             speaker = item.get("speaker")
@@ -326,9 +372,11 @@ def user_message(idea, mode, seconds, frames, width, height, sound="auto", music
             rows.append('Line %d: "%s" (%s, language tag: %s)' % (item["n"], item["text"], who, lang))
         parts.append("Dialogue: these lines are spoken, in this order, each exactly as written inside "
                      "<d>[Language] ...</d>, with the speaker's ID and voice outside the tags:\n" + "\n".join(rows))
-    else:
+    elif not lines:
         parts.append("Dialogue: nobody speaks words (laughing, sighing and other non-verbal sounds are fine).")
     parts.append("User idea: " + (idea.strip() or "Bring the image to life with natural motion that fits the scene."))
+    if lines and not structured:
+        parts.append(lines_to_copy(lines))
     return "\n".join(parts)
 
 
