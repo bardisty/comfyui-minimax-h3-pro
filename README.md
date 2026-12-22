@@ -98,7 +98,7 @@ Whether a clip fits in memory also depends on its size, duration and the models 
 | --- | --- | --- |
 | Included or finished prompt, the default in **all 12 examples** | Nothing | None |
 | [Local vision model](#local-prompt-writing) | Nothing | None. The optional 8B model adds 10.59 GB. |
-| [Claude](#claude) for a new prompt | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs. Costs vary. |
+| [Claude](#claude) for a new prompt | Scene text and any relevant keyframes, references or contact sheets go to Anthropic | About $0.07 to write the prompt for 01 and $0.25 for 07 in the sample runs on Claude Opus 5.5. Sonnet 5.6, the default, costs half as much per token. Costs vary. |
 
 For private footage, use finished prompts or set **every** writer to local before queueing. In 08 and 12, check both `provider` menus. To work offline, download the models first and check which [prompt guides](#prompt-guides-and-caching) you need.
 
@@ -426,7 +426,7 @@ You can skip this section for all 12 examples as supplied. To write a new prompt
 
 ### Claude
 
-New prompt nodes default to Claude Sonnet 5.6. The example workflows open with their included prompts and are set to Claude Opus 5.5 if you switch `provider` to Claude. [Review what gets sent](#privacy-and-cost) before queueing with Claude. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
+New prompt nodes default to Claude Sonnet 5.6. The example workflows open with their included prompts, and use the same model if you switch `provider` to Claude. [Review what gets sent](#privacy-and-cost) before queueing with Claude. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
 
 1. `ComfyUI/user/anthropic_api_key.txt` (read only by ComfyUI, handy if you want a dedicated key separate from your shell).
 2. The `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` environment variable. ComfyUI only sees variables set before it starts, so restart ComfyUI after adding one.
