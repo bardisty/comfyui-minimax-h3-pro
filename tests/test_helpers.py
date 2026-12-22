@@ -759,8 +759,8 @@ def test_fast_sampling_summary_reports_the_real_reason(monkeypatch):
         set_env(cuda_ver, None, cap)
         s_old = accelerate._node_summary(cuda_model, "auto")
         assert s_old == ("auto: fast blocks\n- INT8 attention and Sol-Attn can't run on this GPU: they need an NVIDIA "
-                         "GTX 16 or RTX 20-series or newer, or an AMD Radeon RX 7000-series or newer under ROCm, and "
-                         "ComfyUI's comfy_kitchen package; only the fast blocks run")
+                         "GTX 16 or RTX 20-series or newer, or an AMD Radeon RX 7000-series or newer under ROCm; "
+                         "only the fast blocks run")
         assert "cu130" not in s_old and "CUDA 13" not in s_old
 
     # 3. RTX on cu130 with kernels missing for another reason: generic message (+ unavailable_reason), no GPU blame
@@ -784,6 +784,9 @@ def test_fast_sampling_summary_reports_the_real_reason(monkeypatch):
     monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(
         backends=lambda: (_ for _ in ()).throw(RuntimeError("boom"))
     ))
+    assert accelerate._node_summary(cuda_model, "auto") == s_generic
+    # and never advise an update when the GPU is unknown: it could be one that CUDA 13 dropped
+    monkeypatch.setattr(torch.version, "cuda", "12.6", raising=False)
     assert accelerate._node_summary(cuda_model, "auto") == s_generic
 
     # 4. AMD ROCm (cuda is None, hip is set): never mention CUDA 13; read hip's reason, not cuda's
@@ -849,7 +852,7 @@ def test_fast_sampling_summary_reports_the_real_reason(monkeypatch):
 
     _sparse_module(monkeypatch, _PatchChangedInit)
     assert accelerate._node_summary(cuda_model, "auto") == (
-        "auto: fast (INT8)\n- Sol-Attn unavailable on this setup; running dense INT8"
+        "auto: fast (INT8)\n- Sol-Attn is unavailable on this setup; running dense INT8"
     )
 
     # 8. Everything working: no warning lines

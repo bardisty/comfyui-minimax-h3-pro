@@ -456,7 +456,7 @@ Prompts and captions from Claude and local models are kept in `ComfyUI/user/mini
 
 ### Is Fast Sampling working?
 
-Read the report on **Fast Sampling** after running. On H3 video with `auto`, `INT8 + Sol-Attn` means both optimizations are available. `INT8` alone is expected for H3-Image or `dense int8`. If you see only `fast blocks`, read the reason on the node: on a supported NVIDIA GPU, an older PyTorch build (before cu130) is a common cause, alongside [GPU support](#gpu-support), ComfyUI's `comfy_kitchen` package or another node selecting an attention backend. [Example 09](#09-race-stock-h3-against-h3-pro) measures your own speedup.
+Read the report on **Fast Sampling** after running. On H3 video with `auto`, `INT8 + Sol-Attn` means both optimizations are available. `INT8` alone is expected for H3-Image or `dense int8`. When something is missing, the node says why, such as a PyTorch build older than cu130, a ComfyUI older than 0.47 or a GPU that isn't [supported](#gpu-support). `upstream attention kept` means that another node already chose the attention backend. [Example 09](#09-race-stock-h3-against-h3-pro) measures your own speedup.
 
 ### Restore a sample
 

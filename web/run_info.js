@@ -41,7 +41,7 @@ const STATUS_STYLES = {
 const ERROR_RE =
   /^- (?:dialogue line \d+ (?:is missing or reworded|isn't in your text|isn't marked as speech)|missing field\(s\)|(?:#\d+\s+)?(?:missing|empty) section\(s\)|fields out of order|\[Shot [^\]]+\] cut time)|identity vs photo:\s*(?:no face found|-\d+\.\d+|0\.[0-3]\d\d)\b/im;
 const WARN_RE =
-  /^- |^WARNING:|below H3's trained range|isn't in the Context-IR format|runs below the hi-res|lock_first_frame is on after a ref2va|turbo_lora (?:is set, but|is a 768p LoRA, but|isn't a 768p LoRA)|denoise 1\.0 redraws|reference generation is off|all three views are off|hi-res pass is off|writing is off|off \(stock\)|not a MiniMax H3 model|Sol-Attn unavailable|identity vs photo:\s*0\.[45]\d\d\b/im;
+  /^- |^WARNING:|below H3's trained range|isn't in the Context-IR format|runs below the hi-res|lock_first_frame is on after a ref2va|turbo_lora (?:is set, but|is a 768p LoRA, but|isn't a 768p LoRA)|denoise 1\.0 redraws|reference generation is off|all three views are off|hi-res pass is off|writing is off|off \(stock\)|not a MiniMax H3 model|identity vs photo:\s*0\.[45]\d\d\b/im;
 
 function classifyStatus(text) {
   if (!text || !text.trim()) return null;

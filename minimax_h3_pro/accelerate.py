@@ -1120,144 +1120,45 @@ def describe_acceleration(model, mode="auto", enable_sparse=True):
     return ", fast blocks"
 
 
-def _is_rocm():
+def _gpu_has_kernels(ck, device):
+    """Whether comfy_kitchen has INT8 and Sol-Attn kernels for this GPU, or None when there is no telling."""
     try:
-        return bool(getattr(getattr(torch, "version", None), "hip", None))
+        if getattr(torch.version, "hip", None):
+            hip = ck.backends.hip  # loaded by comfy_kitchen under ROCm; the kernels need matrix cores (WMMA)
+            return bool(hip.has_wmma()) if hip.is_available() else None
+        return torch.cuda.get_device_capability(device) >= (7, 5)
     except Exception:
-        return False
-
-
-def _torch_cuda_version():
-    """`(parts, text)` from `torch.version.cuda` on NVIDIA CUDA builds, or `(None, None)`."""
-    if _is_rocm():
-        return None, None
-    try:
-        raw = getattr(getattr(torch, "version", None), "cuda", None)
-        if not raw:
-            return None, None
-        text = str(raw).strip()
-        parts = tuple(int(p) for p in text.split("."))
-        return (parts, text) if parts else (None, None)
-    except Exception:
-        return None, None
-
-
-def _cuda_capability(load_device):
-    """`(major, minor)` compute capability for an NVIDIA CUDA device, or None on ROCm or if unreadable."""
-    if _is_rocm():
         return None
-    try:
-        cuda = getattr(torch, "cuda", None)
-        if cuda is None or not cuda.is_available():
-            return None
-        cap = cuda.get_device_capability(load_device)
-        if isinstance(cap, (tuple, list)) and len(cap) >= 2:
-            return (int(cap[0]), int(cap[1]))
-    except Exception:
-        pass
-    return None
 
 
-def _backend_unavailable_reason(ck, backend):
-    """Reason `comfy_kitchen`'s registry gives for `backend` being unavailable or disabled, or None."""
+def _missing_kernels(device, what, runs):
+    """The report line for kernels that aren't running on a CUDA or ROCm device: the cause, what fixes it and what
+    `runs` instead."""
+    ck = _kitchen()
+    need, are, they = ("need", "are", "they need") if " and " in what else ("needs", "is", "it needs")
     if ck is None:
-        return None
-    try:
-        list_fn = getattr(ck, "list_backends", None)
-        if not callable(list_fn):
-            reg = getattr(ck, "registry", None)
-            list_fn = getattr(reg, "list_backends", None) if reg is not None else None
-        if not callable(list_fn):
-            return None
-        backends = list_fn()
-        info = backends.get(backend) if isinstance(backends, dict) else None
-        if not isinstance(info, dict):
-            return None
-        reason = info.get("unavailable_reason")
-        if isinstance(reason, str):
-            clean = " ".join(reason.split())
-            if clean:
-                return clean
-        if info.get("disabled") is True:
-            return "the %s backend is disabled in comfy_kitchen" % backend
-    except Exception:
-        return None
-    return None
-
-
-def _is_amd_without_matrix_cores(ck):
-    """True when `comfy_kitchen`'s HIP backend is active on an AMD GPU without matrix cores (e.g. RDNA2)."""
-    if not _is_rocm() or ck is None or _backend_unavailable_reason(ck, "hip") is not None:
-        return False
-    try:
-        # Read the already-loaded hip module instead of importing it, which would load the ROCm runtime.
-        hip = getattr(getattr(ck, "backends", None), "hip", None)
-        if hip is None:
-            return False
-        avail = getattr(hip, "is_available", None)
-        wmma = getattr(hip, "has_wmma", None)
-        return callable(avail) and callable(wmma) and avail() is True and wmma() is False
-    except Exception:
-        return False
-
-
-def _comfyui_lacks_sol_attn_chunked():
-    """True on ComfyUI 0.45-0.46, where SparseAttnPatch has no `sol_attn_chunked` method (added in 0.47)."""
-    try:
-        from comfy_extras.nodes_sparse_attention import SparseAttnPatch
-    except Exception:
-        return False
-    return SparseAttnPatch is not None and not hasattr(SparseAttnPatch, "sol_attn_chunked")
-
-
-def _fast_blocks_reason(ck, load_device, kernels, both):
-    """Warning line explaining why INT8 attention (and Sol-Attn) didn't run on a CUDA/ROCm device."""
-    if ck is None:
-        return ("- %s %s ComfyUI's comfy_kitchen package, which isn't installed or failed to import; only the fast "
-                "blocks run" % (kernels, "need" if both else "needs"))
-    rocm = _is_rocm()
-    cap = _cuda_capability(load_device)
-    # Check GPU capability before PyTorch's CUDA version: CUDA 13 dropped Maxwell, Pascal (GTX 10-series) and
-    # Volta, so telling those owners to install cu130 would break their ComfyUI.
-    if (cap is not None and cap < (7, 5)) or _is_amd_without_matrix_cores(ck):
+        return "- %s %s ComfyUI's comfy_kitchen package, which isn't installed or failed to import; %s" % (what, need, runs)
+    supported = _gpu_has_kernels(ck, device)
+    # The GPU before PyTorch: builds for CUDA 13 dropped the GTX 10 series and older, so an update would leave their
+    # owners without a working ComfyUI. That advice is only for a GPU known to be new enough.
+    if supported is False:
         return ("- %s can't run on this GPU: %s an NVIDIA GTX 16 or RTX 20-series or newer, or an AMD Radeon "
-                "RX 7000-series or newer under ROCm, and ComfyUI's comfy_kitchen package; only the fast blocks "
-                "run" % (kernels, "they need" if both else "it needs"))
-    cuda_ver, cuda_text = _torch_cuda_version()
-    if not rocm and cap is not None and cap >= (7, 5) and cuda_ver is not None and cuda_ver < (13,):
-        return ("- %s %s CUDA 13 or newer, but PyTorch is built for CUDA %s; update PyTorch to a cu130 or newer "
-                "build (only the fast blocks run)" % (kernels, "need" if both else "needs", cuda_text))
-    reason = _backend_unavailable_reason(ck, "hip" if rocm else "cuda")
-    if reason:
-        return "- %s %s unavailable on this setup (%s); only the fast blocks run" % (
-            kernels, "are" if both else "is", reason,
-        )
-    return "- %s %s unavailable on this setup; only the fast blocks run" % (kernels, "are" if both else "is")
-
-
-def _sol_attn_reason(ck, load_device, has_int8):
-    """Warning line explaining why Sol-Attn didn't run in `auto` on H3 video."""
-    tail = "; running dense INT8" if has_int8 else ""
-    paren_tail = " (running dense INT8)" if has_int8 else ""
-    if ck is None:
-        return "- Sol-Attn needs ComfyUI's comfy_kitchen package, which isn't installed or failed to import" + tail
-    rocm = _is_rocm()
-    is_cuda = getattr(load_device, "type", None) == "cuda"
-    if is_cuda:
-        cap = _cuda_capability(load_device)
-        if (cap is not None and cap < (7, 5)) or _is_amd_without_matrix_cores(ck):
-            return ("- Sol-Attn can't run on this GPU: it needs an NVIDIA GTX 16 or RTX 20-series or newer, or an "
-                    "AMD Radeon RX 7000-series or newer under ROCm" + tail)
-        cuda_ver, cuda_text = _torch_cuda_version()
-        if not rocm and cap is not None and cap >= (7, 5) and cuda_ver is not None and cuda_ver < (13,):
-            return ("- Sol-Attn needs CUDA 13 or newer, but PyTorch is built for CUDA %s; update PyTorch to a "
-                    "cu130 or newer build%s" % (cuda_text, paren_tail))
-    if _comfyui_lacks_sol_attn_chunked():
-        return "- Sol-Attn needs ComfyUI 0.47 or newer" + tail
-    reason = _backend_unavailable_reason(ck, "hip" if rocm else "cuda") if is_cuda else None
-    if reason:
-        return "- Sol-Attn unavailable on this setup (%s)%s" % (reason, tail)
-    return "- Sol-Attn unavailable on this setup" + tail
+                "RX 7000-series or newer under ROCm; %s" % (what, they, runs))
+    cuda = str(getattr(torch.version, "cuda", None) or "")
+    if supported and cuda and int(cuda.split(".")[0]) < 13:  # ComfyUI turns its CUDA kernels off there
+        return ("- %s %s CUDA 13 or newer, but PyTorch is built for CUDA %s; update PyTorch to a cu130 or newer build "
+                "(%s)" % (what, need, cuda, runs))
+    reason = None
+    try:
+        if what == "Sol-Attn":
+            from comfy_extras.nodes_sparse_attention import SparseAttnPatch
+            if not hasattr(SparseAttnPatch, "sol_attn_chunked"):
+                return "- Sol-Attn needs ComfyUI 0.47 or newer; %s" % runs
+        reason = ck.list_backends()["hip" if getattr(torch.version, "hip", None) else "cuda"]["unavailable_reason"]
+    except Exception:  # another ComfyUI or comfy_kitchen: say less rather than fail
+        pass
+    detail = " (%s)" % " ".join(reason.split()) if reason else ""
+    return "- %s %s unavailable on this setup%s; %s" % (what, are, detail, runs)
 
 
 def _node_summary(base_model, mode, prev_info=None):
@@ -1278,10 +1179,10 @@ def _node_summary(base_model, mode, prev_info=None):
     if device not in (None, "cuda") and desc == "fast blocks":
         return line + ("\n- %s %s an NVIDIA GPU (CUDA) or an AMD GPU with ROCm; on %s only the fast blocks run, a "
                        "smaller speedup that hasn't been measured there" % (kernels, "need" if both else "needs", device))
-    if device == "cuda" and desc == "fast blocks":
-        return line + "\n" + _fast_blocks_reason(_kitchen(), load_device, kernels, both)
+    if desc == "fast blocks":
+        return line + "\n" + _missing_kernels(load_device, kernels, "only the fast blocks run")
     if both and "Sol-Attn" not in desc:
-        return line + "\n" + _sol_attn_reason(_kitchen(), load_device, "INT8" in desc)
+        return line + "\n" + _missing_kernels(load_device, "Sol-Attn", "running dense INT8")
     return line
 
 
