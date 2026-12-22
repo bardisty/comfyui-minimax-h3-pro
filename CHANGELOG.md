@@ -2,6 +2,33 @@
 
 What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-minimax-h3-pro/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.8.2 are only on that page.
 
+## 0.12.0: Faster hi-res and Remake retries, clips at any frame rate and a dependable local writer
+
+Changing the hi-res size no longer renders pass 1 again, long Remake shots can be checked and fixed one window at a time, and clips at any frame rate now work. The local prompt writer saves prompts to disk and retries when dialogue is missing. Open the examples again from Templates to get the new nodes. Saved workflows still load and run, but type any Remake re-roll into window_seeds again.
+
+### Before you update
+
+- **Open the examples again from Templates** to get the new nodes. Older copies keep working, but changing `hires_scale` in them still renders pass 1 again.
+- **Re-enter saved Remake re-rolls.** On **Remake Chunked Sampler**, `window_seeds` replaces `rerender_window` and `rerender_seed`, and saved re-rolls aren't carried over. If window 2 used seed 900, type `2:900`. If you run a workflow with this node through the API, export it again.
+- **Expect some runs to stop earlier.** Runs now stop if the local writer returns an incomplete prompt or leaves out all of your dialogue. Before, they rendered anyway. The local writer also asks you to add the language, such as `[French]`, when it can't tell which one a dialogue line is in. A hi-res Turbo preset without its LoRA stops when you press Run instead of after pass 1.
+
+### New
+
+- **Hi-Res Size** sets the size of the second pass separately from pass 1, so changing `hires_scale` reruns only the hi-res pass. Examples 01, 02, 04, 05, 06, 08 and 10 use it.
+- **Video to 24 fps** goes after **Load Video** and converts clips from other frame rates, including phone clips whose frame rate changes as they play. Picture and sound stay in sync. Examples 06, 07, 10 and 11 use it.
+- **Remake Chunked Sampler** lets you give individual windows their own seeds in `window_seeds`, such as `2:900, 3:901`. Set `windows_to_render` to 1 to check the look before rendering the rest. It picks the swap or edit schedule from the prompt, so `sampler` and `sigmas` are optional. While it renders, it shows any warnings and about how much time is left.
+- **Local prompt writer** turns its loader on automatically when you choose `local LLM (llm input)`. It saves prompts to disk, so a rerun or restart reuses them without loading the model again.
+- **Context-IR Prompt**, **H3-Image Prompt** and **Remake Prompt** now include Claude Opus 5.6 and Sonnet 5.6. New nodes default to Sonnet 5.6. Saved workflows keep their model, and cached prompts aren't charged again.
+- **Models in subfolders** are matched by file name when you open a workflow, so ComfyUI stops offering to download files you already have.
+- **Examples** list the output file names in the **Parameters** tab. To check a prompt before rendering, select the green **Prompt** node and press its play button.
+
+### Fixed
+
+- **Context-IR Prompt** tries up to three times with a local LLM when dialogue is missing or out of order, and adds H3's speech tags when the model leaves them out. It also warns when dialogue is too long for the clip, and no longer reports missing lines for a finished prompt you paste in.
+- **Run reports** now show why a node failed right on the node itself.
+- **Fast Sampling** gives the real reason when it can't run at full speed, such as a PyTorch build older than cu130, instead of blaming the GPU.
+- **Claude prompt writers** show only the API's message when a request fails, and read replies correctly when a fallback Claude model takes over.
+
 ## 0.11.0: Safer Fast Sampling, Remake under --gpu-only and ComfyUI 0.45 or newer
 
 This update fixes garbled Fast Sampling video on low-VRAM setups, a Remake Chunked Sampler crash under --gpu-only, and smaller issues from a full review of the pack. The pack now needs ComfyUI 0.45.0 or newer and logs a warning at startup on older versions. Saved workflows load and run as before.
