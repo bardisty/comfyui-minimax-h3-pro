@@ -20,11 +20,11 @@ pip install -r requirements.txt
 
 The pack needs Python 3.10 or newer and ComfyUI 0.45.0 or newer (`requires-comfyui` in `pyproject.toml`). If you use a ComfyUI internal that a newer release added, raise both the floor there and `MIN_COMFYUI` in `minimax_h3_pro/nodes.py`. Beyond ComfyUI itself, `requirements.txt` only adds `anthropic>=0.120.0`.
 
-You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. On Python 3.10, the release-note tests use `tomli` to read the project version.
+You don't need a ComfyUI install to run the unit tests. `tests/conftest.py` stubs the ComfyUI modules the nodes import. `tests/test_llm_claude.py` runs the real `anthropic` SDK against a local server, so it needs no key and spends no credit; without the SDK, pytest skips it. On Python 3.10, the release-note tests use `tomli` to read the project version.
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install numpy pillow pytest ruff "tomli; python_version < '3.11'"
+python -m pip install -r requirements.txt numpy pillow pytest ruff "tomli; python_version < '3.11'"
 ```
 
 Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.*`, and `tools/` are in `.gitignore`, and the Claude nodes read keys from `ComfyUI/user/anthropic_api_key.txt` or `ANTHROPIC_API_KEY`.
@@ -41,7 +41,7 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 ## Running checks
 
-On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 and 3.13 alongside the validation steps on Python 3.12. The required `checks` job waits for all three to pass.
+On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 (with the oldest `anthropic` SDK that `requirements.txt` allows) and 3.13 (with the newest) alongside the validation steps on Python 3.12. The required `checks` job waits for all three to pass.
 
 ```bash
 python -m compileall -q __init__.py minimax_h3_pro tests
@@ -88,7 +88,15 @@ This pack publishes to the Comfy Registry, which runs an automated static securi
 
 ### Speed patches
 
-Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untouched so users always have a stock baseline when troubleshooting. If an upstream node already set a custom attention backend, leave it alone. For performance pull requests, include before-and-after timings with your GPU model, workflow, and steady time per step after step 1 (step 1 includes moving the model onto the GPU).
+Changes in `minimax_h3_pro/accelerate.py` must leave `speed="off (stock)"` untouched so users always have a stock baseline when troubleshooting. If an upstream node already set a custom attention backend, leave it alone. [`check_fast_sampling.py`](.github/comfyui-compat/check_fast_sampling.py) samples a tiny random H3 model through a real ComfyUI and fails when Fast Sampling's predictions differ from stock's, or when one of its fast paths silently falls back. The compatibility job runs it on the CPU. If you change `accelerate.py`, and before a release, also run it on a GPU, where INT8 attention, Sol-Attn and the fused kernels run. The second command offloads every weight through a single stream, the setup most likely to corrupt weights kept loaded across chunks:
+
+```bash
+# with the Python your ComfyUI uses
+python .github/comfyui-compat/check_fast_sampling.py --comfyui PATH/TO/ComfyUI --pack-dir . --device cuda
+python .github/comfyui-compat/check_fast_sampling.py --comfyui PATH/TO/ComfyUI --pack-dir . --device cuda --novram --async-offload 1
+```
+
+For performance pull requests, include before-and-after timings with your GPU model, workflow, and steady time per step after step 1 (step 1 includes moving the model onto the GPU).
 
 ### Example workflows
 
