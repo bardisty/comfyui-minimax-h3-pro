@@ -3,7 +3,7 @@
 // the first time a node has text, so fresh nodes stay compact, and its text is never saved in the workflow.
 // Also tints the readout by outcome (green / amber / red) and labels multiline inputs on classic canvas. While a
 // long node runs, the same box shows the stage it is on (sent by minimax_h3_pro/progress.py) until its report arrives,
-// or until the run is stopped or fails, when it says so above the last stage.
+// or until the run is stopped or fails, when it says so above the last stage. The node that failed says why.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -11,6 +11,7 @@ import { api } from "../../scripts/api.js";
 // Only route progress to types that registered this pack's report handlers.
 const reportTypes = new Set();
 const PROGRESS_EVENT = "minimax_h3_pro.progress"; // progress.EVENT in minimax_h3_pro/progress.py
+const FIRST_STAGE = "starting"; // what a long node says before its first real stage
 const LINE_HEIGHT = 15; // px per line of preview text at zoom 1
 const PADDING = 28; // the text box's padding and its margin inside the preview, top and bottom together
 const MAX_HEIGHT = 24 * LINE_HEIGHT + PADDING; // taller text scrolls inside the preview, with a visible scrollbar
@@ -239,7 +240,24 @@ const ENDED = {
 function showEnded(node, stage) {
   if (stage.report) return showText(node, stage.report);
   const [head, status] = ENDED[stage.ended];
-  showText(node, { text: [`${head}\nLast stage: ${stage.text}`] }, status);
+  const lines = [head];
+  if (stage.reason) lines.push(stage.reason);
+  if (stage.text && stage.text !== FIRST_STAGE) lines.push(`Last stage: ${stage.text}`);
+  showText(node, { text: [lines.join("\n")] }, status);
+}
+
+// ComfyUI shows an error's text only in its Errors panel, which starts closed. Keep it for the node that failed, also
+// for one that has no stages, so that endStages shows it there now or when the node's tab opens again.
+function keepReason({ node_id: id, node_type: type, exception_message: message, prompt_id: promptId,
+  workflow_id: workflow } = {}) {
+  const reason = String(message ?? "").trim();
+  if (id == null || !reason || !reportTypes.has(type)) return;
+  const workflowId = workflow || app.rootGraph?.id;
+  const nodeId = String(id);
+  const key = stageKey(workflowId, nodeId);
+  const stage = staged.get(key);
+  const text = stage && !stage.ended && stage.promptId === promptId ? stage.text : null;
+  staged.set(key, { workflowId, nodeId, text, promptId, reason });
 }
 
 // ComfyUI keeps a tab's nodes, text and all, while another tab is open, but hands a node its report only while its
@@ -293,7 +311,10 @@ app.registerExtension({
     api.addEventListener(PROGRESS_EVENT, (event) => showStage(event.detail ?? {}));
     api.addEventListener("executed", (event) => keepReport(event.detail ?? {}));
     api.addEventListener("execution_interrupted", (event) => endStages(event.detail, "stopped"));
-    api.addEventListener("execution_error", (event) => endStages(event.detail, "failed"));
+    api.addEventListener("execution_error", (event) => {
+      keepReason(event.detail ?? {});
+      endStages(event.detail, "failed");
+    });
     api.addEventListener("execution_success", (event) => endStages(event.detail, "done"));
     // switching workflow tabs swaps in that tab's graph without configuring it again
     app.canvas?.canvas?.addEventListener("litegraph:set-graph", () => requestAnimationFrame(reviveStages));

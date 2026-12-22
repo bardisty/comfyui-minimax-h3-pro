@@ -1,9 +1,11 @@
 // Show only the selected writer's settings. A hidden widget still saves and queues in its original position.
+// Choosing the local writer also turns on its bypassed loader.
 import { app } from "../../scripts/app.js";
 import { showText } from "./run_info.js";
 
 const NODES = new Set(["MiniMaxH3ProContextIR", "MiniMaxH3ProImagePrompt", "MiniMaxH3ProRemakePrompt"]);
 const CLAUDE = "claude"; // PROVIDERS[0] in minimax_h3_pro/nodes.py and image_prompt.py
+const LOCAL_WRITER = "local LLM (llm input)"; // PROVIDERS[1]
 const INCLUDED = "included example prompt";
 // An API import can still select the sample after the idea was edited. Watch for the original text.
 const UNMATCHED = { inputs: { idea: null } };
@@ -12,6 +14,9 @@ const REMAKE = "MiniMaxH3ProRemakePrompt";
 const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
 const CHANGED = "Your inputs have changed.";
 const MISSING_KJ = "Install KJNodes for the Set/Get connections. See Dependencies in 01.";
+const NO_LOADER = "Connect a vision LLM's loader to llm.";
+const LOADER_OFF = "The local LLM's loader is off.";
+const LOADER_EMPTY = "The local LLM isn't installed.";
 const CHOOSE_WRITER = CHANGED + "\nChoose claude or local LLM (llm input) in provider to write a new prompt.";
 const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only" on each node
 
@@ -23,6 +28,36 @@ function source(node, name) {
   const input = node?.getInputNode?.(node.findInputSlot(name));
   if (input?.type === "GetNode") return input.findSetter?.(input.graph)?.getInputNode?.(0);
   return input;
+}
+
+// The loader connected to llm: whether it runs, and whether its file is on the list that ComfyUI gave this page.
+function localLoader(node) {
+  const loader = source(node, "llm");
+  if (!loader) return null;
+  const file = widget(loader, "clip_name");
+  const files = file?.options?.values;
+  return { loader, file, installed: !Array.isArray(files) || files.includes(file.value),
+    off: loader.mode === 2 || loader.mode === 4 }; // muted or bypassed
+}
+
+// The examples ship with the loader bypassed. It is lazy, so leaving it on costs nothing when another writer is chosen
+// later. A loader whose file isn't there stays off, because ComfyUI refuses to run a graph that names a missing file.
+function enableLoader(node) {
+  const llm = localLoader(node);
+  if (!llm?.off || !llm.installed) return;
+  llm.loader.mode = 0;
+  llm.loader.setDirtyCanvas?.(true, true);
+}
+
+function localStatus(node) {
+  const llm = localLoader(node);
+  if (!llm) return NO_LOADER;
+  if (!llm.installed) {
+    return `${LOADER_EMPTY}\nPut ${llm.file.value} in ComfyUI/models/text_encoders/, press R to refresh the lists `
+      + `${llm.off ? "and choose local LLM (llm input) again." : "and select it in the loader."}`;
+  }
+  if (llm.off) return `${LOADER_OFF}\nSelect ${llm.loader.title ?? "it"} and press Ctrl+B to turn it on.`;
+  return `The local LLM${llm.file ? ` (${llm.file.value})` : ""} writes the prompt.\nYour inputs stay on this machine.`;
 }
 
 // A link overrides the saved toggle. Only a literal Boolean is known before the graph runs.
@@ -185,8 +220,7 @@ function sceneStatus(node, scene) {
     const privacy = media ? ` The ${media} stays on your machine.` : "";
     return `Claude receives ${inputs}.${privacy} A new prompt uses API credit.`;
   }
-  if (value("provider") !== INCLUDED) return film ? "Enable Optional local writer in 05 with Ctrl+B if it is bypassed."
-    : "If Local prompt LLM is bypassed, select it and press Ctrl+B to enable it.";
+  if (value("provider") !== INCLUDED) return localStatus(node);
   const changed = changedInputs(node, scene);
   if (remake && (changed || !matchesRemake(node, scene, remake))) {
     return film
@@ -255,7 +289,8 @@ function updateExample(node) {
   const text = sceneStatus(node, node._h3proExample);
   if (text === node._h3proHint) return; // leave the last run report in place until the state changes
   node._h3proHint = text;
-  showText(node, { text: [text] }, text === MISSING_KJ || text.startsWith(CHANGED) ? "warn" : undefined);
+  const warns = [MISSING_KJ, CHANGED, NO_LOADER, LOADER_OFF, LOADER_EMPTY].some((start) => text.startsWith(start));
+  showText(node, { text: [text] }, warns ? "warn" : undefined);
 }
 
 // In Examples 08 and 12 some edits affect both writers. Wrap each callback only once.
@@ -286,7 +321,7 @@ function watchExample(node) {
   if (node._h3proExample.audio && timing.seconds?.options && timing.seconds === timing.duration) {
     Object.assign(timing.seconds.options, { precision: 2, step: 0.1, step2: 0.01 });
   }
-  const upstream = Object.values(textWidgets(node, "idea"));
+  const upstream = [...Object.values(textWidgets(node, "idea")), localLoader(node)?.file];
   if (node._h3proExample.video && !remake) watch(node, videoComponents(node), "onConnectionsChange");
   if (node._h3proExample.portraits) {
     node._h3proExample.portraits.forEach((expected, index) => {
@@ -349,9 +384,18 @@ function promptWriters() {
 
 app.registerExtension({
   name: "MiniMaxH3Pro.ClaudeSettings",
+  setup() {
+    // Bypassing the loader calls no widget, and on Nodes 2.0 ComfyUI sends no graph change event for Ctrl+B. Look again
+    // after any key or click. An unchanged state leaves the node alone, so a run report stays.
+    const refresh = () => requestAnimationFrame(() => promptWriters().forEach(updateExample));
+    for (const event of ["keyup", "pointerup"]) window.addEventListener(event, refresh, true);
+  },
   refreshComboInNodes() {
     // A model refresh restores the full schema list on every combo, including ordinary Context-IR nodes.
-    for (const node of promptWriters()) configureExample(node);
+    for (const node of promptWriters()) {
+      configureExample(node);
+      updateExample(node); // the local LLM may be on the list now
+    }
   },
   afterConfigureGraph() {
     // API imports populate inputs after nodeCreated and skip onConfigure. Resolve all writers
@@ -390,6 +434,7 @@ app.registerExtension({
       const callback = provider.callback;
       provider.callback = function () {
         const r = callback?.apply(this, arguments);
+        if (provider.value === LOCAL_WRITER) enableLoader(node);
         sync(node);
         updateExample(node);
         return r;
