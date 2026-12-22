@@ -1,8 +1,8 @@
 {
  "id": "e1496938-0b6b-4a95-b252-36aeca589f74",
  "revision": 0,
- "last_node_id": 40,
- "last_link_id": 72,
+ "last_node_id": 41,
+ "last_link_id": 75,
  "nodes": [
   {
    "id": 1,
@@ -98,7 +98,8 @@
      "links": [
       1,
       54,
-      59
+      59,
+      75
      ]
     },
     {
@@ -224,7 +225,8 @@
      "type": "INT",
      "links": [
       4,
-      12
+      12,
+      73
      ]
     },
     {
@@ -233,7 +235,8 @@
      "type": "INT",
      "links": [
       5,
-      13
+      13,
+      74
      ]
     },
     {
@@ -255,25 +258,19 @@
      "localized_name": "hires_width",
      "name": "hires_width",
      "type": "INT",
-     "links": [
-      27
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_height",
      "name": "hires_height",
      "type": "INT",
-     "links": [
-      28
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_first_frame",
      "name": "hires_first_frame",
      "type": "IMAGE",
-     "links": [
-      32
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_last_frame",
@@ -1649,6 +1646,116 @@
    "bgcolor": "#000"
   },
   {
+   "id": 41,
+   "type": "MiniMaxH3ProHiResSize",
+   "pos": [
+    7450,
+    380
+   ],
+   "size": [
+    350,
+    275
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProHiResSize",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "link": 73
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "link": 74
+    },
+    {
+     "localized_name": "hires_scale",
+     "name": "hires_scale",
+     "type": "FLOAT",
+     "widget": {
+      "name": "hires_scale"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "fit",
+     "name": "fit",
+     "type": "COMBO",
+     "widget": {
+      "name": "fit"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 75
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "hires_width",
+     "name": "hires_width",
+     "type": "INT",
+     "links": [
+      27
+     ]
+    },
+    {
+     "localized_name": "hires_height",
+     "name": "hires_height",
+     "type": "INT",
+     "links": [
+      28
+     ]
+    },
+    {
+     "localized_name": "hires_first_frame",
+     "name": "hires_first_frame",
+     "type": "IMAGE",
+     "links": [
+      32
+     ]
+    },
+    {
+     "localized_name": "hires_last_frame",
+     "name": "hires_last_frame",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "title": "Change: Hi-Res Size (H3 Pro)",
+   "widgets_values": [
+    1.5,
+    "crop to fill"
+   ],
+   "widgets_values_named": {
+    "hires_scale": 1.5,
+    "fit": "crop to fill"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
    "id": 21,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
@@ -1660,7 +1767,7 @@
     125
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1730,7 +1837,7 @@
     275
    ],
    "flags": {},
-   "order": 32,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2025,7 +2132,7 @@
     75
    ],
    "flags": {},
-   "order": 34,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2069,7 +2176,7 @@
     125
    ],
    "flags": {},
-   "order": 36,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2140,7 +2247,7 @@
     75
    ],
    "flags": {},
-   "order": 37,
+   "order": 38,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2185,7 +2292,7 @@
     75
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2230,7 +2337,7 @@
     200
    ],
    "flags": {},
-   "order": 38,
+   "order": 39,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2338,7 +2445,7 @@
     150
    ],
    "flags": {},
-   "order": 39,
+   "order": 40,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2425,7 +2532,7 @@
     75
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2470,7 +2577,7 @@
     200
    ],
    "flags": {},
-   "order": 33,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2578,7 +2685,7 @@
     150
    ],
    "flags": {},
-   "order": 35,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3414,16 +3521,16 @@
   ],
   [
    27,
-   4,
-   6,
+   41,
+   0,
    21,
    2,
    "INT"
   ],
   [
    28,
-   4,
-   7,
+   41,
+   1,
    21,
    3,
    "INT"
@@ -3454,8 +3561,8 @@
   ],
   [
    32,
-   4,
-   8,
+   41,
+   2,
    22,
    6,
    "IMAGE"
@@ -3875,6 +3982,30 @@
    33,
    0,
    "VIDEO"
+  ],
+  [
+   73,
+   4,
+   2,
+   41,
+   0,
+   "INT"
+  ],
+  [
+   74,
+   4,
+   3,
+   41,
+   1,
+   "INT"
+  ],
+  [
+   75,
+   3,
+   0,
+   41,
+   4,
+   "IMAGE"
   ]
  ],
  "groups": [

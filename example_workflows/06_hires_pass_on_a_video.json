@@ -1,8 +1,8 @@
 {
  "id": "ea854cc0-0515-4af4-9979-bd8cf53eb7b0",
  "revision": 0,
- "last_node_id": 31,
- "last_link_id": 50,
+ "last_node_id": 32,
+ "last_link_id": 52,
  "nodes": [
   {
    "id": 1,
@@ -283,7 +283,8 @@
      "links": [
       9,
       20,
-      25
+      25,
+      51
      ]
     },
     {
@@ -293,7 +294,8 @@
      "links": [
       10,
       21,
-      26
+      26,
+      52
      ]
     },
     {
@@ -315,17 +317,13 @@
      "localized_name": "hires_width",
      "name": "hires_width",
      "type": "INT",
-     "links": [
-      18
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_height",
      "name": "hires_height",
      "type": "INT",
-     "links": [
-      19
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_first_frame",
@@ -1444,6 +1442,114 @@
    "bgcolor": "#000"
   },
   {
+   "id": 32,
+   "type": "MiniMaxH3ProHiResSize",
+   "pos": [
+    4850,
+    380
+   ],
+   "size": [
+    350,
+    275
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProHiResSize",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "link": 51
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "link": 52
+    },
+    {
+     "localized_name": "hires_scale",
+     "name": "hires_scale",
+     "type": "FLOAT",
+     "widget": {
+      "name": "hires_scale"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "fit",
+     "name": "fit",
+     "type": "COMBO",
+     "widget": {
+      "name": "fit"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "hires_width",
+     "name": "hires_width",
+     "type": "INT",
+     "links": [
+      18
+     ]
+    },
+    {
+     "localized_name": "hires_height",
+     "name": "hires_height",
+     "type": "INT",
+     "links": [
+      19
+     ]
+    },
+    {
+     "localized_name": "hires_first_frame",
+     "name": "hires_first_frame",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "localized_name": "hires_last_frame",
+     "name": "hires_last_frame",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "title": "Change: Hi-Res Size (H3 Pro)",
+   "widgets_values": [
+    1.5,
+    "crop to fill"
+   ],
+   "widgets_values_named": {
+    "hires_scale": 1.5,
+    "fit": "crop to fill"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
    "id": 20,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
@@ -1455,7 +1561,7 @@
     125
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1525,7 +1631,7 @@
     275
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1820,7 +1926,7 @@
     50
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1865,7 +1971,7 @@
     125
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1936,7 +2042,7 @@
     50
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1980,7 +2086,7 @@
     125
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2045,7 +2151,7 @@
     175
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2153,7 +2259,7 @@
     125
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2477,16 +2583,16 @@
   ],
   [
    18,
-   5,
-   6,
+   32,
+   0,
    20,
    2,
    "INT"
   ],
   [
    19,
-   5,
-   7,
+   32,
+   1,
    20,
    3,
    "INT"
@@ -2746,6 +2852,22 @@
    5,
    1,
    "FLOAT"
+  ],
+  [
+   51,
+   5,
+   2,
+   32,
+   0,
+   "INT"
+  ],
+  [
+   52,
+   5,
+   3,
+   32,
+   1,
+   "INT"
   ]
  ],
  "groups": [
@@ -2878,7 +3000,7 @@
      "widgetName": "music"
     },
     {
-     "nodeId": "5",
+     "nodeId": "32",
      "widgetName": "hires_scale"
     },
     {

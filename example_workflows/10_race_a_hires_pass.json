@@ -1,8 +1,8 @@
 {
  "id": "7c2e5a90-3b1f-4d6e-8a2c-1e5f0b7d3a10",
  "revision": 0,
- "last_node_id": 43,
- "last_link_id": 66,
+ "last_node_id": 44,
+ "last_link_id": 68,
  "nodes": [
   {
    "id": 1,
@@ -283,7 +283,8 @@
      "type": "INT",
      "links": [
       4,
-      17
+      17,
+      67
      ]
     },
     {
@@ -292,7 +293,8 @@
      "type": "INT",
      "links": [
       5,
-      18
+      18,
+      68
      ]
     },
     {
@@ -313,17 +315,13 @@
      "localized_name": "hires_width",
      "name": "hires_width",
      "type": "INT",
-     "links": [
-      13
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_height",
      "name": "hires_height",
      "type": "INT",
-     "links": [
-      14
-     ]
+     "links": null
     },
     {
      "localized_name": "hires_first_frame",
@@ -849,6 +847,114 @@
    ]
   },
   {
+   "id": 44,
+   "type": "MiniMaxH3ProHiResSize",
+   "pos": [
+    4200,
+    1415
+   ],
+   "size": [
+    400,
+    235
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "MiniMaxH3ProHiResSize",
+    "h3pro_preview_height": 76,
+    "cnr_id": "minimax-h3-pro"
+   },
+   "inputs": [
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "link": 67
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "link": 68
+    },
+    {
+     "localized_name": "hires_scale",
+     "name": "hires_scale",
+     "type": "FLOAT",
+     "widget": {
+      "name": "hires_scale"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "fit",
+     "name": "fit",
+     "type": "COMBO",
+     "widget": {
+      "name": "fit"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "first_frame",
+     "name": "first_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "last_frame",
+     "name": "last_frame",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "hires_width",
+     "name": "hires_width",
+     "type": "INT",
+     "links": [
+      13
+     ]
+    },
+    {
+     "localized_name": "hires_height",
+     "name": "hires_height",
+     "type": "INT",
+     "links": [
+      14
+     ]
+    },
+    {
+     "localized_name": "hires_first_frame",
+     "name": "hires_first_frame",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "localized_name": "hires_last_frame",
+     "name": "hires_last_frame",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "title": "Change: Hi-Res Size (H3 Pro)",
+   "widgets_values": [
+    1.5,
+    "crop to fill"
+   ],
+   "widgets_values_named": {
+    "hires_scale": 1.5,
+    "fit": "crop to fill"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
    "id": 13,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
@@ -860,7 +966,7 @@
     150
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1045,7 +1151,7 @@
     350
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1539,7 +1645,7 @@
     75
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1583,7 +1689,7 @@
     125
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1654,7 +1760,7 @@
     75
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1698,7 +1804,7 @@
     200
    ],
    "flags": {},
-   "order": 33,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1806,7 +1912,7 @@
     125
    ],
    "flags": {},
-   "order": 36,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1893,7 +1999,7 @@
     125
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2078,7 +2184,7 @@
     75
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2122,7 +2228,7 @@
     125
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2193,7 +2299,7 @@
     75
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2237,7 +2343,7 @@
     200
    ],
    "flags": {},
-   "order": 34,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2345,7 +2451,7 @@
     125
    ],
    "flags": {},
-   "order": 37,
+   "order": 38,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2432,7 +2538,7 @@
     125
    ],
    "flags": {},
-   "order": 32,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2498,7 +2604,7 @@
     300
    ],
    "flags": {},
-   "order": 35,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2561,7 +2667,7 @@
     200
    ],
    "flags": {},
-   "order": 38,
+   "order": 39,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2670,7 +2776,7 @@
     125
    ],
    "flags": {},
-   "order": 39,
+   "order": 40,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2890,7 +2996,7 @@
     700
    ],
    "flags": {},
-   "order": 40,
+   "order": 41,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -2918,7 +3024,7 @@
     325
    ],
    "flags": {},
-   "order": 41,
+   "order": 42,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -2946,7 +3052,7 @@
     400
    ],
    "flags": {},
-   "order": 42,
+   "order": 43,
    "mode": 0,
    "showAdvanced": null,
    "properties": {},
@@ -3062,16 +3168,16 @@
   ],
   [
    13,
-   5,
-   6,
+   44,
+   0,
    13,
    2,
    "INT"
   ],
   [
    14,
-   5,
-   7,
+   44,
+   1,
    13,
    3,
    "INT"
@@ -3491,6 +3597,22 @@
    5,
    1,
    "FLOAT"
+  ],
+  [
+   67,
+   5,
+   2,
+   44,
+   0,
+   "INT"
+  ],
+  [
+   68,
+   5,
+   3,
+   44,
+   1,
+   "INT"
   ]
  ],
  "groups": [

@@ -16,7 +16,8 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
      expect_text lists must report. With stage_event set, the run also starts by sending that event (the pack's live
      stage text) to the pack's nodes, which must show it, and each node's report must then replace it
   6. switches tabs while a simulated run is in progress and checks reports, interruptions and errors
-  7. opens workflows whose models are in subfolders, and chooses the local prompt writer with and without its model
+  7. opens workflows whose models are in subfolders, chooses the local prompt writer with and without its model, and
+     connects the outputs that older workflows use on Canvas & Timing
 Any uncaught error from one of the pack's scripts fails the run.
 
 usage: python check_frontend.py --url http://127.0.0.1:8188 --pack-dir PATH --config compat.json [--shots DIR]
@@ -32,8 +33,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from check_interactions import (check_local_loader, check_model_subfolders, check_registration, check_saved_provider,
-                                check_workflow_tabs)
+from check_interactions import (check_canvas_setting, check_local_loader, check_model_subfolders, check_registration,
+                                check_saved_provider, check_workflow_tabs)
 
 MARK = "compat check: report line"
 STAGE_MARK = "compat check: stage text"
@@ -455,6 +456,13 @@ class Run:
             if (!report().includes("Ready to render")) return "no ready message after restoring " + w.name;
           }
           for (const n of graph.nodes) if (n.type === "SaveVideo") n.mode = 2;
+          const size = video && find("MiniMaxH3ProHiResSize");
+          if (size) {
+            // Only the muted video needs the hi-res size. Give it a preview so that it runs here, too.
+            const preview = window.LiteGraph.createNode("PreviewAny");
+            graph.add(preview);
+            size.connect(0, preview, 0);
+          }
           const { output } = await window.app.graphToPrompt();
           if (output[writer.id]?.inputs.provider !== included || (still && output[still.id]?.inputs.provider !== included)
               || Object.values(output).some(n => n.class_type === "SaveVideo"))
@@ -490,7 +498,8 @@ class Run:
                 self.fail(mode, f"{wf.name}: the prompt preview did not return the included text")
             if number == "05" and not any(out.get("audio") for out in entry["outputs"].values()):
                 self.fail(mode, f"{wf.name}: the trimmed recording did not reach the audio preview")
-            if number == "06" and not any("124 frames" in s and "2016x1152" in s for s in texts):
+            if number == "06" and not (any("1344x768, 124 frames" in s for s in texts)
+                                       and any("2016x1152, 1.5x" in s for s in texts)):
                 self.fail(mode, f"{wf.name}: the saved clip did not set the expected duration and hi-res size")
             if number in ("07", "11") and not any(out.get("images") for out in entry["outputs"].values()):
                 self.fail(mode, f"{wf.name}: the original frame did not reach the image preview")
@@ -717,7 +726,8 @@ class Run:
         check_model_subfolders(page)
         example = self.pack / self.cfg.get("examples_dir", "example_workflows") / "03_make_a_scene_from_text.json"
         check_local_loader(page, json.loads(example.read_text(encoding="utf-8")))
-        print(f"[{mode}] models in subfolders and the local writer's loader passed")
+        check_canvas_setting(page)
+        print(f"[{mode}] models in subfolders, the local writer's loader and Canvas & Timing's older setting passed")
 
     def main(self):
         with urllib.request.urlopen(self.url + "/object_info", timeout=60) as r:

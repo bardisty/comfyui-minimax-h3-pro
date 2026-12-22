@@ -187,3 +187,29 @@ def check_local_loader(page, example):
     }""", example)
     page.keyboard.press("Escape")
     assert not problem, problem
+
+
+def check_canvas_setting(page):
+    """Canvas & Timing shows hires_scale only while one of the hires_ outputs that older workflows use is connected."""
+    problem = page.evaluate("""async () => {
+      const name = "canvas-" + crypto.randomUUID().slice(0, 6);
+      await app.loadGraphData({id: crypto.randomUUID(), nodes: [], links: [], groups: [], version: 0.4}, true, true, name);
+      const canvas = LiteGraph.createNode("MiniMaxH3ProCanvas"), size = LiteGraph.createNode("MiniMaxH3ProHiResSize");
+      app.rootGraph.add(canvas);
+      app.rootGraph.add(size);
+      const slot = canvas.outputs.findIndex(o => o.name === "hires_width"), input = size.findInputSlot("width");
+      const shown = node => !node.widgets.find(w => w.name === "hires_scale").hidden;
+      if (shown(canvas)) return "a new node shows the older setting";
+      if (!shown(size)) return "Hi-Res Size hides its own setting";
+      canvas.connect(slot, size, input);
+      if (!shown(canvas)) return "the setting stays hidden while its output is connected";
+      const saved = (await app.graphToPrompt()).workflow;
+      await app.loadGraphData(structuredClone(saved), true, true, name + "-saved");
+      const reopened = app.rootGraph.nodes.find(n => n.type === "MiniMaxH3ProCanvas");
+      if (!shown(reopened)) return "an older workflow opens with the setting hidden";
+      const target = app.rootGraph.nodes.find(n => n.type === "MiniMaxH3ProHiResSize");
+      target.disconnectInput(target.findInputSlot("width"));
+      if (shown(reopened)) return "the setting stays after its output was disconnected";
+    }""")
+    page.keyboard.press("Escape")
+    assert not problem, problem

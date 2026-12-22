@@ -17,7 +17,7 @@
   <a href="#nodes">Nodes</a>
 </p>
 
-**MiniMax H3 Pro** is a free, open-source community project independent of MiniMax. Its [15 nodes](#nodes) extend ComfyUI's built-in H3 support for generating, editing and refining video. Each of the [12 workflows](#examples) includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
+**MiniMax H3 Pro** is a free, open-source community project independent of MiniMax. Its [16 nodes](#nodes) extend ComfyUI's built-in H3 support for generating, editing and refining video. Each of the [12 workflows](#examples) includes a prompt, so you can [make your first video](#quick-start) without an account, subscription or API key.
 
 On an RTX 5080, [Fast Sampling](#speed) ran **3.3x faster** at 768p from text and **5.8x faster** on a 2K hi-res pass. I compared time per step with ComfyUI's default attention, excluding the first step.
 
@@ -522,11 +522,11 @@ If sampling fails, set **Fast Sampling** to `off (stock)` and try again. Include
 
 **Canvas & Timing** fits the photograph to `960x768` and snaps 5 seconds to 124 frames. On **Context-IR Prompt**, `camera` is `auto`, `motion` is `natural` and `sound` is `effects & ambience, no music`.
 
-**Image to Video** locks frame 0 to the original photograph so the clip opens on the couple exactly as framed on the canvas. Pass 1 renders in 30 steps at 768p, then **Hi-Res Pass** refines the video at `1440x1152` in 4 Turbo steps while keeping pass 1's audio untouched.
+**Image to Video** locks frame 0 to the original photograph so the clip opens on the couple exactly as framed on the canvas. Pass 1 renders in 30 steps at 768p, then **Hi-Res Pass** refines the video at `1440x1152` in 4 Turbo steps while keeping pass 1's audio untouched. To try another size, change `hires_scale` on **Hi-Res Size**. If pass 1 is still in ComfyUI's cache, only the hi-res pass runs again.
 
 ![The man's face in pass 1, enlarged, and after the Hi-Res Pass](docs/images/hires.jpg)
 
-![The workflow in ComfyUI, one row from the photo to the saved video, shown in two bands](docs/images/workflow_animate.png)
+![The workflow in ComfyUI from the photo to the saved video, shown in two bands. Hi-Res Size sits at the start of the optional hi-res pass.](docs/images/workflow_animate.png)
 
 ### 02. Keep faces through a cut
 
@@ -641,7 +641,7 @@ Load a **24 fps** clip in **Finished video**. The workflow counts the frames and
 - **Have the original prompt?** Copy the full text from the green **Prompt** preview in the workflow that created the clip. Paste it into `idea` in Example 06. This skips the writer.
 - **No prompt?** [Choose a writer](#credentials), describe the shot in `idea` and replace or clear the knight's `dialogue` and `music`. With the default wiring the writer sees only your text. The saved video keeps your clip's audio.
 
-**If you started with a photo**, connect that photo to `first_frame` on **Canvas & Timing** in place of the video frames. Connect its `first_frame` output to **Context-IR Prompt** and **Image to Video**. Connect `hires_first_frame` to **Hi-Res Pass** and turn on `lock_first_frame` there to keep the photo as frame 0.
+**If you started with a photo**, connect that photo to `first_frame` on **Canvas & Timing** in place of the video frames, and to `first_frame` on **Hi-Res Size**. Connect the `first_frame` output of **Canvas & Timing** to **Context-IR Prompt** and **Image to Video**. Connect the `hires_first_frame` output of **Hi-Res Size** to **Hi-Res Pass** and turn on `lock_first_frame` there to keep the photo as frame 0.
 
 **Why does the canvas sometimes show extra frames?** **Frames to AV Latent** repeats the last frame to reach H3's `17k+5` grid. **Image From Batch** trims the decoded video back to the original frame count before saving.
 
@@ -895,22 +895,22 @@ Select a muted green player and press Ctrl+M to enable it.
 
 ## Nodes
 
-All **15 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing. If a node fails, the box says why.
+All **16 nodes** appear under **MiniMax H3 Pro** with `(H3 Pro)` at the end of each name. After a run, check the node for the actual canvas size and duration, prompt warnings, acceleration settings or window boundaries. While a long node runs, the same box shows the stage it's on, such as the window **Remake Chunked Sampler** is rendering or the prompt Claude is writing. If a node fails, the box says why.
 
 [Canvas and prompts](#canvas-and-prompts)&emsp;[Generation](#generation-and-character-references)&emsp;[Sampling and refinement](#sampling-hi-res-and-refinement)&emsp;[Long shots](#long-shots-viggle-remake)&emsp;[Benchmarking](#benchmarking)
 
-<img src="docs/images/nodes/chain.webp" width="944" alt="Canvas &amp; Timing wired into Context-IR Prompt after a run. Canvas &amp; Timing reads 960x768, 124 frames = 5.167 s; hi-res pass 1440x1152. Context-IR Prompt reports the task, the sound setting, the Claude tokens and cost, and the dialogue line it read.">
+<img src="docs/images/nodes/chain.webp" width="944" alt="Canvas &amp; Timing wired into Context-IR Prompt after a run. Canvas &amp; Timing reads 960x768, 124 frames = 5.167 s. Context-IR Prompt reports the task, the sound setting, that it used the included example prompt, and the dialogue line it read.">
 
 *Canvas & Timing and Context-IR Prompt from [Example 01](#01-animate-an-old-photo), after a run.*
 
 ### Canvas and prompts
 
-**Canvas & Timing** fits the canvas to your image's aspect ratio and crops to fill by default. At the native setting, the short edge targets `768` px, the area tops out at `768x1344`, and both dimensions are multiples of `32`. The node snaps duration to H3's `17k+5` frame grid at 24 fps and returns matching hi-res dimensions and keyframes for the second pass.
+**Canvas & Timing** fits the canvas to your image's aspect ratio and crops to fill by default. At the native setting, the short edge targets `768` px, the area tops out at `768x1344`, and both dimensions are multiples of `32`. The node snaps duration to H3's `17k+5` frame grid at 24 fps. The size of the second pass is set on [**Hi-Res Size**](#sampling-hi-res-and-refinement). The four `hires_` outputs here are for older workflows, and their `hires_scale` setting appears only while one of them is connected.
 
 <details>
 <summary>View the Canvas &amp; Timing node</summary>
 
-<img src="docs/images/nodes/canvas_timing.webp" width="334" alt="Canvas &amp; Timing node with first_frame and last_frame inputs, its ten canvas and keyframe outputs, and the resolution, seconds, fit, aspect_without_image and hires_scale settings">
+<img src="docs/images/nodes/canvas_timing.webp" width="334" alt="Canvas &amp; Timing node with first_frame and last_frame inputs, its canvas and keyframe outputs, and the resolution, seconds, fit and aspect_without_image settings">
 
 </details>
 
@@ -1013,6 +1013,19 @@ At `0`, `steps` and `denoise` use the preset's value, which their labels show as
 <summary>View the Sampling Preset node</summary>
 
 <img src="docs/images/nodes/sampling_preset.webp" width="619" alt="Sampling Preset node with the preset, turbo_lora, lora_strength, steps and denoise settings">
+
+</details>
+
+**Hi-Res Size** sets how large the second pass is. Connect `width` and `height` from **Canvas & Timing** and the original photo, not the fitted one, to `first_frame`. Its outputs go to **MiniMax H3 Latent Upscale With Model** and **Hi-Res Pass**.
+
+- **Scale.** `hires_scale` multiplies the canvas. At `1.5`, 768p becomes about 2K. The latent upscaler gets worse below that.
+- **Try another size.** The setting is separate from **Canvas & Timing** so that a change here leaves pass 1 and the prompt alone.
+- **Older workflows.** Copies that use the `hires_` outputs on **Canvas & Timing** still work, but a new size renders pass 1 again. Reopen the template, or add this node and move those connections to it.
+
+<details>
+<summary>View the Hi-Res Size node</summary>
+
+<img src="docs/images/nodes/hires_size.webp" width="394" alt="Hi-Res Size node with its width, height and frame inputs, the hires_scale setting, and the hi-res size and keyframe outputs">
 
 </details>
 
