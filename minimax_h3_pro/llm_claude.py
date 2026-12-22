@@ -6,13 +6,15 @@ import sys
 
 import torch
 
-MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-haiku-5-5"]
+# the first is the default on new nodes
+MODELS = ["claude-sonnet-5-6", "claude-opus-5-6", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2",
+          "claude-haiku-5-5"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 # $ per million tokens: input, output, cache read (cache writes cost 1.25x input)
-PRICES = {"claude-opus-5-5": (4, 20, 0.2), "claude-sonnet-5-5": (2, 10, 0.1), "claude-fable-5-2": (8, 40, 0.2),
-          "claude-haiku-5-5": (0.1, 0.5, 0.01)}
+PRICES = {"claude-opus-5-5": (4, 20, 0.2), "claude-opus-5-6": (4, 20, 0.2), "claude-sonnet-5-5": (2, 10, 0.1),
+          "claude-sonnet-5-6": (2, 10, 0.1), "claude-fable-5-2": (8, 40, 0.2), "claude-haiku-5-5": (0.1, 0.5, 0.01)}
 # models that take server-side refusal fallbacks in "default" mode
-FALLBACK_MODELS = {"claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5"}
+FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-fable-5-2"}
 # Claude reads images up to 2576 px on the long edge and 4784 visual tokens (28 x 28 px patches)
 LONG_SIDE = 2576
 MAX_PATCHES = 4784
@@ -188,9 +190,13 @@ def write_ir(system, user, images, model, effort, max_tokens=32000, schema=None)
                           (": " + why if why else ""))
     if msg.stop_reason == "max_tokens":
         raise ClaudeError("Claude ran out of room (%d tokens); lower the effort and try again." % max_tokens)
-    text = "".join(b.text for b in msg.content if b.type == "text").strip()
+    if msg.stop_reason == "schema_enforcement_failed":  # only models after 5.5; the reply is billed but unusable
+        raise ClaudeError("Claude's reply didn't fit the prompt format. Queue it again, or pick a 5.5 model in "
+                          "claude_model if it keeps happening.")
+    # after a fallback partway through, the first model's unfinished JSON is an earlier text block
+    texts = [b.text for b in msg.content if b.type == "text"]
     try:
-        fields = json.loads(text)
+        fields = json.loads(texts[-1] if texts else "")
     except json.JSONDecodeError as e:
         raise ClaudeError("Claude's reply wasn't valid JSON") from e
 

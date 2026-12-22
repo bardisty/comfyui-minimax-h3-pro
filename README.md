@@ -426,7 +426,7 @@ You can skip this section for all 12 examples as supplied. To write a new prompt
 
 ### Claude
 
-New prompt nodes default to Claude. The example workflows open with their included prompts. [Review what gets sent](#privacy-and-cost) before queueing with Claude. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
+New prompt nodes default to Claude Sonnet 5.6. The example workflows open with their included prompts and are set to Claude Opus 5.5 if you switch `provider` to Claude. [Review what gets sent](#privacy-and-cost) before queueing with Claude. Create a key in the [Claude Console](https://platform.claude.com). The writers use the first available credential in this order.
 
 1. `ComfyUI/user/anthropic_api_key.txt` (read only by ComfyUI, handy if you want a dedicated key separate from your shell).
 2. The `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` environment variable. ComfyUI only sees variables set before it starts, so restart ComfyUI after adding one.
@@ -1069,7 +1069,7 @@ Use H3 `fl2va` with Remake's swap or edit LoRA through **Load LoRA (Bypass, Mode
 - **Sound.** Remake keeps the original audio. The LLM can't hear it, so describe it in `soundtrack` if you want it mentioned.
 - **Validation.** The report flags missing sections or pictures, timestamps past the window's end and the word “dim”, which can darken the render.
 - **Sampler wiring.** Connect the prompt, `chunk_frames`, `overlap_frames`, `hold_frames` and `pins` to **Remake Chunked Sampler** so its windows match the text.
-- **Caching.** Claude Opus 5.5 writes windows in parallel. The 12-second example cost about 25 cents. Unchanged windows can reuse cached prompts.
+- **Caching.** Claude writes windows in parallel. The 12-second example cost about 25 cents on Claude Opus 5.5. Unchanged windows can reuse cached prompts.
 - **Off switch.** With `enabled` off, the node writes nothing and skips the sampler and everything after it, so a run stops after the repaint. The video model loaders still run, and the next run reuses what they loaded. Examples 07 and 11 wire it to **Render the video**.
 
 <details>

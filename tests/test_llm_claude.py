@@ -128,6 +128,10 @@ def test_a_node_can_send_its_own_schema(api):
     assert body["output_config"]["format"]["schema"] == schema and body["max_tokens"] == 9000
 
 
+def test_new_nodes_start_on_sonnet_5_6():
+    assert llm_claude.MODELS[0] == "claude-sonnet-5-6"  # the nodes take the first as their default
+
+
 @pytest.mark.parametrize("model", llm_claude.MODELS)
 def test_only_models_with_a_fallback_ask_for_one(api, model):
     _write(model=model)
@@ -154,6 +158,28 @@ def test_a_fallback_reply_is_read_and_reported_as_the_model_that_answered(api):
     fields, usage = _write()
     assert fields == FIELDS
     assert usage == "Claude claude-opus-4-8 (high effort): 1000 tokens in / 500 out"  # not in PRICES, so no cost
+
+
+def test_a_fallback_partway_through_leaves_the_first_models_unfinished_json_out(api):
+    fallback = {"type": "fallback", "from": {"model": "claude-opus-5-5"}, "to": {"model": "claude-opus-4-8"}}
+    api.answer = _reply(json.dumps(FIELDS), before=[{"type": "text", "text": '{"integrated_multi'}, fallback])
+    assert _write()[0] == FIELDS
+
+
+@pytest.mark.parametrize("model", ["claude-opus-5-6", "claude-sonnet-5-6"])
+def test_the_5_6_models_cost_the_same_as_5_5(api, model):
+    api.answer = _reply(json.dumps(FIELDS), model=model)
+    fields, usage = _write(model=model)
+    assert fields == FIELDS and api.requests[0][2]["model"] == model
+    cost = {"claude-opus-5-6": "$0.014", "claude-sonnet-5-6": "$0.007"}[model]  # 1000 tokens in, 500 out
+    assert usage == "Claude %s (high effort): 1000 tokens in / 500 out, about %s" % (model, cost)
+
+
+@pytest.mark.parametrize("text", ["", '{"integrated_multi', json.dumps(FIELDS)])
+def test_a_reply_that_never_fit_the_schema_is_not_used(api, text):
+    api.answer = _reply(text, model="claude-opus-5-6", stop_reason="schema_enforcement_failed")
+    assert _error(model="claude-opus-5-6").startswith("Claude's reply didn't fit the prompt format. Queue it again")
+    assert len(api.requests) == 1  # a failed reply is billed, so there is no silent second one
 
 
 def test_thinking_before_the_json_is_ignored(api):

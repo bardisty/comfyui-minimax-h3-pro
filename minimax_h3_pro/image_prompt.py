@@ -140,8 +140,8 @@ class H3ProImagePrompt(io.ComfyNode):
                               tooltip="An LLM from CLIPLoader that works with Generate Text, e.g. qwen3vl_8b (type: "
                                       "stable_diffusion). Only loaded when provider is local."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
-                               tooltip="Opus 5.5 writes the best captions for a few cents each. The report gives each "
-                                       "caption's cost."),
+                               tooltip="The Opus models cost a few cents a caption, and the Sonnet models half as much. "
+                                       "5.6 costs the same as 5.5. The report gives each caption's cost."),
                 io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="medium",
                                tooltip="How hard Claude thinks before writing. MiniMax runs its own expander at xhigh."),
                 io.Boolean.Input("enhance", default=True,
