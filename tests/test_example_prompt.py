@@ -166,6 +166,17 @@ def test_same_prompt_goes_to_preview_and_video(example):
         assert favorite["widgetName"] in node["widgets_values_named"]
 
 
+def test_output_names_are_in_parameters():
+    """Otherwise a first clip of your own saves under the sample's name. The races in 09 and 10 name the render, not the
+    clip, so they keep theirs."""
+    saves = {"SaveVideo", "SaveImage", "FilmCompWriteVideo"}
+    for path in sorted((ROOT / "example_workflows").glob("*.json")):
+        wf = json.loads(path.read_text(encoding="utf-8"))
+        shown = {f["nodeId"] for f in wf["extra"]["favoritedWidgets"]["favorites"] if f["widgetName"] == "filename_prefix"}
+        names = {str(n["id"]) for n in wf["nodes"] if n["type"] in saves}
+        assert names and shown == (set() if path.name[:2] in ("09", "10") else names), path.name
+
+
 @pytest.mark.parametrize("changes", [
     {"idea": ""}, {"dialogue": "Hello!"}, {"sound": "silent"}, {"camera": "pan left"}, {"motion": "dynamic"},
     {"music": "piano"}, {"length": 141}, {"last_frame": torch.zeros(1)},

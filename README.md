@@ -219,7 +219,7 @@ Select a thumbnail for the walkthrough, **Watch** for a clip with sound or **JSO
 
 Opening a template or dragging in its JSON copies any missing [sample media](example_workflows/media) into `ComfyUI/input/`. If you see the wrong file in a preview, [restore the original sample](#restore-a-sample).
 
-Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Blue nodes are editable, green nodes show previews and red nodes save files.
+Zoom in on **Start here** at the top left. In **Workflow Overview**, the **Parameters** tab collects the first settings to try. Its last entries, `filename_prefix`, set the names of the files you save. Change them for your own clips, except in 09 and 10, where the names say which render is which. Blue nodes are editable, green nodes show previews and red nodes save files.
 
 <details>
 <summary>Node colors and keyboard shortcuts</summary>
@@ -836,7 +836,7 @@ Leave both providers on `included example prompt`. The green text previews start
 2. Replace the sentence in **Change the character here**. For example, “Turn the man leaning on the tree into a park ranger.” Choose a writer as shown above.
 3. Pick a clear reference frame, counting from zero. This sets the camera reference, repaint, swap pin, head reference and comparison frame.
 4. Turn off **Replace ground and shadow** and **Use face exclusions** until you've adapted the ground matte in 09 and the frame ranges in 13. Set **Match monochrome print** independently for your footage.
-5. Choose a new output prefix in 16.
+5. Choose a new name for the output files in `filename_prefix`, at the bottom of the **Parameters** tab.
 
 **Working resolution and delivery**
 
