@@ -284,6 +284,22 @@ def _incomplete_reply(node, reply, missing):
                         % (node, ", ".join(missing), 'The reply starts: "%s"' % start if start else "The reply was empty."))
 
 
+def _check_spoken(reply, lines):
+    """Stop on a local LLM's prompt that has none of the dialogue it was given. It reads as finished, but nobody would
+    speak in the render. A prompt with only some lines missing goes on, and its report names them."""
+    if lines and "<d>" not in reply and not any(line["text"] in reply for line in lines):
+        raise RuntimeError("Context-IR Prompt: the local LLM left out all of your dialogue, so nobody would speak. "
+                           "Change seed and run it again, or use a stronger model.")
+
+
+def _dialogue_advice(warnings, provider):
+    """What to do about lines that the writer left out or changed, after the warnings that name them."""
+    if not any(" is missing or reworded:" in w for w in warnings):
+        return []
+    return ["to fix the dialogue, change seed for a new prompt%s, or paste this prompt into idea and correct it there"
+            % (" (Claude charges for it)" if provider == PROVIDERS[0] else "")]
+
+
 def _dialogue_note(lines):
     """How the dialogue rows were read: a colon early in a row makes the words before it the speaker."""
     rows = ["%d) %s\"%s\"" % (l["n"], (l["speaker"] + ": ") if l.get("speaker") else "",
@@ -561,6 +577,7 @@ class H3ProContextIR(io.ComfyNode):
                 missing = context_ir.missing_fields(text)
                 if missing:
                     raise _incomplete_reply("Context-IR Prompt", text, missing)
+                _check_spoken(text, lines)
                 fields = context_ir.parse_fields(text)
                 notes.append("local LLM")
                 if key:
@@ -575,6 +592,7 @@ class H3ProContextIR(io.ComfyNode):
         warnings = context_ir.lint(prompt, mode, seconds, sound, None if finished else lines)
         if finished or not enhance:
             warnings = _as_written(warnings, finished)
+        warnings += _dialogue_advice(warnings, provider)
         report = "\n".join(["%s (%s), %.3f s, sound: %s" % (TASK_NAMES[mode], mode, seconds, sound)]
                            + notes + ["- " + w for w in warnings])
         return io.NodeOutput(prompt, report, ui=ui.PreviewText(report))
@@ -646,6 +664,7 @@ class H3ProContextIR(io.ComfyNode):
                 missing = ref_ir.missing_fields(out.args[0])
                 if missing:
                     raise _incomplete_reply("Context-IR Prompt", out.args[0], missing)
+                _check_spoken(out.args[0], lines)
                 fields = ref_ir.parse_fields(out.args[0])
                 notes.append("local LLM")
                 if key:
@@ -663,6 +682,7 @@ class H3ProContextIR(io.ComfyNode):
         warnings = ref_ir.lint(prompt, seconds, len(refs), sound, None if finished else lines)
         if finished or not enhance:
             warnings = _as_written(warnings, finished)
+        warnings += _dialogue_advice(warnings, provider)
         report = "\n".join(["image + references to video (ref2va), first frame + %d reference%s, %.3f s, sound: %s"
                             % (len(refs), "" if len(refs) == 1 else "s", seconds, sound)]
                            + mapping + notes + ["- " + w for w in warnings])

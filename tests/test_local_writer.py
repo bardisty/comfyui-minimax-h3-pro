@@ -6,6 +6,7 @@ import types
 
 import pytest
 import torch
+from test_run_info import classify
 
 from minimax_h3_pro import guides, image_prompt, nodes, ref_ir, remake_prompt
 
@@ -134,6 +135,37 @@ def test_an_incomplete_reply_stops_the_run(reply, missing, llm, monkeypatch):
     assert missing in str(error.value) and "max_tokens" in str(error.value)
     assert " ".join(reply.split())[:40] in str(error.value)
     assert nodes.H3ProContextIR.check_lazy_status(**context_ir_inputs(), llm=None) == ["llm"]  # not kept
+
+
+LINES = "worker: [English] Want rainbow sprinkles?\nknight: [English] Obviously."
+SILENT = PROMPT.replace("A baker lifts a tray.", "Her eyes widen before she speaks. The knight answers in a low murmur.")
+HALF = PROMPT.replace("A baker lifts a tray.", "She says: <d>[English] Want rainbow sprinkles?</d> The knight nods.")
+
+
+@pytest.mark.parametrize("reply, references", [
+    (SILENT, {}), (SECTIONS, {"first_frame": torch.zeros(1, 8, 8, 3), "character_refs": {"picture_2": torch.zeros(1, 8, 8, 3)}}),
+], ids=["base", "references"])
+def test_a_reply_without_any_of_the_dialogue_stops_the_run(reply, references, llm, monkeypatch):
+    llm.reply = reply
+    queued(monkeypatch, nodes.H3ProContextIR)
+    with pytest.raises(RuntimeError, match="left out all of your dialogue.*Change seed"):
+        nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), **references, llm=object())
+    assert nodes._PROMPTS == {}  # not kept, so the same seed asks again
+    nodes.H3ProContextIR.execute(**context_ir_inputs(), **references, llm=object())  # no dialogue asked for: fine
+
+
+def test_some_missing_dialogue_goes_on_and_says_what_to_do(llm, monkeypatch):
+    llm.reply = HALF
+    queued(monkeypatch, nodes.H3ProContextIR)
+    nodes.ui.PreviewText.reset_mock()
+    nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES), llm=object())
+    report = nodes.ui.PreviewText.call_args.args[0]
+    assert "- dialogue line 2 is missing or reworded: Obviously." in report and "dialogue line 1" not in report
+    assert "change seed for a new prompt, or paste" in report  # nothing about Claude's price
+    assert classify(report) == "error"
+    llm.reply = HALF.replace("The knight nods.", "He says: <d>[English] Obviously.</d>")
+    nodes.H3ProContextIR.execute(**context_ir_inputs(dialogue=LINES, seed=8), llm=object())
+    assert "change seed" not in nodes.ui.PreviewText.call_args.args[0]
 
 
 def test_a_reply_without_music_is_complete(llm, monkeypatch):
