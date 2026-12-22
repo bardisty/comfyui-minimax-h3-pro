@@ -1,12 +1,16 @@
 """Work out which ComfyUI and frontend versions to test, and print them as a GitHub Actions matrix.
 
   --comfyui latest   the newest ComfyUI release tag (vX.Y.Z)
+  --comfyui oldest   the oldest ComfyUI the pack supports (requires-comfyui in pyproject.toml)
   --comfyui master   ComfyUI's master branch
   --comfyui v0.48.0  that tag
   --frontend both    two lanes: the frontend that ComfyUI version pins, and the newest frontend on PyPI
   --frontend pinned  only the pinned one
   --frontend latest  only the newest on PyPI
   --frontend 1.61.17 that version
+
+With both left at their defaults (latest, both), a third lane tests the oldest supported ComfyUI with the frontend it
+pins.
 
 Needs no token: tags come from git, the pin from ComfyUI's requirements.txt, the newest frontend from PyPI.
 """
@@ -16,7 +20,9 @@ import os
 import re
 import subprocess
 import urllib.request
+from pathlib import Path
 
+PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 COMFY = "https://github.com/comfyanonymous/ComfyUI"
 SEMVER = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
@@ -32,6 +38,13 @@ def latest_tag():
     tags = [line.split("refs/tags/")[1] for line in out.splitlines() if "refs/tags/" in line]
     tags = [t for t in tags if SEMVER.match(t)]
     return max(tags, key=lambda t: tuple(int(x) for x in SEMVER.match(t).groups()))
+
+
+def oldest_supported():
+    m = re.search(r'^requires-comfyui\s*=\s*">=(\d+\.\d+\.\d+)"', PYPROJECT.read_text("utf8"), re.M)
+    if not m:
+        raise SystemExit("could not find requires-comfyui = \">=X.Y.Z\" in pyproject.toml")
+    return "v" + m.group(1)
 
 
 def commit_of(ref):
@@ -51,30 +64,40 @@ def newest_frontend():
     return json.loads(fetch("https://pypi.org/pypi/comfyui-frontend-package/json"))["info"]["version"]
 
 
+def lanes(comfyui, frontend):
+    ref = {"latest": latest_tag, "oldest": oldest_supported}.get(comfyui, lambda: comfyui)()
+    label = f"master@{commit_of(ref)}" if ref == "master" else ref
+    pinned = pinned_frontend(ref)
+
+    def lane(name, version):
+        return {"lane": name, "comfyui": ref, "comfyui_label": label, "frontend": version}
+
+    if frontend not in ("both", "pinned", "latest"):
+        return [lane("chosen", frontend)]
+    found = []
+    if frontend != "latest":
+        found.append(lane("as-shipped", pinned))
+    if frontend != "pinned":
+        newest = newest_frontend()
+        if frontend == "latest" or newest != pinned:
+            found.append(lane("newest-frontend", newest))
+    if (comfyui, frontend) == ("latest", "both") and oldest_supported() != ref:
+        found += [{**oldest, "lane": "oldest-supported"} for oldest in lanes("oldest", "pinned")]
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--comfyui", default="latest")
     ap.add_argument("--frontend", default="both")
     a = ap.parse_args()
-    ref = latest_tag() if a.comfyui in ("", "latest") else a.comfyui
-    sha = commit_of(ref if ref == "master" else f"refs/tags/{ref}")
-    label = f"master@{sha}" if ref == "master" else ref
-    pinned = pinned_frontend(ref)
-    lanes = []
-    if a.frontend in ("both", "pinned", ""):
-        lanes.append({"lane": "as-shipped", "comfyui": ref, "comfyui_label": label, "frontend": pinned})
-    if a.frontend in ("both", "latest"):
-        newest = newest_frontend()
-        if a.frontend == "latest" or newest != pinned:
-            lanes.append({"lane": "newest-frontend", "comfyui": ref, "comfyui_label": label, "frontend": newest})
-    if a.frontend not in ("both", "pinned", "latest", ""):
-        lanes.append({"lane": "chosen", "comfyui": ref, "comfyui_label": label, "frontend": a.frontend})
-    summary = ", ".join(f"{l['lane']}: ComfyUI {l['comfyui_label']} with frontend {l['frontend']}" for l in lanes)
+    found = lanes(a.comfyui or "latest", a.frontend or "both")
+    summary = ", ".join(f"{l['lane']}: ComfyUI {l['comfyui_label']} with frontend {l['frontend']}" for l in found)
     print(summary)
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as f:
-            f.write(f"matrix={json.dumps({'include': lanes})}\n")
+            f.write(f"matrix={json.dumps({'include': found})}\n")
             f.write(f"summary={summary}\n")
 
 

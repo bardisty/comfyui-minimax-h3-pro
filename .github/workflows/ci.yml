@@ -46,13 +46,46 @@ jobs:
         run: |
           for f in web/*.js; do cp "$f" "$RUNNER_TEMP/$(basename "$f" .js).mjs"; node --check "$RUNNER_TEMP/$(basename "$f" .js).mjs"; done
 
-  # Keep the existing required check, even when an upstream job fails or is skipped.
+  # A new ComfyUI release that breaks the pack shouldn't also block a pull request that only edits the docs.
+  changes:
+    name: Does this need the ComfyUI tests
+    runs-on: ubuntu-latest
+    outputs:
+      compat: ${{ steps.diff.outputs.compat }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out as its merge commit, whose first parent is the base branch
+          persist-credentials: false
+      - id: diff
+        run: |
+          compat=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            __init__.py minimax_h3_pro web example_workflows requirements.txt pyproject.toml \
+            .github/comfyui-compat .github/workflows/comfyui-compat-tests.yml .github/workflows/ci.yml
+          then compat=false; fi
+          echo "compat=$compat" | tee -a "$GITHUB_OUTPUT"
+
+  compat:
+    needs: changes
+    if: needs.changes.outputs.compat == 'true'
+    concurrency: # a new commit on a pull request replaces the run of the one before
+      group: ci-compat-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/comfyui-compat-tests.yml
+
+  # The one check main requires. It has to report even when a job above fails or is skipped.
   checks:
-    needs: [validate, tests]
+    needs: [validate, tests, changes, compat]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require validation and both Python versions to pass
+      - name: Require every job to pass, or the ComfyUI tests to be unnecessary
         run: |
           test "${{ needs.validate.result }}" = success
           test "${{ needs.tests.result }}" = success
+          test "${{ needs.changes.result }}" = success
+          case "${{ needs.changes.outputs.compat }} ${{ needs.compat.result }}" in
+            "true success" | "false skipped") ;;
+            *) exit 1 ;;
+          esac
