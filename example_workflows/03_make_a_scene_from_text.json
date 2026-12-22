@@ -590,7 +590,7 @@
    "widgets_values": [
     "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "included example prompt",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
     "high",
     "auto",
     "Playful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.",
@@ -609,7 +609,7 @@
    "widgets_values_named": {
     "idea": "Live-action 35mm film in crisp bright afternoon sunlight inside a cheerful retro ice cream parlor with mint-green subway tiles, chrome fixtures, and a glass counter filled with colorful pastel scoops. On the right stands a stern medieval knight in heavily weathered, gleaming steel plate armor and chainmail with his helmet visor flipped up, holding a small paper napkin politely in his gauntleted hand. On the left behind the counter, a casual young scoop-shop worker in a pink striped apron holds up a pastel pink cotton-candy ice cream cone as the camera slowly pushes in on their deadpan exchange.",
     "provider": "included example prompt",
-    "claude_model": "claude-opus-5-5",
+    "claude_model": "claude-sonnet-5-6",
     "claude_effort": "high",
     "sound": "auto",
     "music": "Playful, light plucked pizzicato strings at a jaunty unhurried tempo, staying quiet beneath the voices and the soft clink of steel armor.",

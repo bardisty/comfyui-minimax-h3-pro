@@ -321,8 +321,8 @@ class RemakePrompt(io.ComfyNode):
                               tooltip="A vision-language model from CLIPLoader that works with Generate Text, e.g. "
                                       "qwen3vl_8b (type: stable_diffusion). Only loaded when provider is local."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
-                               tooltip="Opus 5.5 writes the best prompts, a few cents a window. The report gives the "
-                                       "cost."),
+                               tooltip="Opus 5.6 writes the most accurate prompts, a few cents a window. Sonnet 5.6 comes "
+                                       "next, ahead of Opus 5.5, at half the price. The report gives the cost."),
                 io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="medium",
                                tooltip="How hard Claude thinks before writing each window."),
                 io.String.Input("soundtrack", default="",
