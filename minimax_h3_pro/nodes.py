@@ -338,9 +338,10 @@ class H3ProContextIR(io.ComfyNode):
                 io.String.Input("example_swap", optional=True, force_input=True, lazy=True, advanced=True,
                                 tooltip="Example 12 checks the three swap prompts before reusing Santa's face prompt."),
                 io.Combo.Input("claude_model", options=llm_claude.MODELS, default=llm_claude.MODELS[0],
-                               tooltip="The Opus models cost a few cents a prompt. Fable 5.2 costs about twice as much, the "
-                                       "Sonnet models half as much, and Haiku 5.5 is the cheapest and the weakest writer. "
-                                       "5.6 costs the same as 5.5. The report gives each prompt's cost."),
+                               tooltip="Opus 5.6 writes the most accurate prompts for a few cents each. Sonnet 5.6 comes "
+                                       "next, ahead of Opus 5.5, at half the price. Fable 5.2 costs about twice as much as "
+                                       "Opus, and Haiku 5.5 is the cheapest and the weakest writer. The report gives each "
+                                       "prompt's cost."),
                 io.Combo.Input("claude_effort", options=llm_claude.EFFORTS, default="medium",
                                tooltip="How hard Claude thinks before writing. medium is a good default for one prompt; "
                                        "a prompt costs a few cents on Opus."),
