@@ -659,12 +659,208 @@ def test_fast_sampling_on_a_mac_reports_what_runs(monkeypatch):
             return False
 
     monkeypatch.setattr(accelerate, "_kitchen", lambda: OldGpuKitchen())
+    monkeypatch.setattr(torch.version, "cuda", "12.6", raising=False)
+    monkeypatch.setattr(torch.version, "hip", None, raising=False)
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device=None: (6, 1))
     summary = accelerate._node_summary(nvidia, "dense int8")
     assert summary.startswith("dense int8: fast blocks\n- INT8 attention can't run on this GPU: it needs an NVIDIA "
                               "GTX 16 or RTX 20-series")
     assert accelerate._node_summary(nvidia, "auto").startswith(
         "auto: fast blocks\n- INT8 attention and Sol-Attn can't run on this GPU: they need")
     assert "- INT8 attention needs an NVIDIA GPU" in accelerate._node_summary(mac, "dense int8")
+
+
+def test_fast_sampling_summary_reports_the_real_reason(monkeypatch):
+    attn = accelerate.comfy.ldm.modules.attention
+    monkeypatch.setattr(attn, "COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE", True)
+    monkeypatch.setattr(attn, "get_attention_function", lambda name, default: "int8", raising=False)
+    monkeypatch.setattr(accelerate, "_h3_diffusion_model", lambda m: object())
+    monkeypatch.setattr(accelerate, "_is_image_model", lambda m: False)
+
+    cuda_model = types.SimpleNamespace(model_options={}, load_device=torch.device("cuda:0"))
+    mps_model = types.SimpleNamespace(model_options={}, load_device=torch.device("mps"))
+    cpu_model = types.SimpleNamespace(model_options={}, load_device=torch.device("cpu"))
+
+    def set_env(cuda_ver, hip_ver, cap, cuda_avail=True):
+        monkeypatch.setattr(torch.version, "cuda", cuda_ver, raising=False)
+        monkeypatch.setattr(torch.version, "hip", hip_ver, raising=False)
+        monkeypatch.setattr(torch.cuda, "is_available", lambda: cuda_avail)
+        if callable(cap):
+            monkeypatch.setattr(torch.cuda, "get_device_capability", cap)
+        else:
+            monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device=None: cap)
+
+    class _Kitchen:
+        def __init__(self, int8=False, sol=False, backends=None, hip_mod=None):
+            self._int8 = int8
+            self._sol = sol
+            self._backends = backends
+            if hip_mod is not None:
+                self.backends = types.SimpleNamespace(hip=hip_mod)
+
+        def int8_attention_is_available(self, device=None):
+            return self._int8
+
+        def sol_attn_chunked(self):
+            pass
+
+        def sol_attn_is_available(self, device=None):
+            return self._sol
+
+        def list_backends(self):
+            if callable(self._backends):
+                return self._backends()
+            return self._backends if self._backends is not None else {}
+
+    class _PatchWithChunked:
+        def __init__(self, tau, topk_ratio, vsa, spark_attn, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            pass
+
+        def sol_attn_chunked(self):
+            pass
+
+    class _PatchWithoutChunked:  # ComfyUI 0.45-0.46
+        def __init__(self, tau, topk_ratio, vsa, sigma_start, sigma_end, min_tokens, dense_blocks,
+                     sink_conditioning, extra_tokens, verbose):
+            pass
+
+    _sparse_module(monkeypatch, _PatchWithChunked)
+
+    # 1. RTX card on cu128 (both kernels off -> fast blocks): name CUDA 12.8 and suggest cu130, never blame the GPU
+    set_env("12.8", None, (8, 9))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(
+        backends={"cuda": {"available": True, "disabled": True, "unavailable_reason": None}}
+    ))
+    s = accelerate._node_summary(cuda_model, "auto")
+    assert s == ("auto: fast blocks\n- INT8 attention and Sol-Attn need CUDA 13 or newer, but PyTorch is built for "
+                 "CUDA 12.8; update PyTorch to a cu130 or newer build (only the fast blocks run)")
+    assert "can't run on this GPU" not in s
+    s_dense = accelerate._node_summary(cuda_model, "dense int8")
+    assert s_dense == ("dense int8: fast blocks\n- INT8 attention needs CUDA 13 or newer, but PyTorch is built for "
+                       "CUDA 12.8; update PyTorch to a cu130 or newer build (only the fast blocks run)")
+    # GTX 16-series (SM 7.5) is the lowest Turing card supported by CUDA 13 and these kernels
+    set_env("12.6", None, (7, 5))
+    assert "CUDA 12.6" in accelerate._node_summary(cuda_model, "auto")
+    assert "cu130" in accelerate._node_summary(cuda_model, "auto")
+    # If INT8 loaded on cu128 while quant_ops disabled the cuda registry for Sol-Attn, auto still names cu130
+    set_env("12.8", None, (8, 9))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(
+        int8=True, sol=False, backends={"cuda": {"available": True, "disabled": True, "unavailable_reason": None}}
+    ))
+    s_sol_cu128 = accelerate._node_summary(cuda_model, "auto")
+    assert s_sol_cu128 == ("auto: fast (INT8)\n- Sol-Attn needs CUDA 13 or newer, but PyTorch is built for CUDA 12.8; "
+                           "update PyTorch to a cu130 or newer build (running dense INT8)")
+
+    # 2. GTX 10-series (Pascal, 6.1) on cu126 and Volta (7.0) on cu128: blame GPU, NEVER suggest cu130
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen())
+    for cuda_ver, cap in (("12.6", (6, 1)), ("12.8", (7, 0))):
+        set_env(cuda_ver, None, cap)
+        s_old = accelerate._node_summary(cuda_model, "auto")
+        assert s_old == ("auto: fast blocks\n- INT8 attention and Sol-Attn can't run on this GPU: they need an NVIDIA "
+                         "GTX 16 or RTX 20-series or newer, or an AMD Radeon RX 7000-series or newer under ROCm; "
+                         "only the fast blocks run")
+        assert "cu130" not in s_old and "CUDA 13" not in s_old
+
+    # 3. RTX on cu130 with kernels missing for another reason: generic message (+ unavailable_reason), no GPU blame
+    set_env("13.0", None, (12, 0))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(
+        backends={"cuda": {"available": False, "disabled": False,
+                           "unavailable_reason": "Failed to load extension:\nDLL load failed"}}
+    ))
+    s_reason = accelerate._node_summary(cuda_model, "auto")
+    assert s_reason == ("auto: fast blocks\n- INT8 attention and Sol-Attn are unavailable on this setup "
+                        "(Failed to load extension: DLL load failed); only the fast blocks run")
+    assert "can't run on this GPU" not in s_reason and "cu130" not in s_reason
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(backends={}))
+    s_generic = accelerate._node_summary(cuda_model, "auto")
+    assert s_generic == "auto: fast blocks\n- INT8 attention and Sol-Attn are unavailable on this setup; only the fast blocks run"
+    assert accelerate._node_summary(cuda_model, "dense int8") == (
+        "dense int8: fast blocks\n- INT8 attention is unavailable on this setup; only the fast blocks run"
+    )
+    # Missing/raising probes fall back cleanly to the generic message
+    set_env("13.0", None, lambda device=None: (_ for _ in ()).throw(RuntimeError("boom")))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(
+        backends=lambda: (_ for _ in ()).throw(RuntimeError("boom"))
+    ))
+    assert accelerate._node_summary(cuda_model, "auto") == s_generic
+    # and never advise an update when the GPU is unknown: it could be one that CUDA 13 dropped
+    monkeypatch.setattr(torch.version, "cuda", "12.6", raising=False)
+    assert accelerate._node_summary(cuda_model, "auto") == s_generic
+
+    # 4. AMD ROCm (cuda is None, hip is set): never mention CUDA 13; read hip's reason, not cuda's
+    set_env(None, "6.2.41133", lambda device=None: (_ for _ in ()).throw(AssertionError("don't read SM cap on ROCm")))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(backends={
+        "cuda": {"available": False, "disabled": False, "unavailable_reason": "PyTorch ROCm/HIP build"},
+        "hip": {"available": False, "disabled": False, "unavailable_reason": "HIP extension not built"},
+    }))
+    s_rocm = accelerate._node_summary(cuda_model, "auto")
+    assert s_rocm == ("auto: fast blocks\n- INT8 attention and Sol-Attn are unavailable on this setup "
+                      "(HIP extension not built); only the fast blocks run")
+    assert "CUDA 13" not in s_rocm and "cu130" not in s_rocm and "ROCm/HIP build" not in s_rocm
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(backends={}))
+    s_rocm_plain = accelerate._node_summary(cuda_model, "auto")
+    assert s_rocm_plain == s_generic and "CUDA 13" not in s_rocm_plain and "cu130" not in s_rocm_plain
+    # RDNA2 under ROCm (hip registered for elementwise ops, has_wmma=False): old GPU message, no CUDA 13
+    rdna2_hip = types.SimpleNamespace(is_available=lambda: True, has_wmma=lambda: False)
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(
+        backends={"hip": {"available": True, "disabled": False, "unavailable_reason": None}},
+        hip_mod=rdna2_hip,
+    ))
+    s_rdna2 = accelerate._node_summary(cuda_model, "auto")
+    assert "can't run on this GPU" in s_rdna2 and "CUDA 13" not in s_rdna2 and "cu130" not in s_rdna2
+
+    # 5. Non-CUDA devices (mps, cpu): never mention CUDA 13, even if torch.version.cuda is set
+    set_env("12.8", None, (8, 9))
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
+    for dev_model, dev_name in ((mps_model, "mps"), (cpu_model, "cpu")):
+        s_dev = accelerate._node_summary(dev_model, "auto")
+        assert s_dev == (
+            "auto: fast blocks\n- INT8 attention and Sol-Attn need an NVIDIA GPU (CUDA) or an AMD GPU with ROCm; "
+            "on %s only the fast blocks run, a smaller speedup that hasn't been measured there" % dev_name
+        )
+        assert "CUDA 13" not in s_dev and "cu130" not in s_dev
+
+    # 6. comfy_kitchen missing or failed to import on CUDA/ROCm
+    set_env("12.8", None, (8, 9))
+    monkeypatch.setattr(attn, "COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE", False)
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: None)
+    s_nock = accelerate._node_summary(cuda_model, "auto")
+    assert s_nock == ("auto: fast blocks\n- INT8 attention and Sol-Attn need ComfyUI's comfy_kitchen package, "
+                      "which isn't installed or failed to import; only the fast blocks run")
+    assert "cu130" not in s_nock and "can't run on this GPU" not in s_nock
+    assert accelerate._node_summary(cuda_model, "dense int8") == (
+        "dense int8: fast blocks\n- INT8 attention needs ComfyUI's comfy_kitchen package, which isn't installed or "
+        "failed to import; only the fast blocks run"
+    )
+
+    # 7. ComfyUI 0.45-0.46 without SparseAttnPatch.sol_attn_chunked (RTX on cu130, INT8 works)
+    set_env("13.0", None, (12, 0))
+    monkeypatch.setattr(attn, "COMFY_KITCHEN_INT8_ATTENTION_IS_AVAILABLE", True)
+    monkeypatch.setattr(accelerate, "_kitchen", lambda: _Kitchen(int8=True, sol=True))
+    _sparse_module(monkeypatch, _PatchWithoutChunked)
+    s_old_comfy = accelerate._node_summary(cuda_model, "auto")
+    assert s_old_comfy == "auto: fast (INT8)\n- Sol-Attn needs ComfyUI 0.47 or newer; running dense INT8"
+    # If SparseAttnPatch HAS sol_attn_chunked but fails to instantiate for another reason, don't blame ComfyUI 0.47
+    class _PatchChangedInit:
+        def __init__(self, required_later):
+            pass
+
+        def sol_attn_chunked(self):
+            pass
+
+    _sparse_module(monkeypatch, _PatchChangedInit)
+    assert accelerate._node_summary(cuda_model, "auto") == (
+        "auto: fast (INT8)\n- Sol-Attn is unavailable on this setup; running dense INT8"
+    )
+
+    # 8. Everything working: no warning lines
+    _sparse_module(monkeypatch, _PatchWithChunked)
+    assert accelerate._node_summary(cuda_model, "auto") == "auto: fast (INT8 + Sol-Attn)"
+    assert accelerate._node_summary(cuda_model, "dense int8") == "dense int8: fast (INT8)"
+    monkeypatch.setattr(accelerate, "_is_image_model", lambda m: True)
+    assert accelerate._node_summary(cuda_model, "auto") == "auto (H3-Image): fast (INT8)"
 
 
 def test_hires_pass_disabled_skips_lazy_inputs_and_blocks_downstream(monkeypatch):
