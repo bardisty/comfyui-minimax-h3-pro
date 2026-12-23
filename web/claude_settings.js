@@ -13,7 +13,6 @@ const IMAGE = "MiniMaxH3ProImagePrompt";
 const REMAKE = "MiniMaxH3ProRemakePrompt";
 const FRAMES = ["first_frame", "last_frame"]; // Canvas & Timing outputs in slot order
 const CHANGED = "Your inputs have changed.";
-const MISSING_KJ = "Install KJNodes for the Set/Get connections. See Dependencies in 01.";
 const NO_LOADER = "Connect a vision LLM's loader to llm.";
 const LOADER_OFF = "The local LLM's loader is off.";
 const LOADER_EMPTY = "The local LLM isn't installed.";
@@ -23,7 +22,7 @@ const LOCAL = new Set(["temperature", "max_tokens"]); // tooltip "Local LLM only
 const linked = (node, name) => node.inputs?.some((i) => (i.name === name || i.widget?.name === name) && i.link != null);
 const widget = (node, name) => node?.widgets?.find((w) => w.name === name);
 
-// Example 12 routes the shared controls through KJNodes Set/Get pairs.
+// A Get node from KJNodes stands for whatever its Set node is connected to.
 function source(node, name) {
   const input = node?.getInputNode?.(node.findInputSlot(name));
   if (input?.type === "GetNode") return input.findSetter?.(input.graph)?.getInputNode?.(0);
@@ -190,10 +189,6 @@ function sceneStatus(node, scene) {
   const value = (name) => name === "idea" ? inputText(node, name) : widget(node, name)?.value;
   const image = node.comfyClass === IMAGE;
   const film = node.properties?.h3pro_example === "12";
-  if (film && node.inputs.some((_, index) => {
-    const input = node.getInputNode(index);
-    return input?.type === "GetNode" && !input.findSetter;
-  })) return MISSING_KJ;
   if (scene.swap && faceSwitch(node)?.value === false) return "Refine face is off in 01. The face prompt will be skipped.";
   const remake = node.comfyClass === REMAKE ? remakeWidgets(node) : null;
   const enabled = image || switchWidget(node, "enabled")?.value;
@@ -296,7 +291,7 @@ function updateExample(node) {
   const text = sceneStatus(node, node._h3proExample);
   if (text === node._h3proHint) return; // leave the last run report in place until the state changes
   node._h3proHint = text;
-  const warns = [MISSING_KJ, CHANGED, NO_LOADER, LOADER_OFF, LOADER_EMPTY].some((start) => text.startsWith(start));
+  const warns = [CHANGED, NO_LOADER, LOADER_OFF, LOADER_EMPTY].some((start) => text.startsWith(start));
   showText(node, { text: [text] }, warns ? "warn" : undefined);
 }
 

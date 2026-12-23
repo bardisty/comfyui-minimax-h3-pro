@@ -3,8 +3,6 @@
   "web_dir": "web",
   "examples_dir": "example_workflows",
   "external_nodes": [
-    "SetNode",
-    "GetNode",
     "MiniMaxH3PromptWeight",
     "RTXVideoSuperResolution"
   ],

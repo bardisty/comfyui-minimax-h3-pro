@@ -255,7 +255,7 @@ Every workflow uses the **32B text encoder**, **video VAE** and **audio VAE** fr
 | [09. Benchmark 768p](#09-race-stock-h3-against-h3-pro) | fl2v Turbo | 42.03 | 6 min |
 | [10. Benchmark a 2K pass](#10-race-a-2k-hi-res-pass) | Upscaler, fl2v Turbo | 42.72 | 11 min |
 | [11. Change the setting](#11-change-the-world-around-a-long-shot) | H3-Image, Remake edit | 65.99 | 5 min |
-| [12. Composite a character](#12-composite-santa-back-into-the-film) | ref2va, H3-Image, Remake swap, ref2v Turbo, SAM 3.1, FilmComp, KJNodes | 90.67 | Varies by pass |
+| [12. Composite a character](#12-composite-santa-back-into-the-film) | ref2va, H3-Image, Remake swap, ref2v Turbo, SAM 3.1, FilmComp | 90.67 | Varies by pass |
 
 All examples now use **Fast Sampling** on `auto`. The recorded times include older settings, so use them as estimates. For a controlled comparison, see [Speed](#speed).
 
@@ -305,7 +305,7 @@ Save each file under `ComfyUI/models/` in the folder shown. The default workflow
 
 ### Extra node packs
 
-[Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds optional identity scores in Example 02. Example 08 uses Photo Finish for keyframe approval and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for ProRes export. Example 12 uses FilmComp and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes).
+[Photo Finish](https://github.com/bardisty/comfyui-photo-finish) adds optional identity scores in Example 02. Example 08 uses Photo Finish for keyframe approval and [FilmComp](https://github.com/bardisty/comfyui-filmcomp) for ProRes export. Example 12 uses FilmComp.
 
 ## Speed
 
@@ -803,7 +803,7 @@ For your own clip, pick a clear **Reference frame** in group 1, counting from ze
 
 **Queue the example as supplied to replace a dancer with Santa and blend him back into the original film.** The clip and all four prompts are included. You can skip Example 07. No API key or local prompt writer is needed.
 
-Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) 0.4.0 or later and [KJNodes](https://github.com/kijai/ComfyUI-KJNodes), update MiniMax H3 Pro and restart ComfyUI. Check the [models for 12](#downloads-and-render-times) or see **Dependencies** in 01. Opening the workflow copies the dancer clip into `ComfyUI/input/`.
+Install [FilmComp](https://github.com/bardisty/comfyui-filmcomp) 0.4.0 or later, update MiniMax H3 Pro and restart ComfyUI. Check the [models for 12](#downloads-and-render-times) or see **Dependencies** in 01. Opening the workflow copies the dancer clip into `ComfyUI/input/`.
 
 **Change the character here** in 01 is the only place you need to describe the replacement.
 
@@ -861,7 +861,7 @@ Skip this setup for the included prompts. For a new character, **Claude** sends 
 <details>
 <summary><strong>Check the swap, clean plate and face pass by section</strong></summary>
 
-Read across each row. All the nodes are on the canvas. Matching Set and Get names carry data between sections.
+Read across each row. All the nodes are on the canvas. A name beside an input or output, such as `PLATE`, is a hidden link, and hovering over it shows the wire. ComfyUI 0.48 and later show one name for all the hidden links of an output. Older versions repeat it for each link.
 
 1. **01 to 04**. Check the yellow removal mask and the repaint. Tracking defaults to one person. If it selects the wrong person, adjust the SAM text in 02 and check the rendered track in 07 too. The repaint keeps the shot's aspect ratio subject to model rounding.
 2. **05 to 06**. To edit by hand, disconnect `idea` on **Remake Prompt** and paste all three parts from **Swap prompts** there. Keep the `---` lines between parts. For a changed swap, also update the face prompt or turn off **Refine face**.

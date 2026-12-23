@@ -515,19 +515,13 @@ class Run:
                     self.fail(mode, f"{wf.name}: the keyframe caption did not reach its preview")
 
     def check_film_prompts(self, page, mode, wf):
-        """Run both writers from one sentence without FilmComp, KJNodes or model weights."""
+        """Run both writers from one sentence without FilmComp or model weights."""
         problem = page.evaluate("""async () => {
           const graph = window.app.rootGraph;
           const get = id => graph.getNodeById(id);
           const widget = (id, name) => get(id).widgets.find(w => w.name === name);
-          if (!window.LiteGraph.registered_node_types.GetNode) {
-            for (const id of [611, 613]) {
-              if (!widget(id, "preview_text")?.value.includes("Install KJNodes") || get(id)._h3proStatus !== "warn")
-                return "missing KJNodes warning on " + id;
-            }
-          }
-          // Keep the workflow's formatters and previews. Replace Set/Get pairs with direct links,
-          // and use the selected frame for the repaint and its head crop.
+          // Keep the workflow's formatters, previews and the links between them. Stand in for the nodes that need
+          // FilmComp or a model: the clip's frames, and the selected frame for the repaint and its head crop.
           const keep = [3, 5, 43, 99, 600, 602, 603, 604, 611, 612, 613, 878, 953, 954, 956];
           for (const n of [...graph.nodes]) if (!keep.includes(Number(n.id))) graph.remove(n);
           const clip = window.LiteGraph.createNode("GetVideoComponents");
@@ -535,19 +529,11 @@ class Run:
           get(3).connect(0, clip, 0);
           const wire = (from, to, name, slot=0) => from.connect(slot, get(to), get(to).findInputSlot(name));
           wire(clip, 5, "image");
-          wire(get(99), 5, "batch_index");
-          wire(get(99), 603, "values.a");
-          for (const id of [602, 604]) wire(get(600), id, "values.a");
-          wire(get(600), 611, "idea");
           wire(clip, 611, "source");
           wire(clip, 611, "fps", 2);
           wire(get(5), 611, "ref_1");
-          wire(get(3), 611, "example_video");
-          wire(get(602), 611, "example_edit");
           wire(get(5), 613, "first_frame");
           wire(get(5), 613, "character_refs.picture_2");
-          wire(get(611), 613, "example_swap");
-          wire(get(43), 953, "switch");
           for (const [name, value] of [["width", 512], ["height", 512], ["length", 294]]) {
             const control = window.LiteGraph.createNode("PrimitiveInt");
             graph.add(control);

@@ -24,8 +24,8 @@ MAX_SAMPLE_BYTES, MAX_MEDIA_BYTES = 5_000_000, 20_000_000
 
 
 def pack_id(node_type):
-    # PromptWeight also starts with MiniMaxH3Pro. Resolve KJNodes' exact IDs first.
-    if node_type in ("SetNode", "GetNode", "MiniMaxH3PromptWeight"):
+    # KJNodes' PromptWeight also starts with MiniMaxH3Pro
+    if node_type == "MiniMaxH3PromptWeight":
         return "comfyui-kjnodes"
     return next((pack for prefix, pack in PACKS.items() if node_type.startswith(prefix)), None)
 
