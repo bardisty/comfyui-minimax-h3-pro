@@ -1,8 +1,11 @@
 name: ComfyUI compatibility tests
 
 # Tests this node pack against real ComfyUI releases: the newest one, with the frontend it pins and with the newest
-# frontend, and the oldest one the pack supports. A combination of versions and code that already passed is skipped.
-# CI runs this on every change to the pack, and comfyui-compat.yml once a day.
+# frontend, and the oldest one the pack supports (requires-comfyui in pyproject.toml). CI runs this on every change to
+# the pack, and comfyui-compat.yml once a day. A combination of versions and code that already passed is skipped.
+#
+# It installs the package that the Comfy Registry would get, not the checkout, so a file that .comfyignore wrongly leaves
+# out fails here.
 
 on:
   workflow_call:
@@ -31,21 +34,48 @@ defaults:
 jobs:
   versions:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       matrix: ${{ steps.resolve.outputs.matrix }}
       summary: ${{ steps.resolve.outputs.summary }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: .github/comfyui-compat # and the files at the root, for pyproject.toml
+          sparse-checkout: .github/comfyui-compat # and the files at the root, such as pyproject.toml
+          persist-credentials: false
       - id: resolve
+        # inputs go through env, never into the script text
         env:
           COMFYUI: ${{ inputs.comfyui }}
           FRONTEND: ${{ inputs.frontend }}
-        run: python .github/comfyui-compat/resolve_versions.py --comfyui "$COMFYUI" --frontend "$FRONTEND"
+        run: python3 .github/comfyui-compat/resolve_versions.py --comfyui "$COMFYUI" --frontend "$FRONTEND"
+
+  # Built with the tools that release.yml publishes with, so this also shows that the locked versions still install.
+  package:
+    name: registry package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/publish/requirements.txt
+      - run: |
+          comfy --skip-prompt --no-enable-telemetry node validate
+          comfy --skip-prompt --no-enable-telemetry node pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registry-package
+          path: node.zip
+          if-no-files-found: error
+          retention-days: 7
 
   test:
-    needs: versions
+    needs: [versions, package]
     name: ${{ matrix.lane }} (ComfyUI ${{ matrix.comfyui_label }}, frontend ${{ matrix.frontend }})
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.COMFYUI_COMPAT_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 45
@@ -55,9 +85,13 @@ jobs:
     env:
       # nothing in these tests may call a paid API
       ANTHROPIC_API_KEY: ""
+      # the matrix reaches shell commands only through these variables
+      LANE: ${{ matrix.lane }}
       COMFYUI: ${{ matrix.comfyui }}
       COMFYUI_LABEL: ${{ matrix.comfyui_label }}
       FRONTEND: ${{ matrix.frontend }}
+      PACK_NAME: ${{ github.event.repository.name }}
+      INSTALLED: ComfyUI/custom_nodes/${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,8 +100,8 @@ jobs:
 
       - name: Name this combination of versions and code
         env:
-          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/minimax_h3_pro/*.txt', 'pack/example_workflows/*.json', 'pack/example_workflows/media/**', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat-tests.yml') }}
-        run: echo "PASS_KEY=compat-pass-${{ matrix.lane }}-$COMFYUI_LABEL-$FRONTEND-$CODE" >> "$GITHUB_ENV"
+          CODE: ${{ hashFiles('pack/__init__.py', 'pack/minimax_h3_pro/**', 'pack/web/**', 'pack/requirements*.txt', 'pack/pyproject.toml', 'pack/.comfyignore', 'pack/example_workflows/*.json', 'pack/example_workflows/media/**', 'pack/.github/comfyui-compat/**', 'pack/.github/publish/**', 'pack/.github/workflows/comfyui-compat-tests.yml') }}
+        run: echo "PASS_KEY=compat-pass-$LANE-$COMFYUI_LABEL-$FRONTEND-$CODE" >> "$GITHUB_ENV"
 
       # skip when these exact versions and this exact code already passed
       - id: seen
@@ -102,8 +136,19 @@ jobs:
           python -m pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r ComfyUI/requirements.txt
           python -m pip install "comfyui-frontend-package==$FRONTEND" playwright
-          if [ -f pack/requirements.txt ]; then python -m pip install -r pack/requirements.txt; fi
-          ln -s "$GITHUB_WORKSPACE/pack" "ComfyUI/custom_nodes/${{ github.event.repository.name }}"
+          python -m pip install -r pack/requirements.txt
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.seen.outputs.cache-hit != 'true'
+        with:
+          name: registry-package
+          path: registry-package
+
+      - name: Install the pack from its registry package
+        if: steps.seen.outputs.cache-hit != 'true'
+        run: |
+          python -m zipfile -e registry-package/node.zip "$INSTALLED"
+          ls -A "$INSTALLED"
 
       # Only what the smoke prompts load, which go straight to the server. The examples copy their own samples as the
       # browser check opens them (web/samples.js), and check_frontend.py checks they arrived.
@@ -113,7 +158,7 @@ jobs:
           python - <<'EOF'
           import json, shutil
           from pathlib import Path
-          cfg = json.loads(Path("pack/.github/comfyui-compat/compat.json").read_text())
+          cfg = json.loads(Path("pack/.github/comfyui-compat/compat.json").read_text(encoding="utf-8"))
           for m in cfg.get("media", []):
               src, dst = Path("pack") / m["from"], Path("ComfyUI/input") / m.get("to", "")
               if src.is_dir():
@@ -139,18 +184,18 @@ jobs:
 
       - name: Frontend API names the pack's scripts use
         if: steps.seen.outputs.cache-hit != 'true'
-        run: python pack/.github/comfyui-compat/check_js_api.py --pack-dir pack
+        run: python pack/.github/comfyui-compat/check_js_api.py --pack-dir "$INSTALLED"
 
       - name: Nodes register, examples' nodes exist and match their schemas, smoke prompts run
         if: (success() || failure()) && steps.seen.outputs.cache-hit != 'true'
         run: >
-          python pack/.github/comfyui-compat/check_backend.py --pack-dir pack
+          python pack/.github/comfyui-compat/check_backend.py --pack-dir "$INSTALLED"
           --config pack/.github/comfyui-compat/compat.json --log server.log
-          --pack-name "${{ github.event.repository.name }}"
+          --pack-name "$PACK_NAME"
 
       - name: Fast Sampling matches ComfyUI's own H3 model
         if: (success() || failure()) && steps.seen.outputs.cache-hit != 'true'
-        run: python pack/.github/comfyui-compat/check_fast_sampling.py --comfyui ComfyUI --pack-dir pack
+        run: python pack/.github/comfyui-compat/check_fast_sampling.py --comfyui ComfyUI --pack-dir "$INSTALLED"
 
       - name: Cache the browser
         if: (success() || failure()) && steps.seen.outputs.cache-hit != 'true'
@@ -163,9 +208,9 @@ jobs:
         if: (success() || failure()) && steps.seen.outputs.cache-hit != 'true'
         run: |
           python -m playwright install --with-deps chromium
-          python pack/.github/comfyui-compat/check_frontend.py --pack-dir pack \
+          python pack/.github/comfyui-compat/check_frontend.py --pack-dir "$INSTALLED" \
             --config pack/.github/comfyui-compat/compat.json --shots shots \
-            --pack-name "${{ github.event.repository.name }}"
+            --pack-name "$PACK_NAME"
 
       - name: Keep the server log and screenshots
         if: failure() && steps.seen.outputs.cache-hit != 'true'
