@@ -106,7 +106,7 @@ Every workflow in `example_workflows/` needs a matching `.jpg` thumbnail with th
 
 #### Sync FilmComp Example 09
 
-[MiniMax Example 12](example_workflows/12_santa_swap_and_film_composite.json) is the source for FilmComp Example 09. The sync script copies the workflow and thumbnail to FilmComp's `example_workflows/` folder as `09_advanced_character_replacement_with_minimax_h3.json` and the matching `.jpg`. Both packs use the same paths for the dancer clip (`example_workflows/media/dancer_1949.mp4`) and review video (`docs/images/santa_filmcomp.mp4`).
+[MiniMax Example 12](example_workflows/12_santa_swap_and_film_composite.json) is the source for FilmComp Example 09. The sync script copies the workflow to FilmComp's `example_workflows/` folder as `09_advanced_character_replacement_with_minimax_h3.json`. It leaves the thumbnail alone, because FilmComp has its own. Both packs use the same paths for the dancer clip (`example_workflows/media/dancer_1949.mp4`) and review video (`docs/images/santa_filmcomp.mp4`).
 
 Run `python .github/scripts/sync_filmcomp_example.py --check` from this repository to list missing or different files without writing. The script looks for a sibling `comfyui-filmcomp` checkout by default. Use `--filmcomp PATH` to select another checkout.
 

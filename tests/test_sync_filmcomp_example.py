@@ -26,22 +26,23 @@ def filmcomp(tmp_path):
     return tmp_path
 
 
-def test_check_is_read_only_and_sync_copies_all_four_files(filmcomp):
+def test_check_is_read_only_and_sync_copies_all_three_files(filmcomp):
     workflow = filmcomp / (TARGET + ".json")
     workflow.write_bytes(b'{"local": true}')
+    thumbnail = filmcomp / (TARGET + ".jpg")
+    thumbnail.write_bytes(b"FilmComp's own")
     check = _sync(filmcomp, "--check")
     assert check.returncode == 1, check.stderr
     assert workflow.read_bytes() == b'{"local": true}'
-    assert not (filmcomp / (TARGET + ".jpg")).exists()
     assert not (filmcomp / "example_workflows/media").exists()
     assert not (filmcomp / "docs").exists()
 
     result = _sync(filmcomp)
     assert result.returncode == 0, result.stderr
-    for extension in (".json", ".jpg"):
-        target = filmcomp / (TARGET + extension)
-        assert str(target) in check.stdout
-        assert target.read_bytes() == (ROOT / (SOURCE + extension)).read_bytes()
+    assert str(workflow) in check.stdout
+    assert workflow.read_bytes() == (ROOT / (SOURCE + ".json")).read_bytes()
+    assert str(thumbnail) not in check.stdout + result.stdout
+    assert thumbnail.read_bytes() == b"FilmComp's own"
     for path in SHARED_MEDIA:
         assert str(filmcomp / path) in check.stdout
         assert (filmcomp / path).read_bytes() == (ROOT / path).read_bytes()
