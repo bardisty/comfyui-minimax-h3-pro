@@ -41,10 +41,9 @@ Don't commit API keys or local scratch files. `anthropic_api_key.txt`, `*.local.
 
 ## Running checks
 
-On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 (with the oldest `anthropic` SDK that `requirements.txt` allows) and 3.13 (with the newest) alongside the validation steps on Python 3.12. When the pull request changes the pack, its examples or dependencies, or the compatibility checks themselves, CI also runs the ComfyUI compatibility tests. The required `checks` job passes only when all of them do.
+On every pull request, [CI](.github/workflows/ci.yml) runs the [unit tests](.github/workflows/tests.yml) on Python 3.10 (with the oldest `anthropic` SDK that `requirements.txt` allows) and 3.13 (with the newest), and on Windows with Python 3.13, alongside the lint steps on Python 3.12. When the pull request changes the pack, its examples or dependencies, or the compatibility checks themselves, CI also runs the ComfyUI compatibility tests. The required `checks` job passes only when all of them do.
 
 ```bash
-python -m compileall -q __init__.py minimax_h3_pro tests
 ruff check --select F,E9 __init__.py minimax_h3_pro tests .github
 python .github/scripts/check_examples.py
 python -m pytest tests
@@ -66,7 +65,7 @@ Get-ChildItem web\*.js | ForEach-Object { $m = "$env:TEMP\$($_.BaseName).mjs"; C
 
 If you change a script in `web/`, test it in ComfyUI under both the classic canvas and Nodes 2.0. The compatibility job ([`.github/workflows/comfyui-compat-tests.yml`](.github/workflows/comfyui-compat-tests.yml)) runs Playwright against both layouts and checks `web/*.js` with [`.github/comfyui-compat/check_js_api.py`](.github/comfyui-compat/check_js_api.py) to catch removed `window.comfyAPI` helpers. Guard any frontend helper that might disappear across frontend versions (the way `updateTextPreviewWidgets` did in frontend 1.61).
 
-The compatibility tests run on the newest ComfyUI, with the frontend it pins and with the newest frontend, and on the oldest ComfyUI the pack supports. Versions that already passed with the same code are skipped. Pull requests always use a GitHub-hosted runner, and a new commit cancels the older run on that pull request.
+The compatibility tests run on the newest ComfyUI, with the frontend it pins and with the newest frontend, and on the oldest ComfyUI the pack supports. They install the package the Comfy Registry would get, so a file that `.comfyignore` wrongly leaves out fails here. Versions that already passed with the same code are skipped. Pull requests always use a GitHub-hosted runner, and a new commit cancels the older run on that pull request.
 
 [`comfyui-compat.yml`](.github/workflows/comfyui-compat.yml) runs the same tests once a day and keeps an issue open while they fail. If a new ComfyUI or frontend release breaks the pack, pull requests that change the pack can't merge until it's fixed. Pull requests that only change docs or tests still can. To test other versions, start that workflow from the Actions tab.
 
@@ -135,15 +134,17 @@ Don't leave personal paths or local file names outside `example_workflows/media/
 
 Keep pull requests focused on one change, and add unit tests in `tests/` for helper logic you add or fix.
 
-Don't bump `version` in `pyproject.toml` in a regular PR. Pushing a changed version to `main` tags a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)) and publishes to the Comfy Registry ([`.github/workflows/publish_action.yml`](.github/workflows/publish_action.yml)).
+Don't bump `version` in `pyproject.toml` in a regular PR. Pushing a changed version to `main` publishes to the Comfy Registry and creates a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 
 The GitHub release folds a list of the titles of the PRs merged since the last release under its notes, so write titles that make sense in a changelog. Commit messages in this repo use short prefixes like `fix:`, `feat:`, `docs:`, and `test:`.
 
 ## Releases
 
-The [Registry workflow](.github/workflows/publish_action.yml) skips metadata-only pushes and versions already on the Registry, including versions awaiting review. Only a missing version (HTTP 404) proceeds to the Python 3.10 and 3.13 tests. Both must pass before upload. If a lookup or test fails, you can retry from **Actions > Publish to Comfy registry > Run workflow**. A manual run checks the Registry again.
+The [Release workflow](.github/workflows/release.yml) skips versions already on the Registry, including versions awaiting review. For a new version it runs all of CI on that commit, including the ComfyUI tests, then publishes to the Registry, then creates the GitHub release. Each step waits for the one before it. If CI fails, nothing is released. Merge a fix, then run the Release workflow by hand from the Actions tab. When the failure comes from ComfyUI and not from this pack, choose "release without the ComfyUI tests" there. "Dry run" does everything except publish.
 
-A release is its own pull request, titled `chore: release vX.Y.Z`. It bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. Merging creates the GitHub release, whose notes are the section with GitHub's list of merged pull requests folded under it. The Comfy Registry gets only the section's summary paragraph, followed by a link to the GitHub release. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only. The registry doesn't follow: after a version is published, its registry changelog can only be changed through the registry API.
+Published releases are immutable: their tag and files can't change, and a deleted version number can't be used again. The title and notes stay editable. To add a cover image, edit the release on GitHub and drag the image onto the first line of the notes, instead of attaching it as a release file. Later updates from `CHANGELOG.md` keep it.
+
+A release is its own pull request, titled `chore: release vX.Y.Z`. It bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. The GitHub release's notes are the section with GitHub's list of merged pull requests folded under it. The Comfy Registry gets only the section's summary paragraph, followed by a link to the GitHub release. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only. The registry doesn't follow: after a version is published, its registry changelog can only be changed through the registry API.
 
 Write the section for people updating the pack: what they'll notice and what they have to do. Work from the bodies of the pull requests merged since the last release, `git diff --stat vPREVIOUS..HEAD`, and the example workflows that changed. Check the code when a pull request body and the code disagree. Don't copy pull request titles; GitHub's list already has them.
 

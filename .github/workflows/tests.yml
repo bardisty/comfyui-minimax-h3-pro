@@ -9,20 +9,31 @@ permissions:
 
 jobs:
   test:
-    name: pytest (Python ${{ matrix.python }}, ${{ matrix.sdk }} anthropic)
-    runs-on: ubuntu-latest
+    name: pytest (${{ matrix.os == 'windows-latest' && 'Windows, ' || '' }}Python ${{ matrix.python }}, ${{ matrix.sdk }} anthropic)
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash # also on Windows, through Git Bash
     strategy:
       fail-fast: false
       matrix:
         include:
-          # the oldest Python and anthropic SDK the pack supports, then recent ones
-          - python: "3.10"
+          # the oldest Python and anthropic SDK the pack supports, then recent ones, on Linux and on Windows with the
+          # version ComfyUI Desktop installs
+          - os: ubuntu-latest
+            python: "3.10"
             sdk: oldest
-          - python: "3.13"
+          - os: ubuntu-latest
+            python: "3.13"
+            sdk: newest
+          - os: windows-latest
+            python: "3.13"
             sdk: newest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
