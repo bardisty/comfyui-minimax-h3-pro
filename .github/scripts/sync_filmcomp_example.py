@@ -1,4 +1,7 @@
-"""Publish the shared Santa example from MiniMax H3 Pro to a local FilmComp checkout."""
+"""Publish the shared Santa example from MiniMax H3 Pro to a local FilmComp checkout.
+
+The thumbnail stays out: FilmComp has its own, in its own style and with its own example number.
+"""
 
 import argparse
 from pathlib import Path
@@ -10,7 +13,6 @@ SOURCE = "example_workflows/12_santa_swap_and_film_composite"
 TARGET = "example_workflows/09_advanced_character_replacement_with_minimax_h3"
 FILES = {
     SOURCE + ".json": TARGET + ".json",
-    SOURCE + ".jpg": TARGET + ".jpg",
     "example_workflows/media/dancer_1949.mp4": "example_workflows/media/dancer_1949.mp4",
     "docs/images/santa_filmcomp.mp4": "docs/images/santa_filmcomp.mp4",
 }
@@ -42,7 +44,7 @@ def main():
             shutil.copyfile(src, dst)
             print(f"Updated {dst}")
     if not changed:
-        print("All four shared example files match.")
+        print("All three shared example files match.")
     return int(args.check and bool(changed))
 
 
