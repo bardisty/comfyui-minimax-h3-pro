@@ -688,19 +688,14 @@ def test_film_face_prompt_uses_the_same_character_and_swap(shot):
     assert run(face, idea=edited, example_swap=None)[0] == edited
 
 
-def test_film_controls_and_previews_follow_set_get_pairs():
+def test_film_controls_and_previews():
     wf = workflow("12")
     graph = {n["id"]: n for n in wf["nodes"]}
     links = {link[0]: tuple(link[1:3]) for link in wf["links"]}
-    setters = {n["widgets_values"][0]: n for n in wf["nodes"] if n["type"] == "SetNode"}
 
     def origin(node_id, name):
         slot = next(i for i in graph[node_id]["inputs"] if i["name"] == name)
-        source, index = links[slot["link"]]
-        if graph[source]["type"] == "GetNode":
-            setter = setters[graph[source]["widgets_values"][0]]
-            return links[setter["inputs"][0]["link"]]
-        return source, index
+        return links[slot["link"]]
 
     assert origin(611, "idea") == origin(602, "values.a") == origin(604, "values.a") == (600, 0)
     assert origin(611, "example_video") == origin(4, "video") == (3, 0)
