@@ -2,6 +2,19 @@
 
 What changed in each MiniMax H3 Pro release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-minimax-h3-pro/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.8.2 are only on that page.
 
+## 0.12.1: Example 12 without KJNodes
+
+Example 12 no longer needs KJNodes, though it still needs FilmComp. Open it again from Templates to get the new version, which uses ComfyUI's hidden links and gives the same result. Saved workflows keep working, but earlier copies of Example 12 still need KJNodes.
+
+### Before you update
+
+- **Open Example 12 again from Templates** if you want the version without KJNodes. It still needs FilmComp, and its result is unchanged.
+- **Saved workflows** need no changes. Copies of Example 12 saved earlier keep working, but they still need KJNodes.
+
+### New
+
+- **Example 12** replaces its Set and Get nodes with ComfyUI's hidden links, shrinking the workflow from 343 nodes to 125. A name beside an input or output, such as `PLATE`, is a hidden link. Hover over it to see the wire. ComfyUI older than 0.48 repeats the name for each link, but the workflow runs the same.
+
 ## 0.12.0: Faster hi-res and Remake retries, clips at any frame rate and a dependable local writer
 
 Changing the hi-res size no longer renders pass 1 again, long Remake shots can be checked and fixed one window at a time, and clips at any frame rate now work. The local prompt writer saves prompts to disk and retries when dialogue is missing. Open the examples again from Templates to get the new nodes. Saved workflows still load and run, but type any Remake re-roll into window_seeds again.
